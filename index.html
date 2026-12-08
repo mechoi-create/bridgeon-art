@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<script>
+  // 진단용: 아래 본 스크립트에 문법 오류가 있어도 원인을 화면에 표시
+  window.__appErr = function (msg, line, col) {
+    var show = function () {
+      var m = document.getElementById('main');
+      var sc = document.scripts, t = sc.length > 1 ? sc[sc.length - 1].textContent : '';
+      var lines = document.documentElement.outerHTML.split('\n');
+      var near = lines.slice(Math.max(0, line - 4), line + 1).join('\n') + '\n---- 스크립트 기준 ----\n' + t.split('\n').slice(Math.max(0, line - 6), line + 1).join('\n');
+      if (m) m.innerHTML = '<div style="margin:16px;padding:12px;border:1px solid #f3b7b2;background:#fdf0ef;color:#b3261e;border-radius:10px"><b>화면 오류</b><div style="margin-top:8px">' + String(msg).replace(/</g, '&lt;') + ' (줄 ' + line + ':' + col + ')</div>'
+        + '<div style="margin-top:8px;color:#333">스크립트 길이 ' + t.length + ' / 줄 수 ' + t.split('\n').length + '</div>'
+        + '<pre style="white-space:pre-wrap;font-size:11px;color:#333;background:#fff;padding:8px">끝부분: ' + t.slice(-300).replace(/</g, '&lt;') + '</pre>'
+        + '<pre style="white-space:pre-wrap;font-size:11px;color:#333;background:#fff;padding:8px">오류 근처: ' + near.replace(/</g, '&lt;') + '</pre></div>';
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+  };
+  window.addEventListener('error', function (e) { window.__appErr(e.message, e.lineno, e.colno); });
+</script>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans:wght@600;900&display=swap">
+<style>
+  :root { --bg:#f7f8f7; --card:#fff; --ink:#1e1e1e; --sub:#777; --line:#e5e7e5; --acc:#00a040; --acc2:#008a37; --warn:#d6382f; --soft:#e9f6ee; --red:#e4322b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 4px; }
+  .top h1 { font-size:16px; margin:0; }
+  nav { display:flex; gap:4px; padding:0 12px; }
+  nav button { border:0; background:none; padding:10px 12px; font-size:14px; color:var(--sub); border-bottom:2px solid transparent; cursor:pointer; }
+  nav button.on { color:var(--ink); border-color:var(--acc); font-weight:600; }
+  main { max-width:1100px; margin:0 auto; padding:16px 16px 90px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-bottom:20px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; cursor:pointer; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:var(--sub); font-size:12px; }
+  .stat.warn b { color:var(--warn); }
+  h2 { font-size:15px; margin:20px 0 8px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  input, select, textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  input[type=checkbox] { width:18px; height:18px; padding:0; }
+  .bar input[type=search] { flex:1 1 200px; }
+  a.btn { color:inherit; display:inline-block; }
+  button.btn, a.btn { font:inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 12px; cursor:pointer; }
+  a.btn.pri, button.pri { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button.dan { color:var(--warn); }
+  .list { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:center; padding:10px 12px; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .row .t { font-weight:600; cursor:pointer; }
+  .row .m { color:var(--sub); font-size:12px; margin-top:2px; }
+  .row .r { text-align:right; font-size:12px; color:var(--sub); }
+  .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; background:var(--soft); color:var(--acc); white-space:nowrap; }
+  .b-모작 { background:#f3eefb; color:#5b3f8c; }
+  .b-렌탈중,.b-전시중 { background:#fff4e0; color:#8a5a00; }
+  .b-판매완료 { background:#e8f0fe; color:#1a56b0; }
+  .b-폐기 { background:#eee; color:#777; }
+  .b-지연 { background:#fde7e5; color:var(--warn); }
+  .group { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; }
+    .group .gh { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .group .gh>div:first-child { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .group .gh>button { flex:0 0 auto; white-space:nowrap; }
+  .muted { color:var(--sub); font-size:12px; }
+  .empty { padding:24px; text-align:center; color:var(--sub); }
+  .selbar { position:fixed; left:0; right:0; bottom:0; background:var(--ink); color:#fff; padding:10px 16px; display:none; gap:8px; align-items:center; flex-wrap:wrap; z-index:6; }
+  .selbar.show { display:flex; }
+  .selbar button { font:inherit; border:0; border-radius:8px; padding:8px 12px; cursor:pointer; }
+  .mask { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+  .mask.show { display:flex; }
+  .modal { background:#fff; width:100%; max-width:640px; max-height:92vh; overflow:auto; border-radius:14px 14px 0 0; padding:16px; }
+  @media (min-width:700px){ .mask { align-items:center; } .modal { border-radius:14px; } }
+  .modal h3 { margin:0 0 12px; font-size:16px; }
+  .form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .form label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--sub); }
+  .form label.full { grid-column:1/-1; }
+  .form label.chk { flex-direction:row; align-items:center; gap:6px; color:var(--ink); font-size:14px; }
+  .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .hist { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+  .hist div { padding:6px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; z-index:20; white-space:pre-line; max-width:90vw; display:none; }
+  .toast.err { background:var(--warn); }
+  .loading { position:fixed; inset:0; background:rgba(255,255,255,.6); display:none; align-items:center; justify-content:center; z-index:30; }
+  .loading.show { display:flex; }
+  .more { display:block; margin:12px auto; }
+  .row.has-img { grid-template-columns:28px 48px 1fr auto; }
+  .thumb { width:48px; height:48px; object-fit:cover; border-radius:6px; background:#eee; }
+  .photo { width:100%; max-height:320px; object-fit:contain; background:#f1f1ef; border-radius:8px; margin-bottom:12px; }
+  .icard { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; }
+  .icard .ih { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .icard img { width:72px; height:72px; object-fit:cover; border-radius:6px; }
+  .viewer { position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:15; padding:16px; }
+  .viewer.show { display:flex; }
+  .viewer img { max-width:100%; max-height:calc(100vh - 120px); object-fit:contain; border-radius:6px; background:#222; }
+  .viewer .vbar { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; justify-content:center; }
+  .viewer .vbar a, .viewer .vbar button { font:inherit; color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:8px 14px; text-decoration:none; cursor:pointer; }
+  .viewer .vt { color:#fff; margin-bottom:10px; text-align:center; }
+  .photo { cursor:zoom-in; }
+  .ptable { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .ptable td { padding:8px; border-top:1px solid var(--line); vertical-align:middle; font-size:13px; }
+  .ptable img { width:56px; height:56px; object-fit:cover; border-radius:6px; background:#eee; }
+  .ptable select { max-width:100%; width:100%; }
+  .ok { color:var(--acc); } .bad { color:var(--warn); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; margin-bottom:12px; }
+  .seg button { font:inherit; border:0; background:none; padding:9px 18px; cursor:pointer; color:var(--sub); }
+  .seg button.on { background:var(--acc); color:#fff; font-weight:600; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .kh { display:flex; align-items:baseline; gap:8px; margin:4px 0 8px; }
+  .kh h2 { margin:0; }
+  .done { background:var(--soft); border:1px solid #cfe0d9; border-radius:10px; padding:14px; margin-bottom:16px; }
+  header { border-bottom:0; box-shadow:0 1px 0 var(--line), 0 4px 14px rgba(0,0,0,.04); }
+  header::before { content:""; display:block; height:3px; background:var(--acc); }
+  .top { padding:14px 20px 6px; }
+  .top h1 { font-size:17px; font-weight:700; letter-spacing:-.3px; display:flex; align-items:center; gap:8px; }
+  .brand-mark { width:22px; height:22px; border-radius:50%; background:var(--red); position:relative; flex:none; }
+  .brand-mark::after { content:""; position:absolute; left:7px; top:4px; width:11px; height:14px; border-radius:11px 0 11px 0; background:var(--acc); border:2px solid #fff; }
+  .brand-org { font-size:12px; font-weight:600; color:var(--acc); margin-right:2px; }
+  nav { padding:0 16px; gap:2px; }
+  nav button { font-size:15px; padding:12px 14px; border-bottom-width:3px; }
+  nav button.on { color:var(--acc); font-weight:700; }
+  nav button:hover { color:var(--ink); }
+  button.btn, a.btn { border-radius:999px; padding:8px 16px; transition:background .15s, border-color .15s; }
+  button.btn:hover, a.btn:hover { border-color:var(--acc); color:var(--acc); }
+  a.btn.pri, button.pri { font-weight:600; }
+  a.btn.pri:hover, button.pri:hover { background:var(--acc2); border-color:var(--acc2); color:#fff; }
+  input, select, textarea { border-radius:10px; }
+  input:focus, select:focus, textarea:focus { outline:2px solid rgba(0,160,64,.25); border-color:var(--acc); }
+  .stat { border-radius:14px; padding:14px; transition:border-color .15s, box-shadow .15s; }
+  .stat:hover { border-color:var(--acc); box-shadow:0 4px 14px rgba(0,160,64,.10); }
+  .stat b { font-size:24px; letter-spacing:-.5px; }
+  .list, .group, .icard, .ptable, .done { border-radius:14px; }
+  .kh h2, h2 { letter-spacing:-.3px; }
+  .kh h2::before { content:""; display:inline-block; width:4px; height:15px; background:var(--acc); border-radius:2px; margin-right:8px; vertical-align:-2px; }
+  .badge { font-weight:600; }
+  .seg { border-radius:999px; }
+  .seg button { padding:9px 20px; }
+  .selbar { background:#1e1e1e; border-top:3px solid var(--acc); }
+  .selbar button { border-radius:999px; }
+  .modal { border-radius:18px 18px 0 0; }
+  @media (min-width:700px){ .modal { border-radius:18px; } }
+  .modal h3 { font-size:17px; letter-spacing:-.3px; }
+  .done { border-color:#bfe5cc; }
+  a { color:var(--acc); }
+  body { overflow-x:clip; }
+  nav { overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav button { white-space:nowrap; flex:none; }
+  .form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .form input, .form select, .form textarea { width:100%; min-width:0; }
+  .form input[type=checkbox] { width:18px; }
+  input[type=date] { min-width:0; -webkit-appearance:none; appearance:none; min-height:40px; }
+  @media (max-width:600px) {
+    .top { padding:12px 14px 4px; }
+    .top h1 { font-size:15px; }
+    nav { padding:0 8px; }
+    nav button { font-size:14px; padding:10px 9px; }
+    main { padding:12px 10px 90px; }
+    .icard input { max-width:100%; }
+  }
+  #catalog { display:none; position:fixed; inset:0; z-index:40; background:#e9ece8; overflow:auto; }
+  #catalog.show { display:block; }
+  .ctool { position:sticky; top:0; z-index:2; display:flex; gap:8px; align-items:center; background:#1e1e1e; color:#fff; padding:10px 16px; }
+  .ctool button { font:inherit; border:0; border-radius:999px; padding:8px 16px; cursor:pointer; }
+  .ctool button:first-of-type { background:var(--acc); color:#fff; font-weight:600; }
+  .cwrap { padding:20px 0; }
+  /* ── 도록 (SC제일은행 도록 디자인, v6.32) ── */
+  .cpage { width:210mm; height:297mm; margin:0 auto 16px; background:#fff; position:relative; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.12); color:#1d2120; font-family:"Noto Sans KR","Pretendard",sans-serif; display:flex; flex-direction:column; }
+  .chead { background:#e4eee7; padding:8mm 10.7mm 6mm; display:flex; justify-content:space-between; align-items:flex-end; }
+  .csmall { font-size:9.5pt; color:#2f6351; font-weight:700; letter-spacing:.2px; }
+  .cttl { font-size:21pt; color:#2f6351; font-weight:500; margin-top:2.5mm; letter-spacing:-.3px; line-height:1.2; }
+  .cpn { font-size:10pt; color:#2f6351; }
+  .cbody { flex:1; padding:5mm 10.7mm 0; display:flex; flex-direction:column; }
+  .cent { flex:1; display:grid; grid-template-columns:55mm 1fr; gap:6mm; align-items:center; min-height:0; }
+  .cimg img { width:100%; max-height:115mm; object-fit:contain; display:block; }
+  .cnoimg { height:60mm; display:flex; align-items:center; justify-content:center; background:#eee; color:#999; font-size:10pt; }
+  .ctxt { font-size:10.5pt; line-height:1.6; }
+  .ctxt p { margin:.5mm 0 2.5mm; word-break:keep-all; text-align:left; }
+  .cno { color:#2f6351; font-size:10pt; font-weight:500; }
+  .ctit { font-size:17pt; font-weight:500; margin:.5mm 0 1.5mm; letter-spacing:-.3px; line-height:1.3; word-break:keep-all; }
+  .ccap { color:#666; font-size:10.5pt; margin-bottom:2.5mm; }
+  .chd { color:#2f6351; font-weight:700; font-size:10.5pt; margin-top:1.5mm; }
+  .csep { height:1px; background:#e3e6e3; margin:3mm 0; }
+  .cfoot { margin:0 10.7mm 7mm; padding-top:3mm; border-top:1px solid #e3e6e3; display:flex; justify-content:space-between; font-size:9.5pt; color:#576a62; }
+  .ccover { background:#fcfdf7; padding:16mm 19mm 0; }
+  .clogo { height:9.5mm; width:auto; display:block; align-self:flex-start; }
+  .cbrand { font-family:"Noto Sans","Noto Sans KR",sans-serif; font-weight:900; font-size:48pt; line-height:1.02; letter-spacing:-.5px; color:#1d2120; }
+  .cdot { display:inline-block; width:3.4mm; height:3.4mm; border-radius:50%; background:#00a040; margin-left:1.5mm; vertical-align:.5em; }
+  .cvsub { font-size:20pt; font-weight:500; margin-top:7mm; letter-spacing:-.3px; word-break:keep-all; }
+  .cgbar { width:12mm; height:.8mm; background:#00a040; margin:13mm 0 7mm; }
+  .cnm { font-size:13pt; font-weight:700; margin-bottom:2mm; }
+  .cnm span { color:#00a040; font-family:"Noto Sans","Noto Sans KR",sans-serif; font-size:11pt; font-weight:600; margin-left:2.5mm; }
+  .ccover p { font-size:11pt; line-height:2; color:#333; margin:1.5mm 0 0; word-break:keep-all; max-width:135mm; }
+  .ccfoot { margin-top:auto; margin-bottom:17mm; text-align:center; font-size:10.5pt; color:#333; }
+  .ccfoot b { margin-right:3mm; }
+  .cthx { font-family:"Noto Sans","Noto Sans KR",sans-serif; font-weight:600; font-size:20pt; margin-top:9mm; }
+  .cthk { font-size:11pt; color:#555; margin-top:1.5mm; }
+  .cinq b { display:block; font-size:11.5pt; margin-bottom:1.5mm; }
+  .cinq div { font-size:11.5pt; line-height:2; color:#333; }
+  .cendfoot { margin-top:auto; margin-bottom:17mm; border-top:1px solid #e3e6e3; padding-top:6mm; display:flex; justify-content:space-between; align-items:center; font-size:9.5pt; color:#555; }
+  .cendfoot img { height:8mm; width:auto; flex:none; }
+  @page { size:A4; margin:0; }
+  @media print {
+    body.cat-open > *:not(#catalog) { display:none !important; }
+    body.cat-open { background:#fff; }
+    #catalog { position:static; background:none; overflow:visible; }
+    .ctool { display:none; }
+    .cwrap { padding:0; zoom:1 !important; }
+    .cpage { margin:0; box-shadow:none; page-break-after:always; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  .dropz { transition: background .15s, outline-color .15s; outline: 2px dashed transparent; outline-offset: -6px; }
+  .dropz.over { background: #eaf7ef; outline-color: var(--acc); }
+  .droptip { font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>브릿지온아르떼 작품관리 <span class="muted" style="font-weight:400">v7.0</span></h1><button class="btn" onclick="load()">새로고침</button></div>
+  <nav>
+    <button data-tab="home" class="on">현황</button>
+    <button data-tab="works">작품</button>
+    <button data-tab="logs">기록</button>
+    <button data-tab="intake">새 작품 등록</button>
+    <button data-tab="photos">사진 연결</button>
+  </nav>
+</header>
+<main id="main"><div class="empty">불러오는 중입니다…<br><span class="muted">이 문구가 30초 넘게 그대로면 화면 스크립트 오류입니다. (v6.32)</span></div></main>
+<div class="selbar" id="selbar"></div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="viewer" id="viewer" onclick="if(event.target.id==='viewer')closeViewer()"></div>
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading">불러오는 중…</div>
+<div id="catalog"></div>
+
+<script>
+window.addEventListener('error', ev => {
+  const m = document.getElementById('main');
+  if (m) m.innerHTML = '<div class="group" style="border-color:#f3b7b2;background:#fdf0ef"><b style="color:#b3261e">화면 오류</b><div style="margin-top:8px">' + String(ev.message).replace(/</g, '&lt;') + '</div></div>';
+});
+let D = { works: [], logs: [], today: '' }, W = {}, tab = 'home';
+const sel = new Set(), selLog = new Set();
+const F = { frame: '', lkind: '', q: '', kind: '원작', artist: '', status: '', lq: '', ltype: '', open: false, sblank: false };
+const PRICE_BASIS = ['확정', '가격표 기준', '15호 중간값', '평가서 공통표', '말라위 도록', '기타'];
+// 판매 기록에서 비어 있는 정보 (판매처·날짜·금액)
+const saleBlanks = l => l.유형 !== '판매' ? [] : [!String(l.기관 || '').trim() && '판매처', !/^\d{4}-\d{2}-\d{2}$/.test(String(l.시작일 || '')) && '날짜', !(Number(l.금액) > 0) && '금액'].filter(Boolean);
+let limit = 200;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* ── v7.0: GitHub Pages 정적 호스팅 — google.script.run 대신 Apps Script JSON API(fetch) ── */
+const API_URL = 'https://script.google.com/macros/s/AKfycbx8CbJFUD2VWzwXRNSUzoTmINyMcRcy8yCu06432y_YaHgfV9L5NS1ryp5m9mNq_aXvYA/exec';
+const PAGES_BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+const KEY_STORE = 'bridgeon_key_v7';
+function apiKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return window.__key || ''; } }
+function setApiKey(k) { window.__key = k; try { localStorage.setItem(KEY_STORE, k); } catch (e) {} }
+function clearApiKey() { try { localStorage.removeItem(KEY_STORE); } catch (e) {} window.__key = ''; }
+function apiCheck(j) {
+  if (!j || !j.ok) {
+    const m = (j && j.error) || '오류가 발생했습니다.';
+    const err = new Error(m); err.api = true;
+    if (m.indexOf('비밀번호') >= 0) { clearApiKey(); if (window.__gateRetry) { try { window.__gateRetry(); } catch (e) {} } }
+    throw err;
+  }
+  return j.data;
+}
+function jsonpCall(fn, args) {
+  return new Promise((ok, no) => {
+    const cb = 'bridgeon_cb_' + Math.random().toString(36).slice(2);
+    const url = API_URL + '?api=' + encodeURIComponent(fn) + '&key=' + encodeURIComponent(apiKey())
+      + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&cb=' + cb;
+    const s = document.createElement('script');
+    const t = setTimeout(() => { done(); no(new Error('서버 응답이 없습니다.')); }, 40000);
+    let fin = false;
+    function done() { if (fin) return; fin = true; clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function (j) { done(); try { ok(apiCheck(j)); } catch (e) { no(e); } };
+    s.onerror = function () { done(); no(new Error('서버에 연결하지 못했습니다.')); };
+    s.src = url; document.head.appendChild(s);
+  });
+}
+async function apiCall(fn, args) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: fn, args: args || [], key: apiKey() }),
+      redirect: 'follow'
+    });
+    const txt = await res.text();
+    let j = null;
+    try { j = JSON.parse(txt); } catch (e) { throw new Error('no-json (JSONP로 재시도)'); }
+    return apiCheck(j);
+  } catch (e) {
+    if (e && e.api) throw e;
+    return await jsonpCall(fn, args);
+  }
+}
+const rawCall = (fn, ...a) => apiCall(fn, a);
+// 새로 등록할 때 이미 있는 작품인지 확인 (원작: 작가+제목, 모작: 예전 작품번호+제목)
+const normT = s => String(s || '').toLowerCase().replace(/[\s,.·'"!?~\-_()]/g, '');
+const normA = s => String(s || '').replace(/\(구\)/g, '').replace(/\s/g, '');
+function dupWarn(list) {
+  if (!D || !D.works) return '';
+  const hits = [];
+  list.forEach(n => {
+    const same = D.works.filter(w => w.구분 === n.구분 && w.상태 !== '폐기' && normT(w.작품명) === normT(n.작품명) &&
+      (n.구분 === '원작' ? normA(w.작가명) === normA(n.작가명) : (String(n.기존코드 || '').trim() && String(w.기존코드 || '').trim() === String(n.기존코드 || '').trim())));
+    if (same.length) hits.push(n.작가명 + ' \'' + n.작품명 + '\' → 이미 있음: ' + same.map(w => w.작품ID + (w.작품크기 ? '(' + w.작품크기 + ')' : '')).join(', '));
+  });
+  return hits.join('\n');
+}
+const call = async (fn, ...a) => {
+  const list = fn === 'saveWorks' ? a[0] : (fn === 'saveWork' && a[0] && !a[0].작품ID ? [a[0]] : null);
+  if (list) {
+    const m = dupWarn(list);
+    if (m && !confirm('이미 등록된 작품과 같은 작품일 수 있습니다.\n\n' + m + '\n\n같은 작품이면 [취소]를 누르고 기존 작품을 고쳐 주세요.\n다른 작품이면 [확인]을 누르면 등록합니다.')) throw new Error('등록을 취소했습니다.');
+  }
+  return rawCall(fn, ...a);
+};
+const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => String(x).localeCompare(String(y), 'ko'));
+const priceNum = v => { const d = String(v == null ? '' : v).replace(/[^\d]/g, ''); return d ? Number(d) : ''; };
+const busy = on => $('#loading').classList.toggle('show', on);
+// 정보 빈칸 모아 보기: 폐기된 작품은 제외
+const MISS = {
+  __nophoto: w => !String(w.이미지URL || '').trim(),
+  __nosize: w => !String(w.작품크기 || '').trim(),
+  __nomat: w => !String(w.재료 || '').trim(),
+  __noyear: w => !String(w.제작연도 || '').trim()
+};
+MISS.__missing = w => ['__nophoto', '__nosize', '__nomat', '__noyear'].some(k => MISS[k](w));
+const missList = w => [['__nophoto', '사진'], ['__nosize', '작품크기'], ['__nomat', '재료'], ['__noyear', '제작연도']].filter(([k]) => MISS[k](w)).map(([, n]) => n);
+const MISS_LABEL = { __missing: '정보 빈칸(전체)', __nophoto: '사진 없음', __nosize: '크기 없음', __nomat: '재료 없음', __noyear: '연도 없음' };
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', err ? 6000 : 2500); }
+const badge = (txt, cls) => `<span class="badge b-${esc(cls || txt)}">${esc(txt)}</span>`;
+const statusBadge = w => badge(w.상태) + (w.지연 ? ' ' + badge('반납지연', '지연') : '');
+const opts = (list, cur, empty) => (empty != null ? `<option value="">${esc(empty)}</option>` : '') + list.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+
+async function load() {
+  busy(true);
+  try {
+    D = await call('getData');
+    W = Object.fromEntries(D.works.map(w => [w.작품ID, w]));
+    [...sel].forEach(id => { if (!W[id]) sel.delete(id); });
+    selLog.clear();
+    render();
+  } catch (e) {
+    const msg = (e && e.message) || String(e);
+    $('#main').innerHTML = `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef">
+      <b style="color:var(--warn)">데이터를 불러오지 못했습니다</b>
+      <div style="margin:8px 0;white-space:pre-line">${esc(msg)}</div>
+      <button class="btn" onclick="load()">다시 시도</button></div>`;
+  }
+  busy(false);
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; limit = 200;
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+
+function render() {
+  ({ home: renderHome, works: renderWorks, logs: renderLogs, intake: renderIntake, photos: renderPhotos })[tab]();
+  renderSelbar();
+  renderBasketBar();
+}
+
+// ── 현황 ──
+function renderHome() {
+  const order = ['보유', '렌탈중', '전시중', '출고', '개인소장', '제공', '원작없음(이미지만)', '판매완료', '폐기'];
+  const rank = k => (order.indexOf(k) < 0 ? 99 : order.indexOf(k));
+  const statBlock = kind => {
+    const ws = D.works.filter(w => w.구분 === kind), cnt = {};
+    ws.forEach(w => cnt[w.상태] = (cnt[w.상태] || 0) + 1);
+    const keys = Object.keys(cnt).sort((a, b) => rank(a) - rank(b));
+    const late = ws.filter(w => w.지연).length;
+    return `<div class="kh"><h2>${kind}</h2><span class="muted">${ws.length}점</span></div>
+      <div class="stats">
+        <div class="stat" onclick="goWorks('', '${kind}')"><b>${ws.length}</b><span>전체 ${kind}</span></div>
+        ${keys.map(k => `<div class="stat" onclick="goWorks('${esc(k)}', '${kind}')"><b>${cnt[k]}</b><span>${esc(k)}</span></div>`).join('')}
+        ${late ? `<div class="stat warn" onclick="goWorks('__late', '${kind}')"><b>${late}</b><span>반납 지연</span></div>` : ''}
+        ${(() => { const n = ws.filter(w => w.상태 !== '폐기' && MISS.__missing(w)).length; return n ? `<div class="stat" onclick="goWorks('__missing', '${kind}')"><b>${n}</b><span>정보 빈칸</span></div>` : ''; })()}
+      </div>`;
+  };
+
+  // 미반납 기록을 기관+시작일 묶음으로
+  const open = D.logs.filter(l => ['렌탈', '전시'].includes(l.유형) && !l.반납일 && W[l.작품ID]);
+  const groups = {};
+  open.forEach(l => { const k = l.기관 + '|' + l.시작일 + '|' + l.반납예정일; (groups[k] = groups[k] || []).push(l); });
+  const gl = Object.values(groups).sort((a, b) => String(a[0].반납예정일 || '9').localeCompare(String(b[0].반납예정일 || '9')));
+
+  const sb = D.logs.filter(l => saleBlanks(l).length && W[l.작품ID]).length;
+  $('#main').innerHTML = `
+    ${statBlock('원작')}
+    ${statBlock('모작')}
+    ${sb || (D.dups || []).length ? `<div class="kh"><h2>확인할 기록</h2></div><div class="stats">${sb ? `<div class="stat warn" onclick="goSaleBlanks()"><b>${sb}</b><span>판매 정보 빈칸</span></div>` : ''}${(D.dups || []).length ? `<div class="stat warn" onclick="dupDialog()"><b>${D.dups.length}</b><span>중복 후보</span></div>` : ''}</div>` : ''}
+    <h2>밖에 나가 있는 작품 (렌탈·전시 중 ${open.length}점)</h2>
+    ${gl.length ? gl.map(g => {
+      const l = g[0], isLate = l.반납예정일 && /^\d{4}-\d{2}-\d{2}$/.test(l.반납예정일) && l.반납예정일 < D.today;
+      return `<div class="group"><div class="gh"><div>
+          <b>${esc(l.기관 || '(기관 미기재)')}</b> ${badge(l.유형 + '중', l.유형 + '중')} ${isLate ? badge('반납지연', '지연') : ''}
+          <div class="muted">${esc(l.시작일 || '시작일 미상')} ~ ${esc(l.반납예정일 || '반납 날짜 미정')} · ${g.length}점</div>
+          <div class="muted">${(() => { const o = g.filter(x => W[x.작품ID].구분 === '원작').length; return `원작 ${o}점 · 모작 ${g.length - o}점`; })()}</div>
+          <div class="muted">${g.slice(0, 6).map(x => esc(W[x.작품ID].작품명) + (W[x.작품ID].구분 === '모작' ? '(모작)' : '')).join(', ')}${g.length > 6 ? ' 외' : ''}</div>
+        </div><button class="btn" onclick='returnDialog(${JSON.stringify(g.map(x => x.기록ID))})'>반납 처리</button></div></div>`;
+    }).join('') : '<div class="empty">밖에 나가 있는 작품이 없습니다.</div>'}
+    <div style="margin-top:20px"><button class="btn" onclick="changesDialog()">최근 변경 기록 보기</button></div>`;
+}
+// ── 중복 후보 ──
+function dupDialog() {
+  const gs = D.dups || [];
+  if (!gs.length) { closeModal(); toast('중복 후보가 없습니다.'); return; }
+  openModal(`<h3>중복 후보 ${gs.length}묶음</h3>
+    <div class="muted" style="margin-bottom:12px">같은 작품이 두 번 등록된 경우 남길 작품을 고르고 [합치기]를 누르세요. 렌탈·판매 기록은 남길 작품으로 옮겨지고, 비어 있는 칸은 다른 쪽 정보로 채워집니다. 서로 다른 작품이면 [중복 아님]을 누르면 다시 뜨지 않습니다.</div>
+    ${gs.map((g, gi) => `<div class="group">${g.map((id, i) => { const w = W[id] || {}; const n = D.logs.filter(l => l.작품ID === id).length;
+      return `<label style="display:flex;gap:10px;align-items:center;margin:6px 0;cursor:pointer"><input type="radio" name="keep${gi}" value="${id}" ${i === 0 ? 'checked' : ''}>
+        ${w.이미지URL ? `<img src="${esc(thumb(w.이미지URL, 200))}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none">` : '<span style="width:56px;height:56px;background:#eee;border-radius:6px;flex:none"></span>'}
+        <span><b>${esc(w.작품명 || '')}</b> <span class="muted">${esc(id)} · ${esc(w.작가명 || '')} · ${esc(w.구분 || '')}</span><br>
+        <span class="muted">${esc(w.기존코드 || '번호 없음')} · ${esc(w.작품크기 || '크기 없음')} · ${esc(w.제작연도 || '연도 없음')} · ${esc(w.상태 || '')} · 기록 ${n}건${w.작품가 ? ' · ' + Number(w.작품가).toLocaleString() + '원' : ''}</span></span></label>`; }).join('')}
+      <div class="actions"><button class="btn" onclick='notDup(${JSON.stringify(g)})'>중복 아님</button><button class="btn pri" onclick='mergeDup(${gi}, ${JSON.stringify(g)})'>합치기</button></div></div>`).join('')}
+    <div class="actions"><button class="btn" onclick="closeModal()">닫기</button></div>`);
+}
+async function mergeDup(gi, g) {
+  const keep = (document.querySelector('input[name="keep' + gi + '"]:checked') || {}).value;
+  if (!keep) return;
+  const drop = g.filter(x => x !== keep);
+  if (!confirm(keep + '만 남기고 ' + drop.join(', ') + '를 합칠까요?\n\n' + drop.join(', ') + '의 렌탈·판매 기록은 ' + keep + '로 옮겨지고 목록에서 빠집니다.\n이미 붙인 ' + drop.join(', ') + ' 라벨의 QR은 ' + keep + '를 엽니다.')) return;
+  busy(true);
+  try { const r = await call('mergeWorks', keep, drop); toast('합쳤습니다. 기록 ' + r.moved + '건을 옮겼습니다.'); await load(); dupDialog(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+async function notDup(g) {
+  busy(true);
+  try { await call('ignoreDup', g); toast('중복 아님으로 표시했습니다.'); await load(); dupDialog(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+// ── 변경 기록 ──
+// ── 렌탈 바구니 (QR로 담기) ──
+// 담기 중일 때 라벨 QR을 찍으면 작품 창 대신 바구니에 담김. 바구니는 사람(로그인 이메일)마다 서버에 저장
+let BKP = false;
+function bk() { return D.basket || (D.basket = { on: false, ids: [] }); }
+function bkProblem(w) {
+  if (!w) return '없는 작품';
+  const s = w.상태 || '';
+  return (['폐기', '판매완료', '원작없음(이미지만)'].includes(s) || /중$/.test(s)) ? s : '';
+}
+function renderBasketBar() {
+  let el = document.getElementById('bkbar');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'bkbar'; el.onclick = basketDialog;
+    el.style.cssText = 'position:fixed;left:12px;bottom:76px;z-index:40;background:#1f6f54;color:#fff;border-radius:22px;padding:9px 16px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer';
+    document.body.appendChild(el);
+  }
+  const b = bk();
+  el.style.display = b.on || b.ids.length ? 'block' : 'none';
+  el.textContent = '렌탈 바구니 ' + b.ids.length + '점' + (b.dest ? ' · ' + b.dest : '') + (b.on ? ' · 담는 중' : '');
+}
+async function saveBasket(b) {
+  busy(true);
+  try { D.basket = await call('setBasket', Object.assign({}, bk(), b)); } catch (e) { toast(e.message || e, true); }
+  busy(false); renderBasketBar();
+}
+async function qrAdd(id) {
+  const w = W[id], p = bkProblem(w);
+  if (p) { toast((w ? w.작품명 : id) + ' — ' + p + ' 상태라 담지 않았습니다.', true); workDialog(id); renderBasketBar(); return; }
+  busy(true);
+  try { D.basket = await call('addToBasket', id); toast('\'' + w.작품명 + '\' 담음 · 바구니 ' + D.basket.ids.length + '점' + (D.basket.dest ? ' (' + D.basket.dest + ')' : '')); basketDialog(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false); renderBasketBar();
+}
+async function toggleBasket(id) {
+  const b = bk(), has = b.ids.includes(id);
+  if (!has && bkProblem(W[id])) { toast('지금 ' + bkProblem(W[id]) + ' 상태라 담을 수 없습니다.', true); return; }
+  await saveBasket({ on: b.on, ids: has ? b.ids.filter(x => x !== id) : b.ids.concat(id) });
+  toast(has ? '바구니에서 뺐습니다.' : '바구니에 담았습니다 (' + bk().ids.length + '점)');
+  workDialog(id);
+}
+function basketDialog() {
+  const b = bk();
+  const list = b.ids.map(id => W[id] || { 작품ID: id, 작품명: '(없는 작품)' });
+  openModal(`<h3>렌탈 바구니 ${list.length}점</h3>
+    <label style="display:block;margin-bottom:10px">행선지 (어디로 나가나요)<input id="bkdest" value="${esc(b.dest || '')}" placeholder="예: 노보텔 12월 전시" onchange="bkSetDest(this.value)" style="width:100%;margin-top:4px"></label>
+    <div class="muted" style="margin-bottom:12px">${b.on ? '담는 중입니다. 휴대폰 카메라로 작품 라벨의 QR을 찍으면 찍는 대로 이 바구니에 담깁니다. 다 담았으면 [렌탈·전시 등록]을 누르세요.' : '[담기 시작]을 누른 뒤 휴대폰 카메라로 작품 라벨의 QR을 찍으면 찍는 대로 이 바구니에 담깁니다. 작품 창의 [렌탈 바구니 담기]로도 담을 수 있습니다.'}</div>
+    ${list.length ? `<div class="hist">${list.map(w => { const p = bkProblem(W[w.작품ID]);
+      return `<div style="display:flex;gap:10px;align-items:center">${w.이미지URL ? `<img src="${esc(thumb(w.이미지URL, 200))}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none">` : ''}<span style="flex:1"><b>${esc(w.작품명)}</b> <span class="muted">${esc(w.작품ID)} · ${esc(w.작가명 || '')} · ${esc(w.구분 || '')}</span>${p ? `<br><span style="color:var(--warn)">${esc(p)} 상태 — 빼 주세요</span>` : ''}</span><button class="btn" onclick="bkRemove('${w.작품ID}')">빼기</button></div>`; }).join('')}</div>` : '<div class="empty">아직 담긴 작품이 없습니다.</div>'}
+    <div class="actions">
+      <button class="btn" onclick="bkToggleOn()">${b.on ? '담기 멈추기' : '담기 시작'}</button>
+      ${list.length ? '<button class="btn" onclick="bkClear()">비우기</button>' : ''}
+      <button class="btn" onclick="closeModal()">닫기</button>
+      ${list.length ? '<button class="btn pri" onclick="bkRent()">렌탈·전시 등록</button>' : ''}
+    </div>`);
+}
+async function bkSetDest(v) { await saveBasket({ dest: String(v || '').trim() }); }
+async function bkToggleOn() {
+  const d = (document.getElementById('bkdest') || {}).value;
+  await saveBasket({ on: !bk().on, ids: bk().ids, dest: d != null ? String(d).trim() : bk().dest });
+  basketDialog();
+}
+async function bkRemove(id) { await saveBasket({ on: bk().on, ids: bk().ids.filter(x => x !== id) }); basketDialog(); }
+async function bkClear() { if (!confirm('바구니를 비울까요?')) return; await saveBasket({ on: false, ids: [], dest: '' }); basketDialog(); }
+function bkRent() {
+  const ids = bk().ids.filter(id => W[id]);
+  const bad = ids.filter(id => bkProblem(W[id]));
+  if (bad.length) { toast('렌탈할 수 없는 작품이 있습니다: ' + bad.join(', '), true); return; }
+  sel.clear(); ids.forEach(id => sel.add(id));
+  BKP = true;
+  const d = (document.getElementById('bkdest') || {}).value || bk().dest;
+  closeModal(); logDialog('렌탈');
+  const el = document.querySelector('#modal [name="기관"]');
+  if (el && d) el.value = d;
+}
+async function changesDialog(id) {
+  busy(true);
+  try {
+    const list = await call('getChanges', id || '');
+    const title = id ? esc((W[id] || {}).작품명 || id) + ' 변경 기록' : '최근 변경 기록';
+    openModal(`<h3>${title}</h3>
+      <div class="muted" style="margin-bottom:12px">${id ? '최근 100건' : '최근 50건'} · 전체 기록은 시트의 [변경기록] 탭에 있습니다.</div>
+      ${list.length ? `<div class="hist">${list.map(c => `<div><b>${esc(c.작업)}</b> ${c.작품ID ? '<span class="muted">' + esc(c.작품ID) + (!id && W[c.작품ID] ? ' ' + esc(W[c.작품ID].작품명) : '') + '</span>' : ''} ${esc(c.항목)}
+        <div class="muted">${esc(c.일시)} · ${esc(c.처리자)}${c.이전값 || c.새값 ? ' · ' + esc(String(c.이전값 || '(빈칸)').slice(0, 60)) + ' → ' + esc(String(c.새값 || '(빈칸)').slice(0, 60)) : ''}</div></div>`).join('')}</div>` : '<div class="empty">아직 남은 변경 기록이 없습니다.</div>'}
+      <div class="actions">${id ? `<button class="btn" onclick="workDialog('${id}')">작품으로 돌아가기</button>` : ''}<button class="btn" onclick="closeModal()">닫기</button></div>`);
+  } catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+function goSaleBlanks() {
+  F.sblank = true; F.ltype = ''; F.lq = ''; F.open = false; tab = 'logs';
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'logs'));
+  render();
+}
+function goWorks(status, kind) {
+  F.status = status; if (kind !== undefined) F.kind = kind; tab = 'works';
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'works'));
+  render();
+}
+
+// ── 작품 ──
+function filteredWorks() {
+  const q = F.q.trim().toLowerCase();
+  return D.works.filter(w =>
+    (!F.kind || w.구분 === F.kind) &&
+    (!F.artist || w.작가명 === F.artist) &&
+    (!F.frame || (F.frame === '__none' ? !w.액자 : w.액자 === F.frame)) &&
+    (!F.status || (MISS[F.status] ? (w.상태 !== '폐기' && MISS[F.status](w)) : F.status === '__late' ? w.지연 : F.status === '__nolabel' ? (!w.라벨출력일 && w.상태 !== '폐기' && w.상태 !== '판매완료') : w.상태 === F.status)) &&
+    (!q || [w.작품ID, w.기존코드, w.작품명, w.작가명, w.현재위치, w.메모].join(' ').toLowerCase().includes(q))
+  );
+}
+function renderWorks() {
+  const list = filteredWorks();
+  const statuses = uniq(D.works.map(w => w.상태));
+  $('#main').innerHTML = `
+    <div class="seg">${['원작', '모작', ''].map(k => `<button class="${F.kind === k ? 'on' : ''}" onclick="F.kind='${k}';limit=200;render()">${k || '전체'} <span style="opacity:.75">${k ? D.works.filter(w => w.구분 === k).length : D.works.length}</span></button>`).join('')}</div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="작품명·작가·코드·위치 검색" value="${esc(F.q)}">
+      <select id="fa">${opts(uniq(D.works.map(w => w.작가명)), F.artist, '작가 전체')}</select>
+      <select id="ff"><option value="">액자 전체</option>${['제작', '미제작', '해당없음'].map(v => `<option value="${v}" ${F.frame === v ? 'selected' : ''}>액자 ${v}</option>`).join('')}<option value="__none" ${F.frame === '__none' ? 'selected' : ''}>액자 확인 안 됨</option></select>
+      <select id="fs"><option value="">상태 전체</option><option value="__late" ${F.status === '__late' ? 'selected' : ''}>반납 지연</option><option value="__nolabel" ${F.status === '__nolabel' ? 'selected' : ''}>라벨 아직 안 뽑음</option>${Object.keys(MISS_LABEL).map(k => `<option value="${k}" ${F.status === k ? 'selected' : ''}>${MISS_LABEL[k]}</option>`).join('')}${opts(statuses, F.status)}</select>
+      <button class="btn pri" onclick="workDialog()">+ 작품 등록</button>
+    </div>
+    <div class="muted" style="margin-bottom:6px">${list.length}점 <a href="#" onclick="selAll(event)">${list.length && list.every(w => sel.has(w.작품ID)) ? '선택 해제' : '전체 선택'}</a></div>
+    <div class="list">${list.length ? list.slice(0, limit).map(w => `
+      <div class="row${w.이미지URL ? ' has-img' : ''}">
+        <input type="checkbox" ${sel.has(w.작품ID) ? 'checked' : ''} onchange="toggleSel('${w.작품ID}',this.checked)">
+        ${w.이미지URL ? `<img class="thumb" loading="lazy" src="${esc(thumb(w.이미지URL, 120))}" title="크게 보기" onclick="openViewer('${w.작품ID}')">` : ''}
+        <div><div class="t" onclick="workDialog('${w.작품ID}')">${esc(w.작품명)}</div>
+          <div class="m">${badge(w.구분)} ${esc(w.작가명)} · ${esc(w.작품크기 || '-')} · ${esc(w.작품ID)}${w.기존코드 ? ' / ' + esc(w.기존코드) : ''}${MISS[F.status] ? ' · <b style="color:var(--warn)">빈칸: ' + missList(w).join(', ') + '</b>' : ''}</div></div>
+        <div class="r">${statusBadge(w)}${w.액자 === '미제작' ? ' ' + badge('액자 미제작', '지연') : ''}<div>${esc(w.현재위치 || '')}${w.반납예정일 ? ' ~' + esc(w.반납예정일) : ''}</div></div>
+      </div>`).join('') : '<div class="empty">조건에 맞는 작품이 없습니다.</div>'}</div>
+    ${list.length > limit ? `<button class="btn more" onclick="limit+=200;render()">더 보기 (${list.length - limit}점 남음)</button>` : ''}`;
+  bindSearch('q', 'q');
+  $('#fa').onchange = e => { F.artist = e.target.value; render(); };
+  $('#ff').onchange = e => { F.frame = e.target.value; render(); };
+  $('#fs').onchange = e => { F.status = e.target.value; render(); };
+}
+// 한글 IME: 조합 중(compositionstart~compositionend)에는 다시 그리지 않고, 조합이 끝난 뒤에만 검색 결과를 갱신
+let srchComposing = false, srchTimer = null;
+function bindSearch(id, key) {
+  const el = $('#' + id);
+  el.addEventListener('compositionstart', () => { srchComposing = true; clearTimeout(srchTimer); });
+  el.addEventListener('compositionend', e => { srchComposing = false; F[key] = e.target.value; scheduleSearch(id); });
+  el.addEventListener('input', e => {
+    F[key] = e.target.value;
+    if (e.isComposing || srchComposing) return;
+    scheduleSearch(id);
+  });
+}
+function scheduleSearch(id) {
+  clearTimeout(srchTimer);
+  srchTimer = setTimeout(() => {
+    if (srchComposing) return;
+    const el = $('#' + id);
+    if (!el || document.activeElement !== el) return;
+    limit = 200; rerenderKeepFocus(id);
+  }, 250);
+}
+function rerenderKeepFocus(id) {
+  // 검색창이 들어 있는 줄은 그대로 두고 나머지(개수·목록)만 바꿔 끼움: 검색창이 한 번도 문서에서 빠지지 않아 한글 조합·커서가 유지됨
+  const main = $('#main'), keep = $('#' + id);
+  const keepBar = keep && Array.from(main.children).find(c => c.contains(keep));
+  if (!keepBar) { render(); return; }
+  const holder = document.createElement('div');
+  holder.style.display = 'none';
+  main.removeAttribute('id'); holder.id = 'main';
+  main.parentNode.insertBefore(holder, main);
+  try { render(); } finally { holder.removeAttribute('id'); main.id = 'main'; }
+  const nk = Array.from(holder.children), ok = Array.from(main.children);
+  if (nk.length === ok.length) nk.forEach((n, i) => { if (ok[i] !== keepBar) ok[i].replaceWith(n); });
+  else { ok.forEach(c => { if (c !== keepBar) c.remove(); }); nk.forEach(n => { if (!n.contains(holder.querySelector('#' + id))) main.appendChild(n); }); }
+  holder.remove();
+}
+const canCancel = id => !!W[id] && String(W[id].등록일 || '').slice(0, 10) === D.today && !D.logs.some(l => l.작품ID === id);
+async function deleteSelected() {
+  const ids = [...sel]; if (!ids.length) return;
+  const nl = D.logs.filter(l => sel.has(l.작품ID)).length;
+  const names = ids.slice(0, 5).map(id => (W[id] || {}).작품명 + ' (' + id + ')').join('\n');
+  const msg = `선택한 ${ids.length}점을 삭제할까요?\n\n${names}${ids.length > 5 ? '\n외 ' + (ids.length - 5) + '점' : ''}\n\n` +
+    (nl ? `이 작품들의 이동기록 ${nl}건도 함께 삭제됩니다.\n` : '') +
+    '오늘 잘못 등록한 작품의 등록을 취소합니다. 되돌릴 수 없습니다.\n같은 작품이 두 번 있으면 [현황 → 중복 후보]에서 합치고, 없어진 작품은 [폐기]를 쓰세요.';
+  if (!confirm(msg)) return;
+  busy(true);
+  try { const r = await call('deleteWorks', ids); sel.clear(); toast(`작품 ${r.works}점` + (r.logs ? `, 기록 ${r.logs}건` : '') + ' 삭제했습니다.'); await load(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+async function exportSelected() {
+  const ids = D.works.filter(w => sel.has(w.작품ID))
+    .sort((a, b) => String(a.작가명).localeCompare(String(b.작가명), 'ko') || String(a.작품명).localeCompare(String(b.작품명), 'ko'))
+    .map(w => w.작품ID);
+  if (!ids.length) return;
+  busy(true); $('#loading').textContent = `작품 목록 만드는 중… (${ids.length}점)`;
+  try {
+    const url = await call('exportList', ids);
+    openModal(`<h3>작품 목록을 만들었습니다</h3>
+      <div class="muted" style="margin-bottom:12px">${ids.length}점 · 작가명, 작품명 순 · 사진 포함 구글 시트입니다. 시트에서 [파일 → 다운로드]로 엑셀·PDF로 받을 수 있습니다.</div>
+      <div class="actions"><button class="btn" onclick="closeModal()">닫기</button><a class="btn pri" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener" onclick="closeModal()">목록 열기</a></div>`);
+  } catch (e) { toast(e.message || e, true); }
+  $('#loading').textContent = '불러오는 중…'; busy(false);
+}
+function toggleSel(id, on) { on ? sel.add(id) : sel.delete(id); renderSelbar(); }
+function selAll(e) {
+  e.preventDefault();
+  const list = filteredWorks(), all = list.length && list.every(w => sel.has(w.작품ID));
+  list.forEach(w => all ? sel.delete(w.작품ID) : sel.add(w.작품ID));
+  render();
+}
+function renderSelbar() {
+  const b = $('#selbar');
+  if (tab === 'works' && sel.size) {
+    b.innerHTML = `<span>${sel.size}점 선택</span>
+      <button onclick="logDialog('렌탈')">렌탈·전시</button>
+      <button onclick="logDialog('판매')">판매</button>
+      <button onclick="logDialog('폐기')">폐기</button>
+      <button onclick="openLabels([...sel])">라벨 인쇄</button>
+      <button onclick="catalogDialog()">도록</button>
+      <button onclick="exportSelected()">목록 내보내기</button>
+      ${[...sel].every(canCancel) ? '<button onclick="deleteSelected()">등록 취소</button>' : ''}
+      <button onclick="sel.clear();render()">해제</button>`;
+    b.classList.add('show');
+  } else if (tab === 'logs' && selLog.size) {
+    b.innerHTML = `<span>${selLog.size}건 선택</span>
+      <button onclick='returnDialog(${JSON.stringify([...selLog])})'>반납 처리</button>
+      <button onclick="selLog.clear();render()">해제</button>`;
+    b.classList.add('show');
+  } else b.classList.remove('show');
+}
+
+// ── 기록 ──
+function renderLogs() {
+  const q = F.lq.trim().toLowerCase();
+  const list = D.logs.filter(l => {
+    const w = W[l.작품ID] || {};
+    return (!F.lkind || w.구분 === F.lkind) && (!F.ltype || l.유형 === F.ltype) &&
+      (!F.open || (['렌탈', '전시'].includes(l.유형) && !l.반납일)) &&
+      (!F.sblank || saleBlanks(l).length) &&
+      (!q || [l.기록ID, l.기관, l.비고, w.작품명, w.작가명].join(' ').toLowerCase().includes(q));
+  }).sort((a, b) => String(b.시작일).localeCompare(String(a.시작일)) || String(b.기록ID).localeCompare(String(a.기록ID)));
+  $('#main').innerHTML = `
+    <div class="bar">
+      <input type="search" id="lq" placeholder="기관·작품명·작가 검색" value="${esc(F.lq)}">
+      <select id="lk">${opts(['원작', '모작'], F.lkind, '원작·모작 전체')}</select>
+      <select id="lt">${opts(['렌탈', '전시', '판매', '폐기'], F.ltype, '유형 전체')}</select>
+      <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lo" ${F.open ? 'checked' : ''}> 아직 안 돌아온 것만</label>
+      <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lsb" ${F.sblank ? 'checked' : ''}> 판매 정보 빈칸만</label>
+    </div>
+    ${F.sblank ? '<div class="muted" style="margin-bottom:6px">작품명을 눌러 판매처·날짜·금액을 채우세요. 모르는 값은 비고에 \'확인 불가\'로 남겨 두면 나중에 구분하기 쉽습니다.</div>' : ''}
+    <div class="muted" style="margin-bottom:6px">${list.length}건</div>
+    <div class="list">${list.length ? list.slice(0, limit).map(l => {
+      const w = W[l.작품ID] || { 작품명: '(삭제된 작품)', 작가명: '' };
+      const canRet = ['렌탈', '전시'].includes(l.유형) && !l.반납일;
+      return `<div class="row">
+        ${canRet ? `<input type="checkbox" ${selLog.has(l.기록ID) ? 'checked' : ''} onchange="this.checked?selLog.add('${l.기록ID}'):selLog.delete('${l.기록ID}');renderSelbar()">` : '<span></span>'}
+        <div><div class="t" onclick="logEditDialog('${l.기록ID}')">${esc(w.작품명)} <span class="muted">${esc(w.작가명)}</span> ${w.구분 ? badge(w.구분) : ''}</div>
+          <div class="m">${esc(l.기관 || '-')} · ${esc(l.시작일 || '날짜 미상')}${l.반납예정일 ? ' ~ ' + esc(l.반납예정일) : ''}${l.금액 ? ' · ' + Number(l.금액).toLocaleString() + '원' : ''}${l.정산상태 ? ' · 입금 ' + esc(l.정산상태) : ''}</div>
+          ${saleBlanks(l).length ? `<div class="m" style="color:var(--warn)">빈칸: ${saleBlanks(l).join('·')}</div>` : ''}
+          ${l.비고 ? `<div class="m">${esc(l.비고)}</div>` : ''}</div>
+        <div class="r">${badge(l.유형, l.유형 === '렌탈' || l.유형 === '전시' ? l.유형 + '중' : l.유형 === '판매' ? '판매완료' : '폐기')}
+          <div>${canRet ? '<b style="color:var(--warn)">아직 안 돌아옴</b>' : l.반납일 ? '반납 ' + esc(l.반납일) : ''}</div></div>
+      </div>`;
+    }).join('') : '<div class="empty">기록이 없습니다.</div>'}</div>
+    ${list.length > limit ? `<button class="btn more" onclick="limit+=200;render()">더 보기</button>` : ''}`;
+  bindSearch('lq', 'lq');
+  $('#lk').onchange = e => { F.lkind = e.target.value; render(); };
+  $('#lt').onchange = e => { F.ltype = e.target.value; render(); };
+  $('#lo').onchange = e => { F.open = e.target.checked; render(); };
+  $('#lsb').onchange = e => { F.sblank = e.target.checked; if (F.sblank) F.ltype = ''; render(); };
+}
+
+// ── 모달 ──
+function openModal(html) { $('#modal').innerHTML = html; $('#mask').classList.add('show'); }
+function closeModal() { $('#mask').classList.remove('show'); }
+$('#mask').onclick = e => { if (e.target.id === 'mask') closeModal(); };
+const val = n => { const el = $('#modal [name="' + n + '"]'); return !el ? '' : el.type === 'checkbox' ? el.checked : el.value.trim(); };
+const field = (label, name, v, type, extra) => `<label class="${extra || ''}">${label}<input name="${name}" type="${type || 'text'}" value="${esc(v)}"></label>`;
+const chk = (label, name, v) => `<label class="chk"><input type="checkbox" name="${name}" ${v === true || String(v).toUpperCase() === 'TRUE' ? 'checked' : ''}> ${label}</label>`;
+
+function workDialog(id) {
+  const w = id ? W[id] : { 구분: F.kind || '원작', 기본상태: '보유', 소유권: true, 이미지활용가능: true };
+  const hist = id ? D.logs.filter(l => l.작품ID === id).sort((a, b) => String(b.시작일).localeCompare(String(a.시작일))) : [];
+  const artists = uniq(D.works.map(x => x.작가명)), mats = uniq(D.works.map(x => x.재료));
+  openModal(`
+    <h3>${id ? esc(w.작품명) + ' <span class="muted">' + esc(id) + '</span>' : '작품 등록'}</h3>
+    ${id ? `${w.이미지URL ? `<img class="photo" title="크게 보기" onclick="openViewer('${id}')" src="${esc(thumb(w.이미지URL, 1000))}">` : ''}
+      <div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${statusBadge(w)} <span class="muted">${esc(w.현재위치 || '')}</span>
+        <span class="muted">${w.라벨출력일 ? '라벨 ' + esc(w.라벨출력일) : '라벨 아직 안 뽑음'}</span>
+        <label class="btn" style="margin-left:auto">사진 ${w.이미지URL ? '교체' : '등록'}<input type="file" accept="image/\x2a" style="display:none" onchange="replacePhoto('${id}',this)"></label>
+        <button class="btn" onclick="openLabels(['${id}'])">라벨 인쇄</button>
+        <button class="btn" onclick="changesDialog('${id}')">변경 기록</button>
+        <button class="btn" onclick="toggleBasket('${id}')">${bk().ids.includes(id) ? '바구니에서 빼기' : '렌탈 바구니 담기'}</button></div>
+      ${(() => { const m = w.상태 !== '폐기' ? missList(w) : []; return m.length ? `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef;color:var(--warn);padding:8px 12px">빠진 정보: <b>${m.join(', ')}</b></div>` : ''; })()}` : ''}
+    <div class="form">
+      <label>원작/모작<select name="구분">${opts(['원작', '모작'], w.구분)}</select></label>
+      ${field('예전 작품번호', '기존코드', w.기존코드)}
+      ${field('작품명 *', '작품명', w.작품명, 'text', 'full')}
+      <label>작가명 *<input name="작가명" list="dl-a" value="${esc(w.작가명)}"></label>
+      <label>재료<input name="재료" list="dl-m" value="${esc(w.재료)}"></label>
+      ${field('작품크기', '작품크기', w.작품크기)}
+      ${field('제작연도', '제작연도', w.제작연도)}
+      <label>작품가 (원)<input name="작품가" inputmode="numeric" value="${esc(w.작품가 === '' || w.작품가 == null ? '' : Number(w.작품가).toLocaleString())}" placeholder="예: 500,000"></label>
+      <label>가격 근거<select name="가격근거">${opts(PRICE_BASIS, w.가격근거, '-')}</select>${w.작품가 !== '' && w.작품가 != null && w.가격근거 !== '확정' ? '<span style="color:var(--warn);font-size:12px">확정 전 참고가입니다</span>' : ''}</label>
+      <label>보관·소유 상태<select name="기본상태">${opts(['보유', '개인소장', '제공', '원작없음(이미지만)', '출고'], w.기본상태)}</select></label>
+      ${field('보관위치', '보관위치', w.보관위치)}
+      <label>액자<select name="액자">${opts(['제작', '미제작', '해당없음'], w.액자, '확인 안 됨')}</select></label>
+      ${chk('재단 소유 작품', '소유권', w.소유권)}${chk('사진 홍보에 써도 됨', '이미지활용가능', w.이미지활용가능)}
+      ${chk('선정작', '선정작', w.선정작)}${chk('선물 가능', '선물가능', w.선물가능)}
+      ${field('이미지 URL', '이미지URL', w.이미지URL, 'url', 'full')}
+      <label class="full">메모 (내부용)<textarea name="메모" rows="3">${esc(w.메모)}</textarea></label>
+      <label class="full">작품설명 (도록 해설)<textarea name="작품설명" rows="5" placeholder="화면에 보이는 색·구도·소재 중심으로. 작가 의도는 확인된 것만">${esc(w.작품설명)}</textarea></label>
+    </div>
+    <datalist id="dl-a">${artists.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <datalist id="dl-m">${mats.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <div class="muted" style="margin-top:8px">렌탈·판매·폐기는 이 창에서 바꿀 수 없습니다. [작품] 목록에서 작품을 체크한 뒤 아래 [렌탈·전시] [판매] [폐기] 버튼으로 기록을 남기면 상태가 바뀝니다.</div>
+    <div class="actions"><button class="btn" onclick="closeModal()">닫기</button>${id && tab === 'works' && MISS[F.status] ? `<button class="btn" onclick="saveWorkForm('${id}', true)">저장하고 다음 작품</button>` : ''}<button class="btn pri" onclick="saveWorkForm('${id || ''}')">저장</button></div>
+    ${hist.length ? `<div class="hist"><b>렌탈·판매 기록</b>${hist.map(l => `<div>${badge(l.유형, l.유형 === '판매' ? '판매완료' : l.유형 === '폐기' ? '폐기' : l.유형 + '중')} ${esc(l.시작일 || '날짜 미상')}${l.반납일 ? ' ~ ' + esc(l.반납일) : l.반납예정일 ? ' ~ (예정 ' + esc(l.반납예정일) + ')' : ''} · ${esc(l.기관 || '-')}${l.금액 ? ' · ' + Number(l.금액).toLocaleString() + '원' : ''}<div class="muted">${esc(l.비고 || '')}</div></div>`).join('')}</div>` : ''}`);
+  if (id) ['작품크기', '재료', '제작연도', '이미지URL'].forEach(n => { const el = $('#modal [name="' + n + '"]'); if (el && !el.value.trim()) el.style.borderColor = 'var(--warn)'; });
+}
+async function saveWorkForm(id, goNext) {
+  let nextId = '';
+  if (goNext) { const list = filteredWorks(), i = list.findIndex(x => x.작품ID === id); const n = list.slice(i + 1)[0] || list.find(x => x.작품ID !== id); nextId = n ? n.작품ID : ''; }
+  const w = Object.assign({}, id ? W[id] : {});
+  ['구분', '기존코드', '작품명', '작가명', '재료', '작품크기', '제작연도', '기본상태', '보관위치', '액자', '소유권', '이미지활용가능', '선정작', '선물가능', '이미지URL', '메모', '작품설명', '작품가', '가격근거'].forEach(k => w[k] = val(k));
+  w.작품가 = priceNum(w.작품가);
+  w.작품ID = id || '';
+  ['상태', '현재위치', '반납예정일', '지연', '진행기록ID'].forEach(k => delete w[k]);
+  busy(true);
+  try {
+    const nid = await call('saveWork', w); closeModal(); toast(id ? '저장했습니다.' : `등록했습니다 (${nid})`); await load();
+    if (goNext) { if (nextId && W[nextId]) workDialog(nextId); else toast('이 조건의 작품을 모두 확인했습니다.'); }
+  }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+
+function logDialog(type) {
+  const ids = [...sel];
+  const names = ids.map(i => W[i]).filter(Boolean);
+  openModal(`
+    <h3>${names.length}점 기록 등록</h3>
+    <div class="muted" style="margin-bottom:12px">${names.slice(0, 8).map(w => esc(w.작품명)).join(', ')}${names.length > 8 ? ' 외 ' + (names.length - 8) + '점' : ''}</div>
+    ${(() => { const nf = names.filter(w => w.액자 === '미제작'); return nf.length && type !== '폐기' ? `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef;color:var(--warn)">액자 미제작 ${nf.length}점: ${nf.map(w => esc(w.작품명)).join(', ')}</div>` : ''; })()}
+    <div class="form">
+      <label>유형<select name="유형" onchange="toggleLogFields()">${opts(type === '렌탈' ? ['렌탈', '전시'] : [type], type)}</select></label>
+      ${field('날짜', '시작일', D.today, 'date')}
+      <label data-f="out">돌려받을 날짜<input name="반납예정일" type="date"></label>
+      <label data-f="org" class="full"><span data-lbl>기관</span><input name="기관"></label>
+      <label data-f="sale">한 점당 금액(원)<input name="금액" inputmode="numeric"></label>
+      <label data-f="sale">결제 방법<select name="결제수단">${opts(['계좌이체', '카드', '현금', '후원금대체', '기타'], '계좌이체')}</select></label>
+      <label data-f="sale">입금 상태<select name="정산상태">${opts(['대기', '완료'], '대기')}</select></label>
+      <label data-f="sale" class="chk"><input type="checkbox" name="저작권동의서"> 저작권동의서 받음</label>
+      <label class="full">비고<textarea name="비고" rows="2" placeholder="${type === '폐기' ? '폐기 사유, 상태, 사진 기록, 승인자' : '작품 상태, 특이사항'}"></textarea></label>
+    </div>
+    <div class="actions"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="submitLog()">등록</button></div>`);
+  toggleLogFields();
+}
+function toggleLogFields() {
+  const t = val('유형');
+  document.querySelectorAll('#modal [data-f]').forEach(el => {
+    const f = el.dataset.f;
+    el.style.display = (f === 'out' && ['렌탈', '전시'].includes(t)) || (f === 'sale' && t === '판매') || (f === 'org' && t !== '폐기') ? '' : 'none';
+  });
+  const lbl = $('#modal [data-lbl]'); if (lbl) lbl.textContent = t === '판매' ? '판매처' : '기관';
+}
+async function submitLog() {
+  const t = val('유형');
+  if (t === '폐기' && !confirm(`${sel.size}점을 폐기로 등록합니다. 되돌리려면 기록을 직접 지워야 합니다. 진행할까요?`)) return;
+  const p = { 작품IDs: [...sel], 유형: t, 시작일: val('시작일'), 반납예정일: val('반납예정일'), 기관: val('기관'),
+    금액: val('금액'), 결제수단: val('결제수단'), 정산상태: val('정산상태'), 저작권동의서: val('저작권동의서'), 비고: val('비고') };
+  busy(true);
+  try { const n = await call('addLogs', p); closeModal(); sel.clear(); if (BKP) { BKP = false; D.basket = await call('setBasket', { on: false, ids: [], dest: '' }); } toast(`${n}건 등록했습니다.`); await load(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+
+function returnDialog(logIds) {
+  openModal(`
+    <h3>${logIds.length}점 반납 처리</h3>
+    <div class="muted" style="margin-bottom:12px">${logIds.map(id => { const l = D.logs.find(x => x.기록ID === id); return l && W[l.작품ID] ? esc(W[l.작품ID].작품명) : id; }).slice(0, 10).join(', ')}${logIds.length > 10 ? ' 외' : ''}</div>
+    <div class="form">${field('반납일', '반납일', D.today, 'date')}</div>
+    <div class="actions"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick='submitReturn(${JSON.stringify(logIds)})'>반납 완료</button></div>`);
+}
+async function submitReturn(ids) {
+  busy(true);
+  try { const n = await call('returnLogs', ids, val('반납일')); closeModal(); toast(`${n}건 반납 처리했습니다.`); await load(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+
+function logEditDialog(id) {
+  const l = D.logs.find(x => x.기록ID === id); if (!l) return;
+  const w = W[l.작품ID] || {};
+  const dt = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  openModal(`
+    <h3>기록 수정 <span class="muted">${esc(id)}</span></h3>
+    <div class="muted" style="margin-bottom:12px">${esc(w.작품명)} · ${esc(w.작가명)} · ${esc(l.처리자)} ${esc(l.등록일시)}</div>
+    <div class="form">
+      <label>유형<select name="유형">${opts(['렌탈', '전시', '판매', '폐기'], l.유형)}</select></label>
+      ${field('날짜', '시작일', dt(l.시작일), 'date')}
+      ${field('돌려받을 날짜', '반납예정일', dt(l.반납예정일), 'date')}
+      ${field('돌려받은 날짜', '반납일', dt(l.반납일), 'date')}
+      ${field('기관·판매처', '기관', l.기관, 'text', 'full')}
+      ${field('금액(원)', '금액', l.금액)}
+      <label>결제 방법<select name="결제수단">${opts(['계좌이체', '카드', '현금', '후원금대체', '기타'], l.결제수단, '-')}</select></label>
+      <label>입금 상태<select name="정산상태">${opts(['대기', '완료'], l.정산상태, '-')}</select></label>
+      ${chk('저작권동의서 받음', '저작권동의서', l.저작권동의서)}
+      <label class="full">비고<textarea name="비고" rows="3">${esc(l.비고)}</textarea></label>
+    </div>
+    ${l.시작일 && !dt(l.시작일) ? `<div class="muted">기존 날짜 값: ${esc(l.시작일)}</div>` : ''}
+    <div class="actions"><button class="btn" onclick="closeModal()">닫기</button><button class="btn pri" onclick="submitLogEdit('${id}')">저장</button></div>`);
+}
+async function submitLogEdit(id) {
+  const l = D.logs.find(x => x.기록ID === id);
+  const o = { 기록ID: id };
+  ['유형', '시작일', '반납예정일', '반납일', '기관', '금액', '결제수단', '정산상태', '저작권동의서', '비고'].forEach(k => o[k] = val(k));
+  ['시작일', '반납예정일', '반납일'].forEach(k => { if (!o[k] && l[k] && !/^\d{4}-\d{2}-\d{2}$/.test(l[k])) o[k] = l[k]; });
+  busy(true);
+  try { await call('updateLog', o); closeModal(); toast('저장했습니다.'); await load(); }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+
+// ── 사진 ──
+// 화면 표시용 사진 주소: 공개 파일은 로그인 없이도 보이는 lh3 형식으로 바꿔서 불러옴(시트에 저장된 주소는 그대로)
+const thumb = (url, w) => { const m = String(url || '').match(/[?&]id=([\w-]+)/); return m ? 'https:\/\/lh3.googleusercontent.com/d/' + m[1] + '=w' + w : String(url || ''); };
+function resizeImage(file, max) {
+  return new Promise((ok, no) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('이미지를 읽을 수 없습니다.')); };
+    img.src = u;
+  });
+}
+async function replacePhoto(id, input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  busy(true);
+  try {
+    const url = await call('uploadPhoto', id, await resizeImage(f, 2400));
+    if (W[id]) W[id].이미지URL = url; // 전체 다시 불러오기 대신 이 작품만 갱신
+    toast('사진을 저장했습니다.'); render(); workDialog(id);
+  }
+  catch (e) { toast(e.message || e, true); }
+  busy(false);
+}
+
+
+// ── 사진 크게 보기·다운로드 ──
+const driveId = url => { const m = String(url || '').match(/[?&]id=([\w-]+)/) || String(url || '').match(/\/d\/([\w-]+)/); return m ? m[1] : ''; };
+function openViewer(id) {
+  const w = W[id]; if (!w || !w.이미지URL) return;
+  const fid = driveId(w.이미지URL);
+  const name = `${w.작품ID}_${w.작가명}_${w.작품명}`;
+  $('#viewer').innerHTML = `
+    <div class="vt"><b>${esc(w.작품명)}</b> · ${esc(w.작가명)} <span style="opacity:.7">${esc(w.작품ID)}</span></div>
+    <img src="${esc(thumb(w.이미지URL, 2000))}" alt="${esc(name)}">
+    <div class="vbar">
+      ${fid ? `<a href="https:\/\/drive.google.com/uc?export=download&id=${esc(fid)}" target="_blank" rel="noopener">원본 다운로드</a>
+      <a href="https:\/\/drive.google.com/file/d/${esc(fid)}/view" target="_blank" rel="noopener">드라이브에서 열기</a>` : `<a href="${esc(w.이미지URL)}" target="_blank" rel="noopener">새 창에서 열기</a>`}
+      <button onclick="closeViewer()">닫기</button>
+    </div>`;
+  $('#viewer').classList.add('show');
+}
+function closeViewer() { $('#viewer').classList.remove('show'); $('#viewer').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
+
+
+// ── 사진 일괄 연결 (파일명 → 작품 자동 매칭, 확인 후 업로드) ──
+const PH = { artist: '', kind: '원작', items: [] };   // items: {file, url, name, workId, cand:[ids], note, status}
+const pnorm = x => String(x || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+function matchPhoto(fileName, works) {
+  let core = fileName.replace(/\.[a-z0-9]+$/i, '').replace(new RegExp('^\\s*\\d+\\s*[.)_\\-]\\s*'), '');
+  const nc = pnorm(core);
+  const scored = works.map(w => {
+    const n = pnorm(w.작품명);
+    if (!n || !nc.includes(n)) return null;
+    let sc = n.length * 10 + (nc.startsWith(n) ? 5 : 0);
+    const y = String(w.제작연도 || '').replace(/\D/g, '');
+    if (y && core.includes(y)) sc += 4;
+    const ho = String(w.작품크기 || '').match(/(\d+)호/);
+    const num = String(w.작품크기 || '').match(/(\d+(?:\.\d+)?)/);
+    if ((ho && core.includes(ho[1] + '호')) || (num && core.includes(num[1].replace(/\.0$/, '')))) sc += 3;
+    if (w.구분 === '원작') sc += 1;
+    return { id: w.작품ID, sc };
+  }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+  if (!scored.length) return { workId: '', cand: [], note: '일치하는 작품명 없음' };
+  const top = scored.filter(x => x.sc === scored[0].sc);
+  if (top.length > 1) return { workId: '', cand: scored.map(x => x.id), note: '후보 여러 개 — 직접 선택' };
+  return { workId: scored[0].id, cand: scored.map(x => x.id), note: '' };
+}
+function renderPhotos() {
+  const artists = uniq(D.works.map(w => w.작가명));
+  const aw = D.works.filter(w => w.작가명 === PH.artist && w.구분 === PH.kind).sort((a, b) => String(a.작품명).localeCompare(String(b.작품명), 'ko'));
+  const used = {};
+  PH.items.forEach(it => { if (it.workId) used[it.workId] = (used[it.workId] || 0) + 1; });
+  const ready = new Set(PH.items.filter(it => it.workId && it.status !== 'done').map(it => it.workId)).size;
+  $('#main').innerHTML = newCard() + folderCard() + `
+    <div class="icard dropz" id="phz">
+      <div class="muted" style="margin-bottom:6px">방법 2. PC에서 직접 고르기 (사진이 몇 장일 때) · 작가를 고른 뒤 사진을 이 칸에 끌어다 놓아도 됩니다</div>
+      <b>1. 작가와 원작·모작 선택</b>
+      <div class="bar" style="margin-top:8px">
+        <select id="pa">${opts(artists, PH.artist, '작가를 고르세요')}</select>
+        <select id="pk">${opts(['원작', '모작'], PH.kind)}</select>
+        <label class="btn ${PH.artist ? '' : 'muted'}">2. 사진 여러 장 선택<input type="file" id="pf" accept="image/\x2a" multiple style="display:none" ${PH.artist ? '' : 'disabled'}></label>
+        ${PH.items.length ? `<button class="btn" onclick="PH.items=[];render()">목록 비우기</button>` : ''}
+      </div>
+      <div class="muted">파일명에 들어 있는 작품명·연도·크기로 이 작가의 작품을 자동으로 찾습니다. 맞지 않으면 오른쪽 목록에서 직접 고르세요. 이미 사진이 있는 작품은 새 사진으로 바뀝니다.</div>
+    </div>
+    ${PH.items.length ? `
+    <div class="muted" style="margin:8px 0">${PH.items.length}장 중 연결 ${PH.items.filter(i => i.workId).length}장 · 완료 ${PH.items.filter(i => i.status === 'done').length}장</div>
+    <table class="ptable"><tbody>${PH.items.map((it, i) => {
+      const dup = it.workId && used[it.workId] > 1;
+      const w = W[it.workId];
+      const cand = it.cand.map(id => W[id]).filter(Boolean);
+      const rest = aw.filter(x => !it.cand.includes(x.작품ID));
+      const label = x => `${x.작품명} · ${x.구분} · ${x.작품크기 || '-'} · ${x.제작연도 || '-'} (${x.작품ID})${x.이미지URL ? ' [사진있음]' : ''}`;
+      return `<tr>
+        <td style="width:64px">${it.url ? `<img src="${it.url}">` : '<div class="muted" style="width:56px;text-align:center">미리보기 없음</div>'}</td>
+        <td><div style="word-break:break-all">${esc(it.name)}</div>
+          <div class="${it.status === 'done' ? 'ok' : (it.status === 'error' || dup || !it.workId) ? 'bad' : 'muted'}">${
+            it.status === 'done' ? '업로드 완료' : it.status === 'error' ? '실패: ' + esc(it.err) : dup ? '다른 사진과 같은 작품에 연결됨' : esc(it.note || (w && w.이미지URL ? '기존 사진 교체' : ''))}</div></td>
+        <td style="width:45%"><select data-i="${i}" ${it.status === 'done' ? 'disabled' : ''}>
+          <option value="">연결 안 함</option>
+          ${cand.length ? `<optgroup label="추천">${cand.map(x => `<option value="${x.작품ID}" ${x.작품ID === it.workId ? 'selected' : ''}>${esc(label(x))}</option>`).join('')}</optgroup>` : ''}
+          <optgroup label="${esc(PH.artist)} 전체">${rest.map(x => `<option value="${x.작품ID}" ${x.작품ID === it.workId ? 'selected' : ''}>${esc(label(x))}</option>`).join('')}</optgroup>
+        </select></td></tr>`;
+    }).join('')}</tbody></table>
+    <div class="actions"><button class="btn pri" ${ready ? '' : 'disabled'} onclick="uploadPhotos()">${ready}장 업로드</button></div>` : ''}`;
+  bindNewCard();
+  bindFolderCard();
+  $('#pa').onchange = e => { PH.artist = e.target.value; PH.items = []; render(); };
+  $('#pk').onchange = e => { PH.kind = e.target.value; PH.items = []; render(); };
+  const pf = $('#pf');
+  if (pf) pf.onchange = () => phAddFiles([...pf.files]);
+  dropZone($('#phz'), phAddFiles);
+  $('#main').querySelectorAll('select[data-i]').forEach(sel => sel.onchange = () => { const it = PH.items[+sel.dataset.i]; it.workId = sel.value; it.note = ''; render(); });
+}
+async function phAddFiles(all) {
+    if (!PH.artist) { toast('먼저 작가를 고르세요.', true); return; }
+    all = all.filter(f => String(f.type).indexOf('image') === 0 || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name));
+    if (!all.length) { toast('사진 파일만 올릴 수 있습니다.', true); return; }
+    const pool = D.works.filter(w => w.작가명 === PH.artist && w.구분 === PH.kind);
+    const room = 100 - PH.items.length;
+    const files = all.slice(0, Math.max(0, room));
+    if (all.length > files.length) toast(`한 번에 100장까지만 받습니다. ${all.length - files.length}장은 제외했습니다.\n업로드 후 [목록 비우기]를 누르고 나머지를 선택하세요.`, true);
+    busy(true);
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      $('#loading').textContent = `미리보기 만드는 중… (${i + 1}/${files.length})`;
+      let thumbUrl = '';
+      try { thumbUrl = await resizeImage(f, 160); } catch (e) { thumbUrl = ''; } // HEIC 등은 미리보기 없음
+      PH.items.push(Object.assign({ file: f, url: thumbUrl, name: f.name, status: '' }, matchPhoto(f.name, pool)));
+    }
+    $('#loading').textContent = '불러오는 중…';
+    busy(false);
+    render();
+}
+async function uploadPhotos() {
+  const seen = new Set();
+  const todo = PH.items.filter(it => it.workId && it.status !== 'done' && !seen.has(it.workId) && seen.add(it.workId));
+  if (!todo.length) return;
+  busy(true);
+  let ok = 0;
+  for (let i = 0; i < todo.length; i++) {
+    const it = todo[i];
+    $('#loading').textContent = `사진 업로드 중… (${i + 1}/${todo.length})`;
+    try { const url = await call('uploadPhoto', it.workId, await resizeImage(it.file, 2400)); if (W[it.workId]) W[it.workId].이미지URL = url; it.status = 'done'; ok++; }
+    catch (e) { it.status = 'error'; it.err = (e && e.message) || String(e); }
+  }
+  $('#loading').textContent = '불러오는 중…';
+  busy(false);
+  toast(`${ok}장 업로드 완료` + (ok < todo.length ? `, ${todo.length - ok}장 실패` : ''), ok < todo.length);
+  render();
+}
+
+
+// ── 새로 들어온 작품: 사진 파일명(캡션)으로 작품 등록 + 사진 연결 ──
+// 파일명 규칙: 작가명_작품명_크기_재료_연도 (순서가 바뀌거나 일부가 빠져도 크기·재료·연도는 모양으로 구분)
+const NW = { kind: '원작', defArtist: '', items: [] };
+const CAP_MAT = /(on |canvas|paper|acryl|oil|marker|mixed|pen|pencil|pastel|watercolor|캔버스|종이|아크릴|유화|마커|혼합)/i;
+const CAP_SIZE = /\d+(?:\.\d+)?\s*(?:cm)?\s*[x×X]\s*\.?\s*\d+(?:\.\d+)?\s*(?:cm)?/;
+function parseCaption(fileName, artists) {
+  let base = String(fileName).replace(/\.[a-z0-9]+$/i, '');
+  const r = { 작가명: '', 작품명: '', 작품크기: '', 재료: '', 제작연도: '', 선정작: false, 판매표기: false, 복사본: false };
+  if (/\(\s*\d+\s*\)\s*$/.test(base)) { r.복사본 = true; base = base.replace(/\s*\(\s*\d+\s*\)\s*$/, ''); }
+  base = base.replace(/^\s*\((판매완료|판매)\)\s*/, () => { r.판매표기 = true; return ''; });
+  base = base.replace(/\((선정|선정작)\)/g, () => { r.선정작 = true; return ''; });
+  const sep = base.includes('_') ? '_' : ',';
+  let parts = base.split(sep).map(s => s.trim()).filter(Boolean);
+  if (sep === '_') parts = parts.flatMap(p => (CAP_SIZE.test(p) && CAP_MAT.test(p.replace(CAP_SIZE, '')) ? p.split(',').map(s => s.trim()).filter(Boolean) : [p]));
+  const rest = [];
+  parts.forEach(p => {
+    if (/^(19|20)\d{2}(?:년)?$/.test(p) && !r.제작연도) { r.제작연도 = p.slice(0, 4) + '년'; return; }
+    if (!r.작품크기 && CAP_SIZE.test(p) && p.replace(CAP_SIZE, '').replace(/[\s,]/g, '').length <= 2) { const n = p.match(/\d+(?:\.\d+)?/g); r.작품크기 = n[0] + 'x' + n[1] + 'cm'; return; }
+    if (!r.재료 && CAP_MAT.test(p) && !/^[가-힣\s]+$/.test(p)) { r.재료 = p; return; }
+    if (!r.재료 && /^(캔버스|종이)/.test(p) && CAP_MAT.test(p) && p.length <= 12) { r.재료 = p; return; }
+    rest.push(p);
+  });
+  const known = new Set(artists || []);
+  if (rest.length && (known.has(rest[0]) || (rest.length >= 2 && /^[가-힣]{2,4}$/.test(rest[0])))) r.작가명 = rest.shift();
+  r.작품명 = rest.join(sep === '_' ? ' ' : ', ').trim();
+  return r;
+}
+function nwEvalAll(keepManual) {
+  const seen = new Set();
+  NW.items.forEach(it => {
+    if (it.status === 'done') return;
+    const a = String(it.작가명 || '').trim(), t = pnorm(it.작품명);
+    const notes = [];
+    it.matchId = '';
+    let def = 'new';
+    if (it.복사본) { notes.push('복사본 파일이라 건너뜁니다'); def = 'skip'; }
+    if (!t) { notes.push('작품명이 없습니다. 입력하거나 건너뛰세요'); def = 'skip'; }
+    if (a && t) {
+      const key = a + '|' + t;
+      if (seen.has(key)) { notes.push('이 목록에 같은 작품이 또 있습니다'); def = 'skip'; } else seen.add(key);
+      const same = D.works.filter(w => w.작가명 === a && w.구분 === NW.kind);
+      const ex = same.find(w => pnorm(w.작품명) === t);
+      const sim = ex ? null : same.find(w => { const n = pnorm(w.작품명); return n.length >= 2 && (n.includes(t) || t.includes(n)); });
+      if (ex) { it.matchId = ex.작품ID; notes.push(`이미 등록된 작품입니다(${ex.작품ID})` + (ex.이미지URL ? ', 사진도 있음' : ', 사진만 연결합니다')); if (def === 'new') def = ex.이미지URL ? 'skip' : 'link:' + ex.작품ID; }
+      else if (sim) { it.matchId = sim.작품ID; notes.push(`비슷한 제목이 있습니다: ${sim.작품명}(${sim.작품ID}). 같은 작품이면 '사진만 연결'을 고르세요`); }
+    }
+    if (a && !D.works.some(w => w.작가명 === a)) notes.push('처음 보는 작가명입니다. 오타가 아닌지 확인하세요');
+    if (!a && def === 'new') notes.push('작가명을 입력하세요');
+    if (it.판매표기) notes.push('파일명에 판매완료 표기: 판매 기록은 등록 후 따로 입력하세요');
+    it.note = notes.join(' · ');
+    if (!(keepManual && it.manual)) it.action = def;
+  });
+}
+function newCard() {
+  const live = NW.items.filter(it => it.status !== 'done');
+  const n = live.filter(it => it.action === 'new').length, l = live.filter(it => String(it.action).startsWith('link:')).length;
+  const inp = (it, i, k, ph, wd) => `<input data-n="${i}" data-k="${k}" value="${esc(it[k])}" placeholder="${ph}" style="width:${wd};padding:6px 8px" ${it.status === 'done' ? 'disabled' : ''}>`;
+  return `<div class="icard dropz" id="nwz">
+    <b>새로 들어온 작품: 사진 파일명으로 한 번에 등록</b>
+    <div class="muted" style="margin:6px 0 10px">파일명을 <b>작가명_작품명_크기_재료_연도</b>로 넣은 사진을 고르세요. 예) 김은규_새와나비의꿈_72.7x60.6cm_acrylic on canvas_2026.jpg<br>순서가 조금 달라도 크기·재료·연도는 알아서 구분합니다. (선정)은 선정작으로 표시하고, (2) 같은 복사본은 건너뜁니다. 등록 전에 아래 표에서 확인하고 고칠 수 있습니다.</div>
+    <div class="bar">
+      <select id="nwk">${opts(['원작', '모작'], NW.kind)}</select>
+      <input id="nwa" placeholder="파일명에 작가명이 없을 때 쓸 이름 (예: 말라위 작가명)" value="${esc(NW.defArtist)}" style="flex:1 1 220px">
+      <label class="btn">사진 여러 장 선택<input type="file" id="nwf" accept="image/\x2a" multiple style="display:none"></label>
+      <span class="muted droptip">또는 사진을 이 칸에 끌어다 놓기</span>
+      ${NW.items.length ? '<button class="btn" id="nwc">목록 비우기</button>' : ''}
+    </div>
+    ${NW.items.length ? `<table class="ptable"><tbody>${NW.items.map((it, i) => {
+      const w = it.matchId ? W[it.matchId] : null, done = it.status === 'done';
+      return `<tr>
+        <td style="width:64px">${it.url ? `<img src="${it.url}">` : '<div class="muted" style="width:56px;text-align:center">미리보기 없음</div>'}</td>
+        <td><div class="muted" style="word-break:break-all;margin-bottom:4px">${esc(it.name)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${inp(it, i, '작가명', '작가명', '90px')}${inp(it, i, '작품명', '작품명', '170px')}${inp(it, i, '작품크기', '크기', '100px')}${inp(it, i, '재료', '재료', '150px')}${inp(it, i, '제작연도', '연도', '70px')}
+          <label class="muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-n="${i}" data-k="선정작" ${it.선정작 ? 'checked' : ''} ${done ? 'disabled' : ''}> 선정</label></div>
+          <div style="margin-top:4px;font-size:12px" class="${done ? 'ok' : it.status === 'error' ? 'bad' : it.note ? 'bad' : 'muted'}">${done ? '완료 (' + esc(it.target) + ')' : it.status === 'error' ? '실패: ' + esc(it.err) : esc(it.note)}</div></td>
+        <td style="width:28%"><select data-na="${i}" ${done ? 'disabled' : ''}>
+          <option value="new" ${it.action === 'new' ? 'selected' : ''}>새로 등록</option>
+          ${w ? `<option value="link:${w.작품ID}" ${it.action === 'link:' + w.작품ID ? 'selected' : ''}>${esc(w.작품명)}(${w.작품ID})에 사진만 ${w.이미지URL ? '교체' : '연결'}</option>` : ''}
+          <option value="skip" ${it.action === 'skip' ? 'selected' : ''}>건너뜀</option></select></td></tr>`;
+    }).join('')}</tbody></table>
+    <div class="actions"><button class="btn pri" id="nws" ${n + l ? '' : 'disabled'}>새로 등록 ${n}점 · 사진만 연결 ${l}점 진행</button></div>` : ''}
+  </div>`;
+}
+async function nwAddFiles(all) {
+  all = all.filter(f => String(f.type).indexOf('image') === 0 || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name));
+  if (!all.length) { toast('사진 파일만 올릴 수 있습니다.', true); return; }
+  const artists = uniq(D.works.map(w => w.작가명));
+  const files = all.slice(0, Math.max(0, 100 - NW.items.length));
+  if (all.length > files.length) toast('한 번에 100장까지만 받습니다. 나머지는 진행 후 다시 고르세요.', true);
+  busy(true);
+  for (let i = 0; i < files.length; i++) {
+    $('#loading').textContent = `파일명 읽는 중… (${i + 1}/${files.length})`;
+    const f = files[i], p = parseCaption(f.name, artists);
+    let url = ''; try { url = await resizeImage(f, 160); } catch (err) { url = ''; }
+    NW.items.push(Object.assign(p, { file: f, name: f.name, url, parsedArtist: !!p.작가명, 작가명: p.작가명 || NW.defArtist, status: '', action: 'new', manual: false }));
+  }
+  $('#loading').textContent = '불러오는 중…'; busy(false);
+  nwEvalAll(true); render();
+}
+// 사진을 끌어다 놓는 칸: 칸 밖에 놓으면 브라우저가 사진을 열어 버리므로 화면 전체에서 기본 동작을 막음
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+function dropZone(el, fn) {
+  if (!el) return;
+  let n = 0;
+  el.addEventListener('dragenter', e => { e.preventDefault(); n++; el.classList.add('over'); });
+  el.addEventListener('dragleave', () => { if (--n <= 0) { n = 0; el.classList.remove('over'); } });
+  el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  el.addEventListener('drop', e => { e.preventDefault(); n = 0; el.classList.remove('over'); const fs = [...(e.dataTransfer.files || [])]; if (fs.length) fn(fs); });
+}
+function bindNewCard() {
+  $('#nwk').onchange = e => { NW.kind = e.target.value; nwEvalAll(false); render(); };
+  $('#nwa').onchange = e => {
+    NW.defArtist = e.target.value.trim();
+    NW.items.forEach(it => { if (it.status !== 'done' && !it.parsedArtist && !it.manualArtist) it.작가명 = NW.defArtist; });
+    nwEvalAll(true); render();
+  };
+  const c = $('#nwc'); if (c) c.onclick = () => { NW.items = []; render(); };
+  $('#nwf').onchange = e => nwAddFiles([...e.target.files]);
+  dropZone($('#nwz'), nwAddFiles);
+  $('#main').querySelectorAll('[data-n]').forEach(el => {
+
+    const it = NW.items[+el.dataset.n], k = el.dataset.k;
+    if (el.type === 'checkbox') { el.onchange = () => { it[k] = el.checked; }; return; }
+    el.oninput = () => { it[k] = el.value; };
+    el.onchange = () => { it[k] = el.value.trim(); if (k === '작가명') it.manualArtist = true; if (k === '작가명' || k === '작품명') { it.manual = false; nwEvalAll(true); render(); } };
+  });
+  $('#main').querySelectorAll('[data-na]').forEach(el => el.onchange = () => { const it = NW.items[+el.dataset.na]; it.action = el.value; it.manual = true; render(); });
+  const s = $('#nws'); if (s) s.onclick = nwSubmit;
+}
+async function nwSubmit() {
+  const todo = NW.items.filter(it => it.status !== 'done' && it.action !== 'skip');
+  const news = todo.filter(it => it.action === 'new');
+  if (news.some(it => !String(it.작가명 || '').trim() || !String(it.작품명 || '').trim())) { toast('새로 등록할 행 중 작가명이나 작품명이 빈 곳이 있습니다.', true); return; }
+  if (!todo.length || !confirm(`새로 등록 ${news.length}점, 사진만 연결 ${todo.length - news.length}점을 진행할까요?`)) return;
+  busy(true);
+  try {
+    if (news.length) {
+      $('#loading').textContent = `작품 ${news.length}점 등록 중…`;
+      const ids = await call('saveWorks', news.map(it => ({ 구분: NW.kind, 작품명: it.작품명.trim(), 작가명: it.작가명.trim(), 재료: it.재료, 작품크기: it.작품크기 || (NW.kind === '모작' ? MOJAK_SIZE : ''),
+        제작연도: it.제작연도, 선정작: !!it.선정작, 메모: it.판매표기 ? '파일명에 판매완료 표기(판매 기록 확인 필요)' : '', 등록일: D.today })));
+      news.forEach((it, i) => { it.action = 'link:' + ids[i]; it.manual = true; }); // 사진이 실패해도 다시 누르면 사진만 올림
+    }
+    let ok = 0;
+    for (let i = 0; i < todo.length; i++) {
+      const it = todo[i];
+      it.target = it.action.slice(5);
+      $('#loading').textContent = `사진 올리는 중… (${i + 1}/${todo.length})`;
+      try { await call('uploadPhoto', it.target, await resizeImage(it.file, 2400)); it.status = 'done'; ok++; }
+      catch (e) { it.status = 'error'; it.err = (e && e.message) || String(e); }
+    }
+    toast(`새로 등록 ${news.length}점 · 사진 ${ok}장 완료` + (ok < todo.length ? `\n사진 ${todo.length - ok}장 실패: 작품은 등록됐으니 같은 버튼을 다시 누르면 사진만 올립니다.` : ''), ok < todo.length);
+    await load();
+  } catch (e) { toast(e.message || e, true); }
+  $('#loading').textContent = '불러오는 중…'; busy(false); render();
+}
+
+// ── 드라이브 폴더로 한 번에 사진 연결 ──
+const PF = { url: '', overwrite: false, result: null, picks: {} };
+function folderCard() {
+  const r = PF.result;
+  const optFor = it => {
+    const list = it.cand.map(id => W[id]).filter(Boolean);
+    const rest = it.artist ? D.works.filter(w => w.작가명 === it.artist && !it.cand.includes(w.작품ID)) : [];
+    const label = x => `${x.작품명} · ${x.구분} · ${x.작품크기 || '-'} (${x.작품ID})${x.이미지URL ? ' [사진있음]' : ''}`;
+    const cur = PF.picks[it.fileId] || '';
+    return `<option value="">연결 안 함</option>`
+      + (list.length ? `<optgroup label="후보">${list.map(x => `<option value="${x.작품ID}" ${cur === x.작품ID ? 'selected' : ''}>${esc(label(x))}</option>`).join('')}</optgroup>` : '')
+      + (rest.length ? `<optgroup label="${esc(it.artist)} 전체">${rest.sort((a, b) => String(a.작품명).localeCompare(String(b.작품명), 'ko')).map(x => `<option value="${x.작품ID}" ${cur === x.작품ID ? 'selected' : ''}>${esc(label(x))}</option>`).join('')}</optgroup>` : '');
+  };
+  return `<div class="icard">
+    <b>방법 1. 드라이브 폴더로 한 번에 연결 (권장)</b>
+    <div class="muted" style="margin:6px 0 10px">PC의 사진 폴더를 구글 드라이브에 <b>폴더째 끌어다 놓은 뒤</b>, 그 폴더 주소를 붙여넣으세요. 하위 폴더까지 모두 읽습니다. 폴더 이름이나 파일명에 작가명이 있으면 그 작가 작품 안에서만 찾고, '모작'이 들어 있으면 모작에서 찾습니다. 원본 사진은 드라이브에 그대로 보관됩니다.</div>
+    <div class="bar">
+      <input id="pfu" placeholder="드라이브 폴더 주소 (https:\/\/drive.google.com/drive/folders/...)" value="${esc(PF.url)}" style="flex:1 1 280px">
+      <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="pfo" ${PF.overwrite ? 'checked' : ''}> 이미 사진 있는 작품도 바꾸기</label>
+      <button class="btn pri" id="pfb">폴더에서 자동 연결</button>
+    </div>
+    ${r ? `<div class="done" style="margin:10px 0">사진 ${r.total}장 확인 · <b>${r.linked}장 연결</b> · 이미 사진 있어 건너뜀 ${r.skipped}장${r.ignored ? ` · 안 보기로 뺀 사진 ${r.ignored}장` : ''} · 확인 필요 ${r.issues.length}장${r.timedOut ? '<br><b>시간이 부족해 일부만 처리했습니다. 같은 버튼을 한 번 더 누르면 이어서 처리합니다.</b>' : ''}</div>` : ''}
+    ${r && r.issues.length ? `<div class="muted" style="margin-bottom:6px">자동으로 정하지 못한 사진입니다. 맞는 작품을 고르고 아래 버튼을 누르세요. 연결할 작품이 없는 사진은 [다음부터 안 보기]를 누르면 다음 자동 연결 때부터 나오지 않습니다.</div>
+      <table class="ptable"><tbody>${r.issues.map(it => `<tr>
+        <td style="width:64px"><img loading="lazy" src="https:\/\/drive.google.com/thumbnail?id=${esc(it.fileId)}&sz=w160"></td>
+        <td><div style="word-break:break-all">${esc(it.name)}</div><div class="muted">${esc(it.path || '')}</div><div class="bad">${esc(it.note)}</div></td>
+        <td style="width:45%"><select data-f="${esc(it.fileId)}">${optFor(it)}</select><div style="margin-top:6px"><button class="btn" style="font-size:13px;padding:5px 12px" data-ign="${esc(it.fileId)}">다음부터 안 보기</button></div></td></tr>`).join('')}</tbody></table>
+      <div class="actions"><button class="btn" id="pfc">목록 닫기</button><button class="btn pri" id="pfs">고른 것 연결</button></div>` : ''}
+    ${r && !r.issues.length ? `<div class="actions"><button class="btn" id="pfc">결과 닫기</button></div>` : ''}
+  </div>`;
+}
+function bindFolderCard() {
+  $('#pfu').oninput = e => { PF.url = e.target.value.trim(); };
+  $('#pfo').onchange = e => { PF.overwrite = e.target.checked; };
+  $('#pfb').onclick = async () => {
+    if (!PF.url) { toast('드라이브 폴더 주소를 붙여넣으세요.', true); return; }
+    busy(true); $('#loading').textContent = '폴더의 사진을 읽고 연결하는 중… (사진이 많으면 1~3분)';
+    try { PF.result = await call('linkPhotosFromFolder', PF.url, PF.overwrite); PF.picks = {}; await load(); }
+    catch (e) { toast((e && e.message) || e, true); }
+    $('#loading').textContent = '불러오는 중…'; busy(false); render();
+  };
+  $('#main').querySelectorAll('select[data-f]').forEach(sel => sel.onchange = () => { PF.picks[sel.dataset.f] = sel.value; });
+  const pfc = $('#pfc');
+  if (pfc) pfc.onclick = () => { PF.result = null; PF.picks = {}; render(); };
+  $('#main').querySelectorAll('button[data-ign]').forEach(b => b.onclick = async () => {
+    const it = PF.result.issues.find(x => x.fileId === b.dataset.ign);
+    if (!it) return;
+    busy(true);
+    try {
+      await call('ignorePhotos', [{ fileId: it.fileId, name: it.name }]);
+      PF.result.issues = PF.result.issues.filter(x => x.fileId !== it.fileId);
+      PF.result.ignored = (PF.result.ignored || 0) + 1;
+      delete PF.picks[it.fileId];
+      toast('다음부터 이 사진은 목록에 나오지 않습니다.');
+    } catch (e) { toast((e && e.message) || e, true); }
+    busy(false); render();
+  });
+  const pfs = $('#pfs');
+  if (pfs) pfs.onclick = async () => {
+    const pairs = Object.entries(PF.picks).filter(([, w]) => w).map(([f, w]) => [w, f]);
+    if (!pairs.length) { toast('연결할 작품을 고르세요.', true); return; }
+    busy(true);
+    try {
+      const n = await call('setPhotoLinks', pairs);
+      PF.result.issues = PF.result.issues.filter(it => !PF.picks[it.fileId]);
+      PF.picks = {}; toast(`${n}장 연결했습니다.`); await load();
+    } catch (e) { toast((e && e.message) || e, true); }
+    busy(false); render();
+  };
+}
+
+// ── 도록(작품별 도슨트) 만들기: 고른 작품으로 A4 도록을 만들고 PDF로 저장 ──
+const CAT = { title: '', sub: '작품 스토리', coverTitle: '', cover: true, end: true, ids: [] };
+const CAT_CONTACT = { org: '밀알문화예술센터', tel: '02-6411-3650 / 3718' };
+const CAT_LOGO = 'data:image/png;base64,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';
+const COVER_TEXT = ['브릿지온 아르떼는 밀알복지재단에 정규직으로 채용된 성인 발달장애인 8인으로 구성된 미술작가입니다.', '작가들이 자신만의 시선과 표현으로 예술적 역량을 펼칠 수 있도록 지원하며, 전시와 다양한 예술 활동을 통해 세상과 소통할 수 있는 기회를 만들어 갑니다.'];
+const catSize = s => { const t = String(s || '').trim(); const m = t.match(/^(\d+(?:\.\d+)?)\s*[x×X]\s*(\d+(?:\.\d+)?)\s*(cm)?$/); return m ? m[1] + ' × ' + m[2] + 'cm' : t; };
+const catYear = y => String(y || '').replace(/년\s*$/, '').trim();
+function catalogDialog() {
+  const ids = D.works.filter(w => sel.has(w.작품ID))
+    .sort((a, b) => String(a.작가명).localeCompare(String(b.작가명), 'ko') || String(a.작품명).localeCompare(String(b.작품명), 'ko')).map(w => w.작품ID);
+  if (!ids.length) return;
+  CAT.ids = ids;
+  const ws = ids.map(id => W[id]);
+  const artists = uniq(ws.map(w => w.작가명));
+  const noDesc = ws.filter(w => !String(w.작품설명 || '').trim()), noImg = ws.filter(w => !w.이미지URL);
+  openModal(`
+    <h3>도록 만들기 <span class="muted">${ids.length}점</span></h3>
+    <div class="form">
+      <label class="full">도록 제목 (기관·전시명)<input name="ctitle" value="${esc(CAT.title)}" placeholder="예: SC제일은행 본점"></label>
+      <label class="full">부제 (쪽마다 위에 들어가는 말)<input name="csub" value="${esc(CAT.sub)}"></label>
+      <label class="full">표지 문구<input name="cctitle" value="${esc(CAT.coverTitle)}" placeholder="비워 두면 '도록 제목 + 전시작품 도록'. 예: SC제일은행 전시작품 도록"></label>
+      <label class="chk full"><input type="checkbox" name="ccover" ${CAT.cover ? 'checked' : ''}> 첫 장에 브릿지온 아르떼 소개 표지 넣기</label>
+      <label class="chk full"><input type="checkbox" name="cend" ${CAT.end ? 'checked' : ''}> 마지막 장에 감사 인사·작품 문의 페이지 넣기</label>
+    </div>
+    ${noDesc.length ? `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef;color:var(--warn);margin-top:12px">작품 해설이 없는 작품 ${noDesc.length}점: ${noDesc.map(w => esc(w.작품명)).join(', ')}<br><span class="muted">해설 칸 없이 들어갑니다. 작품 상세의 '작품설명'에 쓰거나 Claude에게 작성을 요청하세요.</span></div>` : ''}
+    ${noImg.length ? `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef;color:var(--warn)">사진이 없는 작품 ${noImg.length}점: ${noImg.map(w => esc(w.작품명)).join(', ')}</div>` : ''}
+    <h3 style="margin-top:16px">작가 소개 <span class="muted" style="font-weight:400">여기서 고치면 다음 도록에도 그대로 쓰입니다</span></h3>
+    <div class="form">${artists.map((a, i) => `<label class="full">${esc(a)}<textarea data-artist="${i}" rows="3">${esc((D.artists || {})[a] || '')}</textarea></label>`).join('')}</div>
+    <div class="actions"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick='makeCatalog(${JSON.stringify(artists)})'>도록 만들기</button></div>`);
+}
+async function makeCatalog(artists) {
+  CAT.title = val('ctitle'); CAT.sub = val('csub') || '작품 스토리'; CAT.coverTitle = val('cctitle'); CAT.cover = val('ccover'); CAT.end = val('cend');
+  const changed = {};
+  document.querySelectorAll('#modal [data-artist]').forEach(el => { const a = artists[+el.dataset.artist], v = el.value.trim(); if (v !== String((D.artists || {})[a] || '').trim()) changed[a] = v; });
+  if (Object.keys(changed).length) {
+    busy(true);
+    try { await call('saveArtistIntros', changed); D.artists = Object.assign({}, D.artists, changed); }
+    catch (e) { toast('작가 소개를 저장하지 못했습니다: ' + (e.message || e), true); }
+    busy(false);
+  }
+  closeModal(); renderCatalog();
+}
+function renderCatalog() {
+  const ws = CAT.ids.map(id => W[id]).filter(Boolean), total = ws.length, pad = n => String(n).padStart(2, '0');
+  const pages = [];
+  for (let i = 0; i < ws.length; i += 2) pages.push(ws.slice(i, i + 2));
+  const entry = (w, n) => {
+    const intro = String((D.artists || {})[w.작가명] || '').trim(), desc = String(w.작품설명 || '').trim();
+    const cap = [w.재료, catSize(w.작품크기), catYear(w.제작연도)].filter(x => String(x || '').trim()).join(' · ');
+    return `<div class="cent">
+      <div class="cimg">${w.이미지URL ? `<img src="${esc(thumb(w.이미지URL, 1200))}" alt="${esc(w.작품명)}">` : '<div class="cnoimg">사진 없음</div>'}</div>
+      <div class="ctxt"><div class="cno">${pad(n)} / ${pad(total)}</div><div class="ctit">${esc(w.작품명)}</div>
+        <div class="ccap">${esc(w.작가명)} ${esc(cap)}</div>
+        ${intro ? `<div class="chd">작가 소개</div><p>${esc(intro)}</p>` : ''}
+        ${desc ? `<div class="chd">작품 도슨트 해설</div><p>${esc(desc)}</p>` : ''}</div></div>`;
+  };
+  const logo = `<img class="clogo" src="${CAT_LOGO}" alt="밀알복지재단">`;
+  const brand = '<div class="cbrand">BRIDGE<br>ON ARTE<span class="cdot"></span></div>';
+  const coverTitle = CAT.coverTitle || (CAT.title ? CAT.title + ' 전시작품 도록' : '전시작품 도록');
+  const cover = `<section class="cpage ccover">${logo}
+      <div style="margin-top:32mm">${brand}</div>
+      <div class="cvsub">${esc(coverTitle)}</div>
+      <div class="cgbar"></div>
+      <div class="cnm">브릿지온 아르떼<span>Bridge on Arte</span></div>
+      ${COVER_TEXT.map(t => `<p>${esc(t)}</p>`).join('')}
+      <div class="ccfoot"><b>${CAT_CONTACT.org}</b>${CAT_CONTACT.tel}</div></section>`;
+  const endPage = `<section class="cpage ccover">${logo}
+      <div style="margin-top:54mm">${brand}</div>
+      <div class="cthx">Thank you for visiting.</div>
+      <div class="cthk">감상해 주셔서 감사합니다.</div>
+      <div class="cgbar" style="margin:12mm 0 8mm"></div>
+      <div class="cinq"><b>작품 문의(원작 / 모작)</b><div>${CAT_CONTACT.org}<br>${CAT_CONTACT.tel}</div></div>
+      <div class="cendfoot"><img src="${CAT_LOGO}" alt="밀알복지재단"><span>${CAT_CONTACT.org} · ${CAT_CONTACT.tel}</span></div></section>`;
+  $('#catalog').innerHTML = `<div class="ctool"><b>도록 미리보기</b> <span class="muted" style="color:#ccc">${total}점 · ${pages.length + (CAT.cover ? 1 : 0) + (CAT.end ? 1 : 0)}쪽</span>
+      <span style="flex:1"></span><button onclick="printCatalog()">PDF로 저장</button><button onclick="closeCatalog()">닫기</button></div>
+    <div class="cwrap">${CAT.cover ? cover : ''}${pages.map((pg, pi) => `<section class="cpage">
+      <div class="chead"><div><div class="csmall">BRIDGE ON ARTE | ${esc(CAT.sub)}</div><div class="cttl">${esc(CAT.title || '브릿지온 아르떼')}</div></div><div class="cpn">${pad(pi + 1)} / ${pad(pages.length)}</div></div>
+      <div class="cbody">${pg.map((w, k) => entry(w, pi * 2 + k + 1)).join('<div class="csep"></div>')}</div>
+      <div class="cfoot"><span>BRIDGE ON ARTE</span><span>${pad(pi * 2 + 1)}${pg.length > 1 ? '–' + pad(pi * 2 + 2) : ''} / ${pad(total)}</span></div></section>`).join('')}${CAT.end ? endPage : ''}</div>`;
+  $('#catalog').classList.add('show');
+  document.body.classList.add('cat-open');
+  fitCatalog();
+}
+function closeCatalog() { $('#catalog').classList.remove('show'); $('#catalog').innerHTML = ''; document.body.classList.remove('cat-open'); }
+const isMobileUA = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+// 휴대폰 화면에서는 A4 쪽을 화면 폭에 맞게 줄여서 보여 줌 (인쇄 크기는 그대로)
+function fitCatalog() {
+  const wrap = document.querySelector('#catalog .cwrap'); if (!wrap) return;
+  const pagePx = 210 * 96 / 25.4, room = window.innerWidth - 16;
+  wrap.style.zoom = room < pagePx ? String(Math.max(0.3, room / pagePx)) : '';
+}
+window.addEventListener('resize', () => { if (document.body.classList.contains('cat-open')) fitCatalog(); });
+async function printCatalog() {
+  // 휴대폰(특히 아이폰)은 이 앱이 들어 있는 틀 안에서 인쇄를 막으므로, 도록만 따로 새 창에 열어 그 창에서 인쇄
+  const mobile = isMobileUA();
+  const win = mobile ? window.open('', '_blank') : null;
+  if (mobile && !win) { toast('새 창이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.', true); return; }
+  if (win) { try { win.document.write('<p style="font-family:sans-serif;padding:24px">도록을 준비하는 중입니다…</p>'); } catch (e) {} }
+  const imgs = [...document.querySelectorAll('#catalog img')];
+  const waiting = imgs.filter(i => !i.complete);
+  if (waiting.length) { busy(true); $('#loading').textContent = `사진 불러오는 중… (${imgs.length - waiting.length}/${imgs.length})`; await Promise.all(waiting.map(i => new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 15000); }))); $('#loading').textContent = '불러오는 중…'; busy(false); }
+  try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 5000))]); } catch (e) {}
+  if (!win) {
+    toast('인쇄 창에서 대상을 [PDF로 저장]으로 고르고, 설정에서 배경 그래픽을 켜야 색이 나옵니다.');
+    setTimeout(() => window.print(), 400);
+    return;
+  }
+  const head = [...document.querySelectorAll('link[rel="stylesheet"], style')].map(n => n.outerHTML).join('\n');
+  const wrap = document.querySelector('#catalog .cwrap');
+  const pages = wrap ? wrap.innerHTML : '';
+  const tool = '<div class="ctool"><b>도록</b><span style="flex:1"></span><button onclick="window.print()">PDF로 저장</button></div>';
+  const fit = 'function fit(){var w=document.querySelector(".cwrap"),p=210*96/25.4,r=innerWidth-16;w.style.zoom=r<p?String(Math.max(.3,r/p)):"";}' +
+    'addEventListener("resize",fit);fit();' +
+    'var im=[].slice.call(document.images);Promise.all(im.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;setTimeout(r,15000);});})).then(function(){setTimeout(function(){try{print();}catch(e){}},500);});';
+  const html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc((CAT.title || '브릿지온 아르떼') + ' 도록') + '</title>' + head +
+    '<meta name="format-detection" content="telephone=no"><style>.cwrap{padding:12px 0}@media print{html,body{margin:0;padding:0}.cwrap{zoom:.72 !important;padding:0}.cpage{break-inside:avoid;page-break-inside:avoid}.cpage:last-child{break-after:auto;page-break-after:auto}}</style></head><body class="cat-open"><div id="catalog" class="show">' + tool + '<div class="cwrap">' + pages + '</div></div><script>' + fit + '<\/script></body></html>';
+  win.document.open(); win.document.write(html); win.document.close();
+  toast('새 창에서 인쇄 창이 뜨면 [PDF로 저장]을 고르세요. 안 뜨면 새 창 위쪽의 [PDF로 저장]을 누르세요.');
+}
+
+// ── 라벨 ──
+function openLabels(ids) {
+  if (!ids.length) return;
+  window.open(PAGES_BASE + 'labels.html?labels=' + encodeURIComponent(ids.join(',')), '_blank');
+}
+
+// ── 입고 등록 ──
+const IN = { common: null, rows: [], last: null };
+const MOJAK_SIZE = '10호(53.0x45.5)'; // 모작은 10호로 통일(2026.12 결정)
+const blankRow = () => ({ 작품명: '', 작품크기: (IN.common && IN.common.구분 === '모작') ? MOJAK_SIZE : '', 액자: '', 선정작: false, 메모: '', photo: '', 원작ID: '', 작품가: '' });
+// 모작 입고: 같은 작가의 원작 제목을 고르면 원작과 연결하고 원작 사진을 함께 씀
+const origOf = (artist, title) => D.works.find(w => w.구분 === '원작' && w.작가명 === String(artist || '').trim() && w.작품명 === String(title || '').trim());
+function fillOrigList() {
+  const dl = $('#dl-io'); if (!dl) return;
+  const c = IN.common || {};
+  dl.innerHTML = c.구분 === '모작' ? uniq(D.works.filter(w => w.구분 === '원작' && w.작가명 === String(c.작가명 || '').trim()).map(w => w.작품명)).map(a => `<option value="${esc(a)}">`).join('') : '';
+}
+function origNote(i) {
+  const r = IN.rows[i], box = $(`#main [data-orig="${i}"]`); if (!r || !box) return;
+  const o = IN.common.구분 === '모작' ? origOf(IN.common.작가명, r.작품명) : null;
+  r.원작ID = o ? o.작품ID : '';
+  box.innerHTML = o ? `<span class="ok">원작 ${esc(o.작품ID)} 연결</span>${o.이미지URL && !r.photo ? ' · 원작 사진을 함께 씁니다' : ''}` + (o.이미지URL && !r.photo ? ` <img src="${esc(thumb(o.이미지URL, 120))}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;vertical-align:middle">` : '')
+    : (IN.common.구분 === '모작' && r.작품명.trim() ? '<span class="muted">같은 작가의 원작 제목과 일치하지 않습니다. 목록에서 고르면 원작과 연결됩니다.</span>' : '');
+}
+function renderIntake() {
+  if (!IN.common) IN.common = { 등록일: D.today, 작가명: '', 구분: '원작', 재료: '캔버스', 제작연도: D.today.slice(0, 4) + '년' };
+  if (!IN.rows.length) IN.rows.push(blankRow());
+  const c = IN.common;
+  const freq = {}; D.works.forEach(w => { if (w.작품크기) freq[w.작품크기] = (freq[w.작품크기] || 0) + 1; });
+  const sizes = Object.keys(freq).sort((a, b) => freq[b] - freq[a]).slice(0, 30);
+  $('#main').innerHTML = `
+    ${IN.last ? `<div class="done"><b>${IN.last.length}점 등록 완료</b> <span class="muted">${esc(IN.last[0])}${IN.last.length > 1 ? ' ~ ' + esc(IN.last[IN.last.length - 1]) : ''}</span>
+      <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn pri" onclick='openLabels(${JSON.stringify(IN.last)})'>방금 등록한 작품 라벨 인쇄</button><button class="btn" onclick="IN.last=null;render()">닫기</button></div></div>` : ''}
+    <h2 style="margin-top:0">공통 정보</h2>
+    <div class="form icard" data-scope="common">
+      <label>들어온 날짜<input type="date" data-k="등록일" value="${esc(c.등록일)}"></label>
+      <label>원작/모작<select data-k="구분">${opts(['원작', '모작'], c.구분)}</select></label>
+      <label>작가명 *<input data-k="작가명" list="dl-ia" value="${esc(c.작가명)}"></label>
+      <label>재료<input data-k="재료" list="dl-im" value="${esc(c.재료)}"></label>
+      <label>제작연도<input data-k="제작연도" value="${esc(c.제작연도)}"></label>
+    </div>
+    <h2>작품 (${IN.rows.length}점)</h2>
+    ${IN.rows.map((r, i) => `<div class="icard" data-scope="row" data-i="${i}">
+      <div class="ih"><b>${i + 1}</b><button class="btn dan" onclick="IN.rows.splice(${i},1);render()">삭제</button></div>
+      <div class="form">
+        <label class="full">작품명 *<input data-k="작품명" list="dl-io" value="${esc(r.작품명)}" ${c.구분 === '모작' ? 'placeholder="원작 제목을 고르세요"' : ''}></label>
+        <div class="full" data-orig="${i}" style="font-size:12px"></div>
+        <label>작품크기<input data-k="작품크기" list="dl-is" value="${esc(r.작품크기)}"></label>
+        <label>작품가 (원)<input data-k="작품가" inputmode="numeric" value="${esc(r.작품가)}" placeholder="예: 500,000"></label>
+        <label>액자<select data-k="액자">${opts(['제작', '미제작', '해당없음'], r.액자, '확인 안 됨')}</select></label>
+        <label class="chk"><input type="checkbox" data-k="선정작" ${r.선정작 ? 'checked' : ''}> 선정작</label>
+        <label class="full">메모<input data-k="메모" value="${esc(r.메모)}" placeholder="작품 상태, 특이사항"></label>
+        <div class="full" style="display:flex;gap:10px;align-items:center">
+          ${r.photo ? `<img src="${r.photo}">` : ''}
+          <label class="btn">사진 ${r.photo ? '다시 찍기' : '촬영·선택'}<input type="file" accept="image/\x2a" capture="environment" style="display:none" onchange="intakePhoto(${i},this)"></label>
+          ${r.photo ? `<button class="btn" onclick="IN.rows[${i}].photo='';render()">사진 빼기</button>` : ''}
+        </div>
+      </div></div>`).join('')}
+    <datalist id="dl-ia">${uniq(D.works.map(w => w.작가명)).map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <datalist id="dl-im">${uniq(D.works.map(w => w.재료)).map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <datalist id="dl-io"></datalist>
+    <datalist id="dl-is">${sizes.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn" onclick="addIntakeRow()">+ 작품 추가</button>
+      <button class="btn pri" onclick="submitIntake()">${IN.rows.length}점 등록</button>
+    </div>`;
+  $('#main').querySelectorAll('[data-k]').forEach(el => {
+    const box = el.closest('[data-scope]');
+    const target = box.dataset.scope === 'common' ? IN.common : IN.rows[+box.dataset.i];
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+      target[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+      if (box.dataset.scope === 'common' && el.dataset.k === '작가명') { fillOrigList(); IN.rows.forEach((r, j) => origNote(j)); }
+      if (box.dataset.scope === 'row' && el.dataset.k === '작품명') origNote(+box.dataset.i);
+      if (box.dataset.scope === 'common' && el.dataset.k === '구분') {
+        IN.rows.forEach(r => {
+          if (el.value === '모작' && !r.작품크기) r.작품크기 = MOJAK_SIZE;
+          if (el.value !== '모작' && r.작품크기 === MOJAK_SIZE) r.작품크기 = '';
+        });
+        render();
+      }
+    });
+  });
+  afterIntakeRender();
+}
+function afterIntakeRender() { fillOrigList(); IN.rows.forEach((r, j) => origNote(j)); }
+function addIntakeRow() {
+  const prev = IN.rows[IN.rows.length - 1];
+  IN.rows.push(Object.assign(blankRow(), prev && prev.작품크기 ? { 작품크기: prev.작품크기 } : {}));
+  render();
+  const inputs = $('#main').querySelectorAll('[data-k="작품명"]');
+  inputs[inputs.length - 1].focus();
+}
+async function intakePhoto(i, input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  try { IN.rows[i].photo = await resizeImage(f, 2400); render(); } catch (e) { toast(e.message || e, true); }
+}
+async function submitIntake() {
+  const c = IN.common;
+  const rows = IN.rows.filter(r => r.작품명.trim());
+  if (!c.작가명.trim()) { toast('작가명을 입력하세요.', true); return; }
+  if (!rows.length) { toast('작품명을 하나 이상 입력하세요.', true); return; }
+  const dup = rows.filter(r => D.works.some(w => w.작가명 === c.작가명.trim() && w.작품명 === r.작품명.trim() && w.구분 === c.구분));
+  if (dup.length && !confirm(`같은 작가·같은 이름의 ${c.구분}이 이미 있습니다:\n${dup.map(r => r.작품명).join(', ')}\n\n그래도 등록할까요?`)) return;
+  const list = rows.map(r => {
+    const o = c.구분 === '모작' ? origOf(c.작가명, r.작품명) : null;
+    const memo = o && !String(r.메모 || '').includes(o.작품ID) ? [r.메모, '원작 ' + o.작품ID].filter(x => String(x || '').trim()).join(' / ') : r.메모;
+    return { 구분: c.구분, 작품명: r.작품명, 작가명: c.작가명, 재료: c.재료, 작품크기: r.작품크기, 제작연도: c.제작연도,
+      선정작: r.선정작, 메모: memo, 액자: r.액자, 등록일: c.등록일, 작품가: priceNum(r.작품가), 이미지URL: o && !r.photo ? (o.이미지URL || '') : '' };
+  });
+  busy(true);
+  try {
+    const ids = await call('saveWorks', list);
+    let failed = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (!rows[i].photo) continue;
+      $('#loading').textContent = `사진 저장 중… (${i + 1}/${rows.length})`;
+      try { await call('uploadPhoto', ids[i], rows[i].photo); } catch (e) { failed++; }
+    }
+    $('#loading').textContent = '불러오는 중…';
+    IN.rows = []; IN.last = ids;
+    toast(`${ids.length}점 등록했습니다.` + (failed ? `\n사진 ${failed}건은 저장하지 못했습니다. 작품 상세에서 다시 올려 주세요.` : ''), !!failed);
+    await load();
+  } catch (e) { toast(e.message || e, true); }
+  $('#loading').textContent = '불러오는 중…';
+  busy(false);
+}
+
+/* v6.33c 로컬캐시(즉시표시+백그라운드갱신) */ (function(){var CK='bridgeon_v633_cache_v1',booted=false,raw=null,pending=false;function rd(){try{var s=window.localStorage.getItem(CK);if(!s)return null;var o=JSON.parse(s);if(!o||!o.d||!o.d.works||!o.d.works.length)return null;return o.d;}catch(e){return null;}}function wr(s){try{window.localStorage.setItem(CK,s);}catch(e){}}function apply(d){D=d;var ws=(d&&d.works)||[],o={};for(var i=0;i<ws.length;i++)o[ws[i].작품ID]=ws[i];W=o;var ss=Array.from(sel);for(var j=0;j<ss.length;j++){if(!W[ss[j]])sel.delete(ss[j]);}}function blocked(){try{var a=['mask','viewer','catalog'],i,el;for(i=0;i<a.length;i++){el=document.getElementById(a[i]);if(el&&el.classList.contains('show'))return true;}if(tab==='intake'||tab==='photos')return true;var f=document.activeElement;if(f&&(f.tagName==='INPUT'||f.tagName==='TEXTAREA'||f.tagName==='SELECT')){el=document.getElementById('main');if(el&&el.contains(f))return true;}}catch(e){return true;}return false;}function paint(){pending=false;render();}window.load=async function(){var first=!booted;booted=true;var c=first?rd():null;if(c){apply(c);try{raw=JSON.stringify(c);}catch(e){raw=null;}try{paint();}catch(e){}busy(false);}else{busy(true);}try{var d=await call('getData');var s=JSON.stringify(d);var ch=(s!==raw);raw=s;if(ch)wr(s);apply(d);if(first){if(ch){if(!blocked())paint();else pending=true;}}else{if(!blocked())render();else pending=true;}}catch(e){if(c){try{toast('최신 데이터를 받지 못했어요. 저장된 화면을 보여 주고 있습니다.',true);}catch(e2){}}else{var msg=(e&&e.message)||String(e);document.getElementById('main').innerHTML='<div class="group" style="border-color:#f3b7b2;background:#fdf0ef"><b style="color:var(--warn)">데이터를 불러오지 못했습니다</b><div style="margin:8px 0;white-space:pre-line">'+esc(msg)+'</div><button class="btn" onclick="load()">다시 시도</button></div>';}}busy(false);};try{var mv=new MutationObserver(function(){if(pending&&!blocked()){try{paint();}catch(e){}}});var mk=document.getElementById('mask');if(mk)mv.observe(mk,{attributes:true,attributeFilter:['class']});}catch(e){}})(); try{if(new URLSearchParams(location.search).get('dbg')==='1'){(function(){var _L=window.localStorage,_r=_L.getItem('bridgeon_v633_cache_v1');var _D=document.createElement('div');_D.style.cssText='position:fixed;left:0;bottom:0;z-index:99999;background:#ff0;color:#000;font-size:12px;padding:2px 6px';_D.textContent='DBG len='+(_r?_r.length:0)+' n='+_L.length;document.body.appendChild(_D);})();}}catch(e){try{document.title='dbg err '+(e&&e.name);}catch(e2){}} let OPEN_ID = '', opened = false;
+
+function openFromUrl() {
+  if (opened || !/^W\d+$/.test(OPEN_ID) || !D || !D.works) return;
+  let id = OPEN_ID;
+  if (!W[id]) {
+    // 합쳐서 없어진 작품의 라벨이면 [합침] 메모로 남은 작품을 찾음
+    const m = D.works.find(w => String(w.메모 || '').indexOf('[합침]') >= 0 && String(w.메모).indexOf(id) >= 0);
+    if (m) { toast(OPEN_ID + '는 ' + m.작품ID + '로 합쳐진 작품입니다.'); id = m.작품ID; }
+  }
+  if (W[id]) { opened = true; goWorks(''); if (bk().on) qrAdd(id); else workDialog(id); }
+}
+try {
+  OPEN_ID = String(new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9]/g, '');
+} catch (e) { OPEN_ID = ''; } // 주소 읽기 실패는 무시
+/* v7.0 팀 입장 비밀번호 게이트 — 한 번 맞히면 이 기기(localStorage)에 기억 */
+(function () {
+  const g = document.getElementById('gate');
+  if (!g) { load().then(openFromUrl); return; }
+  const inp = document.getElementById('gateInput'), btn = document.getElementById('gateBtn'), msg = document.getElementById('gateMsg');
+  function fail(t) { if (!msg) return; msg.textContent = t || ''; msg.style.display = t ? 'block' : 'none'; }
+  function start() {
+    const v = String(inp.value || '').trim();
+    if (!v) { fail('비밀번호를 입력해 주세요.'); return; }
+    setApiKey(v); g.style.display = 'none'; fail('');
+    load().then(openFromUrl);
+  }
+  window.__gateRetry = function () { g.style.display = 'flex'; fail('비밀번호가 맞지 않습니다.'); try { inp.value = ''; inp.focus(); } catch (e) {} };
+  if (btn) btn.addEventListener('click', start);
+  if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
+  if (apiKey()) { g.style.display = 'none'; load().then(openFromUrl); }
+  else { g.style.display = 'flex'; try { inp.focus(); } catch (e) {} }
+})();
+</script>
+<div id="gate" style="display:none;position:fixed;inset:0;z-index:99999;background:#f7f8f7;align-items:center;justify-content:center;padding:24px">
+  <div style="background:#fff;border:1px solid #e5e7e5;border-radius:14px;padding:22px;width:100%;max-width:340px;box-shadow:0 6px 24px rgba(0,0,0,.06)">
+    <div style="font-weight:700;font-size:16px;margin-bottom:4px">브릿지온아르떼 작품관리</div>
+    <div style="color:#777;font-size:13px;margin-bottom:14px">팀 입장 비밀번호를 입력해 주세요.</div>
+    <input id="gateInput" type="password" inputmode="numeric" autocomplete="off" style="width:100%;padding:12px;font-size:18px;letter-spacing:6px;text-align:center;border:1px solid #e5e7e5;border-radius:8px">
+    <div id="gateMsg" style="display:none;color:#d6382f;font-size:12px;margin-top:8px"></div>
+    <button id="gateBtn" class="btn pri" style="width:100%;margin-top:12px;padding:12px">들어가기</button>
+    <div style="color:#aaa;font-size:11px;margin-top:10px;text-align:center">한 번 입력하면 이 기기에서는 다시 묻지 않습니다.</div>
+  </div>
+</div>
+</body>
+</html>
