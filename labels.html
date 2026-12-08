@@ -67,12 +67,15 @@ let DATA = { appUrl: '', works: [] };
 const API_URL = 'https://script.google.com/macros/s/AKfycbx8CbJFUD2VWzwXRNSUzoTmINyMcRcy8yCu06432y_YaHgfV9L5NS1ryp5m9mNq_aXvYA/exec';
 const LABEL_BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
 const KEY_STORE = 'bridgeon_key_v7';
+const USER_STORE = 'bridgeon_user_v7';
 function apiKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+function apiUser() { try { return localStorage.getItem(USER_STORE) || ''; } catch (e) { return ''; } }
 function apiCheck(j) { if (!j || !j.ok) throw new Error((j && j.error) || '오류가 발생했습니다.'); return j.data; }
 function jsonpCall(fn, args) {
   return new Promise((ok, no) => {
     const cb = 'bridgeon_cb_' + Math.random().toString(36).slice(2);
     const url = API_URL + '?api=' + encodeURIComponent(fn) + '&key=' + encodeURIComponent(apiKey())
+      + '&user=' + encodeURIComponent(apiUser())
       + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&cb=' + cb;
     const s = document.createElement('script');
     const t = setTimeout(() => { done(); no(new Error('서버 응답이 없습니다.')); }, 40000);
@@ -88,7 +91,7 @@ async function apiCall(fn, args) {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: fn, args: args || [], key: apiKey() }),
+      body: JSON.stringify({ action: fn, args: args || [], key: apiKey(), user: apiUser() }),
       redirect: 'follow'
     });
     const txt = await res.text();

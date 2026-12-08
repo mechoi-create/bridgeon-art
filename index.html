@@ -217,7 +217,7 @@
 </head>
 <body>
 <header>
-  <div class="top"><h1>브릿지온아르떼 작품관리 <span class="muted" style="font-weight:400">v7.0</span></h1><button class="btn" onclick="load()">새로고침</button></div>
+  <div class="top"><h1>브릿지온아르떼 작품관리 <span class="muted" style="font-weight:400">v7.1</span></h1><span style="display:flex;gap:6px;align-items:center;min-width:0"><button class="btn" id="userBadge" onclick="changeUser()" title="이름 바꾸기" style="max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px">👤 이름</button><button class="btn" onclick="load()">새로고침</button></span></div>
   <nav>
     <button data-tab="home" class="on">현황</button>
     <button data-tab="works">작품</button>
@@ -253,9 +253,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const API_URL = 'https://script.google.com/macros/s/AKfycbx8CbJFUD2VWzwXRNSUzoTmINyMcRcy8yCu06432y_YaHgfV9L5NS1ryp5m9mNq_aXvYA/exec';
 const PAGES_BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
 const KEY_STORE = 'bridgeon_key_v7';
+const USER_STORE = 'bridgeon_user_v7';
 function apiKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return window.__key || ''; } }
 function setApiKey(k) { window.__key = k; try { localStorage.setItem(KEY_STORE, k); } catch (e) {} }
 function clearApiKey() { try { localStorage.removeItem(KEY_STORE); } catch (e) {} window.__key = ''; }
+/* v7.1: 처리자 기록용 이름 — 이 기기에 기억, 모든 API 요청에 함께 보냄 */
+function apiUser() { try { return localStorage.getItem(USER_STORE) || window.__user || ''; } catch (e) { return window.__user || ''; } }
+function setApiUser(u) { window.__user = u; try { localStorage.setItem(USER_STORE, u); } catch (e) {} }
 function apiCheck(j) {
   if (!j || !j.ok) {
     const m = (j && j.error) || '오류가 발생했습니다.';
@@ -269,6 +273,7 @@ function jsonpCall(fn, args) {
   return new Promise((ok, no) => {
     const cb = 'bridgeon_cb_' + Math.random().toString(36).slice(2);
     const url = API_URL + '?api=' + encodeURIComponent(fn) + '&key=' + encodeURIComponent(apiKey())
+      + '&user=' + encodeURIComponent(apiUser())
       + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&cb=' + cb;
     const s = document.createElement('script');
     const t = setTimeout(() => { done(); no(new Error('서버 응답이 없습니다.')); }, 40000);
@@ -284,7 +289,7 @@ async function apiCall(fn, args) {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: fn, args: args || [], key: apiKey() }),
+      body: JSON.stringify({ action: fn, args: args || [], key: apiKey(), user: apiUser() }),
       redirect: 'follow'
     });
     const txt = await res.text();
@@ -1509,24 +1514,61 @@ function openFromUrl() {
 try {
   OPEN_ID = String(new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9]/g, '');
 } catch (e) { OPEN_ID = ''; } // 주소 읽기 실패는 무시
-/* v7.0 팀 입장 비밀번호 게이트 — 한 번 맞히면 이 기기(localStorage)에 기억 */
+/* v7.1 팀 입장 게이트 — 이름 + 비밀번호. 한 번 입력하면 이 기기(localStorage)에 기억 */
 (function () {
-  function boot() {
-    const g = document.getElementById('gate');
-    if (!g) { load().then(openFromUrl); return; }
-    const inp = document.getElementById('gateInput'), btn = document.getElementById('gateBtn'), msg = document.getElementById('gateMsg');
-    function fail(t) { if (!msg) return; msg.textContent = t || ''; msg.style.display = t ? 'block' : 'none'; }
-    function start() {
-      const v = String((inp && inp.value) || '').trim();
-      if (!v) { fail('비밀번호를 입력해 주세요.'); return; }
-      setApiKey(v); g.style.display = 'none'; fail('');
-      load().then(openFromUrl);
+  let mode = 'enter';
+  const el = id => document.getElementById(id);
+  function fail(t) { const m = el('gateMsg'); if (!m) return; m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
+  function updateBadge() {
+    const b = el('userBadge'); if (!b) return;
+    const u = apiUser();
+    b.textContent = u ? '👤 ' + u : '👤 이름 설정';
+    b.title = u ? (u + ' — 눌러서 이름 바꾸기') : '이름을 입력해 주세요';
+  }
+  window.updateUserBadge = updateBadge;
+  function show(m) {
+    const g = el('gate'); if (!g) return;
+    mode = m || 'enter';
+    const sub = el('gateSub'), pwd = el('gateInput'), btn = el('gateBtn'), cn = el('gateCancel'), nm = el('gateName');
+    g.style.display = 'flex';
+    if (mode === 'enter') {
+      sub.textContent = '이름과 팀 입장 비밀번호를 입력해 주세요.';
+      pwd.style.display = ''; btn.textContent = '들어가기'; cn.style.display = 'none';
+    } else if (mode === 'name') {
+      sub.textContent = '이름을 입력해 주세요. (변경 기록의 처리자로 남습니다)';
+      pwd.style.display = 'none'; btn.textContent = '들어가기'; cn.style.display = 'none';
+    } else {
+      sub.textContent = '이름을 바꿀 수 있어요. 이제부터 이 이름으로 처리자가 기록됩니다.';
+      pwd.style.display = 'none'; btn.textContent = '저장'; cn.style.display = 'block';
     }
-    window.__gateRetry = function () { g.style.display = 'flex'; fail('비밀번호가 맞지 않습니다.'); try { inp.value = ''; inp.focus(); } catch (e) {} };
+    if (nm) nm.value = apiUser();
+    try { nm.focus(); } catch (e) {}
+  }
+  window.changeUser = () => show('rename');
+  function start() {
+    const nm = el('gateName'), pwd = el('gateInput');
+    const name = String((nm && nm.value) || '').replace(/[\r\n\t]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 20);
+    if (!name) { fail('이름을 입력해 주세요.'); try { nm.focus(); } catch (e) {} return; }
+    setApiUser(name); updateBadge();
+    if (mode === 'rename') { el('gate').style.display = 'none'; fail(''); try { toast('이름을 ' + name + '(으)로 바꿨습니다.'); } catch (e) {} return; }
+    if (mode === 'name') { el('gate').style.display = 'none'; fail(''); load().then(openFromUrl); return; }
+    const v = String((pwd && pwd.value) || '').trim();
+    if (!v) { fail('비밀번호를 입력해 주세요.'); try { pwd.focus(); } catch (e) {} return; }
+    setApiKey(v); el('gate').style.display = 'none'; fail('');
+    load().then(openFromUrl);
+  }
+  window.__gateRetry = function () { show('enter'); fail('비밀번호가 맞지 않습니다.'); const p = el('gateInput'); if (p) { p.value = ''; try { p.focus(); } catch (e) {} } };
+  function boot() {
+    updateBadge();
+    const g = el('gate');
+    if (!g) { load().then(openFromUrl); return; }
+    const btn = el('gateBtn'), inp = el('gateInput'), nm = el('gateName'), cn = el('gateCancel');
     if (btn) btn.addEventListener('click', start);
-    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
-    if (apiKey()) { g.style.display = 'none'; load().then(openFromUrl); }
-    else { g.style.display = 'flex'; try { inp.focus(); } catch (e) {} }
+    [inp, nm].forEach(function (x) { if (x) x.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); }); });
+    if (cn) cn.addEventListener('click', function () { if (apiUser()) { g.style.display = 'none'; fail(''); } else { fail('이름을 먼저 입력해 주세요.'); } });
+    if (apiKey() && apiUser()) { g.style.display = 'none'; load().then(openFromUrl); }
+    else if (apiKey()) show('name');
+    else show('enter');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
@@ -1534,10 +1576,12 @@ try {
 <div id="gate" style="display:none;position:fixed;inset:0;z-index:99999;background:#f7f8f7;align-items:center;justify-content:center;padding:24px">
   <div style="background:#fff;border:1px solid #e5e7e5;border-radius:14px;padding:22px;width:100%;max-width:340px;box-shadow:0 6px 24px rgba(0,0,0,.06)">
     <div style="font-weight:700;font-size:16px;margin-bottom:4px">브릿지온아르떼 작품관리</div>
-    <div style="color:#777;font-size:13px;margin-bottom:14px">팀 입장 비밀번호를 입력해 주세요.</div>
+    <div id="gateSub" style="color:#777;font-size:13px;margin-bottom:14px">이름과 팀 입장 비밀번호를 입력해 주세요.</div>
+    <input id="gateName" type="text" maxlength="20" placeholder="이름 (예: 홍길동)" autocomplete="off" style="width:100%;padding:12px;font-size:16px;text-align:center;border:1px solid #e5e7e5;border-radius:8px;margin-bottom:8px">
     <input id="gateInput" type="password" inputmode="numeric" autocomplete="off" style="width:100%;padding:12px;font-size:18px;letter-spacing:6px;text-align:center;border:1px solid #e5e7e5;border-radius:8px">
     <div id="gateMsg" style="display:none;color:#d6382f;font-size:12px;margin-top:8px"></div>
     <button id="gateBtn" class="btn pri" style="width:100%;margin-top:12px;padding:12px">들어가기</button>
+    <button id="gateCancel" style="display:none;width:100%;margin-top:8px;padding:8px;background:none;border:0;color:#888;font-size:13px">취소</button>
     <div style="color:#aaa;font-size:11px;margin-top:10px;text-align:center">한 번 입력하면 이 기기에서는 다시 묻지 않습니다.</div>
   </div>
 </div>
