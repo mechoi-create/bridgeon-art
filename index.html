@@ -1510,21 +1510,24 @@ try {
 } catch (e) { OPEN_ID = ''; } // 주소 읽기 실패는 무시
 /* v7.0 팀 입장 비밀번호 게이트 — 한 번 맞히면 이 기기(localStorage)에 기억 */
 (function () {
-  const g = document.getElementById('gate');
-  if (!g) { load().then(openFromUrl); return; }
-  const inp = document.getElementById('gateInput'), btn = document.getElementById('gateBtn'), msg = document.getElementById('gateMsg');
-  function fail(t) { if (!msg) return; msg.textContent = t || ''; msg.style.display = t ? 'block' : 'none'; }
-  function start() {
-    const v = String(inp.value || '').trim();
-    if (!v) { fail('비밀번호를 입력해 주세요.'); return; }
-    setApiKey(v); g.style.display = 'none'; fail('');
-    load().then(openFromUrl);
+  function boot() {
+    const g = document.getElementById('gate');
+    if (!g) { load().then(openFromUrl); return; }
+    const inp = document.getElementById('gateInput'), btn = document.getElementById('gateBtn'), msg = document.getElementById('gateMsg');
+    function fail(t) { if (!msg) return; msg.textContent = t || ''; msg.style.display = t ? 'block' : 'none'; }
+    function start() {
+      const v = String((inp && inp.value) || '').trim();
+      if (!v) { fail('비밀번호를 입력해 주세요.'); return; }
+      setApiKey(v); g.style.display = 'none'; fail('');
+      load().then(openFromUrl);
+    }
+    window.__gateRetry = function () { g.style.display = 'flex'; fail('비밀번호가 맞지 않습니다.'); try { inp.value = ''; inp.focus(); } catch (e) {} };
+    if (btn) btn.addEventListener('click', start);
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
+    if (apiKey()) { g.style.display = 'none'; load().then(openFromUrl); }
+    else { g.style.display = 'flex'; try { inp.focus(); } catch (e) {} }
   }
-  window.__gateRetry = function () { g.style.display = 'flex'; fail('비밀번호가 맞지 않습니다.'); try { inp.value = ''; inp.focus(); } catch (e) {} };
-  if (btn) btn.addEventListener('click', start);
-  if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
-  if (apiKey()) { g.style.display = 'none'; load().then(openFromUrl); }
-  else { g.style.display = 'flex'; try { inp.focus(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 <div id="gate" style="display:none;position:fixed;inset:0;z-index:99999;background:#f7f8f7;align-items:center;justify-content:center;padding:24px">
