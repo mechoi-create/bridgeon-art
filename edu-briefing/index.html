@@ -66,7 +66,7 @@
   .topbar a{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
   .topbar a:hover{text-decoration-color:#fff}
   .topbar .sep{opacity:.35}
-  @media (max-width:560px){ .topbar{font-size:12px} .topbar .wrap{gap:6px 8px} }
+  @media (max-width:560px){ .topbar{font-size:12px} .topbar .wrap{gap:6px 8px} .topbar .lbl{display:none} }
 
   /* ---------- header ---------- */
   header.site{
@@ -252,7 +252,7 @@
   .access h3{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--green-600);display:flex;align-items:center;gap:8px}
   .access h3 svg{width:16px;height:16px;flex:0 0 16px}
   .access p{margin:0;font-size:15px;color:#333A32;line-height:1.7}
-  .access .fill{color:#9A9182;font-weight:700}
+  .access .fill{display:inline-block;font-weight:700;color:#8A6A2F;background:#FBF1DD;border:1px dashed #E4C98F;border-radius:8px;padding:1px 10px;font-size:14px}
   .access-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
 
   /* notices */
@@ -499,9 +499,9 @@
     <span class="k">문의</span>
     <span>담당 김민정 팀장</span>
     <span class="sep">·</span>
-    <span>전화 <a href="tel:02-6411-3649">02-6411-3649</a></span>
+    <span><span class="lbl">전화 </span><a href="tel:02-6411-3649">02-6411-3649</a></span>
     <span class="sep">·</span>
-    <span>이메일 <a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
+    <span><span class="lbl">이메일 </span><a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
   </div>
 </div>
 
@@ -616,8 +616,8 @@
           <div>
             <h3>문의</h3>
             <p>담당 김민정 팀장
-              <span>전화 <a href="tel:02-6411-3649">02-6411-3649</a></span>
-              <span>이메일 <a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
+              <span><span class="lbl">전화 </span><a href="tel:02-6411-3649">02-6411-3649</a></span>
+              <span><span class="lbl">이메일 </span><a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
             </p>
           </div>
         </div>
@@ -832,8 +832,8 @@
             <p class="ct">문의처</p>
             <div class="cl">
               <span>담당 <b>김민정 팀장</b></span>
-              <span>전화 <a href="tel:02-6411-3649">02-6411-3649</a></span>
-              <span>이메일 <a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
+              <span><span class="lbl">전화 </span><a href="tel:02-6411-3649">02-6411-3649</a></span>
+              <span><span class="lbl">이메일 </span><a href="mailto:minjung@miral.org">minjung@miral.org</a></span>
             </div>
           </div>
 

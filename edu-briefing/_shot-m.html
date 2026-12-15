@@ -10,5 +10,7 @@
   var q = new URLSearchParams(location.search);
   var s = q.get("src");
   if (s) document.getElementById("f").src = s;
+  var y = parseInt(q.get("y") || "0", 10);
+  if (y) setTimeout(function(){ window.scrollTo(0, y); }, 400);
 </script>
 </body></html>
