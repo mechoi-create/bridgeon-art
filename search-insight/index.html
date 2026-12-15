@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>밀알문화예술센터 서치 인사이트 | 2026-09-01 ~ 2026-12-15</title>
 <meta name="description" content="밀알문화예술센터의 온라인 언급량·검색 트렌드·감성 분석을 정리한 팀 공유 리포트 (2026-09-01 ~ 2026-12-15).">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="밀알문화예술센터 서치 인사이트">
 <meta property="og:description" content="2026-09-01 ~ 2026-12-15 온라인 언급·트렌드·감성 분석 리포트 (팀 공유용)">
 <meta property="og:type" content="website">
@@ -273,12 +273,14 @@
       <span class="srcline">2026-09-01 ~ 2026-12-15 수집 결과 자동 집계</span>
     </div>
     <div class="stats">
-      <div class="stat"><div class="k">총 수집 문서</div><div class="v" id="sumTotal">-<small>건</small></div></div>
-      <div class="stat"><div class="k">가장 많이 언급된 날</div><div class="v" id="sumPeak" style="font-size:15px">-</div></div>
-      <div class="stat"><div class="k">긍정 비율</div><div class="v" id="sumPos">-<small>%</small></div></div>
-      <div class="stat"><div class="k">최다 연관어</div><div class="v" id="sumWord" style="font-size:16px">-</div></div>
+      <div class="stat"><div class="k">외부 언급</div><div class="v" id="sumTotal">-</div></div>
+      <div class="stat"><div class="k">외부 언급이 가장 많은 날</div><div class="v" id="sumPeak" style="font-size:15px">-</div></div>
+      <div class="stat"><div class="k">가장 많이 다뤄진 이슈</div><div class="v" id="sumIssue" style="font-size:15px">-</div></div>
+      <div class="stat"><div class="k">집계에서 제외</div><div class="v" id="sumEx">-</div></div>
     </div>
     <ul class="find" id="sumList"></ul>
+    <p class="note-sm">※ <b>외부 언급</b>은 제목·요약에 ‘밀알복지재단’·‘밀알문화예술센터’·‘브릿지온’이 나오는 문서에서 자체 홈페이지, 자체 유튜브 채널, 굿윌스토어 기사를 뺀 것입니다.</p>
+    <p class="note-sm">※ <b>수집 한계</b>: 블로그·카페·뉴스·웹문서가 각각 20건까지만 수집되어, 실제 전체 언급량이 아닙니다. 수집된 뉴스는 <span id="newsFrom"></span> 이후 기사뿐이라 그 이전 보도는 빠져 있을 수 있습니다.</p>
   </section>
 
   <!-- 1. 트렌드 -->
@@ -288,14 +290,15 @@
       <span class="srcline">네이버 데이터랩 검색어 트렌드</span>
     </div>
     <div class="chart-box" id="trendArea"></div>
+    <p class="note-sm" id="trendRead" aria-live="polite">그래프를 누르면 그 날짜의 지수가 여기에 표시됩니다.</p>
     <div class="legend" id="trendLegend"></div>
     <div class="chart-tools">
-      <button class="tbtn" type="button" id="btnZoom" aria-pressed="false">선택 키워드만 확대</button>
-      <span class="note-sm" style="margin:0">아래 범례를 누르면 그 키워드만 보거나 숨길 수 있습니다.</span>
+      <button class="tbtn" type="button" id="btnZoom" aria-pressed="false">낮은 지수 키워드 확대</button>
+      <span class="note-sm" style="margin:0">위 범례를 누르면 그 키워드만 보거나 숨길 수 있습니다.</span>
     </div>
     <p class="note-sm">※ 검색어 트렌드는 실제 검색 횟수가 아니라 기간 내 최대 검색량을 100으로 둔 <b>상대 지수(0~100)</b>입니다.
       <b>밀알문화예술센터</b>·<b>브릿지온 앙상블</b>은 절대 검색량이 적어 지수가 1 내외로 낮게 나타나므로, 확대 보기로 확인해 주세요.
-      점이 표시된 키워드는 지점에 마우스를 올리면 날짜별 지수를 볼 수 있습니다.</p>
+      이 두 키워드는 데이터가 있는 날만 점으로 표시합니다. 그래프를 누르면 날짜별 지수를 볼 수 있습니다.</p>
   </section>
 
   <!-- 2. 언급량 -->
@@ -305,9 +308,9 @@
       <span class="count-line" id="totalMentions"></span>
     </div>
     <div class="ch-grid" id="channelGrid"></div>
-    <p class="subhead" style="margin-top:16px">일자별 수집 건수</p>
+    <p class="subhead" style="margin-top:16px">일자별 외부 언급 건수</p>
     <div class="chart-box" id="dailyArea"></div>
-    <p class="note-sm">※ 네이버 블로그·카페·뉴스·웹문서와 YouTube에서 수집한 결과입니다.</p>
+    <p class="note-sm">※ 외부 언급이 있는 날짜만 표시하며, 막대 간격은 실제 날짜 간격과 다릅니다.</p>
   </section>
 
   <!-- 3. 감성 -->
@@ -320,7 +323,7 @@
     <section class="card" style="margin-top:0">
       <div class="card-hd"><h2><span class="num">04</span>주요 연관어</h2></div>
       <div class="cloud" id="cloudArea"></div>
-      <p class="note-sm">괄호 안 숫자는 해당 단어가 등장한 문서 수입니다. 색은 자동 분류된 감성입니다.</p>
+      <p class="note-sm">숫자는 외부 언급 문서 중 해당 단어가 나온 문서 수입니다. 미리 정한 주제어 목록으로 셉니다.</p>
     </section>
   </section>
 
@@ -332,7 +335,7 @@
     </div>
     <div class="filters">
       <div class="tabs" id="srcTabs"></div>
-      <button class="tab rel" type="button" id="btnRel" aria-pressed="false">직접 언급만<span class="n" id="relN"></span></button>
+      <button class="tab rel on" type="button" id="btnRel" aria-pressed="true">외부 언급만<span class="n" id="relN"></span></button>
       <label class="search" id="searchWrap">
         <span class="ic">🔍</span>
         <input type="text" id="q" placeholder="결과 내 키워드 검색" aria-label="결과 내 키워드 검색">
@@ -342,7 +345,7 @@
     <div class="count-line" id="listCount" style="margin-bottom:9px"></div>
     <div id="listArea" class="list"></div>
     <div class="more-row" id="moreRow" hidden><button class="btn btn-pri" type="button" id="btnMore">더 보기</button></div>
-    <p class="note-sm">※ 네이버 블로그·뉴스·웹문서 검색과 유튜브 검색 결과를 그대로 모은 목록이라 검색어와 관련도가 낮은 문서가 섞여 있을 수 있습니다. 제목을 누르면 원문이 열립니다.</p>
+    <p class="note-sm">※ 네이버 블로그·카페·뉴스·웹문서 검색과 유튜브 검색 결과를 그대로 모은 목록이라 관련 없는 문서도 들어 있습니다. ‘외부 언급만’을 끄면 제외된 문서까지 볼 수 있습니다. 제목을 누르면 원문이 열립니다.</p>
   </section>
 
   <!-- 6. 유튜브 -->
@@ -356,7 +359,7 @@
 
   <footer>
     <span>밀알복지재단 밀알문화예술센터 · 서치 인사이트 (팀 공유용)</span>
-    <span>데이터 출처: 네이버 데이터랩 · 네이버 블로그/뉴스/웹문서 검색 · YouTube</span>
+    <span>데이터 출처: 네이버 데이터랩 · 네이버 블로그/카페/뉴스/웹문서 검색 · YouTube</span>
     <span>업데이트 2026-12-15</span>
   </footer>
 </div>
@@ -387,46 +390,74 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     return String(b.date || "").localeCompare(String(a.date || ""));
   });
 
-  /* 중심 검색어·사업명이 실제로 나오는지로 직접 언급 여부를 판단 */
-  var REL_WORDS = ["밀알", "브릿지온", "발달장애"];
-  function relevant(it){
-    var t = String(it.title || "") + String(it.snippet || "");
-    t = t.replace(/\s+/g, "");
-    for (var i = 0; i < REL_WORDS.length; i++){ if (t.indexOf(REL_WORDS[i]) >= 0) return true; }
-    return false;
+  /* 문서 구분: ext(외부 언급) · own(자체 채널) · none(제외) */
+  var CORE = ["밀알복지재단", "밀알문화예술센터", "브릿지온"];
+  var EXCLUDE = ["굿윌스토어"];
+  var OWN_HOST = "xn--z92b9nw3kb0a79ij6aj63cymj.kr";
+  var OWN_CHANNELS = ["밀알문화예술센터", "밀알복지재단"];
+  var kindLabel = {ext:"외부 언급", own:"자체 채널", none:"관련 없음"};
+  function textOf(it){ return (String(it.title || "") + " " + String(it.snippet || "")); }
+  function has(t, words){ return words.some(function(w){ return t.indexOf(w) >= 0; }); }
+  function kindOf(it){
+    var host = String(it.link || "").split("/")[2] || "";
+    if (host === OWN_HOST) return "own";
+    if (it.source === "youtube" && OWN_CHANNELS.indexOf(it.author) >= 0) return "own";
+    var t = textOf(it).replace(/\s+/g, "");
+    return has(t, CORE) && !has(t, EXCLUDE) ? "ext" : "none";
   }
-  var relItems = items.filter(relevant);
-  var relSent = {positive:0, neutral:0, negative:0};
-  relItems.forEach(function(it){ relSent[it.sentiment] = (relSent[it.sentiment] || 0) + 1; });
-  var blogRel = items.filter(function(it){ return it.source === "blog" && relevant(it); }).length;
+  items.forEach(function(it){ it.kind = kindOf(it); });
+  function relevant(it){ return it.kind === "ext"; }
+  var ext = items.filter(relevant);
+  var ownN = items.filter(function(it){ return it.kind === "own"; }).length;
+  var noneN = items.length - ext.length - ownN;
+
+  /* 외부 언급만으로 다시 집계 */
+  var byDay = {}, sent = {positive:0, neutral:0, negative:0};
+  ext.forEach(function(it){
+    if (/^\d{4}-/.test(it.date)) byDay[it.date] = (byDay[it.date] || 0) + 1;
+    sent[it.sentiment] = (sent[it.sentiment] || 0) + 1;
+  });
+  var daily = Object.keys(byDay).sort().map(function(d){ return {date:d, count:byDay[d]}; });
+  var sentTot = ext.length;
+  var peak = null;
+  daily.forEach(function(d){ if (!peak || d.count > peak.count) peak = d; });
+
+  /* 이슈: 위에서부터 먼저 맞는 하나로만 분류 */
+  var ISSUES = [
+    ["SC제일은행 전시·행사", /제일은행/],
+    ["주간활동서비스 모집", /주간활동|고용 연계도 추진/],
+    ["코이카 업무협약", /코이카|KOICA/],
+    ["우리은행 사회공헌", /우리은행 사회공헌/],
+    ["브릿지온 콘서트", /브릿지온 콘서트/]
+  ];
+  var issueN = {};
+  ext.forEach(function(it){
+    var t = textOf(it), name = "기타";
+    for (var i = 0; i < ISSUES.length; i++){ if (ISSUES[i][1].test(t)){ name = ISSUES[i][0]; break; } }
+    issueN[name] = (issueN[name] || 0) + 1;
+  });
+  var issues = Object.keys(issueN).map(function(k){ return {name:k, count:issueN[k]}; })
+    .sort(function(a,b){ return b.count - a.count; });
+  var newsDates = items.filter(function(it){ return it.source === "news" && /^\d{4}-/.test(it.date); }).map(function(it){ return it.date; }).sort();
+  $("#newsFrom").textContent = newsDates[0] || "-";
 
   /* ── 요약 ─────────────────────────────── */
-  var peak = null;
-  (R.daily_mentions || []).forEach(function(d){ if (!peak || d.count > peak.count) peak = d; });
-  var sent = R.sentiment || {};
-  var sentTot = (sent.positive||0) + (sent.neutral||0) + (sent.negative||0);
-  var posRate = sentTot ? Math.round((sent.positive||0) / sentTot * 1000) / 10 : 0;
-  var topWord = (R.wordcloud || [])[0];
-
-  $("#sumTotal").innerHTML = num(items.length) + "<small>건</small>";
+  $("#sumTotal").innerHTML = num(ext.length) + "<small>건</small>";
   $("#sumPeak").textContent = peak ? peak.date + " (" + peak.count + "건)" : "-";
-  $("#sumPos").innerHTML = posRate + "<small>%</small>";
-  $("#sumWord").textContent = topWord ? topWord.word : "-";
+  $("#sumIssue").textContent = issues.length ? issues[0].name + " (" + issues[0].count + "건)" : "-";
+  $("#sumEx").innerHTML = num(ownN + noneN) + "<small>건</small>";
 
   var findList = [];
-  if (peak) findList.push("<b>" + esc(peak.date) + "</b>에 하루 " + peak.count + "건으로 언급이 가장 많았고, 이는 전체의 " + Math.round(peak.count / (items.length||1) * 100) + "%입니다.");
-  findList.push("전체 " + num(items.length) + "건 중 <b>긍정 " + (sent.positive||0) + "건(" + posRate + "%)</b> · 중립 " + (sent.neutral||0) + "건 · 부정 " + (sent.negative||0) + "건으로, 부정 언급은 확인되지 않았습니다.");
-  var ch = R.channels || {};
-  findList.push("출처는 블로그 " + ((ch.blog&&ch.blog.count)||0) + "건 · 카페·커뮤니티 " + ((ch.cafearticle&&ch.cafearticle.count)||0) + "건 · 뉴스 " + ((ch.news&&ch.news.count)||0) + "건 · 웹문서 " + ((ch.webkr&&ch.webkr.count)||0) + "건 · 유튜브 " + ((ch.youtube&&ch.youtube.count)||0) + "건입니다.");
-  var wc = (R.wordcloud || []).slice(0,4).map(function(w){ return w.word; });
-  if (wc.length) findList.push("가장 많이 함께 등장한 단어는 <b>" + wc.map(esc).join(" · ") + "</b> 순입니다.");
-  findList.push("제목·요약에 ‘밀알’·‘브릿지온’·‘발달장애’가 직접 나오는 문서는 <b>" + relItems.length + "건(" + Math.round(relItems.length / (items.length||1) * 100) + "%)</b>이고, 나머지 " + (items.length - relItems.length) + "건은 검색 결과에 섞여 들어온 무관한 문서입니다" + (blogRel === 0 ? "(블로그 " + ((ch.blog && ch.blog.count)||0) + "건은 모두 직접 언급이 없습니다)" : "") + ".");
+  findList.push("수집한 " + num(items.length) + "건 중 <b>외부 언급은 " + ext.length + "건</b>입니다. 자체 채널 " + ownN + "건과 관련 없는 문서 " + noneN + "건은 집계에서 뺐습니다.");
+  if (issues.length) findList.push("이슈별로는 <b>" + issues.map(function(x){ return esc(x.name) + " " + x.count + "건"; }).join(" · ") + "</b>입니다.");
+  if (peak) findList.push("<b>" + esc(peak.date) + "</b>에 " + peak.count + "건으로 가장 많았습니다.");
+  findList.push(sent.negative ? "자동 분류에서 부정으로 잡힌 문서가 <b>" + sent.negative + "건</b> 있으니 원문을 확인해 주세요." : "외부 언급 중 자동 분류에서 부정으로 잡힌 문서는 없습니다.");
   $("#sumList").innerHTML = findList.map(function(t){ return "<li>" + t + "</li>"; }).join("");
 
   /* ── 01. 트렌드 ────────────────────────── */
   var COLORS = ["#1442E6","#F59E0B","#0D8A4E","#7C3AED","#C93636"];
   var groups = ((R.trend && R.trend.results) || []).map(function(g, i){
-    return { title: g.title, data: g.data || [], color: COLORS[i % COLORS.length], on: true };
+    return { title: g.title, data: g.data || [], color: COLORS[i % COLORS.length], on: true, low: (g.data || []).length > 0 && Math.max.apply(null, g.data.map(function(p){ return Number(p.ratio); })) < 10 };
   });
   var allDates = [];
   groups.forEach(function(g){ g.data.forEach(function(d){ if (allDates.indexOf(d.period) < 0) allDates.push(d.period); }); });
@@ -450,7 +481,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     if (zoom){
       var m = 0;
       shown.forEach(function(g){ g.data.forEach(function(p){ if (Number(p.ratio) > m) m = Number(p.ratio); }); });
-      maxV = m > 0 ? Math.ceil(m * 1.15) : 100;
+      maxV = m > 0 ? (m < 10 ? Math.ceil(m * 1.1 * 2) / 2 : Math.ceil(m * 1.1)) : 100;
     }
     var W = innerW(area), narrow = W < 520, H = narrow ? 230 : 290;
     var padL = narrow ? 31 : 40, padR = 12, padT = 14, padB = 30;
@@ -464,7 +495,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
 
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="검색어 트렌드 비교 그래프">';
     [0, 0.25, 0.5, 0.75, 1].forEach(function(f){
-      var v = Math.round(maxV * f);
+      var v = maxV < 10 ? Number((maxV * f).toFixed(2)) : Math.round(maxV * f);
       var y = yAt(v);
       s += '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#EDF1F8" stroke-width="1"/>';
       s += '<text x="'+(padL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#8A94A6">'+v+'</text>';
@@ -478,7 +509,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     });
     shown.forEach(function(g){
       var pts = g.data.map(function(p){ return xAt(p.period).toFixed(1) + "," + yAt(p.ratio).toFixed(1); }).join(" ");
-      s += '<polyline fill="none" stroke="'+g.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/>';
+      if (g.data.length > 60) s += '<polyline fill="none" stroke="'+g.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/>';
       if (g.data.length <= (narrow ? 40 : 60)){
         g.data.forEach(function(p){
           s += '<circle cx="'+xAt(p.period).toFixed(1)+'" cy="'+yAt(p.ratio).toFixed(1)+'" r="'+(narrow?2.6:3)+'" fill="#fff" stroke="'+g.color+'" stroke-width="2"><title>'+esc(g.title)+' · '+esc(p.period)+' · 지수 '+esc(p.ratio)+'</title></circle>';
@@ -487,6 +518,21 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     });
     s += '</svg>';
     area.innerHTML = s;
+    area.onclick = function(e){
+      var svg = area.querySelector("svg"), b = svg.getBoundingClientRect();
+      var x = (e.clientX - b.left) * W / b.width;
+      /* 누른 곳에서 가장 가까운, 표시 중인 키워드에 값이 있는 날짜 */
+      var best = null;
+      shown.forEach(function(g){ g.data.forEach(function(p){
+        var d = Math.abs(xAt(p.period) - x);
+        if (!best || d < best.d) best = {d:d, p:p.period};
+      }); });
+      if (!best) return;
+      $("#trendRead").innerHTML = "<b>" + esc(best.p) + "</b> · " + shown.map(function(g){
+        var hit = g.data.filter(function(p){ return p.period === best.p; })[0];
+        return esc(g.title) + " " + (hit ? Number(hit.ratio).toFixed(Number(hit.ratio) < 10 ? 2 : 1) : "데이터 없음");
+      }).join(" · ");
+    };
 
     $("#trendLegend").innerHTML = groups.map(function(g, i){
       var mx = g.data.length ? Math.max.apply(null, g.data.map(function(p){ return Number(p.ratio); })) : null;
@@ -506,9 +552,10 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   }
   $("#btnZoom").addEventListener("click", function(){
     zoom = !zoom;
+    groups.forEach(function(g){ g.on = zoom ? g.low : true; });
     this.classList.toggle("on", zoom);
     this.setAttribute("aria-pressed", zoom ? "true" : "false");
-    this.textContent = zoom ? "전체 눈금(0~100)으로 보기" : "선택 키워드만 확대";
+    this.textContent = zoom ? "전체 키워드(0~100)로 보기" : "낮은 지수 키워드 확대";
     drawTrend();
   });
   drawTrend();
@@ -516,6 +563,8 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   /* ── 02. 채널 · 일자별 ─────────────────── */
   var order = ["blog","cafearticle","news","webkr","youtube"];
   var fallbackLabel = {blog:"블로그",cafearticle:"카페·커뮤니티",news:"뉴스",webkr:"웹문서",youtube:"유튜브"};
+  var extBy = {};
+  ext.forEach(function(it){ extBy[it.source] = (extBy[it.source] || 0) + 1; });
   $("#channelGrid").innerHTML = order.map(function(k){
     var c = (R.channels && R.channels[k]) || {label:fallbackLabel[k], ok:false, count:0};
     if (!c.ok){
@@ -525,11 +574,10 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     }
     return '<div class="ch"><div class="nm">'+esc(c.label || fallbackLabel[k])+'</div>' +
       '<div class="cnt">'+c.count+'<small>건</small></div>' +
-      '<div class="st">수집 정상</div></div>';
+      '<div class="st' + (extBy[k] ? '' : ' na') + '">외부 언급 ' + (extBy[k] || 0) + '건</div></div>';
   }).join("");
-  $("#totalMentions").innerHTML = '총 <b>' + num(items.length) + '건</b> 수집';
+  $("#totalMentions").innerHTML = '수집 ' + num(items.length) + '건 중 외부 언급 <b>' + num(ext.length) + '건</b>';
 
-  var daily = R.daily_mentions || [];
   function drawDaily(){
     var area = $("#dailyArea");
     if (!daily.length){
@@ -538,12 +586,12 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     }
     var maxC = Math.max.apply(null, daily.map(function(d){ return d.count; })) || 1;
     var W2 = innerW(area), narrow = W2 < 600, H2 = narrow ? 190 : 180;
-    var pL = narrow ? 30 : 38, pR = 12, pT = 16, pB = narrow ? 44 : 28;
+    var pL = narrow ? 30 : 38, pR = 12, pT = 16, pB = narrow && daily.length > 7 ? 44 : 28;
     var pw = W2 - pL - pR, ph = H2 - pT - pB;
     var bw = Math.max(5, Math.min(30, (pw / daily.length) * 0.6));
     var fs = narrow ? 10 : 11;
     var svg = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="' + W2 + '" height="' + H2 + '" style="width:100%;height:auto;display:block" role="img" aria-label="일자별 언급량 막대그래프">';
-    [0, Math.round(maxC/2), maxC].forEach(function(v){
+    [0, Math.round(maxC/2), maxC].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){
       var y = pT + ph * (1 - v/maxC);
       svg += '<line x1="'+pL+'" y1="'+y.toFixed(1)+'" x2="'+(W2-pR)+'" y2="'+y.toFixed(1)+'" stroke="#EDF1F8" stroke-width="1"/>';
       svg += '<text x="'+(pL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#8A94A6">'+v+'</text>';
@@ -555,9 +603,9 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
       var y = pT + ph - h;
       svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,1.5).toFixed(1)+'" rx="3" fill="#1442E6"><title>'+esc(d.date)+' · '+d.count+'건</title></rect>';
       svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
-      if (narrow){
+      if (narrow && daily.length > 7){
         if (i % 2 === 0 || i === daily.length - 1){
-          svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-10)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#6B7488" transform="rotate(-42 '+cx.toFixed(1)+' '+(H2-10)+')">'+esc(d.date.slice(5))+'</text>';
+          svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-30)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#6B7488" transform="rotate(-42 '+cx.toFixed(1)+' '+(H2-30)+')">'+esc(d.date.slice(5))+'</text>';
         }
       } else {
         svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-8)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#8A94A6">'+esc(d.date.slice(5))+'</text>';
@@ -581,7 +629,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     {k:"부정", c:"neg", v:sent.negative || 0}
   ];
   var sMax = Math.max.apply(null, rows.map(function(r){ return r.v; })) || 1;
-  $("#sentNote").innerHTML = "※ 제목·요약문 기반 자동 분류로 <b>참고용</b>입니다. 직접 언급 " + relItems.length + "건만 보면 긍정 " + (relSent.positive||0) + "건 · 중립 " + (relSent.neutral||0) + "건 · 부정 " + (relSent.negative||0) + "건입니다.";
+  $("#sentNote").innerHTML = "※ 외부 언급 " + ext.length + "건의 제목·요약을 키워드로 자동 분류한 <b>참고용</b> 결과입니다. 보도자료 성격의 기사가 많고 ‘예술’·‘함께’ 같은 단어도 긍정으로 잡히므로, 여론이나 만족도로 해석하거나 보고서 수치로 인용하지 마세요.";
   $("#sentArea").innerHTML = rows.map(function(r){
     var pct = sentTot ? Math.round(r.v / sentTot * 100) : 0;
     return '<div class="srow '+r.c+'"><span class="k">'+r.k+'</span>' +
@@ -590,7 +638,10 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   }).join("");
 
   /* ── 04. 워드클라우드 ──────────────────── */
-  var cloud = R.wordcloud || [];
+  var TOPICS = ["전시","공연","음악","미술","고용","채용","협약","후원","제일은행","우리은행","코이카","주간활동","작가","앙상블","아르떼","브릿지온","세계 장애인의 날","인식개선","콘서트"];
+  var cloud = TOPICS.map(function(w){
+    return {word:w, sentiment:"neutral", count: ext.filter(function(it){ return textOf(it).indexOf(w) >= 0; }).length};
+  }).filter(function(w){ return w.count > 0; }).sort(function(a,b){ return b.count - a.count; });
   if (!cloud.length){
     $("#cloudArea").innerHTML = '<div class="emptybox" style="width:100%">표시할 연관어가 없습니다.</div>';
   } else {
@@ -604,23 +655,21 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   /* ── 05. 검색 결과 ─────────────────────── */
   var sMap = {positive:"긍정", neutral:"중립", negative:"부정"};
   var srcLabel = {blog:"블로그", cafearticle:"카페·커뮤니티", news:"뉴스", webkr:"웹문서", youtube:"유튜브"};
-  var tabOrder = ["all","blog","news","webkr","youtube"];
+  var tabOrder = ["all","blog","cafearticle","news","webkr","youtube"];
   var activeSrc = "all";
   var qStr = "";
-  var relOnly = false;
+  var relOnly = true;
   var PAGE = 20, shown = PAGE;
 
-  function counts(){
-    var c = {all: items.length};
-    items.forEach(function(it){ c[it.source] = (c[it.source] || 0) + 1; });
-    return c;
+  function drawTabs(){
+    var base = items.filter(function(it){ return !relOnly || relevant(it); });
+    $("#srcTabs").innerHTML = tabOrder.map(function(k){
+      var n = k === "all" ? base.length : base.filter(function(it){ return it.source === k; }).length;
+      return '<button class="tab'+(k === activeSrc ? " on" : "")+'" type="button" data-src="'+k+'">'+(k === "all" ? "전체" : srcLabel[k]) +
+        '<span class="n">'+n+'</span></button>';
+    }).join("");
   }
-  var cts = counts();
-  $("#srcTabs").innerHTML = tabOrder.map(function(k){
-    var label = k === "all" ? "전체" : (srcLabel[k] || k);
-    return '<button class="tab'+(k==="all"?" on":"")+'" type="button" data-src="'+k+'">'+label +
-      '<span class="n">'+(cts[k] || 0)+'</span></button>';
-  }).join("");
+  drawTabs();
 
   function filtered(){
     var term = qStr.trim().toLowerCase();
@@ -645,10 +694,10 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     area.innerHTML = list.slice(0, shown).map(function(it){
       return '<div class="item">' +
         '<div class="item-top"><span class="tag-src">'+esc(it.source_label || srcLabel[it.source] || it.source)+'</span>' +
-        '<span>'+esc(it.date)+'</span>' +
+        '<span>'+(/^\d{4}-/.test(it.date) ? esc(it.date) : "날짜 없음")+'</span>' +
         (it.author ? '<span>· '+esc(it.author)+'</span>' : '') +
-        '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span>' +
-        (relevant(it) ? '' : '<span class="tag-rel">직접 언급 없음</span>') + '</div>' +
+        (relevant(it) ? '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span>' : '') +
+        (relevant(it) ? '' : '<span class="tag-rel">'+kindLabel[it.kind]+'</span>') + '</div>' +
         '<a class="ttl" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">'+esc(it.title)+'</a>' +
         (it.snippet ? '<p class="sn">'+esc(it.snippet)+'</p>' : '') +
       '</div>';
@@ -657,21 +706,22 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     $("#btnMore").textContent = "더 보기 (" + num(list.length - shown) + "건)";
   }
 
-  Array.prototype.forEach.call($("#srcTabs").children, function(t){    t.addEventListener("click", function(){
-      Array.prototype.forEach.call($("#srcTabs").children, function(x){ x.classList.remove("on"); });
-      t.classList.add("on");
-      activeSrc = t.getAttribute("data-src");
-      shown = PAGE;
-      drawItems();
-    });
+  $("#srcTabs").addEventListener("click", function(e){
+    var t = e.target.closest("button");
+    if (!t) return;
+    activeSrc = t.getAttribute("data-src");
+    shown = PAGE;
+    Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle("on", x === t); });
+    drawItems();
   });
 
-  $("#relN").textContent = relItems.length;
+  $("#relN").textContent = ext.length;
   $("#btnRel").addEventListener("click", function(){
     relOnly = !relOnly;
     this.classList.toggle("on", relOnly);
     this.setAttribute("aria-pressed", relOnly ? "true" : "false");
     shown = PAGE;
+    drawTabs();
     drawItems();
   });
 
@@ -692,9 +742,9 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   $("#btnCsv").addEventListener("click", function(){
     var list = filtered();
     if (!list.length) return;
-    var rows = [["출처","날짜","감성","작성자/채널","제목","요약","링크"]];
+    var rows = [["구분","출처","날짜","감성","작성자/채널","제목","요약","링크"]];
     list.forEach(function(it){
-      rows.push([it.source_label || srcLabel[it.source] || it.source, it.date, sMap[it.sentiment] || "중립",
+      rows.push([kindLabel[it.kind], it.source_label || srcLabel[it.source] || it.source, it.date, relevant(it) ? (sMap[it.sentiment] || "중립") : "",
         it.author || "", it.title, it.snippet || "", it.link]);
     });
     var csv = "\uFEFF" + rows.map(function(r){
