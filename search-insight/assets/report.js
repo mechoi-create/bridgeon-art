@@ -358,6 +358,7 @@
       '<tr><td>수집 스크립트</td><td><code>' + SI.esc(auto.collector || "search-insight/scripts/collect_update.py") + '</code></td></tr>' +
       '<tr><td>현재 데이터</td><td><b>수동 수집</b> · ' + SI.ymd(auto.last_success || SI.META.data_updated) + ' 기준</td></tr>' +
       '<tr><td>자동 수집 켜기</td><td>저장소에 워크플로우 파일을 한 번 등록하고 Secrets 3개를 넣어야 동작합니다. 등록 전에는 이 사이트의 데이터가 자동으로 바뀌지 않습니다.</td></tr>' +
+      '<tr><td>마지막 실행 결과</td><td id="runStatus">확인 중…</td></tr>' +
       '<tr><td>실행 이력 · 실패 처리</td><td>저장소 <b>Actions</b> 탭에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 <code>data/update_status.json</code>에 기록합니다.</td></tr>' +
       '<tr><td>필요한 Secrets</td><td><code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</td></tr>' +
       '</tbody></table></div>' +
@@ -441,6 +442,20 @@
       '<li>API 키는 GitHub 저장소 <b>Settings → Secrets and variables → Actions</b>에만 저장합니다. HTML·JS·JSON에는 절대 넣지 않습니다.</li>' +
       '<li>실제 관리자 인증과 화면에서의 직접 수정이 필요하면 별도 백엔드(인증 포함)를 붙여야 합니다. 이 정적 사이트에는 수정 API가 없습니다.</li>' +
       '</ol></div>';
+
+    fetch("data/update_status.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("none");
+      return r.json();
+    }).then(function (st) {
+      var el = $("#runStatus");
+      if (!el) return;
+      el.innerHTML = st.ok
+        ? '<span class="tag green">성공</span> ' + SI.esc(st.at || "") + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
+        : '<span class="tag red">실패</span> ' + SI.esc(st.at || "") + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
+    }).catch(function () {
+      var el = $("#runStatus");
+      if (el) el.innerHTML = '<span class="tag gray">기록 없음</span> 자동 수집을 아직 실행하지 않았습니다(워크플로우·Secrets 설정 전이면 정상)';
+    });
 
     var dq = $("#dataQ");
     if (dq) dq.addEventListener("input", function () {

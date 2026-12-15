@@ -856,6 +856,14 @@
     if (cb) cb.addEventListener("click", function () { exportItemsCSV(chFiltered, "사업별_문서목록"); });
   }
 
+  function issueMonths(items) {
+    var m = {};
+    items.filter(hasDate).forEach(function (i) { var k = i.d.slice(0, 7); m[k] = (m[k] || 0) + 1; });
+    var keys = Object.keys(m).sort();
+    if (!keys.length) return '<span class="mini">날짜 없음</span>';
+    return keys.map(function (k) { return k.slice(5) + "월 " + m[k]; }).join(' · ');
+  }
+
   /* ───────────── ④ 언론보도 ───────────── */
   function viewPress() {
     var s = scope();
@@ -891,10 +899,11 @@
           return '<tr><td><b>' + esc(r.h) + '</b></td><td class="num">' + num(r.n) + '</td><td class="t"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(rep.t) + '</a></td></tr>';
         }).join("") + '</tbody></table></div>' : empty("기간 내 언론보도가 없습니다.")) + '</div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>이슈별 보도</h2></div>' +
-      (is.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이슈</th><th class="num">문서</th><th>대표 기사</th></tr></thead><tbody>' +
+      (is.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이슈</th><th class="num">문서</th><th>월별 변화(기간 내)</th><th>대표 기사</th></tr></thead><tbody>' +
         is.map(function (x) {
           var rep = x.items.filter(hasDate)[0] || x.items[0];
-          return '<tr><td><b>' + esc(x.name) + '</b></td><td class="num">' + num(x.count) + '</td><td class="t"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(rep.t) + '</a></td></tr>';
+          return '<tr><td><b>' + esc(x.name) + '</b></td><td class="num">' + num(x.count) + '</td><td class="nowrap" style="font-size:11px">' + issueMonths(x.items) + '</td>' +
+            '<td class="t"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(rep.t) + '</a></td></tr>';
         }).join("") + '</tbody></table></div>' : empty("이슈로 묶인 보도가 없습니다.")) + '</div>' +
       '</div>' +
 
