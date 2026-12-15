@@ -179,10 +179,13 @@
 
   function programStats(list, nodateList) {
     nodateList = nodateList || [];
-    var out = (R.programs || []).map(function (p) {
-      var arr = list.filter(function (i) { return i.prog.indexOf(p.id) >= 0; });
-      var nod = nodateList.filter(function (i) { return i.prog.indexOf(p.id) >= 0; }).length;
-      return { id: p.id, name: p.name, group: p.group, desc: p.desc, count: arr.length, dated: arr.length, nodate: nod, items: arr };
+    var out = (R.programs || []).filter(isMatchable).map(function (p) {
+      var ds = descOf(p.id);
+      function has(i) { return (i.prog || []).some(function (x) { return ds[x]; }); }
+      var arr = list.filter(has);
+      var nod = nodateList.filter(has).length;
+      return { id: p.id, name: p.name, group: p.group, level: p.level, desc: p.desc, searched: p.searched,
+        count: arr.length, dated: arr.length, nodate: nod, items: arr };
     });
     var total = list.length || 1;
     out.forEach(function (p) { p.share = p.count / total; });
@@ -237,6 +240,29 @@
   function progName(id) {
     var p = (R.programs || []).filter(function (x) { return x.id === id; })[0];
     return p ? p.name : id;
+  }
+  /* 사업 계층: 문서에는 세부 사업 태그만 붙는다. 상위·영역은 하위의 합집합으로 센다. */
+  function progMeta(id) {
+    return (R.programs || []).filter(function (x) { return x.id === id; })[0] || null;
+  }
+  function isMatchable(p) {
+    return !!((p && p.keywords && p.keywords.length) || (p && p.id === "other"));
+  }
+  var DESC = {};
+  function descOf(id) {
+    if (DESC[id]) return DESC[id];
+    var out = {}, stack = [id];
+    while (stack.length) {
+      var cur = stack.pop(), node = progMeta(cur);
+      if (!node) continue;
+      if (isMatchable(node)) out[cur] = 1;
+      (R.programs || []).forEach(function (p) { if (p.parent === cur) stack.push(p.id); });
+    }
+    return (DESC[id] = out);
+  }
+  function progHas(it, id) {
+    var ds = descOf(id);
+    return (it.prog || []).some(function (x) { return ds[x]; });
   }
 
   /* ───────────── 숫자·증감 계산 ───────────── */
@@ -550,6 +576,20 @@
     });
   }
 
+  /* 검색창 입력 처리(한글 IME 대응).
+     입력창 자신은 다시 그리지 않고 결과 영역만 갈아 끼운다. 한글 조합(compositionstart~end) 중에는
+     결과 갱신을 미뤄 자모가 따로 써지거나 포커스가 끊기는 문제를 만들지 않는다. */
+  function bindLiveSearch(el, apply) {
+    if (!el) return;
+    var composing = false;
+    el.addEventListener("compositionstart", function () { composing = true; });
+    el.addEventListener("compositionend", function () { composing = false; apply(el.value); });
+    el.addEventListener("input", function (e) {
+      if (composing || e.isComposing || e.keyCode === 229) return;
+      apply(el.value);
+    });
+  }
+
   function empty(msg) { return '<div class="emptybox">' + esc(msg) + '</div>'; }
 
   /* ───────────── 인사이트(규칙 기반) ───────────── */
@@ -563,7 +603,7 @@
       "조회 기간 안의 날짜 확인 문서 기준입니다."));
 
     var progs = programStats(ext).filter(function (p) { return p.count > 0; });
-    var specific = progs.filter(function (p) { return p.id !== "exhibit" && p.id !== "other"; });
+    var specific = progs.filter(function (p) { return p.id !== "exhibit" && p.id !== "other" && p.id !== "edu"; });
     if (specific.length) {
       facts.push(ins(esc(specific[0].name) + " <b>" + num(specific[0].count) + "건</b>",
         "사업별 최다 언급 · 고유 문서 기준(복수 태그 포함)."));
@@ -616,10 +656,11 @@
       }
       var zero = programStats(s.ext, s.nodateExt).filter(function (p) { return p.count === 0 && !p.nodate; });
       if (zero.length) reads.push(ins("언급 0 사업",
-        zero.map(function (p) { return "<b>" + esc(p.name) + "</b>"; }).join(", ") + " — 신규 사업이거나 공개 게시물이 없는 경우로 보입니다(추정)."));
+        zero.map(function (p) { return "<b>" + esc(p.name) + "</b>(" + esc(p.searched ? "수집된 언급 없음" : "미수집") + ")"; }).join(", ") +
+        " — 수집 상태 표기이며 사업 성과 판단이 아닙니다."));
     }
 
-    var lows = programStats(s.ext).filter(function (p) { return p.count > 0 && p.id !== "exhibit" && p.id !== "other"; })
+    var lows = programStats(s.ext).filter(function (p) { return p.count > 0 && p.id !== "exhibit" && p.id !== "other" && p.id !== "edu"; })
       .sort(function (a, b) { return a.count - b.count; }).slice(0, 2);
     if (lows.length) sug.push(ins("언급 적은 사업",
       lows.map(function (p) { return "<b>" + esc(p.name) + "</b> " + num(p.count) + "건"; }).join(", ") +
@@ -664,7 +705,7 @@
     var press = ext.filter(function (i) { return i.ch === "press"; });
     var is = issueStats(ext);
     var progs = programStats(ext, s.nodateExt);
-    var specific = progs.filter(function (p) { return p.id !== "exhibit" && p.id !== "other" && p.count > 0; });
+    var specific = progs.filter(function (p) { return p.id !== "exhibit" && p.id !== "other" && p.id !== "edu" && p.count > 0; });
     var broad = progs.filter(function (p) { return p.id === "exhibit"; })[0];
     var orgs = orgStats(ext);
     var conf = orgs.filter(function (o) { return o.confirmed; });
@@ -933,52 +974,120 @@
     if (!shown.length) $("#cTrend").innerHTML = empty("선택 기간에 데이터랩 지수가 있는 검색어가 없습니다.");
   }
 
-  /* ───────────── ③ 사업별 성과 ───────────── */
+  /* ───────────── ③ 사업별 온라인 언급 ───────────── */
+  /* 이 숫자는 온라인 언급량이며 사업 실적이 아니다. */
+  function zeroLabel(p) { return p.searched ? "수집된 언급 없음" : "미수집"; }
+
+  function progRows(s) {
+    return (R.programs || []).map(function (p) {
+      function pick(list) { return list.filter(function (i) { return progHas(i, p.id); }); }
+      var e = pick(s.ext), o = pick(s.own), ne = pick(s.nodateExt), no = pick(s.nodateOwn);
+      return { p: p, ext: e, own: o, nodExt: ne, nodOwn: no,
+        total: e.length + o.length + ne.length + no.length };
+    });
+  }
+
   function viewPrograms() {
     var s = scope();
     var ext = s.ext;
-    var progs = programStats(ext, s.nodateExt);
-    var sel = state.prog ? progs.filter(function (p) { return p.id === state.prog; })[0] : null;
+    var rows = progRows(s);
+    var rowById = {};
+    rows.forEach(function (r) { rowById[r.p.id] = r; });
+    var sel = state.prog ? rowById[state.prog] : null;
+    var matchRows = rows.filter(function (r) { return isMatchable(r.p); });
     var months = uniq(s.datedExt.map(function (i) { return i.d.slice(0, 7); })).sort();
     var monthKeys = months.slice(-6);
+    var tops = rows.filter(function (r) { return r.p.level === "top"; });
+    var chOrder = (R.channel_order || []);
 
-    var cards = progs.map(function (p) {
-      var series = monthKeys.map(function (m) { return s.datedExt.filter(function (i) { return i.prog.indexOf(p.id) >= 0 && i.d.slice(0, 7) === m; }).length; });
-      return '<button class="pcard' + (state.prog === p.id ? " on" : "") + '" type="button" data-prog="' + p.id + '">' +
-        '<span class="nm">' + esc(p.name) + '</span>' +
-        '<span class="ct">' + num(p.count) + '<small>건</small> <span class="mini">고유 문서의 ' + pct(p.count, ext.length) + '</span></span>' +
-        '<span class="li">기간 내 날짜 확인 ' + num(p.count) + ' · 기간 미확인(참고) ' + num(p.nodate) + '</span>' +
+    var cards = tops.map(function (r) {
+      var series = monthKeys.map(function (m) { return r.ext.filter(function (i) { return i.d.slice(0, 7) === m; }).length; });
+      var zero = r.total === 0;
+      return '<button class="pcard' + (state.prog === r.p.id ? " on" : "") + '" type="button" data-prog="' + r.p.id + '">' +
+        '<span class="nm">' + esc(r.p.name) + '</span>' +
+        (zero
+          ? '<span class="ct zero">' + esc(zeroLabel(r.p)) + '</span>'
+          : '<span class="ct">' + num(r.ext.length) + '<small>건</small> <span class="mini">기간 내 외부 언급</span></span>' +
+            '<span class="li">자체 홍보 ' + num(r.own.length) + ' · 기간 미확인(참고) ' + num(r.nodExt.length + r.nodOwn.length) + '</span>') +
         sparkline(series.length ? series : [0], COLORS.ext) +
         '</button>';
     }).join("");
 
-    var chOrder = (R.channel_order || []);
-    var allProgs = programStats(s.all);
-    var matrixHead = '<tr><th>사업</th>' + chOrder.map(function (k) { return '<th class="num">' + esc(chName(k)) + '</th>'; }).join("") + '<th class="num">합계(태그)</th></tr>';
-    var matrix = allProgs.map(function (p) {
-      return '<tr><td><b>' + esc(p.name) + '</b></td>' + chOrder.map(function (k) {
-        var n = p.items.filter(function (i) { return i.ch === k; }).length;
-        return '<td class="num">' + (n ? num(n) : '<span class="mini">-</span>') + '</td>';
-      }).join("") + '<td class="num"><b>' + num(p.count) + '</b></td></tr>';
+    function cellNum(n, extra) {
+      return num(n) + (extra ? ' <span class="mini">' + extra + '</span>' : '');
+    }
+
+    var body = rows.map(function (r) {
+      var p = r.p;
+      var cls = p.level === "mid" ? "lv2" : (p.level === "leaf" ? "lv3" : "lv1");
+      var zero = r.total === 0;
+      var name = '<b>' + esc(p.name) + '</b>' + (p.level === "top" ? '' : '');
+      var lvl = p.level === "top" ? '상위 분류' : (p.level === "mid" ? '영역' : '세부 사업');
+      return '<tr class="' + cls + (state.prog === p.id ? " on" : "") + '" data-prog="' + p.id + '">' +
+        '<td><span class="pn">' + name + '</span> <span class="mini">' + lvl + '</span>' +
+        (p.level === "top" && p.parent === "" && p.keywords && p.keywords.length
+          ? ' <span class="mini">· 상위+해당 문서</span>' : '') + '</td>' +
+        (zero
+          ? '<td class="num" colspan="3"><span class="zerochip">' + esc(zeroLabel(p)) + '</span></td>'
+          : '<td class="num">' + num(r.ext.length) + '</td>' +
+            '<td class="num">' + num(r.own.length) + '</td>' +
+            '<td class="num">' + cellNum(r.nodExt.length + r.nodOwn.length, '외부 ' + num(r.nodExt.length) + ' · 자체 ' + num(r.nodOwn.length)) + '</td>') +
+        '</tr>';
     }).join("");
 
-    var listItems = sel ? sel.items : s.listExt;
-    var chFiltered = state.ch === "all" ? listItems : listItems.filter(function (i) { return i.ch === state.ch; });
-    var q = state.q.trim().toLowerCase();
-    if (q) chFiltered = chFiltered.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
-    chFiltered = chFiltered.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+    var totalRow = '<tr class="lv1 total"><td><b>전체 고유 문서</b> <span class="mini">중복 제외</span></td>' +
+      '<td class="num"><b>' + num(ext.length) + '</b></td>' +
+      '<td class="num"><b>' + num(s.own.length) + '</b></td>' +
+      '<td class="num"><b>' + num(s.nodateExt.length + s.nodateOwn.length) + '</b> <span class="mini">외부 ' + num(s.nodateExt.length) + ' · 자체 ' + num(s.nodateOwn.length) + '</span></td></tr>';
+
+    var matrixHead = '<tr><th>사업</th>' + chOrder.map(function (k) { return '<th class="num">' + esc(chName(k)) + '</th>'; }).join("") + '<th class="num">합계(고유 문서)</th></tr>';
+    var matrix = matchRows.map(function (r) {
+      var items = s.all.filter(function (i) { return progHas(i, r.p.id); });
+      var cl = r.p.level === "leaf" ? "lv3" : "lv1";
+      return '<tr class="' + cl + '"><td><b>' + esc(r.p.name) + '</b>' + (r.p.path.length > 1 ? '<div class="mini">' + esc(r.p.group) + '</div>' : '') + '</td>' +
+        chOrder.map(function (k) {
+          var n = items.filter(function (i) { return i.ch === k; }).length;
+          return '<td class="num">' + (n ? num(n) : '<span class="mini">-</span>') + '</td>';
+        }).join("") + '<td class="num"><b>' + num(items.length) + '</b></td></tr>';
+    }).join("");
+
+    function progListItems() {
+      var listItems = sel ? s.listExt.filter(function (i) { return progHas(i, sel.p.id); }) : s.listExt;
+      var out = state.ch === "all" ? listItems : listItems.filter(function (i) { return i.ch === state.ch; });
+      var q = state.q.trim().toLowerCase();
+      if (q) out = out.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
+      return out.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+    }
+    var chFiltered = progListItems();
 
     viewRoot.innerHTML =
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 성과 <span class="hint" style="margin:0">' + num((R.programs || []).length) + '개 분류 · 복수 태그</span></h2>' +
-      '<span class="hint">카드를 누르면 그 사업 문서만 봅니다</span></div>' +
-      '<div class="grid g3" id="progCards">' + cards + '</div>' +
-      '<p class="note">※ 한 문서가 여러 사업에 해당하면 복수 태그되어 사업별 합계의 합(' + num(sum(progs, function (p) { return p.count; })) + '건)이 전체 고유 문서(' + num(ext.length) + '건)보다 큽니다. <b>전체 합계는 중복 집계하지 않습니다.</b> 사업별 숫자는 기간 내 날짜 확인 문서 기준이고, 기간 미확인(참고) 문서는 카드에 따로 적었습니다.</p></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 온라인 언급</h2>' +
+      '<span class="hint">' + ymd(state.start) + ' ~ ' + ymd(state.end) + '</span></div>' +
+      '<p class="note info"><b>이 숫자는 온라인 언급량이며 사업 실적이 아닙니다.</b> 검색으로 수집된 문서 수이고, ' +
+      '기간 내 외부 언급은 날짜가 확인된 문서만 셉니다. 기간 미확인(참고)은 웹문서·카페글처럼 날짜가 없어 기간을 판정할 수 없는 문서입니다.</p>' +
+      '<div class="kpi-grid" style="margin-top:12px">' +
+      kpiCard({ k: "기간 내 외부 언급", v: num(ext.length) + "<small>건</small>", b: "날짜 확인 문서 · 사업 태그 복수 가능", go: "" }) +
+      kpiCard({ k: "자체 홍보", v: num(s.own.length) + "<small>건</small>", b: "재단 홈페이지·공식 블로그·자체 채널", go: "" }) +
+      kpiCard({ k: "기간 미확인(참고)", v: num(s.nodateExt.length + s.nodateOwn.length) + "<small>건</small>", small: true, b: "외부 " + num(s.nodateExt.length) + " · 자체 " + num(s.nodateOwn.length) + " · 합계에 미포함", go: "" }) +
+      kpiCard({ k: "사업 분류", v: num(rows.filter(function (r) { return r.p.level === "top"; }).length) + "<small>개 상위</small>", small: true, b: "세부 사업 " + num(rows.filter(function (r) { return r.p.level === "leaf"; }).length) + "개 · 영역 " + num(rows.filter(function (r) { return r.p.level === "mid"; }).length) + "개", go: "" }) +
+      '</div></div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 × 채널 교차표</h2><span class="hint">문서 수</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>상위 분류</h2><span class="hint">카드를 누르면 그 사업 문서만 봅니다</span></div>' +
+      '<div class="grid g3" id="progCards">' + cards + '</div>' +
+      '<p class="note">※ 상위 분류 숫자는 하위 세부 사업 문서를 <b>고유 문서 기준으로 합친 값</b>입니다. 한 문서가 여러 세부 사업에 해당하면 각 사업에 함께 세지만, 전체 합계는 중복 계산하지 않습니다.</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 계층 표</h2>' +
+      '<span class="hint">기간 내 외부 언급 · 자체 홍보 · 기간 미확인(참고)</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl tbl-tree"><thead><tr><th>사업</th><th class="num">기간 내 외부 언급</th><th class="num">자체 홍보</th><th class="num">기간 미확인(참고)</th></tr></thead>' +
+      '<tbody>' + body + totalRow + '</tbody></table></div>' +
+      '<p class="note">※ 전용 검색어로 검색했는데 결과가 0건이면 <b>수집된 언급 없음</b>, 전용 검색어로 검색하지 않은 항목은 <b>미수집</b>으로 적었습니다. ' +
+      '두 표기는 성과 판단이 아니라 수집 상태입니다.</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 × 채널 교차표</h2><span class="hint">문서 수(날짜 확인)</span></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead>' + matrixHead + '</thead><tbody>' + matrix + '</tbody></table></div></div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>' + (sel ? esc(sel.name) : "전체 사업") + ' 문서</h2>' +
-      '<span class="hint">' + num(chFiltered.length) + '건</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>' + (sel ? esc(sel.p.name) : "전체 사업") + ' 문서</h2>' +
+      '<span class="hint"><span id="progCount">' + num(chFiltered.length) + '건</span>' + (sel ? ' · ' + esc(sel.p.level === "leaf" ? "세부 사업" : "상위 분류") : '') + '</span></div>' +
       '<div class="toolbar">' +
       '<div class="search' + (state.q ? " has" : "") + '" id="searchWrap"><span class="ic">⌕</span>' +
       '<input type="text" id="q" value="' + esc(state.q) + '" placeholder="제목·요약 검색" aria-label="문서 검색">' +
@@ -987,10 +1096,10 @@
       chOrder.map(function (k) { return '<button class="chip' + (state.ch === k ? " on" : "") + '" type="button" data-ch="' + k + '">' + esc(chName(k)) + '</button>'; }).join("") +
       '<span class="spacer"></span><button class="btn sm" type="button" id="csvList">CSV</button></div>' +
       '<div id="progList">' + listBlock(chFiltered, { render: viewPrograms }) + '</div>' +
-      (sel ? '<p class="note">' + esc(sel.desc) + '</p>' : "") +
+      (sel ? '<p class="note">' + esc(sel.p.desc) + '</p>' : "") +
       '</div>';
 
-    $$("#progCards .pcard").forEach(function (b) {
+    $$("#progCards .pcard, .tbl-tree tr[data-prog]").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-prog");
         state.prog = state.prog === id ? "" : id;
@@ -1002,19 +1111,20 @@
       b.addEventListener("click", function () { state.ch = b.getAttribute("data-ch"); state.page = 20; viewPrograms(); });
     });
     var qi = $("#q");
-    if (qi) {
-      qi.addEventListener("input", function () {
-        state.q = qi.value; state.page = 20;
-        $("#searchWrap").classList.toggle("has", !!state.q);
-        viewPrograms();
-        var nq = $("#q"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
-      });
-    }
+    bindLiveSearch(qi, function (v) {
+      state.q = v; state.page = 20;
+      var wrap = $("#searchWrap"); if (wrap) wrap.classList.toggle("has", !!v);
+      var items2 = progListItems();
+      var box = $("#progList");
+      if (box) box.innerHTML = listBlock(items2, { render: viewPrograms });
+      var cnt = $("#progCount"); if (cnt) cnt.textContent = num(items2.length) + "건";
+      bindMore(items2, { render: viewPrograms });
+    });
     var qc = $("#qClear");
     if (qc) qc.addEventListener("click", function () { state.q = ""; state.page = 20; viewPrograms(); });
     bindMore(chFiltered, { render: viewPrograms });
     var cb = $("#csvList");
-    if (cb) cb.addEventListener("click", function () { exportItemsCSV(chFiltered, "사업별_문서목록"); });
+    if (cb) cb.addEventListener("click", function () { exportItemsCSV(progListItems(), "사업별_온라인언급"); });
   }
 
   function issueMonths(items) {
@@ -1037,19 +1147,23 @@
       return { label: m.slice(2).replace("-", "."), vals: [{ name: "언론보도", v: press.filter(function (i) { return hasDate(i) && i.d.slice(0, 7) === m; }).length, color: COLORS.press }] };
     });
     var unPress = unclassified(press);
-    var list = state.pressIssue === "__none__" ? unPress
-      : (state.pressIssue ? press.filter(function (i) { return i.iss === state.pressIssue; }) : press);
-    var q = state.q.trim().toLowerCase();
-    if (q) list = list.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
-    list = list.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
-    /* ‘날짜 없음 문서 포함’을 켜면 목록 끝에 기간 미확인 기사를 함께 보여 준다 */
-    if (s.includeNoDate) {
-      var extra = s.nodateExt.filter(function (i) { return i.ch === "press"; });
-      if (state.pressIssue === "__none__") extra = unclassified(extra);
-      else if (state.pressIssue) extra = extra.filter(function (i) { return i.iss === state.pressIssue; });
-      if (q) extra = extra.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
-      list = list.concat(extra);
+    function pressListItems() {
+      var out = state.pressIssue === "__none__" ? unPress
+        : (state.pressIssue ? press.filter(function (i) { return i.iss === state.pressIssue; }) : press);
+      var q = state.q.trim().toLowerCase();
+      if (q) out = out.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
+      out = out.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+      /* ‘날짜 없음 문서 포함’을 켜면 목록 끝에 기간 미확인 기사를 함께 보여 준다 */
+      if (s.includeNoDate) {
+        var extra = s.nodateExt.filter(function (i) { return i.ch === "press"; });
+        if (state.pressIssue === "__none__") extra = unclassified(extra);
+        else if (state.pressIssue) extra = extra.filter(function (i) { return i.iss === state.pressIssue; });
+        if (q) extra = extra.filter(function (i) { return (i.t + " " + i.n + " " + i.a).toLowerCase().indexOf(q) >= 0; });
+        out = out.concat(extra);
+      }
+      return out;
     }
+    var list = pressListItems();
     var pressNoDate = s.nodateExt.filter(function (i) { return i.ch === "press"; }).length;
 
     viewRoot.innerHTML =
@@ -1094,15 +1208,18 @@
 
     drawBars($("#cPress"), catRows, { aria: "월별 언론보도 건수", height: 220 });
     var qi = $("#q");
-    if (qi) qi.addEventListener("input", function () {
-      state.q = qi.value; state.page = 20; viewPress();
-      var nq = $("#q"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
+    bindLiveSearch(qi, function (v) {
+      state.q = v; state.page = 20;
+      var wrap = $("#searchWrap"); if (wrap) wrap.classList.toggle("has", !!v);
+      var l2 = pressListItems();
+      var box = $("#pressList"); if (box) box.innerHTML = listBlock(l2, { render: viewPress });
+      bindMore(l2, { render: viewPress });
     });
     var qc = $("#qClear"); if (qc) qc.addEventListener("click", function () { state.q = ""; viewPress(); });
     var selEl = $("#issueSel");
     if (selEl) selEl.addEventListener("change", function () { state.pressIssue = selEl.value; state.page = 20; viewPress(); });
     bindMore(list, { render: viewPress });
-    var cb = $("#csvPress"); if (cb) cb.addEventListener("click", function () { exportItemsCSV(list, "언론보도"); });
+    var cb = $("#csvPress"); if (cb) cb.addEventListener("click", function () { exportItemsCSV(pressListItems(), "언론보도"); });
   }
 
   /* ───────────── ⑤ 외부 반응 ───────────── */
@@ -1252,9 +1369,22 @@
         { name: "자체 채널", v: vids.filter(function (v) { return v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.ext }
       ] };
     });
-    var q = state.q.trim().toLowerCase();
-    var list = (q ? vids.filter(function (v) { return (v.t + " " + v.ch).toLowerCase().indexOf(q) >= 0; }) : vids)
-      .slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+    function videoList() {
+      var q = state.q.trim().toLowerCase();
+      var out = q ? vids.filter(function (v) { return (v.t + " " + v.ch).toLowerCase().indexOf(q) >= 0; }) : vids;
+      return out.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+    }
+    function videoCards(arr) {
+      if (!arr.length) return empty("조건에 맞는 영상이 없습니다.");
+      return '<div class="grid g2" id="videoGrid">' + arr.map(function (v) {
+        return '<article class="item" style="padding:0;overflow:hidden">' +
+          (v.th ? '<a href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(v.th) + '" alt="' + esc(v.t) + '" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></a>' : "") +
+          '<div style="padding:11px 13px"><div class="top">' + (v.own ? '<span class="tag green">자체 채널</span>' : '<span class="tag gray">외부 채널</span>') + '<span>' + esc(v.ch) + '</span><span>' + esc(ymd(v.d)) + '</span></div>' +
+          '<a class="ttl" href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + '</a>' +
+          '<div class="meta"><span>조회수 미제공</span></div></div></article>';
+      }).join("") + '</div>';
+    }
+    var list = videoList();
 
     viewRoot.innerHTML =
       '<div class="grid g4" style="margin-bottom:16px">' +
@@ -1274,20 +1404,15 @@
       '</div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>영상 목록</h2>' +
       '<div class="search' + (state.q ? " has" : "") + '" id="searchWrap" style="margin-left:auto;max-width:260px"><span class="ic">⌕</span><input type="text" id="q" value="' + esc(state.q) + '" placeholder="영상 검색" aria-label="영상 검색"><button class="clr" type="button" id="qClear">✕</button></div></div>' +
-      (list.length ? '<div class="grid g2" id="videoGrid">' + list.map(function (v) {
-        return '<article class="item" style="padding:0;overflow:hidden">' +
-          (v.th ? '<a href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(v.th) + '" alt="' + esc(v.t) + '" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></a>' : "") +
-          '<div style="padding:11px 13px"><div class="top">' + (v.own ? '<span class="tag green">자체 채널</span>' : '<span class="tag gray">외부 채널</span>') + '<span>' + esc(v.ch) + '</span><span>' + esc(ymd(v.d)) + '</span></div>' +
-          '<a class="ttl" href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + '</a>' +
-          '<div class="meta"><span>조회수 미제공</span></div></div></article>';
-      }).join("") + '</div>' : empty("조건에 맞는 영상이 없습니다.")) +
+      '<div id="videoList">' + videoCards(list) + '</div>' +
       '<p class="note">※ YouTube로 수집한 영상 중 <b>외부 언급(제목에 ‘밀알문화예술센터·밀알복지재단 문화예술센터·브릿지온’) 또는 센터 관련 자체 채널 영상</b>만 담았습니다. 센터와 무관한 영상(다른 지역 ‘밀알’ 채널·일반 앙상블 연주 등)은 숫자와 목록에서 뺐습니다. 첫 화면 KPI·성과보고서의 유튜브 숫자도 같은 목록에서 셉니다. 조회수는 검색 API가 제공하지 않아 표시하지 않습니다.</p></div>';
 
     drawBars($("#cVid"), catRows, { aria: "월별 유튜브 영상 수", height: 230 });
     var qi = $("#q");
-    if (qi) qi.addEventListener("input", function () {
-      state.q = qi.value; viewYoutube();
-      var nq = $("#q"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
+    bindLiveSearch(qi, function (v) {
+      state.q = v;
+      var wrap = $("#searchWrap"); if (wrap) wrap.classList.toggle("has", !!v);
+      var box = $("#videoList"); if (box) box.innerHTML = videoCards(videoList());
     });
     var qc = $("#qClear"); if (qc) qc.addEventListener("click", function () { state.q = ""; viewYoutube(); });
   }
@@ -1334,6 +1459,7 @@
     donutChart: donutChart, rankList: rankList,
     exportXls: exportXls, exportItemsCSV: exportItemsCSV, toCSV: toCSV, download: download,
     esc: esc, num: num, pct: pct, ymd: ymd, hasDate: hasDate, chName: chName, srcName: srcName, progName: progName,
+    progMeta: progMeta, progHas: progHas, descOf: descOf, isMatchable: isMatchable, zeroLabel: zeroLabel, progRows: progRows,
     tagChannel: tagChannel, itemCard: itemCard, listBlock: listBlock, hbars: hbars,
     stackBar: stackBar, kpiCard: kpiCard, empty: empty, drawBars: drawBars, drawTimeline: drawTimeline,
     COLORS: COLORS, SRC_COLOR: SRC_COLOR, hostOf: hostOf, dadd: dadd, DATA_START: function () { return DATA_START; },
@@ -1345,7 +1471,7 @@
   var VIEW_META = {
     dashboard: ["종합 대시보드", "핵심 성과와 흐름을 한 화면에서"],
     trend: ["검색 트렌드", "네이버 데이터랩 상대지수와 실제 수집 건수"],
-    programs: ["사업별 성과", "사업 분류별 언급·채널"],
+    programs: ["사업별 온라인 언급", "상위 분류·세부 사업별 언급량"],
     press: ["언론보도", "보도 건수·매체·이슈·기사 목록"],
     reaction: ["외부 반응", "채널·성격 7분류 중심 외부 반응 분석"],
     orgs: ["기업·기관 분석", "함께 언급된 기관과 협력 확인 상태"],

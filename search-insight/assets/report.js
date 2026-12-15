@@ -53,7 +53,7 @@
     if (type === "monthly") return monthsBetween(DS, DE);
     if (type === "quarterly") return quartersBetween(DS, DE);
     if (type === "yearly") return uniqYears(DS, DE);
-    if (type === "program") return (SI.R.programs || []).map(function (p) { return p.id; });
+    if (type === "program") return (SI.R.programs || []).filter(function (p) { return SI.isMatchable(p); }).map(function (p) { return p.id; });
     return ["all"];
   }
   function uniqYears(a, b) {
@@ -72,8 +72,8 @@
     var ext = s.ext;
     var ownSel = s.own;
     if (type === "program") {
-      ext = ext.filter(function (i) { return i.prog.indexOf(key) >= 0; });
-      ownSel = ownSel.filter(function (i) { return i.prog.indexOf(key) >= 0; });
+      ext = ext.filter(function (i) { return SI.progHas(i, key); });
+      ownSel = ownSel.filter(function (i) { return SI.progHas(i, key); });
     }
     var dated = ext.filter(SI.hasDate);
     var press = ext.filter(function (i) { return i.ch === "press"; });
@@ -96,7 +96,7 @@
     var pr = prevRangeOf(type, key, range);
     if (pr[1] >= SI.DATA_START()) {
       var prevList = SI.itemsIn(pr[0], pr[1], { own: 0 });
-      if (type === "program") prevList = prevList.filter(function (i) { return i.prog.indexOf(key) >= 0; });
+      if (type === "program") prevList = prevList.filter(function (i) { return SI.progHas(i, key); });
       prev = { start: pr[0] > SI.DATA_START() ? pr[0] : SI.DATA_START(), end: pr[1], n: prevList.length };
     }
     return {
@@ -136,7 +136,7 @@
     if (type === "monthly") return labelOf(type, key) + " 홍보성과 보고서";
     if (type === "quarterly") return labelOf(type, key) + " 홍보성과 보고서";
     if (type === "yearly") return labelOf(type, key) + " 홍보성과 보고서";
-    if (type === "program") return SI.progName(key).replace(/\s*사업$/, "") + " 사업 홍보성과 보고서";
+    if (type === "program") return SI.progName(key).replace(/\s*사업$/, "") + " 사업 온라인 언급 보고서";
     return "언론보도 리스트";
   }
 
@@ -152,6 +152,33 @@
       return "비교 제한 (참고 " + txt + " · 직전 기간 뉴스는 9~10월 기사가 일부만 수집됨)";
     }
     return txt;
+  }
+
+  function progTableHTML(m) {
+    /* 사업별 표는 보고서 대상(사업 선택)과 무관하게 같은 기간 전체 사업을 보여 준다. */
+    var sc = SI.scope({ period: "custom", start: m.range[0], end: m.range[1], includeNoDate: false });
+    var rows = (SI.R.programs || []).map(function (p) {
+      var ext = sc.ext.filter(function (i) { return SI.progHas(i, p.id); });
+      var own = sc.own.filter(function (i) { return SI.progHas(i, p.id); });
+      var nExt = sc.nodateExt.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      var nOwn = sc.nodateOwn.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      return { p: p, ext: ext.length, own: own.length, nodExt: nExt, nodOwn: nOwn, total: ext.length + own.length + nExt + nOwn };
+    });
+    if (!rows.length) return '<p>사업 분류가 없습니다.</p>';
+    var body = rows.map(function (r) {
+      var zero = r.total === 0;
+      var cls = r.p.level === "mid" ? "lv2" : (r.p.level === "leaf" ? "lv3" : "lv1");
+      var lvl = r.p.level === "top" ? "상위 분류" : (r.p.level === "mid" ? "영역" : "세부 사업");
+      return '<tr class="' + cls + '"><td><b>' + SI.esc(r.p.name) + '</b> <span class="mini">' + lvl + '</span></td>' +
+        (zero ? '<td class="num" colspan="3"><span class="zerochip">' + SI.esc(SI.zeroLabel(r.p)) + '</span></td>'
+              : '<td class="num">' + SI.num(r.ext) + '</td><td class="num">' + SI.num(r.own) + '</td><td class="num">' + SI.num(r.nodExt + r.nodOwn) + ' <span class="mini">외부 ' + SI.num(r.nodExt) + ' · 자체 ' + SI.num(r.nodOwn) + '</span></td>') +
+        '</tr>';
+    }).join("");
+    return '<div class="tbl-wrap"><table class="tbl tbl-tree"><thead><tr><th>사업</th><th class="num">기간 내 외부 언급</th><th class="num">자체 홍보</th><th class="num">기간 미확인(참고)</th></tr></thead><tbody>' +
+      body +
+      '<tr class="lv1 total"><td><b>전체 고유 문서</b> <span class="mini">중복 제외</span></td><td class="num"><b>' + SI.num(sc.ext.length) + '</b></td><td class="num"><b>' + SI.num(sc.own.length) + '</b></td><td class="num"><b>' + SI.num(sc.nodateExt.length + sc.nodateOwn.length) + '</b></td></tr>' +
+      '</tbody></table></div>' +
+      '<p style="font-size:11px;color:#666">‘수집된 언급 없음’은 전용 검색어로 검색했는데 결과가 0건, ‘미수집’은 전용 검색어로 검색하지 않은 항목입니다.</p>';
   }
 
   function reportHTML(m) {
@@ -182,12 +209,9 @@
       (m.s.nodateExt.length ? ' (수집된 기간 미확인 문서 외부 ' + SI.num(m.s.nodateExt.length) + '건 · 자체 ' + SI.num(m.s.nodateOwn.length) + '건)' : '') + '. ' +
       '자체 홍보 비율 <b>' + SI.pct(m.s.own.length, m.ext.length + m.s.own.length) + '</b>의 분모는 <b>외부 언급 ' + SI.num(m.ext.length) + ' + 자체 홍보 ' + SI.num(m.s.own.length) + ' = ' + SI.num(m.ext.length + m.s.own.length) + '건</b>입니다.</p>' +
 
-      '<h3>2. 사업별 성과</h3>' +
-      (topProgs.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th class="num">문서</th><th class="num">기간 내</th><th class="num">비중</th></tr></thead><tbody>' +
-        topProgs.map(function (p) {
-          return '<tr><td>' + SI.esc(p.name) + '</td><td class="num">' + SI.num(p.count) + '</td><td class="num">' + SI.num(p.dated) + '</td><td class="num">' + SI.pct(p.count, m.ext.length) + '</td></tr>';
-        }).join("") + '</tbody></table></div>' : '<p>기간 내 사업별 문서가 없습니다.</p>') +
-      '<p style="font-size:11px;color:#666">한 문서가 여러 사업에 해당하면 복수 태그되어 사업별 합계가 전체 문서 수보다 클 수 있습니다.</p>' +
+      '<h3>2. 사업별 온라인 언급</h3>' +
+      '<p style="font-size:11px;color:#666;margin:0 0 6px">※ <b>이 숫자는 온라인 언급량이며 사업 실적이 아닙니다.</b> 상위 분류·영역 숫자는 하위 세부 사업 문서를 고유 문서 기준으로 합친 값입니다.</p>' +
+      progTableHTML(m) +
 
       '<h3>3. 주요 그래프</h3>' +
       '<div class="rep-fig rep-break"><div class="cap">월별 외부 언급<span>단위: 건 · 날짜 있는 문서만</span></div><div class="chart" id="repMonthly"></div></div>' +
@@ -219,7 +243,10 @@
       '<li>대표 숫자: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셉니다. 날짜 없는 문서는 ‘기간 미확인(참고)’으로 따로 적고 합계에 넣지 않습니다.</li>' +
       '<li>외부 언급: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단 홈페이지·공식 블로그·자체 유튜브·재단 운영 카페는 자체 홍보로 분류해 제외.</li>' +
       '<li>자체 홍보 비율의 분모: ‘외부 언급 + 자체 홍보’. 두 값을 더한 건수를 분모로 셉니다.</li>' +
-      '<li>제외: 전남·평안·의정부 등 다른 지역 ‘밀알’ 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서.</li>' +
+      '<li>제외: 전남·평안·의정부 등 다른 지역 ‘밀알’ 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서. 하나카드 일반 카드 상품·이벤트 기사, 하나은행·하나금융그룹 일반 기사, 재단의 일반 해외구호·아동결연(말라위 등)은 넣지 않습니다.</li>' +
+      '<li>사업: 상위 분류 → 영역 → 세부 사업 계층입니다. 문서에는 세부 사업 태그만 붙고, 상위·영역 숫자는 하위 세부 사업 문서의 합집합(고유 문서)이라 두 번 세지 않습니다.</li>' +
+      '<li>수집 상태: ‘수집된 언급 없음’은 전용 검색어로 검색했는데 결과가 0건, ‘미수집’은 전용 검색어로 검색하지 않은 항목입니다. 두 표기는 사업 성과 판단이 아닙니다.</li>' +
+      '<li>이 보고서의 사업별 숫자는 <b>온라인 언급량</b>이며 사업 실적이 아닙니다.</li>' +
       '<li>기관: 기업·기관 사전에 이름이 나온 문서를 ‘함께 언급’으로 셉니다. ‘협력 확인’은 사용자가 직접 확인한 기관만 표시하며(현재 ' + SI.num(m.confirmedTotal) + '곳 · 이 기간 언급 ' + SI.num(m.orgs.length) + '곳), 협약·후원 같은 표현만으로 확정하지 않습니다.</li>' +
       '<li>이슈: 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 ‘미분류’로 따로 셉니다.</li>' +
       '<li>유튜브: 외부 언급 또는 센터 관련 자체 채널 영상만 셉니다. 센터와 무관한 영상은 제외.</li>' +
@@ -243,8 +270,15 @@
     rows.push(["핵심성과", "함께 언급 기관", m.orgsAll.length]);
     rows.push(["핵심성과", "협력 확인 기관(사용자 확인)", m.confirmedTotal]);
     rows.push([]);
-    rows.push(["사업별", "사업", "문서", "기간 내", "비중"]);
-    m.progs.filter(function (p) { return p.count; }).forEach(function (p) { rows.push(["사업별", p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]); });
+    rows.push(["사업별", "사업", "기간 내 외부 언급", "자체 홍보", "기간 미확인(참고)"]);
+    (SI.R.programs || []).forEach(function (p) {
+      var sc2 = SI.scope({ period: "custom", start: m.range[0], end: m.range[1], includeNoDate: false });
+      var e = sc2.ext.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      var o = sc2.own.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      var ne = sc2.nodateExt.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      var no = sc2.nodateOwn.filter(function (i) { return SI.progHas(i, p.id); }).length;
+      rows.push(["사업별", p.name, (e + o + ne + no) ? e : SI.zeroLabel(p), (e + o + ne + no) ? o : "", (e + o + ne + no) ? ne + no : ""]);
+    });
     rows.push([]);
     rows.push(["이슈", "이슈", "문서", "기간 내"]);
     m.issues.forEach(function (x) { rows.push(["이슈", x.name, x.count, x.dated]); });
@@ -267,8 +301,15 @@
       ["자체 홍보 문서", m.s.own.length], ["직전 동일 기간 대비", rateText(m)],
       ["함께 언급 기관", m.orgsAll.length], ["협력 확인 기관(사용자 확인)", m.confirmedTotal]
     ] });
-    blocks.push({ caption: "사업별 성과", head: ["사업", "문서", "기간 내", "비중"], rows:
-      m.progs.filter(function (p) { return p.count; }).map(function (p) { return [p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]; }) });
+    blocks.push({ caption: "사업별 온라인 언급", head: ["사업", "기간 내 외부 언급", "자체 홍보", "기간 미확인(참고)"], rows:
+      (SI.R.programs || []).map(function (p) {
+        var sc3 = SI.scope({ period: "custom", start: m.range[0], end: m.range[1], includeNoDate: false });
+        var e = sc3.ext.filter(function (i) { return SI.progHas(i, p.id); }).length;
+        var o = sc3.own.filter(function (i) { return SI.progHas(i, p.id); }).length;
+        var ne = sc3.nodateExt.filter(function (i) { return SI.progHas(i, p.id); }).length;
+        var no = sc3.nodateOwn.filter(function (i) { return SI.progHas(i, p.id); }).length;
+        return (e + o + ne + no) ? [p.name, e, o, ne + no] : [p.name, SI.zeroLabel(p), "", ""];
+      }) });
     var issueRows = m.issues.map(function (x) { return [x.name, x.count, x.dated]; });
     if (m.un.length) issueRows.push(["미분류", m.un.length, m.un.length]);
     blocks.push({ caption: "주요 이슈", head: ["이슈", "문서", "기간 내"], rows: issueRows });
@@ -364,11 +405,21 @@
     var cov = (C.coverage || []).slice();
     var limits = C.limits || [];
 
-    var q = SI.state.dataQ.trim().toLowerCase();
-    var checkList = SI.ITEMS.filter(function (i) {
-      if (!q) return false;
-      return (i.t + " " + i.n).toLowerCase().indexOf(q) >= 0;
-    }).slice(0, 30);
+    /* 문서 분류 점검 검색: 결과 영역만 갈아 끼운다(입력창은 다시 그리지 않아 한글 조합이 끊기지 않는다). */
+    function dataResultsHTML() {
+      var qq = SI.state.dataQ.trim().toLowerCase();
+      if (!qq) return '<p class="note">문서 제목이나 요약 일부를 넣으면 그 문서에 붙은 사업·채널 태그를 볼 수 있습니다. 분류가 틀렸다면 아래 절차로 규칙을 고쳐 주세요.</p>';
+      var list = SI.ITEMS.filter(function (i) {
+        return (i.t + " " + i.n).toLowerCase().indexOf(qq) >= 0;
+      }).slice(0, 30);
+      if (!list.length) return SI.empty("검색어와 맞는 문서가 없습니다.");
+      return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>문서</th><th>사업 태그</th><th>채널</th><th>게시일</th></tr></thead><tbody>' +
+        list.map(function (i) {
+          return '<tr><td class="t"><a href="' + SI.esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + SI.esc(i.t) + '</a></td>' +
+            '<td>' + (i.prog || []).map(function (p) { return '<span class="tag outline">' + SI.esc(SI.progName(p)) + '</span>'; }).join(" ") + '</td>' +
+            '<td>' + SI.tagChannel(i.ch) + '</td><td class="nowrap">' + (SI.hasDate(i) ? SI.ymd(i.d) : "기간 미확인") + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+    }
 
     root.innerHTML =
       '<div class="note info" style="margin-bottom:14px"><b>이 화면은 읽기 전용입니다.</b> 검색 키워드·사업 분류·제외 기준을 실제로 바꾸려면 저장소의 규칙 파일을 고쳐 다시 수집해야 합니다(아래 ‘수정 절차’ 참고). ' +
@@ -411,14 +462,16 @@
       (C.personal_excluded ? '<p class="note">※ ' + SI.esc(C.personal_excluded_note || "") + '</p>' : '') + '</div>' +
       '</div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">' + SI.num((SI.R.programs || []).length) + '개 분류 · 복수 태그</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th>설명</th><th>검색·분류 키워드(정규식)</th><th class="num">문서</th></tr></thead><tbody>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">상위 ' + SI.num(progs.filter(function (p) { return p.level === "top"; }).length) + ' · 영역 ' + SI.num(progs.filter(function (p) { return p.level === "mid"; }).length) + ' · 세부 ' + SI.num(progs.filter(function (p) { return p.level === "leaf"; }).length) + '</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업(계층)</th><th>설명</th><th>검색·분류 키워드(정규식)</th><th class="num">문서</th><th>수집</th></tr></thead><tbody>' +
       progs.map(function (p) {
-        return '<tr><td><b>' + SI.esc(p.name) + '</b><div class="mini">' + SI.esc(p.group) + '</div></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(p.desc) + '</td>' +
+        var depth = (p.path || []).length - 1;
+        var ind = depth > 0 ? ' style="padding-left:' + (11 + depth * 16) + 'px"' : '';
+        return '<tr><td' + ind + '><b>' + SI.esc(p.name) + '</b><div class="mini">' + SI.esc(p.level === "top" ? "상위 분류" : (p.level === "mid" ? "영역" : "세부 사업")) + (p.path && p.path.length > 1 ? " · " + SI.esc(p.path.slice(0, -1).join(" > ")) : "") + '</div></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(p.desc) + '</td>' +
           '<td style="font-size:11px;color:var(--muted)"><code>' + SI.esc((p.keywords || []).slice(0, 4).join(" | ") || "—") + '</code></td>' +
-          '<td class="num">' + SI.num(p.count) + '</td></tr>';
+          '<td class="num">' + SI.num(p.count) + '</td><td class="mini">' + (p.searched ? "검색함" : "미수집") + '</td></tr>';
       }).join("") + '</tbody></table></div>' +
-      '<p class="note">' + SI.esc(rules.program_multi || "") + '</p></div>' +
+      '<p class="note">' + SI.esc(rules.program_multi || "") + ' ' + SI.esc(rules.count_basis || "") + '</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격 분류 규칙</h2><span class="hint">7개 분류</span></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th></tr></thead><tbody>' +
@@ -460,12 +513,7 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>문서 분류 점검</h2><span class="hint">잘못 분류된 문서 찾기(읽기 전용)</span></div>' +
       '<div class="search' + (SI.state.dataQ ? " has" : "") + '" style="max-width:340px;margin-bottom:10px"><span class="ic">⌕</span>' +
       '<input type="text" id="dataQ" value="' + SI.esc(SI.state.dataQ) + '" placeholder="제목·요약으로 문서 찾기" aria-label="문서 찾기"></div>' +
-      (q ? (checkList.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>문서</th><th>사업 태그</th><th>채널</th><th>게시일</th></tr></thead><tbody>' +
-        checkList.map(function (i) {
-          return '<tr><td class="t"><a href="' + SI.esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + SI.esc(i.t) + '</a></td>' +
-            '<td>' + (i.prog || []).map(function (p) { return '<span class="tag outline">' + SI.esc(SI.progName(p)) + '</span>'; }).join(" ") + '</td>' +
-            '<td>' + SI.tagChannel(i.ch) + '</td><td class="nowrap">' + (SI.hasDate(i) ? SI.ymd(i.d) : "기간 미확인") + '</td></tr>';
-        }).join("") + '</tbody></table></div>' : SI.empty("검색어와 맞는 문서가 없습니다.")) : '<p class="note">문서 제목이나 요약 일부를 넣으면 그 문서에 붙은 사업·채널 태그를 볼 수 있습니다. 분류가 틀렸다면 아래 절차로 규칙을 고쳐 주세요.</p>') +
+      '<div id="dataResults">' + dataResultsHTML() + '</div>' +
       '</div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수정 절차 (관리자용)</h2><span class="hint">정적 사이트 · 별도 인증 필요</span></div>' +
@@ -491,11 +539,22 @@
     });
 
     var dq = $("#dataQ");
-    if (dq) dq.addEventListener("input", function () {
-      SI.state.dataQ = dq.value;
-      renderData();
-      var nq = $("#dataQ"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
-    });
+    if (dq) {
+      var composing = false;
+      function applyDataQ() {
+        SI.state.dataQ = dq.value;
+        var wrap = dq.parentNode;
+        if (wrap && wrap.classList) wrap.classList.toggle("has", !!dq.value);
+        var box = $("#dataResults");
+        if (box) box.innerHTML = dataResultsHTML();
+      }
+      dq.addEventListener("compositionstart", function () { composing = true; });
+      dq.addEventListener("compositionend", function () { composing = false; applyDataQ(); });
+      dq.addEventListener("input", function (e) {
+        if (composing || e.isComposing) return;   /* 한글 조합 중에는 결과를 다시 그리지 않는다 */
+        applyDataQ();
+      });
+    }
   }
 
   window.SIReport = { render: renderReport };

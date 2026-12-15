@@ -3,15 +3,23 @@
 
 수집 스크립트(collect_update.py)와 초기 빌드가 같은 규칙을 쓰도록 여기에 모은다.
   · 외부 언급/자체 채널/제외 판정 (센터 명칭은 '밀알문화예술센터'·'밀알복지재단 문화예술센터'·'브릿지온')
-  · 사업 8분류(복수 태그) — '하나 아트 ON'은 2027년 사업이라 목록에서 뺐다(2026-12-16).
+  · 사업 분류 — 상위(top) → 영역(mid) → 세부 사업(leaf) 3단 계층. 문서에는 leaf 태그만 붙이고,
+    상위·영역 숫자는 하위 leaf의 합집합(고유 문서)으로 센다. 그래서 전체 합계가 두 번 세지지 않는다.
   · 채널·성격 7분류
-  · 기관·기업 사전 매칭
+  · 기관·기업 사전 매칭 ('하나카드'는 '하나금융그룹'과 따로 센다)
   · 이슈(행사·사안) 묶음
   · 유튜브 영상 필터(외부 언급·센터 관련 자체 홍보만)
 
 반응 4단계(긍정·중립·부정·판단 보류) 판정은 쓰지 않는다(2026-12-15 제거).
 협력기관은 자동 단어 매칭으로 확정하지 않는다. CONFIRMED_PARTNERS에 사용자가 확인한
-기관만 넣고, 그 기관만 '협력 확인', 나머지는 '함께 언급'으로 표시한다(2026-12-16).
+기관만 넣고, 그 기관만 '협력 확인', 나머지는 '함께 언급'으로 표시한다(2026-12-16, 하나카드 추가).
+
+2026-12-16 추가: 센터 세부 사업(밀알첼로앙상블 날개·KB 알레그로·KB 봄·열음·아슈리온·
+마음으로그린기적·하나아트온·하나파워온·점프·IBK드림윙즈·화남전자 말라위·KAC 아트라운지·
+직장 내 장애인식개선교육)을 넣고 '발달장애 예술인 교육지원'·'체육'을 상위 분류로 묶었다.
+'하나아트온'은 2026-12-16 이전 제외를 취소하고 다시 포함했다.
+'KAC 아트라운지'는 한국공항공사 발달장애인 미술작가 양성사업으로 센터가 수행하므로,
+'밀알' 표기가 없는 문서도 센터 사업으로 포함한다(2026-12-16 사용자 확인, KAC_PROJECT).
 """
 import re
 from urllib.parse import urlsplit
@@ -22,6 +30,8 @@ OWN_BLOG_ID = "miralorg"
 OWN_RELEVANT = re.compile(
     r"(브릿지온|아르떼|앙상블|밀알문화예술센터|문화예술센터|KAC|아트\s*라운지|"
     r"드림윙즈|알레그로|봄\s*프로젝트|봄\s*스토리|주간\s*활동|예술가의\s*여행지도|"
+    r"하나\s*아트\s*온|하나아트온|하나\s*파워\s*온|하나파워온|첼로\s*앙상블|열음|아슈리온|"
+    r"마음으로\s*그린\s*기적|화남전자|말라위|점프|직장\s*내\s*장애인식|"
     r"내가\s*GREEN|최석원|황가람)")
 REGIONAL = re.compile(r"(전남\s*밀알|평안\s*밀알|의정부\s*밀알|jnmiral|인천\s*밀알)")
 # 센터를 가리키는 표기(공백 제거 후 비교). '밀알복지재단 문화예술센터'를 포함한다.
@@ -29,37 +39,99 @@ CORE = ("밀알문화예술센터", "밀알복지재단문화예술센터", "브
 EXCLUDE_WORDS = ("굿윌스토어",)
 DATE_OK = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+# ── 사업 계층 ────────────────────────────────────────────────────────────
+# level: top(상위 분류) / mid(영역) / leaf(세부 사업). leaf에만 patterns가 있고,
+# 문서 태그(it['prog'])에는 leaf id만 들어간다.
 PROGRAMS = [
-    {"id": "arte", "name": "브릿지온 아르떼", "group": "브릿지온",
+    # ─ 교육지원 상위 ─
+    {"id": "edu", "name": "발달장애 예술인 교육지원", "level": "top", "parent": "",
+     "desc": "음악·미술·성인 미술·취업 연계 교육을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
+     "patterns": [r"주간\s*활동", r"교육생\s*모집", r"예술\s*역량",
+                  r"발달\s*장애[^.]{0,20}(?:미술|음악|예술)\s*교육",
+                  r"(?:미술|음악|예술)\s*교육[^.]{0,15}(?:발달\s*장애|장애인)"]},
+    {"id": "edu_music", "name": "음악", "level": "mid", "parent": "edu",
+     "desc": "음악 교육·연주 단 사업", "patterns": []},
+    {"id": "cello_wing", "name": "밀알첼로앙상블 날개", "level": "leaf", "parent": "edu_music",
+     "desc": "발달장애 청소년 첼로 앙상블 교육·연주",
+     "patterns": [r"첼로\s*앙상블", r"첼로앙상블", r"밀알\s*첼로",
+                  r"첼로[^.]{0,12}날개", r"날개[^.]{0,12}첼로"]},
+    {"id": "kb_allegro", "name": "KB 알레그로", "level": "leaf", "parent": "edu_music",
+     "desc": "KB국민카드 후원 발달장애 음악 교육·정기연주회",
+     "patterns": [r"알레그로", r"KB\s*알레그로", r"KB\s*Allegro"]},
+    {"id": "edu_art", "name": "미술", "level": "mid", "parent": "edu",
+     "desc": "미술 교육·창작 지원 사업", "patterns": []},
+    {"id": "kb_bom", "name": "KB 봄", "level": "leaf", "parent": "edu_art",
+     "desc": "KB국민카드 후원 발달장애 미술 교육·작품전",
+     "patterns": [r"KB\s*봄", r"봄\s*프로젝트", r"봄프로젝트", r"언제나\s*,?\s*봄",
+                  r"봄\s*\(?\s*Seeing", r"Seeing\s*&?\s*Spring", r"제\s*\d+\s*회\s*봄"]},
+    {"id": "yeoreum", "name": "열음", "level": "leaf", "parent": "edu_art",
+     "desc": "발달장애 미술 교육 지원 사업 '열음'",
+     "patterns": [r"열음(?!악|식|료)", r"‘\s*열음\s*’", r"\"\s*열음\s*\"", r"《\s*열음\s*》"]},
+    {"id": "ashurion", "name": "아슈리온", "level": "leaf", "parent": "edu_art",
+     "desc": "아슈리온코리아 후원 발달장애 미술 교육 지원 사업",
+     "patterns": [r"아슈리온"],
+     "require": [r"예술|미술|작가|전시|공예|아트"]},
+    {"id": "maeum_miracle", "name": "마음으로그린기적", "level": "leaf", "parent": "edu_art",
+     "desc": "발달장애 미술 교육 지원 사업 '마음으로 그린 기적'",
+     "patterns": [r"마음으로\s*그린\s*기적", r"마음으로그린기적"]},
+    {"id": "hana_art_on", "name": "하나아트온", "level": "leaf", "parent": "edu_art",
+     "desc": "하나카드 후원 발달장애 미술 교육·자체 공모 사업(하나 아트 ON)",
+     "patterns": [r"하나\s*아트\s*온", r"하나아트온", r"하나\s*art\s*on", r"hana\s*art\s*on",
+                  r"하나\s*아트\s*ON"]},
+    {"id": "edu_adult", "name": "성인 미술·취업 연계", "level": "mid", "parent": "edu",
+     "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계", "patterns": []},
+    {"id": "ibk_dreamwings", "name": "IBK드림윙즈", "level": "leaf", "parent": "edu_adult",
+     "desc": "IBK기업은행 후원 발달장애 미술인 작가 육성",
+     "patterns": [r"드림윙즈", r"IBK\s*드림\s*윙즈", r"dream\s*wings"]},
+    {"id": "hwanam_malawi", "name": "화남전자 말라위", "level": "leaf", "parent": "edu_adult",
+     "desc": "화남전자 후원 말라위 장애예술인 지원(일반 해외구호·아동결연은 제외)",
+     "patterns": [r"화남전자",
+                  r"말라위[^.]{0,30}(?:장애\s*)?(?:예술|미술|작가|공예|음악|미술인)",
+                  r"(?:예술|미술|작가|공예|음악)[^.]{0,30}말라위"]},
+    {"id": "kac", "name": "KAC 아트라운지", "level": "leaf", "parent": "edu_adult",
+     "desc": "KAC 아트라운지 연계 사업",
+     "patterns": [r"KAC\s*아트\s*라운지", r"아트\s*라운지", r"아트라운지", r"KAC\s*[Aa]rt\s*[Ll]ounge",
+                  r"KAC"]},
+    # ─ 체육 상위 ─
+    {"id": "sports", "name": "체육", "level": "top", "parent": "",
+     "desc": "장애 청소년 체육 지원 사업을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
+     "patterns": []},
+    {"id": "jump", "name": "점프", "level": "leaf", "parent": "sports",
+     "desc": "장애 청소년 체육·신체활동 지원 사업 '점프'",
+     "patterns": [r"점프\s*프로젝트", r"점프\s*스포츠", r"점프\s*교실",
+                  r"점프[^.]{0,20}(?:장애\s*청소년|운동선수|체육|스포츠)",
+                  r"(?:장애\s*청소년|운동선수|체육)[^.]{0,20}점프",
+                  r"저소득\s*장애\s*청소년\s*운동선수"]},
+    {"id": "hana_power_on", "name": "하나파워온", "level": "leaf", "parent": "sports",
+     "desc": "하나카드 후원 장애 청소년 체육 지원 사업(하나 파워 ON)",
+     "patterns": [r"하나\s*파워\s*온", r"하나파워온", r"하나\s*power\s*on", r"hana\s*power\s*on"]},
+    # ─ 그 밖의 사업(상위 분류) ─
+    {"id": "arte", "name": "브릿지온 아르떼", "level": "top", "parent": "",
      "desc": "발달장애 예술인 미술 작업 기반 전시·아트상품·체험",
      "patterns": [r"브릿지온\s*아르떼", r"브릿지온아르떼", r"아르떼\s*展", r"아르떼전",
                   r"WON\s*아르떼", r"원\s*아르떼", r"bridge\s*on\s*arte", r"아르떼\s*작가",
                   r"아르떼\s*소속", r"브릿지온\s*작가"]},
-    {"id": "ensemble", "name": "브릿지온 앙상블", "group": "브릿지온",
+    {"id": "ensemble", "name": "브릿지온 앙상블", "level": "top", "parent": "",
      "desc": "성인 발달장애 연주자 예술단(연주·강의 결합 공연)",
      "patterns": [r"브릿지온\s*앙상블", r"브릿지온앙상블", r"앙상블\s*팀", r"체임버\s*오케스트라",
                   r"브릿지온\s*콘서트", r"브릿지온\s*오케스트라", r"황가람"]},
-    {"id": "awareness", "name": "장애인식개선교육", "group": "교육",
-     "desc": "문화·예술 체험형 법정의무교육(직장 내·사회적 장애인식개선)",
+    {"id": "awareness", "name": "장애인식개선교육", "level": "top", "parent": "",
+     "desc": "문화·예술 체험형 법정의무교육(사회적 장애인식개선교육)",
      "patterns": [r"장애인\s*인식\s*개선", r"장애인식개선", r"인식개선\s*교육", r"인식\s*개선\s*교육",
                   r"아이\s*엠\s*어\s*뮤지션", r"법정\s*의무\s*교육", r"인권\s*교육", r"인식개선\s*캠페인"]},
-    {"id": "kac", "name": "KAC 아트라운지", "group": "교육",
-     "desc": "KAC 아트라운지 연계 사업",
-     "patterns": [r"KAC", r"아트\s*라운지", r"아트라운지"]},
-    {"id": "edu", "name": "발달장애 예술인 교육지원", "group": "교육",
-     "desc": "미술·음악 교육, 주간활동서비스, IBK드림윙즈·KB알레그로 등",
-     "patterns": [r"교육\s*지원", r"미술\s*교육", r"음악\s*교육", r"예술\s*교육", r"문화\s*예술\s*교육",
-                  r"IBK\s*드림윙즈", r"드림윙즈", r"알레그로", r"봄\s*프로젝트", r"봄\s*스토리",
-                  r"주간\s*활동", r"교육생\s*모집", r"예술\s*역량"]},
-    {"id": "employ", "name": "발달장애 예술인 고용연계", "group": "고용",
+    {"id": "awareness_work", "name": "직장 내 장애인식개선교육", "level": "leaf", "parent": "awareness",
+     "desc": "기업·기관 직장 내 장애인식개선교육(법정의무교육)",
+     "patterns": [r"직장\s*내\s*장애인?\s*식?\s*개선", r"직장\s*내\s*교육", r"사업주\s*교육",
+                  r"직장인\s*인식\s*개선", r"직장\s*내\s*장애인식"]},
+    {"id": "employ", "name": "발달장애 예술인 고용연계", "level": "top", "parent": "",
      "desc": "기업 채용 연계·직무 개발·일자리",
      "patterns": [r"고용\s*연계", r"고용연계", r"취업", r"채용", r"일자리", r"직무", r"고용\s*협약", r"파트너스"],
      "require": [r"발달\s*장애", r"장애인", r"예술인"]},
-    {"id": "exhibit", "name": "전시 및 문화예술 행사", "group": "전시·행사",
+    {"id": "exhibit", "name": "전시 및 문화예술 행사", "level": "top", "parent": "",
      "desc": "전시회·개인전·특별전·공연·콘서트·아트페어 등",
      "patterns": [r"전시", r"개인전", r"특별전", r"작품전", r"기획전", r"아트\s*페어", r"아트페어",
                   r"콘서트", r"공연", r"정기\s*연주회", r"연주회", r"축제", r"행사", r"갤러리", r"展"]},
-    {"id": "other", "name": "기타 문화예술센터 사업", "group": "기타",
+    {"id": "other", "name": "기타 문화예술센터 사업", "level": "top", "parent": "",
      "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
      "patterns": [], "fallback": True},
 ]
@@ -70,9 +142,12 @@ ORGS = [
     ("KB국민카드", "기업", ["KB국민카드"]),
     ("KB국민은행", "기업", ["KB국민은행", "KB금융"]),
     ("KB손해보험", "기업", ["KB손해보험"]),
-    ("하나금융그룹", "기업", ["하나금융", "하나은행", "하나카드"]),
+    # '하나카드'는 '하나금융그룹'과 따로 센다(2026-12-16).
+    ("하나카드", "기업", ["하나카드", "Hana Card"]),
+    ("하나금융그룹", "기업", ["하나금융", "하나은행"]),
     ("신한은행", "기업", ["신한은행"]),
     ("IBK기업은행", "기업", ["IBK기업은행", "IBK", "드림윙즈"]),
+    ("화남전자", "기업", ["화남전자"]),
     ("NH농협은행", "기업", ["NH농협은행", "농협은행"]),
     ("코리안리재보험", "기업", ["코리안리재보험", "코리안리"]),
     ("한국 딜로이트 그룹", "기업", ["딜로이트", "Deloitte"]),
@@ -129,7 +204,8 @@ ORGS = [
 # 협력기관은 자동 단어 매칭으로 확정하지 않는다(2026-12-16).
 # 아래 목록에 사용자가 직접 확인해 준 기관 이름을 넣은 기관만 '협력 확인'이 되고,
 # 나머지는 모두 '함께 언급'으로 표시한다. 화면(app.js)·보고서(report.js)도 같은 기준을 쓴다.
-CONFIRMED_PARTNERS: list[str] = ["우리은행", "SC제일은행", "KB국민카드", "코이카"]
+# 2026-12-16: '하나카드'만 추가(하나은행·하나금융그룹은 넣지 않는다).
+CONFIRMED_PARTNERS: list[str] = ["우리은행", "SC제일은행", "KB국민카드", "코이카", "하나카드"]
 
 # 협력 표현(업무협약·후원·공동개최 등)이 같은 문서에 있는지 보는 참고용 패턴.
 # 이 표현이 있다는 사실만으로 '협력 확인'으로 확정하지 않는다(후보 근거로만 쓴다).
@@ -192,6 +268,12 @@ ISSUES = [
     ("브릿지온 파트너스 위촉", r"브릿지온\s*파트너스|파트너스\s*2호"),
     ("Bridge 4Us 전시", r"Bridge\s*4\s*Us|브릿지\s*포\s*어스"),
     ("IBK 드림윙즈 작가 육성", r"드림윙즈"),
+    ("하나아트온 자체 공모·전시", r"하나\s*아트\s*온|하나아트온|하나\s*art\s*on"),
+    ("하나파워온 체육 지원", r"하나\s*파워\s*온|하나파워온|하나\s*power\s*on"),
+    ("밀알첼로앙상블 날개 연주", r"첼로\s*앙상블|밀알\s*첼로"),
+    ("열음 미술교육", r"열음(?!악|식|료)"),
+    ("아슈리온 미술교육", r"아슈리온"),
+    ("마음으로 그린 기적", r"마음으로\s*그린\s*기적"),
 ]
 
 # 우리은행: 2026-11-20~22 온라인 전시(WON 아르떼 갤러리 4회차) 기사는 제목·요약에
@@ -203,6 +285,40 @@ WON_ARTE_CUES = re.compile(r"(우리은행|우리금융|우리WON|WON\s*뱅킹)"
 WON_ARTE_EVENT = re.compile(r"(온라인\s*전시|전시|갤러리|발달장애\s*작가|발달장애\s*미술인|다정한\s*동물)")
 
 PROG_RE = {p["id"]: [re.compile(x, re.I) for x in p["patterns"]] for p in PROGRAMS if p["patterns"]}
+PROG_BY_ID = {p["id"]: p for p in PROGRAMS}
+# 문서 태그가 붙을 수 있는 노드 = 패턴이 있는 사업(leaf + 상위로도 쓰이는 단일 사업)과 fallback('기타')
+MATCHABLE_IDS = [p["id"] for p in PROGRAMS if p["patterns"] or p.get("fallback")]
+CHILDREN = {}
+for p in PROGRAMS:
+    CHILDREN.setdefault(p["parent"], []).append(p["id"])
+
+
+def _fill_ancestry():
+    for p in PROGRAMS:
+        path, cur = [], p
+        while cur:
+            path.append(cur["name"])
+            cur = PROG_BY_ID.get(cur.get("parent") or "")
+        p["path"] = list(reversed(path))
+        p["group"] = p["path"][0]
+
+
+_fill_ancestry()
+
+
+def descendants(pid):
+    """그 사업(상위·영역 포함)에 속한 태그 id 집합. 상위는 하위의 합집합이다."""
+    node = PROG_BY_ID.get(pid)
+    if not node:
+        return set()
+    out = set()
+    if node.get("patterns") or node.get("fallback"):
+        out.add(pid)
+    for c in CHILDREN.get(pid, []):
+        out |= descendants(c)
+    return out
+
+
 ISSUE_RE = [(n, re.compile(p)) for n, p in ISSUES]
 ORG_OBJ = [{"id": f"org{i:02d}", "name": n, "type": t, "aliases": a,
             "confirmed": 1 if n in CONFIRMED_PARTNERS else 0} for i, (n, t, a) in enumerate(ORGS, 1)]
@@ -243,15 +359,106 @@ def is_own(it):
     return False
 
 
+# ── 포함·제외 판정 (2026-12-16 기준) ───────────────────────────────────────
+# '밀알'과 사업명 또는 후원기업명이 함께 나오면 포함.
+# 하나카드의 일반 카드 상품·이벤트, 하나은행·하나금융 일반 기사, 재단의 일반 해외구호·아동결연은 제외하고,
+# 센터 사업이 확인되지 않는 애매한 문서는 ambiguous()로 따로 뽑아 보고한다.
+PROJECT_CUES = re.compile(
+    r"(하나\s*아트\s*온|하나아트온|하나\s*파워\s*온|하나파워온|하나\s*art\s*on|하나\s*power\s*on|"
+    r"첼로\s*앙상블|밀알\s*첼로|알레그로|KB\s*봄|봄\s*프로젝트|열음|아슈리온|마음으로\s*그린\s*기적|"
+    r"드림윙즈|화남전자|KAC|아트\s*라운지|직장\s*내\s*장애인식|점프\s*프로젝트|점프\s*사업)", re.I)
+SPONSOR_CUES = re.compile(r"(하나카드|KB국민카드|IBK기업은행|우리은행|SC제일은행|코이카|화남전자)", re.I)
+MILAL = re.compile(r"밀알|브릿지온")
+# '밀알' 표기가 없어도 사업·후원기업 맥락으로 센터 사업이 확인되는 이름(2026-12-16 보완)
+STRONG_NAME = re.compile(r"(드림\s*윙즈|알레그로|아슈리온|화남전자|첼로\s*앙상블|마음으로\s*그린\s*기적)", re.I)
+STRONG_CONTEXT = re.compile(r"(발달\s*장애|장애인|정기\s*연주회|IBK|KB\s*국민카드|예술|미술|작가|전시)", re.I)
+# 'KAC 아트라운지'는 한국공항공사가 발달장애인 미술작가를 양성하는 사업으로 밀알문화예술센터가 수행한다.
+# 2026-12-16 사용자 확인 → '밀알' 표기가 없어도 센터 사업으로 포함한다. 다만 다른 기관의 '아트라운지'까지
+# 끌어오지 않도록 'KAC'가 함께 붙은 표기만 본다(서울문화예술교육센터·용산어린이정원 등의 '아트라운지'는 제외).
+KAC_PROJECT = re.compile(
+    r"(KAC\s*아트\s*라운지|KAC\s*아트라운지|KAC\s*아트라운지|KAC아트\s*라운지|KAC아트라운지|"
+    r"KAC\s*[Aa][Rr][Tt]\s*[Ll][Oo][Uu][Nn][Gg][Ee])")
+# ‘예술·교육 맥락’인지 보는 느슨한 단서(사업명 없이 기업만 나오는 문서를 걸러 낸다).
+ART_DOMAIN = re.compile(r"예술|미술|음악|전시|문화|교육|체육|작가|공연|무용|창작|아트|미술관|갤러리")
+CARD_PRODUCT = re.compile(
+    r"(신용\s*카드|체크\s*카드|카드\s*(?:출시|론칭|발급|혜택|이벤트|캐시백|포인트|할인|결제|프로모션|리워드)|"
+    r"연회비|무이자\s*할부|카드\s*고객|결제\s*혜택|페이백)")
+BANK_GENERAL = re.compile(r"(하나은행|하나금융그룹|하나금융)")
+MALAWI_GENERAL = re.compile(
+    r"(아동\s*결연|결연\s*아동|해외\s*구호|긴급\s*구호|식수|우물|어린이\s*급식|급식\s*지원|의료\s*지원|"
+    r"보육원|학교\s*건립|마을\s*개발)")
+KAC_ONLY = re.compile(r"KAC")
+KAC_ART = re.compile(r"(KAC\s*아트|아트\s*라운지|아트라운지)")
+
+
+def _t(it):
+    return text_of(it)
+
+
 def relevance(it):
     if is_own(it):
         return "own"
-    t = flat(text_of(it))
+    t = flat(_t(it))
     if REGIONAL.search(t):
         return "regional"
-    if any(c in t for c in CORE) and not any(w in t for w in EXCLUDE_WORDS):
+    if any(w in t for w in EXCLUDE_WORDS):
+        return "none"
+    if any(c in t for c in CORE):
+        return "ext"
+    # 센터가 수행하는 한국공항공사 'KAC 아트라운지' 사업은 '밀알' 표기가 없어도 포함한다(2026-12-16).
+    if KAC_PROJECT.search(_t(it)):
+        return "ext"
+    # 새로 수집한 문서는 ‘밀알’에 사업명이나 (후원기업 + 예술·교육 맥락)이 함께 있어야 센터 사업으로 본다.
+    if MILAL.search(t) and (PROJECT_CUES.search(_t(it))
+                            or (SPONSOR_CUES.search(_t(it)) and ART_DOMAIN.search(_t(it)))):
+        return "ext"
+    # ‘밀알’ 표기가 없어도 사업명·후원기업 맥락이 뚜렷하면 센터 사업으로 센다(예: KB 알레그로 정기연주회, IBK드림윙즈 전시회).
+    if STRONG_NAME.search(_t(it)) and STRONG_CONTEXT.search(_t(it)):
         return "ext"
     return "none"
+
+
+def ambiguous(it):
+    """포함·제외를 바로 정하기 어려운 문서의 사유(문자열) 또는 None.
+
+    명확한 제외(일반 카드 상품·하나은행 일반·말라위 일반 구호)는 excluded_reason()이 먼저 가려낸다.
+    """
+    t = _t(it)
+    if not MILAL.search(flat(t)):
+        return None
+    if "아슈리온" in t and not re.search(r"예술|미술|작가|전시|공예|아트", t):
+        return "아슈리온코리아 일반 사회공헌·협약 기사로 보임(센터 미술 사업명 확인 안 됨)"
+    if "말라위" in t and re.search(r"화남전자|(?:장애|예술|미술|작가|공예)", t) and "화남전자" not in t:
+        return "말라위 언급이 있지만 화남전자·장애예술인 지원 사업인지 확인되지 않음"
+    if KAC_ONLY.search(t) and not KAC_ART.search(t):
+        return "'KAC'가 아트라운지가 아닌 다른 기관·행사(한국공항공사 등)일 수 있음"
+    if re.search(r"(하나카드|KB국민카드|IBK기업은행|우리은행|SC제일은행)", t) and ART_DOMAIN.search(t) and not PROJECT_CUES.search(t):
+        return "후원·협력 기업과 예술·교육 맥락은 있지만 센터 사업명이 확인되지 않음"
+    return None
+
+
+def excluded_reason(it):
+    """명확히 제외하는 문서의 사유(문자열) 또는 None."""
+    t = _t(it)
+    if not MILAL.search(flat(t)):
+        if (STRONG_NAME.search(t) and STRONG_CONTEXT.search(t)) or KAC_PROJECT.search(t):
+            return None
+        return "밀알과 무관"
+    if REGIONAL.search(flat(t)):
+        return "다른 지역 밀알 법인"
+    if any(w in flat(t) for w in EXCLUDE_WORDS):
+        return "굿윌스토어 등 센터와 무관"
+    if "하나카드" in t and CARD_PRODUCT.search(t) and not PROJECT_CUES.search(t):
+        return "하나카드 일반 카드 상품·이벤트"
+    if BANK_GENERAL.search(t) and not PROJECT_CUES.search(t) and "하나카드" not in t:
+        return "하나은행·하나금융그룹 일반 기사"
+    if "말라위" in t and not re.search(r"화남전자|(?:예술|미술|작가|공예|음악)", t):
+        return "말라위 일반 해외구호·아동결연"
+    if "말라위" in t and MALAWI_GENERAL.search(t) and not re.search(r"화남전자|장애\s*예술", t):
+        return "말라위 일반 해외구호·아동결연"
+    if not PROJECT_CUES.search(t) and not ART_DOMAIN.search(t):
+        return "재단 일반 사업·채용·행정 기사(센터 사업 아님)"
+    return None
 
 
 def programs_of(it):
@@ -260,7 +467,10 @@ def programs_of(it):
     for p in PROGRAMS:
         if p.get("fallback"):
             continue
-        if any(rx.search(t) for rx in PROG_RE[p["id"]]):
+        if not p.get("patterns"):
+            continue          # 상위·영역(컨테이너) 노드는 문서에 직접 붙지 않는다
+        rx = PROG_RE.get(p["id"]) or []
+        if any(r.search(t) for r in rx):
             req = p.get("require")
             if req and not any(re.search(x, t) for x in req):
                 continue
@@ -314,7 +524,7 @@ def issue_of(it):
         if WON_ARTE_WINDOW[0] <= d <= WON_ARTE_WINDOW[1] and WON_ARTE_EVENT.search(t):
             return WON_ARTE_ISSUE
         return WON_SOCIAL_ISSUE
-    # 11.20 금융권 종합 기사 중 제목·요무에 '우리은행' 없이 전시만 설명한 경우도 같은 행사로 분류한다.
+    # 11.20 금융권 종합 기사 중 제목·요약에 '우리은행' 없이 전시만 설명한 경우도 같은 행사로 분류한다.
     d2 = it.get("date") or it.get("d") or ""
     if (WON_ARTE_WINDOW[0] <= d2 <= WON_ARTE_WINDOW[1] and "밀알문화예술센터" in flat(t)
             and WON_ARTE_EVENT.search(t)):
@@ -351,10 +561,23 @@ def to_item(raw, idx=0):
     }
 
 
+def retag(it):
+    """이미 저장된 레코드의 사업·채널·기관·이슈 태그를 지금 규칙으로 다시 계산한다."""
+    kind = "own" if it.get("own") else "ext"
+    rec = dict(it)
+    rec["prog"] = programs_of(it)
+    rec["ch"] = channel_of(it, kind == "own")
+    rec["orgs"] = orgs_of(it)
+    rec["iss"] = issue_of(it)
+    return rec
+
+
 def video_relevant(v):
     """유튜브 영상 필터: 외부 언급 또는 센터 관련 자체 홍보 영상만 남긴다."""
     t = flat((v.get("t") or v.get("title") or "") + " " + (v.get("n") or v.get("snippet") or ""))
     ch = v.get("ch") or v.get("channel") or ""
     if ch in OWN_CHANNELS:
         return bool(OWN_RELEVANT.search(t))
-    return any(c in t for c in CORE)
+    if any(c in t for c in CORE):
+        return True
+    return bool(MILAL.search(t) and (PROJECT_CUES.search(t) or SPONSOR_CUES.search(t)))

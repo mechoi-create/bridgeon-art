@@ -2,13 +2,13 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.3.1",
+  "version": "v3.4.1",
   "range": {
    "start": "2026-09-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 06:50",
-  "data_updated": "2026-12-15",
+  "generated_at": "2026-12-16 07:32",
+  "data_updated": "2026-12-16",
   "collection_start": "2026-09-01",
   "news_coverage_start": "2026-10-28",
   "keywords": [
@@ -17,7 +17,26 @@
    "브릿지온 아르떼",
    "브릿지온아르떼",
    "브릿지온 앙상블",
-   "브릿지온앙상블"
+   "브릿지온앙상블",
+   "밀알첼로앙상블 날개",
+   "KB 알레그로 밀알",
+   "KB 봄 프로젝트 밀알",
+   "밀알복지재단 열음",
+   "밀알복지재단 아슈리온",
+   "밀알복지재단 마음으로 그린 기적",
+   "하나아트온",
+   "하나 아트 ON",
+   "하나파워온",
+   "하나 파워 ON",
+   "밀알복지재단 하나카드",
+   "하나카드 발달장애 미술",
+   "하나카드 장애 체육",
+   "밀알복지재단 점프 장애청소년",
+   "IBK드림윙즈",
+   "밀알복지재단 화남전자",
+   "밀알복지재단 말라위",
+   "KAC 아트라운지",
+   "한국공항공사 밀알복지재단"
   ],
   "compare_keywords": [
    "밀알문화예술센터",
@@ -26,9 +45,9 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 1181,
-  "ext_total": 951,
-  "own_total": 230,
+  "dataset_total": 2171,
+  "ext_total": 1698,
+  "own_total": 473,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
@@ -68,7 +87,7 @@
    "enabled": false,
    "status": "manual",
    "last_mode": "수동 수집",
-   "last_success": "2026-12-15",
+   "last_success": "2026-12-16",
    "collector": "search-insight/scripts/collect_update.py",
    "note": "자동 수집은 아직 켜지 않았습니다. 데이터는 수동 수집으로 갱신합니다."
   },
@@ -76,20 +95,21 @@
    "우리은행",
    "SC제일은행",
    "KB국민카드",
-   "코이카"
+   "코이카",
+   "하나카드"
   ],
-  "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다. 확인 전에는 모든 기관이 '함께 언급'입니다."
+  "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다."
  },
  "collection": {
   "collected_total": 9504,
   "unique_all": 11653,
   "out_of_range": 2149,
-  "ext_total": 951,
-  "ext_dated": 156,
+  "ext_total": 1698,
+  "ext_dated": 331,
   "ext_nodate": 795,
-  "own_relevant": 230,
-  "own_dated": 14,
-  "own_nodate": 216,
+  "own_relevant": 473,
+  "own_dated": 17,
+  "own_nodate": 456,
   "own_all": 638,
   "own_from_ext": {
    "cafe.naver.com": 7
@@ -98,7 +118,7 @@
   "regional": 144,
   "none": 7763,
   "videos_total": 65,
-  "videos_kept": 10,
+  "videos_kept": 11,
   "videos_dropped": 55,
   "per_source": {
    "blog": {
@@ -138,11 +158,11 @@
    }
   },
   "in_dataset": {
-   "blog": 33,
-   "news": 127,
+   "blog": 64,
+   "news": 274,
    "youtube": 10,
-   "webkr": 870,
-   "cafearticle": 141
+   "webkr": 1606,
+   "cafearticle": 217
   },
   "coverage": [
    {
@@ -577,6 +597,46 @@
   ],
   "runs": [
    {
+    "at": "2026-12-16 07:32",
+    "mode": "수동 수집(19개 검색어 추가)",
+    "added": 990,
+    "total": 2171,
+    "ok": true,
+    "note": "검색어 19개 · 2026-09-01~12-15 · 신규 문서 990건, 유튜브 0건"
+   },
+   {
+    "at": "2026-12-16 07:26",
+    "mode": "수동 수집(19개 검색어 추가)",
+    "added": 966,
+    "total": 2147,
+    "ok": true,
+    "note": "검색어 19개 · 2026-09-01~12-15 · 신규 문서 966건, 유튜브 0건"
+   },
+   {
+    "at": "2026-12-16 07:24",
+    "mode": "수동 수집(19개 검색어 추가)",
+    "added": 836,
+    "total": 2017,
+    "ok": true,
+    "note": "검색어 19개 · 2026-09-01~12-15 · 신규 문서 836건, 유튜브 1건"
+   },
+   {
+    "at": "2026-12-16 07:16",
+    "mode": "수동 수집(19개 검색어 추가)",
+    "added": 0,
+    "total": 2023,
+    "ok": true,
+    "note": "검색어 19개 · 2026-09-01~12-15 · 신규 문서 842건, 유튜브 1건"
+   },
+   {
+    "at": "2026-12-16 07:16",
+    "mode": "수동 수집(19개 검색어 추가)",
+    "added": 843,
+    "total": 2023,
+    "ok": true,
+    "note": "검색어 19개 · 2026-09-01~12-15 · 신규 문서 842건, 유튜브 1건"
+   },
+   {
     "at": "2026-12-15 23:12",
     "mode": "수동 재분류(센터 명칭 기준 추가)",
     "added": 1182,
@@ -602,13 +662,489 @@
    }
   ],
   "personal_excluded": 0,
-  "personal_excluded_note": "개인 생일·일상 글(제목·요약이 센터 사업과 무관한 개인 기록)은 데이터에서 뺐습니다. 제목은 화면에 남기지 않았습니다."
+  "personal_excluded_note": "개인 생일·일상 글(제목·요약이 센터 사업과 무관한 개인 기록)은 데이터에서 뺐습니다. 제목은 화면에 남기지 않았습니다.",
+  "nodate_ext": 1367,
+  "new_collection": {
+   "keywords": [
+    "밀알첼로앙상블 날개",
+    "KB 알레그로 밀알",
+    "KB 봄 프로젝트 밀알",
+    "밀알복지재단 열음",
+    "밀알복지재단 아슈리온",
+    "밀알복지재단 마음으로 그린 기적",
+    "하나아트온",
+    "하나 아트 ON",
+    "하나파워온",
+    "하나 파워 ON",
+    "밀알복지재단 하나카드",
+    "하나카드 발달장애 미술",
+    "하나카드 장애 체육",
+    "밀알복지재단 점프 장애청소년",
+    "IBK드림윙즈",
+    "밀알복지재단 화남전자",
+    "밀알복지재단 말라위",
+    "KAC 아트라운지",
+    "한국공항공사 밀알복지재단"
+   ],
+   "range": [
+    "2026-09-01",
+    "2026-12-15"
+   ],
+   "added": 990,
+   "added_dated": 178,
+   "added_nodate": 812,
+   "added_own": 243,
+   "added_ext": 747,
+   "added_videos": 0,
+   "by_source": {
+    "blog": 31,
+    "cafearticle": 76,
+    "news": 147,
+    "webkr": 736
+   }
+  }
  },
  "programs": [
   {
+   "id": "edu",
+   "name": "발달장애 예술인 교육지원",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "발달장애 예술인 교육지원"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "음악·미술·성인 미술·취업 연계 교육을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
+   "keywords": [
+    "주간\\s*활동",
+    "교육생\\s*모집",
+    "예술\\s*역량",
+    "발달\\s*장애[^.]{0,20}(?:미술|음악|예술)\\s*교육",
+    "(?:미술|음악|예술)\\s*교육[^.]{0,15}(?:발달\\s*장애|장애인)"
+   ],
+   "searched": 0,
+   "count": 999,
+   "dated": 207,
+   "nodate": 792,
+   "ext_dated": 196,
+   "own_dated": 11,
+   "nodate_ext": 617,
+   "nodate_own": 175
+  },
+  {
+   "id": "edu_music",
+   "name": "음악",
+   "level": "mid",
+   "parent": "edu",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "음악"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "음악 교육·연주 단 사업",
+   "keywords": [],
+   "searched": 0,
+   "count": 401,
+   "dated": 24,
+   "nodate": 377,
+   "ext_dated": 20,
+   "own_dated": 4,
+   "nodate_ext": 256,
+   "nodate_own": 121
+  },
+  {
+   "id": "cello_wing",
+   "name": "밀알첼로앙상블 날개",
+   "level": "leaf",
+   "parent": "edu_music",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "음악",
+    "밀알첼로앙상블 날개"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "발달장애 청소년 첼로 앙상블 교육·연주",
+   "keywords": [
+    "첼로\\s*앙상블",
+    "첼로앙상블",
+    "밀알\\s*첼로",
+    "첼로[^.]{0,12}날개",
+    "날개[^.]{0,12}첼로"
+   ],
+   "searched": 1,
+   "count": 242,
+   "dated": 3,
+   "nodate": 239,
+   "ext_dated": 3,
+   "own_dated": 0,
+   "nodate_ext": 146,
+   "nodate_own": 93
+  },
+  {
+   "id": "kb_allegro",
+   "name": "KB 알레그로",
+   "level": "leaf",
+   "parent": "edu_music",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "음악",
+    "KB 알레그로"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "KB국민카드 후원 발달장애 음악 교육·정기연주회",
+   "keywords": [
+    "알레그로",
+    "KB\\s*알레그로",
+    "KB\\s*Allegro"
+   ],
+   "searched": 1,
+   "count": 161,
+   "dated": 23,
+   "nodate": 138,
+   "ext_dated": 19,
+   "own_dated": 4,
+   "nodate_ext": 110,
+   "nodate_own": 28
+  },
+  {
+   "id": "edu_art",
+   "name": "미술",
+   "level": "mid",
+   "parent": "edu",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "미술 교육·창작 지원 사업",
+   "keywords": [],
+   "searched": 0,
+   "count": 300,
+   "dated": 162,
+   "nodate": 138,
+   "ext_dated": 156,
+   "own_dated": 6,
+   "nodate_ext": 110,
+   "nodate_own": 28
+  },
+  {
+   "id": "kb_bom",
+   "name": "KB 봄",
+   "level": "leaf",
+   "parent": "edu_art",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술",
+    "KB 봄"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "KB국민카드 후원 발달장애 미술 교육·작품전",
+   "keywords": [
+    "KB\\s*봄",
+    "봄\\s*프로젝트",
+    "봄프로젝트",
+    "언제나\\s*,?\\s*봄",
+    "봄\\s*\\(?\\s*Seeing",
+    "Seeing\\s*&?\\s*Spring",
+    "제\\s*\\d+\\s*회\\s*봄"
+   ],
+   "searched": 1,
+   "count": 299,
+   "dated": 162,
+   "nodate": 137,
+   "ext_dated": 156,
+   "own_dated": 6,
+   "nodate_ext": 110,
+   "nodate_own": 27
+  },
+  {
+   "id": "yeoreum",
+   "name": "열음",
+   "level": "leaf",
+   "parent": "edu_art",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술",
+    "열음"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "발달장애 미술 교육 지원 사업 '열음'",
+   "keywords": [
+    "열음(?!악|식|료)",
+    "‘\\s*열음\\s*’",
+    "\\\"\\s*열음\\s*\\\"",
+    "《\\s*열음\\s*》"
+   ],
+   "searched": 1,
+   "count": 0,
+   "dated": 0,
+   "nodate": 0,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 0
+  },
+  {
+   "id": "ashurion",
+   "name": "아슈리온",
+   "level": "leaf",
+   "parent": "edu_art",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술",
+    "아슈리온"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "아슈리온코리아 후원 발달장애 미술 교육 지원 사업",
+   "keywords": [
+    "아슈리온"
+   ],
+   "searched": 1,
+   "count": 1,
+   "dated": 0,
+   "nodate": 1,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 1
+  },
+  {
+   "id": "maeum_miracle",
+   "name": "마음으로그린기적",
+   "level": "leaf",
+   "parent": "edu_art",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술",
+    "마음으로그린기적"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "발달장애 미술 교육 지원 사업 '마음으로 그린 기적'",
+   "keywords": [
+    "마음으로\\s*그린\\s*기적",
+    "마음으로그린기적"
+   ],
+   "searched": 1,
+   "count": 0,
+   "dated": 0,
+   "nodate": 0,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 0
+  },
+  {
+   "id": "hana_art_on",
+   "name": "하나아트온",
+   "level": "leaf",
+   "parent": "edu_art",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "미술",
+    "하나아트온"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "하나카드 후원 발달장애 미술 교육·자체 공모 사업(하나 아트 ON)",
+   "keywords": [
+    "하나\\s*아트\\s*온",
+    "하나아트온",
+    "하나\\s*art\\s*on",
+    "hana\\s*art\\s*on",
+    "하나\\s*아트\\s*ON"
+   ],
+   "searched": 1,
+   "count": 0,
+   "dated": 0,
+   "nodate": 0,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 0
+  },
+  {
+   "id": "edu_adult",
+   "name": "성인 미술·취업 연계",
+   "level": "mid",
+   "parent": "edu",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "성인 미술·취업 연계"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계",
+   "keywords": [],
+   "searched": 0,
+   "count": 301,
+   "dated": 18,
+   "nodate": 283,
+   "ext_dated": 17,
+   "own_dated": 1,
+   "nodate_ext": 260,
+   "nodate_own": 23
+  },
+  {
+   "id": "ibk_dreamwings",
+   "name": "IBK드림윙즈",
+   "level": "leaf",
+   "parent": "edu_adult",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "성인 미술·취업 연계",
+    "IBK드림윙즈"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "IBK기업은행 후원 발달장애 미술인 작가 육성",
+   "keywords": [
+    "드림윙즈",
+    "IBK\\s*드림\\s*윙즈",
+    "dream\\s*wings"
+   ],
+   "searched": 1,
+   "count": 248,
+   "dated": 13,
+   "nodate": 235,
+   "ext_dated": 13,
+   "own_dated": 0,
+   "nodate_ext": 219,
+   "nodate_own": 16
+  },
+  {
+   "id": "hwanam_malawi",
+   "name": "화남전자 말라위",
+   "level": "leaf",
+   "parent": "edu_adult",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "성인 미술·취업 연계",
+    "화남전자 말라위"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "화남전자 후원 말라위 장애예술인 지원(일반 해외구호·아동결연은 제외)",
+   "keywords": [
+    "화남전자",
+    "말라위[^.]{0,30}(?:장애\\s*)?(?:예술|미술|작가|공예|음악|미술인)",
+    "(?:예술|미술|작가|공예|음악)[^.]{0,30}말라위"
+   ],
+   "searched": 1,
+   "count": 0,
+   "dated": 0,
+   "nodate": 0,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 0
+  },
+  {
+   "id": "kac",
+   "name": "KAC 아트라운지",
+   "level": "leaf",
+   "parent": "edu_adult",
+   "path": [
+    "발달장애 예술인 교육지원",
+    "성인 미술·취업 연계",
+    "KAC 아트라운지"
+   ],
+   "group": "발달장애 예술인 교육지원",
+   "desc": "KAC 아트라운지 연계 사업",
+   "keywords": [
+    "KAC\\s*아트\\s*라운지",
+    "아트\\s*라운지",
+    "아트라운지",
+    "KAC\\s*[Aa]rt\\s*[Ll]ounge",
+    "KAC"
+   ],
+   "searched": 1,
+   "count": 53,
+   "dated": 5,
+   "nodate": 48,
+   "ext_dated": 4,
+   "own_dated": 1,
+   "nodate_ext": 41,
+   "nodate_own": 7
+  },
+  {
+   "id": "sports",
+   "name": "체육",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "체육"
+   ],
+   "group": "체육",
+   "desc": "장애 청소년 체육 지원 사업을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
+   "keywords": [],
+   "searched": 0,
+   "count": 68,
+   "dated": 1,
+   "nodate": 67,
+   "ext_dated": 1,
+   "own_dated": 0,
+   "nodate_ext": 17,
+   "nodate_own": 50
+  },
+  {
+   "id": "jump",
+   "name": "점프",
+   "level": "leaf",
+   "parent": "sports",
+   "path": [
+    "체육",
+    "점프"
+   ],
+   "group": "체육",
+   "desc": "장애 청소년 체육·신체활동 지원 사업 '점프'",
+   "keywords": [
+    "점프\\s*프로젝트",
+    "점프\\s*스포츠",
+    "점프\\s*교실",
+    "점프[^.]{0,20}(?:장애\\s*청소년|운동선수|체육|스포츠)",
+    "(?:장애\\s*청소년|운동선수|체육)[^.]{0,20}점프",
+    "저소득\\s*장애\\s*청소년\\s*운동선수"
+   ],
+   "searched": 1,
+   "count": 68,
+   "dated": 1,
+   "nodate": 67,
+   "ext_dated": 1,
+   "own_dated": 0,
+   "nodate_ext": 17,
+   "nodate_own": 50
+  },
+  {
+   "id": "hana_power_on",
+   "name": "하나파워온",
+   "level": "leaf",
+   "parent": "sports",
+   "path": [
+    "체육",
+    "하나파워온"
+   ],
+   "group": "체육",
+   "desc": "하나카드 후원 장애 청소년 체육 지원 사업(하나 파워 ON)",
+   "keywords": [
+    "하나\\s*파워\\s*온",
+    "하나파워온",
+    "하나\\s*power\\s*on",
+    "hana\\s*power\\s*on"
+   ],
+   "searched": 1,
+   "count": 0,
+   "dated": 0,
+   "nodate": 0,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 0,
+   "nodate_own": 0
+  },
+  {
    "id": "arte",
    "name": "브릿지온 아르떼",
-   "group": "브릿지온",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "브릿지온 아르떼"
+   ],
+   "group": "브릿지온 아르떼",
    "desc": "발달장애 예술인 미술 작업 기반 전시·아트상품·체험",
    "keywords": [
     "브릿지온\\s*아르떼",
@@ -622,14 +1158,24 @@
     "아르떼\\s*소속",
     "브릿지온\\s*작가"
    ],
-   "count": 591,
+   "searched": 1,
+   "count": 593,
    "dated": 70,
-   "nodate": 521
+   "nodate": 523,
+   "ext_dated": 67,
+   "own_dated": 3,
+   "nodate_ext": 452,
+   "nodate_own": 71
   },
   {
    "id": "ensemble",
    "name": "브릿지온 앙상블",
-   "group": "브릿지온",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "브릿지온 앙상블"
+   ],
+   "group": "브릿지온 앙상블",
    "desc": "성인 발달장애 연주자 예술단(연주·강의 결합 공연)",
    "keywords": [
     "브릿지온\\s*앙상블",
@@ -640,15 +1186,25 @@
     "브릿지온\\s*오케스트라",
     "황가람"
    ],
-   "count": 241,
-   "dated": 23,
-   "nodate": 218
+   "searched": 1,
+   "count": 246,
+   "dated": 24,
+   "nodate": 222,
+   "ext_dated": 23,
+   "own_dated": 1,
+   "nodate_ext": 174,
+   "nodate_own": 48
   },
   {
    "id": "awareness",
    "name": "장애인식개선교육",
-   "group": "교육",
-   "desc": "문화·예술 체험형 법정의무교육(직장 내·사회적 장애인식개선)",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "장애인식개선교육"
+   ],
+   "group": "장애인식개선교육",
+   "desc": "문화·예술 체험형 법정의무교육(사회적 장애인식개선교육)",
    "keywords": [
     "장애인\\s*인식\\s*개선",
     "장애인식개선",
@@ -659,52 +1215,51 @@
     "인권\\s*교육",
     "인식개선\\s*캠페인"
    ],
-   "count": 197,
+   "searched": 0,
+   "count": 202,
    "dated": 14,
-   "nodate": 183
+   "nodate": 188,
+   "ext_dated": 14,
+   "own_dated": 0,
+   "nodate_ext": 156,
+   "nodate_own": 32
   },
   {
-   "id": "kac",
-   "name": "KAC 아트라운지",
-   "group": "교육",
-   "desc": "KAC 아트라운지 연계 사업",
-   "keywords": [
-    "KAC",
-    "아트\\s*라운지",
-    "아트라운지"
+   "id": "awareness_work",
+   "name": "직장 내 장애인식개선교육",
+   "level": "leaf",
+   "parent": "awareness",
+   "path": [
+    "장애인식개선교육",
+    "직장 내 장애인식개선교육"
    ],
-   "count": 10,
-   "dated": 1,
-   "nodate": 9
-  },
-  {
-   "id": "edu",
-   "name": "발달장애 예술인 교육지원",
-   "group": "교육",
-   "desc": "미술·음악 교육, 주간활동서비스, IBK드림윙즈·KB알레그로 등",
+   "group": "장애인식개선교육",
+   "desc": "기업·기관 직장 내 장애인식개선교육(법정의무교육)",
    "keywords": [
-    "교육\\s*지원",
-    "미술\\s*교육",
-    "음악\\s*교육",
-    "예술\\s*교육",
-    "문화\\s*예술\\s*교육",
-    "IBK\\s*드림윙즈",
-    "드림윙즈",
-    "알레그로",
-    "봄\\s*프로젝트",
-    "봄\\s*스토리",
-    "주간\\s*활동",
-    "교육생\\s*모집",
-    "예술\\s*역량"
+    "직장\\s*내\\s*장애인?\\s*식?\\s*개선",
+    "직장\\s*내\\s*교육",
+    "사업주\\s*교육",
+    "직장인\\s*인식\\s*개선",
+    "직장\\s*내\\s*장애인식"
    ],
-   "count": 124,
-   "dated": 27,
-   "nodate": 97
+   "searched": 0,
+   "count": 7,
+   "dated": 0,
+   "nodate": 7,
+   "ext_dated": 0,
+   "own_dated": 0,
+   "nodate_ext": 6,
+   "nodate_own": 1
   },
   {
    "id": "employ",
    "name": "발달장애 예술인 고용연계",
-   "group": "고용",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "발달장애 예술인 고용연계"
+   ],
+   "group": "발달장애 예술인 고용연계",
    "desc": "기업 채용 연계·직무 개발·일자리",
    "keywords": [
     "고용\\s*연계",
@@ -716,14 +1271,24 @@
     "고용\\s*협약",
     "파트너스"
    ],
-   "count": 44,
+   "searched": 0,
+   "count": 55,
    "dated": 8,
-   "nodate": 36
+   "nodate": 47,
+   "ext_dated": 8,
+   "own_dated": 0,
+   "nodate_ext": 31,
+   "nodate_own": 16
   },
   {
    "id": "exhibit",
    "name": "전시 및 문화예술 행사",
-   "group": "전시·행사",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "전시 및 문화예술 행사"
+   ],
+   "group": "전시 및 문화예술 행사",
    "desc": "전시회·개인전·특별전·공연·콘서트·아트페어 등",
    "keywords": [
     "전시",
@@ -742,19 +1307,34 @@
     "갤러리",
     "展"
    ],
-   "count": 708,
-   "dated": 128,
-   "nodate": 580
+   "searched": 0,
+   "count": 1203,
+   "dated": 284,
+   "nodate": 919,
+   "ext_dated": 275,
+   "own_dated": 9,
+   "nodate_ext": 783,
+   "nodate_own": 136
   },
   {
    "id": "other",
    "name": "기타 문화예술센터 사업",
-   "group": "기타",
+   "level": "top",
+   "parent": "",
+   "path": [
+    "기타 문화예술센터 사업"
+   ],
+   "group": "기타 문화예술센터 사업",
    "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
    "keywords": [],
-   "count": 103,
-   "dated": 20,
-   "nodate": 83
+   "searched": 0,
+   "count": 177,
+   "dated": 21,
+   "nodate": 156,
+   "ext_dated": 19,
+   "own_dated": 2,
+   "nodate_ext": 58,
+   "nodate_own": 98
   }
  ],
  "issues": [
@@ -816,7 +1396,22 @@
    "name": "IBK 드림윙즈 작가 육성"
   },
   {
-   "name": "우리은행 사회공헌"
+   "name": "하나아트온 자체 공모·전시"
+  },
+  {
+   "name": "하나파워온 체육 지원"
+  },
+  {
+   "name": "밀알첼로앙상블 날개 연주"
+  },
+  {
+   "name": "열음 미술교육"
+  },
+  {
+   "name": "아슈리온 미술교육"
+  },
+  {
+   "name": "마음으로 그린 기적"
   }
  ],
  "orgs": [
@@ -873,17 +1468,26 @@
   },
   {
    "id": "org06",
+   "name": "하나카드",
+   "type": "기업",
+   "aliases": [
+    "하나카드",
+    "Hana Card"
+   ],
+   "confirmed": 1
+  },
+  {
+   "id": "org07",
    "name": "하나금융그룹",
    "type": "기업",
    "aliases": [
     "하나금융",
-    "하나은행",
-    "하나카드"
+    "하나은행"
    ],
    "confirmed": 0
   },
   {
-   "id": "org07",
+   "id": "org08",
    "name": "신한은행",
    "type": "기업",
    "aliases": [
@@ -892,7 +1496,7 @@
    "confirmed": 0
   },
   {
-   "id": "org08",
+   "id": "org09",
    "name": "IBK기업은행",
    "type": "기업",
    "aliases": [
@@ -903,7 +1507,16 @@
    "confirmed": 0
   },
   {
-   "id": "org09",
+   "id": "org10",
+   "name": "화남전자",
+   "type": "기업",
+   "aliases": [
+    "화남전자"
+   ],
+   "confirmed": 0
+  },
+  {
+   "id": "org11",
    "name": "NH농협은행",
    "type": "기업",
    "aliases": [
@@ -913,7 +1526,7 @@
    "confirmed": 0
   },
   {
-   "id": "org10",
+   "id": "org12",
    "name": "코리안리재보험",
    "type": "기업",
    "aliases": [
@@ -923,7 +1536,7 @@
    "confirmed": 0
   },
   {
-   "id": "org11",
+   "id": "org13",
    "name": "한국 딜로이트 그룹",
    "type": "기업",
    "aliases": [
@@ -933,7 +1546,7 @@
    "confirmed": 0
   },
   {
-   "id": "org12",
+   "id": "org14",
    "name": "KS한국고용정보",
    "type": "기업",
    "aliases": [
@@ -942,7 +1555,7 @@
    "confirmed": 0
   },
   {
-   "id": "org13",
+   "id": "org15",
    "name": "티몬",
    "type": "기업",
    "aliases": [
@@ -951,7 +1564,7 @@
    "confirmed": 0
   },
   {
-   "id": "org14",
+   "id": "org16",
    "name": "ABC마트",
    "type": "기업",
    "aliases": [
@@ -960,7 +1573,7 @@
    "confirmed": 0
   },
   {
-   "id": "org15",
+   "id": "org17",
    "name": "현대프리미엄아울렛",
    "type": "기업",
    "aliases": [
@@ -971,7 +1584,7 @@
    "confirmed": 0
   },
   {
-   "id": "org16",
+   "id": "org18",
    "name": "스타필드 코엑스몰",
    "type": "기업",
    "aliases": [
@@ -981,7 +1594,7 @@
    "confirmed": 0
   },
   {
-   "id": "org17",
+   "id": "org19",
    "name": "안랩",
    "type": "기업",
    "aliases": [
@@ -990,7 +1603,7 @@
    "confirmed": 0
   },
   {
-   "id": "org18",
+   "id": "org20",
    "name": "코이카",
    "type": "공공",
    "aliases": [
@@ -1000,7 +1613,7 @@
    "confirmed": 1
   },
   {
-   "id": "org19",
+   "id": "org21",
    "name": "한국장애인고용공단",
    "type": "공공",
    "aliases": [
@@ -1011,7 +1624,7 @@
    "confirmed": 0
   },
   {
-   "id": "org20",
+   "id": "org22",
    "name": "한국장애인개발원",
    "type": "공공",
    "aliases": [
@@ -1020,7 +1633,7 @@
    "confirmed": 0
   },
   {
-   "id": "org21",
+   "id": "org23",
    "name": "한국장애인문화예술원",
    "type": "공공",
    "aliases": [
@@ -1030,7 +1643,7 @@
    "confirmed": 0
   },
   {
-   "id": "org22",
+   "id": "org24",
    "name": "한국문화예술위원회",
    "type": "공공",
    "aliases": [
@@ -1040,7 +1653,7 @@
    "confirmed": 0
   },
   {
-   "id": "org23",
+   "id": "org25",
    "name": "서울문화재단",
    "type": "공공",
    "aliases": [
@@ -1049,7 +1662,7 @@
    "confirmed": 0
   },
   {
-   "id": "org24",
+   "id": "org26",
    "name": "사회복지공동모금회",
    "type": "공공",
    "aliases": [
@@ -1060,7 +1673,7 @@
    "confirmed": 0
   },
   {
-   "id": "org25",
+   "id": "org27",
    "name": "시청자미디어재단",
    "type": "공공",
    "aliases": [
@@ -1069,7 +1682,7 @@
    "confirmed": 0
   },
   {
-   "id": "org26",
+   "id": "org28",
    "name": "주한영국대사관",
    "type": "공공",
    "aliases": [
@@ -1079,7 +1692,7 @@
    "confirmed": 0
   },
   {
-   "id": "org27",
+   "id": "org29",
    "name": "중랑구청",
    "type": "공공",
    "aliases": [
@@ -1088,7 +1701,7 @@
    "confirmed": 0
   },
   {
-   "id": "org28",
+   "id": "org30",
    "name": "강남구청",
    "type": "공공",
    "aliases": [
@@ -1097,7 +1710,7 @@
    "confirmed": 0
   },
   {
-   "id": "org29",
+   "id": "org31",
    "name": "성남시",
    "type": "공공",
    "aliases": [
@@ -1106,7 +1719,7 @@
    "confirmed": 0
   },
   {
-   "id": "org30",
+   "id": "org32",
    "name": "송파구청",
    "type": "공공",
    "aliases": [
@@ -1115,7 +1728,7 @@
    "confirmed": 0
   },
   {
-   "id": "org31",
+   "id": "org33",
    "name": "성남도시개발공사",
    "type": "공공",
    "aliases": [
@@ -1124,7 +1737,7 @@
    "confirmed": 0
   },
   {
-   "id": "org32",
+   "id": "org34",
    "name": "인천교통공사",
    "type": "공공",
    "aliases": [
@@ -1133,7 +1746,7 @@
    "confirmed": 0
   },
   {
-   "id": "org33",
+   "id": "org35",
    "name": "강남구도시관리공단",
    "type": "공공",
    "aliases": [
@@ -1142,7 +1755,7 @@
    "confirmed": 0
   },
   {
-   "id": "org34",
+   "id": "org36",
    "name": "한국공항공사",
    "type": "공공",
    "aliases": [
@@ -1151,7 +1764,7 @@
    "confirmed": 0
   },
   {
-   "id": "org35",
+   "id": "org37",
    "name": "제주관광공사",
    "type": "공공",
    "aliases": [
@@ -1160,7 +1773,7 @@
    "confirmed": 0
   },
   {
-   "id": "org36",
+   "id": "org38",
    "name": "성남장애인권리증진센터",
    "type": "복지기관",
    "aliases": [
@@ -1171,7 +1784,7 @@
    "confirmed": 0
   },
   {
-   "id": "org37",
+   "id": "org39",
    "name": "강남세움복지관",
    "type": "복지기관",
    "aliases": [
@@ -1181,7 +1794,7 @@
    "confirmed": 0
   },
   {
-   "id": "org38",
+   "id": "org40",
    "name": "파라다이스복지재단",
    "type": "복지기관",
    "aliases": [
@@ -1190,7 +1803,7 @@
    "confirmed": 0
   },
   {
-   "id": "org39",
+   "id": "org41",
    "name": "하트재단",
    "type": "복지기관",
    "aliases": [
@@ -1199,7 +1812,7 @@
    "confirmed": 0
   },
   {
-   "id": "org40",
+   "id": "org42",
    "name": "한국농아인협회",
    "type": "복지기관",
    "aliases": [
@@ -1208,7 +1821,7 @@
    "confirmed": 0
   },
   {
-   "id": "org41",
+   "id": "org43",
    "name": "여주시장애인복지관",
    "type": "복지기관",
    "aliases": [
@@ -1217,7 +1830,7 @@
    "confirmed": 0
   },
   {
-   "id": "org42",
+   "id": "org44",
    "name": "신흥장애인종합복지관",
    "type": "복지기관",
    "aliases": [
@@ -1226,7 +1839,7 @@
    "confirmed": 0
   },
   {
-   "id": "org43",
+   "id": "org45",
    "name": "사랑길장애인자립생활센터",
    "type": "복지기관",
    "aliases": [
@@ -1235,7 +1848,7 @@
    "confirmed": 0
   },
   {
-   "id": "org44",
+   "id": "org46",
    "name": "동대문장애인자립생활센터",
    "type": "복지기관",
    "aliases": [
@@ -1244,7 +1857,7 @@
    "confirmed": 0
   },
   {
-   "id": "org45",
+   "id": "org47",
    "name": "종로구육아종합지원센터",
    "type": "복지기관",
    "aliases": [
@@ -1253,7 +1866,7 @@
    "confirmed": 0
   },
   {
-   "id": "org46",
+   "id": "org48",
    "name": "장애인기업종합지원센터",
    "type": "복지기관",
    "aliases": [
@@ -1262,7 +1875,7 @@
    "confirmed": 0
   },
   {
-   "id": "org47",
+   "id": "org49",
    "name": "다보스병원",
    "type": "복지기관",
    "aliases": [
@@ -1271,7 +1884,7 @@
    "confirmed": 0
   },
   {
-   "id": "org48",
+   "id": "org50",
    "name": "서울아산병원",
    "type": "복지기관",
    "aliases": [
@@ -1280,7 +1893,7 @@
    "confirmed": 0
   },
   {
-   "id": "org49",
+   "id": "org51",
    "name": "헬렌켈러센터",
    "type": "복지기관",
    "aliases": [
@@ -1290,7 +1903,7 @@
    "confirmed": 0
   },
   {
-   "id": "org50",
+   "id": "org52",
    "name": "예술의전당",
    "type": "문화예술기관",
    "aliases": [
@@ -1300,7 +1913,7 @@
    "confirmed": 0
   },
   {
-   "id": "org51",
+   "id": "org53",
    "name": "세택(SETEC)",
    "type": "문화예술기관",
    "aliases": [
@@ -1310,7 +1923,7 @@
    "confirmed": 0
   },
   {
-   "id": "org52",
+   "id": "org54",
    "name": "경인미술관",
    "type": "문화예술기관",
    "aliases": [
@@ -1319,7 +1932,7 @@
    "confirmed": 0
   },
   {
-   "id": "org53",
+   "id": "org55",
    "name": "갤러리인사아트",
    "type": "문화예술기관",
    "aliases": [
@@ -1329,7 +1942,7 @@
    "confirmed": 0
   },
   {
-   "id": "org54",
+   "id": "org56",
    "name": "마루아트센터",
    "type": "문화예술기관",
    "aliases": [
@@ -1338,7 +1951,7 @@
    "confirmed": 0
   },
   {
-   "id": "org55",
+   "id": "org57",
    "name": "영남이공대학교",
    "type": "교육기관",
    "aliases": [
@@ -1348,7 +1961,7 @@
    "confirmed": 0
   },
   {
-   "id": "org56",
+   "id": "org58",
    "name": "서울대학교",
    "type": "교육기관",
    "aliases": [
@@ -1358,7 +1971,7 @@
    "confirmed": 0
   },
   {
-   "id": "org57",
+   "id": "org59",
    "name": "대구대학교",
    "type": "교육기관",
    "aliases": [
@@ -1368,7 +1981,7 @@
    "confirmed": 0
   },
   {
-   "id": "org58",
+   "id": "org60",
    "name": "백석예술대학교",
    "type": "교육기관",
    "aliases": [
@@ -1378,7 +1991,7 @@
    "confirmed": 0
   },
   {
-   "id": "org59",
+   "id": "org61",
    "name": "청주교육대학교",
    "type": "교육기관",
    "aliases": [
@@ -2412,6 +3025,15 @@
    "own": 1
   },
   {
+   "id": "xzn1BeANxD0",
+   "t": "점프 2026 스토리 | KB국민카드와 함께하는 저소득 장애청소년 운동선수 지원 기록",
+   "ch": "밀알복지재단",
+   "d": "2026-10-22",
+   "th": "https://i.ytimg.com/vi/xzn1BeANxD0/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=xzn1BeANxD0",
+   "own": 1
+  },
+  {
    "id": "lUiwL4dNK_g",
    "t": "밀알복지재단 브릿지온 콘서트 in 서울, 발달장애인 연주자와 함께한 무대",
    "ch": "한국사회복지저널",
@@ -2431,17 +3053,22 @@
   }
  ],
  "rules": {
-  "external_basis": "제목·요약에 '밀알문화예술센터'·'밀알복지재단 문화예술센터' 또는 '브릿지온'(아르떼·앙상블 포함)이 직접 나오는 문서. 재단 전체 타 사업 캠페인은 범위 밖.",
+  "external_basis": "제목·요약에 '밀알문화예술센터'·'밀알복지재단 문화예술센터' 또는 '브릿지온'(아르떼·앙상블 포함)이 직접 나오는 문서, 그리고 센터가 수행하는 'KAC 아트라운지'(한국공항공사 발달장애인 미술작가 양성사업)가 나오는 문서. 재단 전체 타 사업 캠페인은 범위 밖.",
   "own_basis": "miral.org·공식 네이버 블로그(miralorg)·자체 유튜브 채널(밀알문화예술센터·밀알복지재단)·재단이 운영하는 카페(대학생 기자단)",
-  "exclude_basis": "전남·평안·의정부 등 다른 지역 '밀알' 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서",
+  "exclude_basis": "전남·평안·의정부 등 다른 지역 '밀알' 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서. 하나카드의 일반 카드 상품·이벤트 기사, 하나은행·하나금융그룹 일반 기사, 재단의 일반 해외구호·아동결연(말라위 등)은 제외하고 센터 사업이 확인되는 문서만 넣습니다.",
   "dedupe_basis": "원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 문서는 각각 세되, 이슈 수는 행사 단위로 묶음.",
-  "program_multi": "한 문서가 여러 사업에 해당하면 복수 태그. 사업별 합계의 합은 고유 문서 수보다 클 수 있음(전체 합계는 고유 문서 기준).",
+  "program_multi": "한 문서가 여러 세부 사업에 해당하면 복수 태그. 세부 사업 합계의 합은 고유 문서 수보다 클 수 있지만, 상위 분류·전체 합계는 고유 문서 기준으로 중복 계산하지 않습니다.",
   "org_basis": "기관·기업 사전 매칭. 사전에 없는 기관은 집계되지 않음. 같은 문서에 이름이 나오면 '함께 언급'으로 세고, '협력 확인'은 사용자가 직접 확인한 기관(meta.confirmed_partners)만 표시.",
   "date_basis": "웹문서·카페글은 네이버 API가 날짜를 주지 않아 '기간 미확인(참고)'으로 분리. 대표 숫자에는 넣지 않음.",
   "video_basis": "유튜브는 외부 언급 또는 센터 관련 자체 홍보로 분류된 영상만 표시. 센터와 무관한 영상은 제외.",
   "view_basis": "유튜브 조회수는 검색 API가 제공하지 않아 표시하지 않음(미제공).",
   "coop_basis": "업무협약·후원·공동개최·위촉·초청 같은 표현은 '협력 후보'를 찾는 참고 근거로만 씁니다. 표현이 있다는 사실만으로 협력기관으로 확정하지 않습니다.",
   "news_basis": "뉴스는 9~10월 기사가 일부만 수집됨(최근 기사 위주).",
-  "issue_basis": "이슈는 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 '미분류'로 셉니다."
+  "issue_basis": "이슈는 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 '미분류'로 셉니다.",
+  "program_basis": "사업은 상위 분류 → 영역 → 세부 사업 계층입니다. 문서에는 세부 사업 태그만 붙고, 상위·영역 숫자는 하위 세부 사업 문서의 합집합(고유 문서)이라 두 번 세지 않습니다.",
+  "include_basis": "'밀알'과 사업명 또는 후원기업명이 함께 나오면 포함. '하나아트온'·'하나파워온'은 '하나 아트 ON'·'하나 파워 ON'·영문 표기(Hana Art ON·Hana Power ON)도 같은 사업으로 묶습니다. 'KAC 아트라운지'는 한국공항공사 발달장애인 미술작가 양성사업으로 센터가 수행하므로 '밀알' 표기가 없어도 포함합니다.",
+  "hana_basis": "'하나카드'는 기관 사전에서 '하나금융그룹'과 따로 집계하고, '협력 확인'에는 하나카드만 넣습니다(하나은행·하나금융그룹 제외).",
+  "count_basis": "'수집된 언급 없음'은 전용 검색어로 검색했는데 결과가 0건인 경우, '미수집'은 전용 검색어로 검색하지 않은 항목입니다. 두 표기는 실적 판단이 아니라 수집 상태입니다.",
+  "number_note": "이 숫자는 온라인 언급량이며 사업 실적이 아닙니다."
  }
 }
