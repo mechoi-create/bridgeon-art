@@ -424,6 +424,8 @@
     display:grid;place-items:center;margin:0 auto 20px;color:var(--green-700);
   }
   .done h3{margin:0;text-align:center;font-size:clamp(20px,2.6vw,25px);font-weight:900;letter-spacing:-.03em;color:var(--green-900);line-height:1.45}
+  .done h3:focus{outline:none}
+  .done h3:focus-visible{outline:2px solid var(--green-600);outline-offset:6px;border-radius:10px}
   .done p.sub{margin:10px 0 0;text-align:center;color:#5F665C;font-size:14.5px}
   .done .contact{
     margin:20px 0 0;padding:18px 20px;border-radius:16px;background:var(--green-100);
@@ -1226,8 +1228,8 @@
 <script>
 /* 검증용: 완료 화면을 캡처하려고 폼을 채우고 제출합니다 (배포본에는 없음) */
 setTimeout(function(){
-  function setv(id,v){ var e=document.getElementById(id); e.value=v; }
-  setv('f-name','홍길동'); setv('f-phone','01012345678');
+  function setv(id,v){ document.getElementById(id).value=v; }
+  setv('f-name','홍길동'); setv('f-phone','010-1234-5678');
   setv('f-region','서울 강남구'); setv('f-age','만 27세');
   function pick(n,v){ var e=document.querySelector('input[name="'+n+'"][value="'+v+'"], input[name="'+n+'"][value^="'+v+'"]'); if(e) e.checked=true; }
   pick('kind','보호자'); pick('guardian','예'); pick('interest','미술'); pick('attend','오프라인'); pick('experience','유');
