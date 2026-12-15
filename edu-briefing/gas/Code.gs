@@ -24,8 +24,10 @@ var SHEET_NAME = '신청접수';
 /** 웹앱을 시트에 연결하지 않고 따로 만든 경우에만 스프레드시트 ID를 넣으세요. */
 var SPREADSHEET_ID = '';
 
-/** 오프라인 정원(팀). 당사자·보호자 구분 없이 1건 = 1팀 */
-var OFFLINE_CAP = 50;
+/** 화면 안내 정원(팀) */
+var DISPLAY_CAP = 50;
+/** 실제 시트 오프라인 접수 상한(팀, 노쇼 대비 여유분 포함). 당사자·보호자 구분 없이 1건 = 1팀 */
+var OFFLINE_CAP = 60;
 
 /** 같은 신청이 두 번 들어왔을 때 중복으로 볼 시간(초) */
 var DEDUPE_SECONDS = 90;
@@ -127,9 +129,11 @@ function doGet(e) {
     var offline = countOffline_(sh);
     return json_({
       ok: true,
-      offline: offline,
-      cap: OFFLINE_CAP,
-      remaining: Math.max(0, OFFLINE_CAP - offline),
+      offline: Math.min(offline, DISPLAY_CAP),
+      actualOffline: offline,
+      cap: DISPLAY_CAP,
+      actualCap: OFFLINE_CAP,
+      remaining: Math.max(0, DISPLAY_CAP - offline),
       full: offline >= OFFLINE_CAP,
       total: countAll_(sh)
     });
@@ -169,7 +173,8 @@ function doPost(e) {
 
     var dup = findRecentDuplicate_(sh, phone);
     if (dup) {
-      return json_({ ok: true, duplicate: true, seq: dup, offline: countOffline_(sh), cap: OFFLINE_CAP });
+      var curOffline = countOffline_(sh);
+      return json_({ ok: true, duplicate: true, seq: dup, offline: Math.min(curOffline, DISPLAY_CAP), cap: DISPLAY_CAP });
     }
 
     var offline = countOffline_(sh);
@@ -178,8 +183,8 @@ function doPost(e) {
         ok: false,
         code: 'OFFLINE_FULL',
         message: '오프라인 신청이 마감되었습니다. 유튜브 온라인으로 참여해 주세요.',
-        offline: offline,
-        cap: OFFLINE_CAP
+        offline: Math.min(offline, DISPLAY_CAP),
+        cap: DISPLAY_CAP
       });
     }
 
@@ -199,12 +204,15 @@ function doPost(e) {
       str_(body.source) || 'edu-briefing'
     ]);
 
+    var afterOffline = isOffline_(attend) ? offline + 1 : offline;
     return json_({
       ok: true,
       seq: seq,
-      offline: isOffline_(attend) ? offline + 1 : offline,
-      cap: OFFLINE_CAP,
-      remaining: Math.max(0, OFFLINE_CAP - (isOffline_(attend) ? offline + 1 : offline))
+      offline: Math.min(afterOffline, DISPLAY_CAP),
+      actualOffline: afterOffline,
+      cap: DISPLAY_CAP,
+      actualCap: OFFLINE_CAP,
+      remaining: Math.max(0, DISPLAY_CAP - afterOffline)
     });
   } catch (err) {
     return json_({ ok: false, code: 'SERVER_ERROR', message: String(err && err.message || err) });
