@@ -45,6 +45,8 @@ function getSheet_() {
   if (!ss) {
     throw new Error('스프레드시트를 찾지 못했습니다. 시트에서 [확장 프로그램] > [Apps Script]로 열거나 SPREADSHEET_ID를 채워 주세요.');
   }
+  // 접수시각이 한국 시간으로 보이도록 시트 시간대를 고정합니다.
+  if (ss.getSpreadsheetTimeZone() !== 'Asia/Seoul') ss.setSpreadsheetTimeZone('Asia/Seoul');
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
@@ -57,6 +59,9 @@ function getSheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
   }
+  // 연락처 열은 글자로 저장(앞자리 0이 사라지거나 숫자·날짜로 바뀌지 않게)
+  sh.getRange('E:E').setNumberFormat('@');
+  sh.getRange('A2:A').setNumberFormat('yyyy-mm-dd hh:mm:ss');
   return sh;
 }
 
@@ -182,7 +187,7 @@ function doPost(e) {
       seq,
       str_(body.kind),
       name,
-      phone,
+      "'" + phone,          // 작은따옴표: 시트가 연락처를 숫자로 바꾸지 않게 함(화면에는 안 보임)
       str_(body.region),
       str_(body.age),
       str_(body.interest),
