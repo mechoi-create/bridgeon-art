@@ -198,10 +198,11 @@
     list.forEach(function (it) {
       (it.orgs || []).forEach(function (oid) {
         var o = byId[oid]; if (!o) return;
-        var rec = m[oid] || (m[oid] = { id: oid, name: o.name, type: o.type, count: 0, coop: 0, first: "", last: "", items: [], coopItems: [] });
+        var rec = m[oid] || (m[oid] = { id: oid, name: o.name, type: o.type, count: 0, coop: 0, nodate: 0, first: "", last: "", items: [], coopItems: [] });
         rec.count++;
         rec.items.push(it);
         if (hasDate(it)) { if (!rec.first || it.d < rec.first) rec.first = it.d; if (!rec.last || it.d > rec.last) rec.last = it.d; }
+        else rec.nodate++;
         if (COOP_RE.test(text(it))) { rec.coop++; rec.coopItems.push(it); }
       });
     });
@@ -1002,8 +1003,9 @@
     });
     var coopN = orgs.filter(function (o) { return o.coop > 0; }).length;
     var recentFrom = dadd(DATA_END, -30);
-    var newOrgs = orgs.filter(function (o) { return o.first && o.first >= recentFrom; });
-    var candidates = orgs.filter(function (o) { return !o.coop && o.first && o.first >= recentFrom; });
+    /* 날짜 없는 문서에도 언급이 없는 기관만 '새로 등장'으로 본다 */
+    var newOrgs = orgs.filter(function (o) { return o.first && o.first >= recentFrom && !o.nodate; });
+    var candidates = newOrgs.filter(function (o) { return !o.coop; });
 
     var rows = filtered.map(function (o) {
       var progs = uniq([].concat.apply([], o.items.map(function (i) { return i.prog; }))).slice(0, 3);
@@ -1022,7 +1024,7 @@
       '<div class="grid g4" style="margin-bottom:16px">' +
       kpiCard({ k: "함께 언급된 기관", v: num(orgs.length) + "<small>곳</small>", b: "기관·기업 사전 매칭", go: "" }) +
       kpiCard({ k: "협력 확인", v: num(coopN) + "<small>곳</small>", b: "협약·후원·공동개최·초청 표현이 있는 문서 기준", go: "" }) +
-      kpiCard({ k: "최근 30일 첫 확인", v: num(newOrgs.length) + "<small>곳</small>", b: ymd(recentFrom) + " 이후 첫 언급(날짜 있는 문서 기준)", go: "" }) +
+      kpiCard({ k: "최근 30일 새로 등장", v: num(newOrgs.length) + "<small>곳</small>", b: ymd(recentFrom) + " 이후 첫 언급 · 날짜 없는 문서에는 언급 없음", go: "" }) +
       kpiCard({ k: "단순 언급", v: num(orgs.length - coopN) + "<small>곳</small>", b: "협력 근거 미확인", go: "" }) +
       '</div>' +
 
@@ -1040,7 +1042,7 @@
       '<b>최초·최근 언급일은 날짜가 있는 문서 기준</b>이라, 날짜 없는 웹문서·카페글에 더 이른 언급이 있을 수 있습니다.</p></div>' +
 
       '<div class="grid g2">' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>최근 30일 처음 확인된 기관</h2><span class="hint">날짜 있는 문서 기준</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>최근 30일 새로 등장한 기관</h2><span class="hint">날짜 있는 문서 기준 · 날짜 없는 문서엔 없음</span></div>' +
       (newOrgs.length ? '<div class="list">' + newOrgs.slice(0, 8).map(function (o) {
         var it = o.items[0];
         return '<div class="item"><div class="top">' + (o.coop ? '<span class="tag green">협력 확인</span>' : '<span class="tag gray">협력 미확인</span>') + '<span>' + esc(o.type) + '</span><span>첫 언급 ' + esc(ymd(o.first)) + '</span></div>' +
@@ -1050,7 +1052,7 @@
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>신규 협력 후보 <span class="tag outline">제안·미확인</span></h2></div>' +
       (candidates.length ? '<ul class="find">' + candidates.slice(0, 6).map(function (o) {
-        return '<li><b>' + esc(o.name) + '</b>(' + esc(o.type) + ') — 최근 30일 첫 언급(날짜 있는 문서), 협력 근거는 확인되지 않았습니다. 접촉 전 실제 관계를 확인해 주세요.</li>';
+        return '<li><b>' + esc(o.name) + '</b>(' + esc(o.type) + ') — 최근 30일 첫 언급, 협력 근거는 확인되지 않았습니다. 접촉 전 실제 관계를 확인해 주세요.</li>';
       }).join("") + '</ul>' : '<p class="note">최근 30일 새로 등장했지만 협력 근거가 없는 기관이 없습니다.</p>') +
       '<p class="note">※ 이 목록은 <b>실제 협력기관이 아닙니다</b>. 함께 언급되었다는 사실만으로 제안한 참고 목록입니다.</p></div>' +
       '</div>';
