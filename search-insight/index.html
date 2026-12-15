@@ -294,7 +294,8 @@
       <span class="note-sm" style="margin:0">아래 범례를 누르면 그 키워드만 보거나 숨길 수 있습니다.</span>
     </div>
     <p class="note-sm">※ 검색어 트렌드는 실제 검색 횟수가 아니라 기간 내 최대 검색량을 100으로 둔 <b>상대 지수(0~100)</b>입니다.
-      <b>밀알문화예술센터</b>·<b>브릿지온 앙상블</b>은 절대 검색량이 적어 지수가 1 내외로 낮게 나타나므로, 확대 보기로 확인해 주세요.</p>
+      <b>밀알문화예술센터</b>·<b>브릿지온 앙상블</b>은 절대 검색량이 적어 지수가 1 내외로 낮게 나타나므로, 확대 보기로 확인해 주세요.
+      점이 표시된 키워드는 지점에 마우스를 올리면 날짜별 지수를 볼 수 있습니다.</p>
   </section>
 
   <!-- 2. 언급량 -->
@@ -478,9 +479,11 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     shown.forEach(function(g){
       var pts = g.data.map(function(p){ return xAt(p.period).toFixed(1) + "," + yAt(p.ratio).toFixed(1); }).join(" ");
       s += '<polyline fill="none" stroke="'+g.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/>';
-      g.data.forEach(function(p){
-        s += '<circle cx="'+xAt(p.period).toFixed(1)+'" cy="'+yAt(p.ratio).toFixed(1)+'" r="'+(narrow?2.6:3)+'" fill="#fff" stroke="'+g.color+'" stroke-width="2"><title>'+esc(g.title)+' · '+esc(p.period)+' · 지수 '+esc(p.ratio)+'</title></circle>';
-      });
+      if (g.data.length <= (narrow ? 40 : 60)){
+        g.data.forEach(function(p){
+          s += '<circle cx="'+xAt(p.period).toFixed(1)+'" cy="'+yAt(p.ratio).toFixed(1)+'" r="'+(narrow?2.6:3)+'" fill="#fff" stroke="'+g.color+'" stroke-width="2"><title>'+esc(g.title)+' · '+esc(p.period)+' · 지수 '+esc(p.ratio)+'</title></circle>';
+        });
+      }
     });
     s += '</svg>';
     area.innerHTML = s;
