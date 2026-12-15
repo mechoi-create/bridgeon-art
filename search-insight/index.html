@@ -172,6 +172,9 @@
   .tag-s.positive{background:var(--pos-bg);color:var(--pos)}
   .tag-s.negative{background:var(--neg-bg);color:var(--neg)}
   .tag-s.neutral{background:var(--neu-bg);color:var(--neu)}
+  .tag-rel{background:#F1F3F7;color:#8A94A6;font-weight:700;padding:2px 7px;border-radius:6px}
+  .tab.rel{margin-left:2px}
+  .tab.rel.on{background:#fff;color:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
   .item a.ttl{display:block;font-size:14.5px;font-weight:800;color:var(--ink);text-decoration:none;line-height:1.45}
   .item a.ttl:hover{text-decoration:underline;color:var(--blue)}
   .item p.sn{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6;
@@ -299,7 +302,7 @@
     <div class="ch-grid" id="channelGrid"></div>
     <p class="subhead" style="margin-top:16px">일자별 수집 건수</p>
     <div class="chart-box" id="dailyArea"></div>
-    <p class="note-sm" id="cafeNote">※ <b>카페·커뮤니티</b>는 네이버 검색 API 권한 문제로 이번 수집에서 제외되었습니다(0건). 블로그·뉴스·웹문서·유튜브만 집계했습니다.</p>
+    <p class="note-sm">※ <b>카페·커뮤니티</b>는 네이버 검색 API 권한 문제로 이번 수집에서 제외되었습니다(0건). 블로그·뉴스·웹문서·유튜브만 집계했습니다.</p>
   </section>
 
   <!-- 3. 감성 -->
@@ -307,7 +310,7 @@
     <section class="card" style="margin-top:0">
       <div class="card-hd"><h2><span class="num">03</span>감성 분석</h2></div>
       <div class="sent" id="sentArea"></div>
-      <p class="note-sm">※ 제목·요약문의 한국어 키워드 기반 자동 분류 결과로 <b>참고용</b>입니다.</p>
+      <p class="note-sm" id="sentNote">※ 제목·요약문의 한국어 키워드 기반 자동 분류 결과로 <b>참고용</b>입니다.</p>
     </section>
     <section class="card" style="margin-top:0">
       <div class="card-hd"><h2><span class="num">04</span>주요 연관어</h2></div>
@@ -324,6 +327,7 @@
     </div>
     <div class="filters">
       <div class="tabs" id="srcTabs"></div>
+      <button class="tab rel" type="button" id="btnRel" aria-pressed="false">직접 언급만<span class="n" id="relN"></span></button>
       <label class="search" id="searchWrap">
         <span class="ic">🔍</span>
         <input type="text" id="q" placeholder="결과 내 키워드 검색" aria-label="결과 내 키워드 검색">
@@ -378,6 +382,19 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     return String(b.date || "").localeCompare(String(a.date || ""));
   });
 
+  /* 중심 검색어·사업명이 실제로 나오는지로 직접 언급 여부를 판단 */
+  var REL_WORDS = ["밀알", "브릿지온", "발달장애"];
+  function relevant(it){
+    var t = String(it.title || "") + String(it.snippet || "");
+    t = t.replace(/\s+/g, "");
+    for (var i = 0; i < REL_WORDS.length; i++){ if (t.indexOf(REL_WORDS[i]) >= 0) return true; }
+    return false;
+  }
+  var relItems = items.filter(relevant);
+  var relSent = {positive:0, neutral:0, negative:0};
+  relItems.forEach(function(it){ relSent[it.sentiment] = (relSent[it.sentiment] || 0) + 1; });
+  var blogRel = items.filter(function(it){ return it.source === "blog" && relevant(it); }).length;
+
   /* ── 요약 ─────────────────────────────── */
   var peak = null;
   (R.daily_mentions || []).forEach(function(d){ if (!peak || d.count > peak.count) peak = d; });
@@ -398,6 +415,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   findList.push("출처는 블로그 " + ((ch.blog&&ch.blog.count)||0) + "건 · 뉴스 " + ((ch.news&&ch.news.count)||0) + "건 · 웹문서 " + ((ch.webkr&&ch.webkr.count)||0) + "건 · 유튜브 " + ((ch.youtube&&ch.youtube.count)||0) + "건이며, <b>카페·커뮤니티는 API 권한(401)으로 수집되지 않았습니다</b>.");
   var wc = (R.wordcloud || []).slice(0,4).map(function(w){ return w.word; });
   if (wc.length) findList.push("가장 많이 함께 등장한 단어는 <b>" + wc.map(esc).join(" · ") + "</b> 순입니다.");
+  findList.push("제목·요약에 ‘밀알’·‘브릿지온’·‘발달장애’가 직접 나오는 문서는 <b>" + relItems.length + "건(" + Math.round(relItems.length / (items.length||1) * 100) + "%)</b>이고, 나머지 " + (items.length - relItems.length) + "건은 검색 결과에 섞여 들어온 무관한 문서입니다" + (blogRel === 0 ? "(블로그 " + ((ch.blog && ch.blog.count)||0) + "건은 모두 직접 언급이 없습니다)" : "") + ".");
   $("#sumList").innerHTML = findList.map(function(t){ return "<li>" + t + "</li>"; }).join("");
 
   /* ── 01. 트렌드 ────────────────────────── */
@@ -553,6 +571,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     {k:"부정", c:"neg", v:sent.negative || 0}
   ];
   var sMax = Math.max.apply(null, rows.map(function(r){ return r.v; })) || 1;
+  $("#sentNote").innerHTML = "※ 제목·요약문 기반 자동 분류로 <b>참고용</b>입니다. 직접 언급 " + relItems.length + "건만 보면 긍정 " + (relSent.positive||0) + "건 · 중립 " + (relSent.neutral||0) + "건 · 부정 " + (relSent.negative||0) + "건입니다.";
   $("#sentArea").innerHTML = rows.map(function(r){
     var pct = sentTot ? Math.round(r.v / sentTot * 100) : 0;
     return '<div class="srow '+r.c+'"><span class="k">'+r.k+'</span>' +
@@ -578,6 +597,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   var tabOrder = ["all","blog","news","webkr","youtube"];
   var activeSrc = "all";
   var qStr = "";
+  var relOnly = false;
   var PAGE = 20, shown = PAGE;
 
   function counts(){
@@ -596,6 +616,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     var term = qStr.trim().toLowerCase();
     return items.filter(function(it){
       if (activeSrc !== "all" && it.source !== activeSrc) return false;
+      if (relOnly && !relevant(it)) return false;
       if (!term) return true;
       return (String(it.title||"") + " " + String(it.snippet||"") + " " + String(it.author||"")).toLowerCase().indexOf(term) >= 0;
     });
@@ -616,7 +637,8 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
         '<div class="item-top"><span class="tag-src">'+esc(it.source_label || srcLabel[it.source] || it.source)+'</span>' +
         '<span>'+esc(it.date)+'</span>' +
         (it.author ? '<span>· '+esc(it.author)+'</span>' : '') +
-        '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span></div>' +
+        '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span>' +
+        (relevant(it) ? '' : '<span class="tag-rel">직접 언급 없음</span>') + '</div>' +
         '<a class="ttl" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">'+esc(it.title)+'</a>' +
         (it.snippet ? '<p class="sn">'+esc(it.snippet)+'</p>' : '') +
       '</div>';
@@ -625,14 +647,22 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     $("#btnMore").textContent = "더 보기 (" + num(list.length - shown) + "건)";
   }
 
-  Array.prototype.forEach.call($("#srcTabs").children, function(t){
-    t.addEventListener("click", function(){
+  Array.prototype.forEach.call($("#srcTabs").children, function(t){    t.addEventListener("click", function(){
       Array.prototype.forEach.call($("#srcTabs").children, function(x){ x.classList.remove("on"); });
       t.classList.add("on");
       activeSrc = t.getAttribute("data-src");
       shown = PAGE;
       drawItems();
     });
+  });
+
+  $("#relN").textContent = relItems.length;
+  $("#btnRel").addEventListener("click", function(){
+    relOnly = !relOnly;
+    this.classList.toggle("on", relOnly);
+    this.setAttribute("aria-pressed", relOnly ? "true" : "false");
+    shown = PAGE;
+    drawItems();
   });
 
   var qInput = $("#q"), qWrap = $("#searchWrap");
