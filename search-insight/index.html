@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>밀알문화예술센터 서치 인사이트 | 2026-09-01 ~ 2026-12-15</title>
-<meta name="description" content="밀알문화예술센터의 온라인 언급량·검색 트렌드·감성 분석을 정리한 팀 공유 리포트 (2026-09-01 ~ 2026-12-15).">
+<meta name="description" content="밀알문화예술센터의 온라인 언급량·검색 트렌드·주요 연관어·검색 결과를 정리한 팀 공유 리포트 (2026-09-01 ~ 2026-12-15).">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="밀알문화예술센터 서치 인사이트">
-<meta property="og:description" content="2026-09-01 ~ 2026-12-15 온라인 언급·트렌드·감성 분석 리포트 (팀 공유용)">
+<meta property="og:description" content="2026-09-01 ~ 2026-12-15 온라인 언급·트렌드·주요 연관어 리포트 (팀 공유용)">
 <meta property="og:type" content="website">
 <style>
   :root{
@@ -202,7 +202,11 @@
   .vcard .vb{padding:11px 13px}
   .vcard .vt{font-size:13.5px;font-weight:800;color:var(--ink);text-decoration:none;display:block;line-height:1.45}
   .vcard .vt:hover{color:var(--blue);text-decoration:underline}
-  .vcard .vm{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .vcard .vm{font-size:11.5px;color:var(--muted);margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .vch{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800}
+  .vch.own{background:var(--blue-soft);color:var(--blue)}
+  .vch.ext{background:#F1F3F7;color:#6B7488}
+  .stat .v b{font-weight:900}
 
   /* ── misc ──────────────────────────────── */
   .emptybox{background:#F7F9FD;border:1px dashed #D3DDF0;color:var(--muted);border-radius:12px;
@@ -236,36 +240,6 @@
     </div>
   </header>
 
-  <!-- 사업 소개 -->
-  <section class="card">
-    <div class="card-hd">
-      <h2><span class="num y">소개</span>밀알문화예술센터 사업</h2>
-    </div>
-    <div class="prog">
-      <div class="prog-it">
-        <h3><span class="sq"></span>문화예술 기획</h3>
-        <p>‘장애인 사회 통합’을 목표로 장애인과 비장애인을 연결하는 문화예술 사업과 행사를 직접 기획합니다.</p>
-      </div>
-      <div class="prog-it">
-        <h3><span class="sq"></span>브릿지온 아르떼</h3>
-        <p>발달장애 예술인의 미술 작업을 기반으로 전시회, 체험활동, 아트상품 제작·판매, 토크콘서트를 진행합니다.</p>
-      </div>
-      <div class="prog-it">
-        <h3><span class="sq"></span>브릿지온 앙상블</h3>
-        <p>성인 발달장애인 연주자로 구성된 예술단으로, 연주와 강의를 결합한 공연과 인식개선 교육을 함께 진행합니다.</p>
-      </div>
-      <div class="prog-it">
-        <h3><span class="sq"></span>장애인식개선교육</h3>
-        <p>문화·예술 체험형 법정의무교육(직장 내·사회적 장애인식개선교육)을 음악과 미술로 수행합니다.</p>
-      </div>
-    </div>
-    <div class="contact">
-      <span><b>주소</b> 서울특별시 강남구 밤고개로 1길 34 (수서동)</span>
-      <span><b>대표전화</b> 02-6411-3649</span>
-      <span><b>이메일</b> art@miral.org</span>
-    </div>
-  </section>
-
   <!-- 한눈에 보기 -->
   <section class="card">
     <div class="card-hd">
@@ -273,12 +247,13 @@
       <span class="srcline">2026-09-01 ~ 2026-12-15 수집 결과 자동 집계</span>
     </div>
     <div class="stats">
-      <div class="stat"><div class="k">외부 언급</div><div class="v" id="sumTotal">-</div></div>
+      <div class="stat"><div class="k">이슈 · 노출</div><div class="v" id="sumTotal" style="font-size:15px">-</div></div>
       <div class="stat"><div class="k">외부 언급이 가장 많은 날</div><div class="v" id="sumPeak" style="font-size:15px">-</div></div>
       <div class="stat"><div class="k">가장 많이 다뤄진 이슈</div><div class="v" id="sumIssue" style="font-size:15px">-</div></div>
       <div class="stat"><div class="k">집계에서 제외</div><div class="v" id="sumEx">-</div></div>
     </div>
     <ul class="find" id="sumList"></ul>
+    <p class="note-sm">※ 같은 행사나 같은 보도자료를 여러 매체가 다룬 경우에는 <b>이슈 1개</b>로 묶어 셉니다. 그래서 이슈 수는 기사 건수보다 적습니다.</p>
     <p class="note-sm">※ <b>외부 언급</b>은 제목·요약에 ‘밀알복지재단’·‘밀알문화예술센터’·‘브릿지온’이 나오는 문서에서 자체 홈페이지, 자체 유튜브 채널, 굿윌스토어 기사를 뺀 것입니다.</p>
     <p class="note-sm">※ <b>수집 한계</b>: 블로그·카페·뉴스·웹문서가 각각 20건까지만 수집되어, 실제 전체 언급량이 아닙니다. 수집된 뉴스는 <span id="newsFrom"></span> 이후 기사뿐이라 그 이전 보도는 빠져 있을 수 있습니다.</p>
   </section>
@@ -313,24 +288,17 @@
     <p class="note-sm">※ 외부 언급이 있는 날짜만 표시하며, 막대 간격은 실제 날짜 간격과 다릅니다.</p>
   </section>
 
-  <!-- 3. 감성 -->
-  <section class="grid2">
-    <section class="card" style="margin-top:0">
-      <div class="card-hd"><h2><span class="num">03</span>감성 분석</h2></div>
-      <div class="sent" id="sentArea"></div>
-      <p class="note-sm" id="sentNote">※ 제목·요약문의 한국어 키워드 기반 자동 분류 결과로 <b>참고용</b>입니다.</p>
-    </section>
-    <section class="card" style="margin-top:0">
-      <div class="card-hd"><h2><span class="num">04</span>주요 연관어</h2></div>
-      <div class="cloud" id="cloudArea"></div>
-      <p class="note-sm">숫자는 외부 언급 문서 중 해당 단어가 나온 문서 수입니다. 미리 정한 주제어 목록으로 셉니다.</p>
-    </section>
+  <!-- 3. 연관어 -->
+  <section class="card" id="keywords">
+    <div class="card-hd"><h2><span class="num">03</span>주요 연관어</h2></div>
+    <div class="cloud" id="cloudArea"></div>
+    <p class="note-sm">숫자는 외부 언급 문서 중 해당 단어가 나온 문서 수입니다. 미리 정한 주제어 목록으로 셉니다.</p>
   </section>
 
-  <!-- 5. 검색 결과 -->
+  <!-- 4. 검색 결과 -->
   <section class="card" id="results">
     <div class="card-hd">
-      <h2><span class="num">05</span>온라인 검색 결과</h2>
+      <h2><span class="num">04</span>온라인 검색 결과</h2>
       <button class="btn btn-sec" type="button" id="btnCsv">CSV 다운로드</button>
     </div>
     <div class="filters">
@@ -348,13 +316,43 @@
     <p class="note-sm">※ 네이버 블로그·카페·뉴스·웹문서 검색과 유튜브 검색 결과를 그대로 모은 목록이라 관련 없는 문서도 들어 있습니다. ‘외부 언급만’을 끄면 제외된 문서까지 볼 수 있습니다. 제목을 누르면 원문이 열립니다.</p>
   </section>
 
-  <!-- 6. 유튜브 -->
+  <!-- 5. 유튜브 -->
   <section class="card" id="videos">
     <div class="card-hd">
-      <h2><span class="num">06</span>유튜브 관련 영상</h2>
+      <h2><span class="num">05</span>유튜브 관련 영상</h2>
       <span class="srcline">YouTube Data API 검색 결과</span>
     </div>
     <div id="videoArea"></div>
+  </section>
+
+  <!-- 사업 소개 -->
+  <section class="card" id="program">
+    <div class="card-hd">
+      <h2><span class="num y">소개</span>밀알문화예술센터 사업</h2>
+    </div>
+    <div class="prog">
+      <div class="prog-it">
+        <h3><span class="sq"></span>문화예술 기획</h3>
+        <p>‘장애인 사회 통합’을 목표로 장애인과 비장애인을 연결하는 문화예술 사업과 행사를 직접 기획합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>브릿지온 아르떼</h3>
+        <p>발달장애 예술인의 미술 작업을 기반으로 전시회, 체험활동, 아트상품 제작·판매, 토크콘서트를 진행합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>브릿지온 앙상블</h3>
+        <p>성인 발달장애인 연주자로 구성된 예술단으로, 연주와 강의를 결합한 공연과 인식개선 교육을 함께 진행합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>장애인식개선교육</h3>
+        <p>문화·예술 체험형 법정의무교육(직장 내·사회적 장애인식개선교육)을 음악과 미술로 수행합니다.</p>
+      </div>
+    </div>
+    <div class="contact">
+      <span><b>주소</b> 서울특별시 강남구 밤고개로 1길 34 (수서동)</span>
+      <span><b>대표전화</b> 02-6411-3649</span>
+      <span><b>이메일</b> art@miral.org</span>
+    </div>
   </section>
 
   <footer>
@@ -412,13 +410,11 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   var noneN = items.length - ext.length - ownN;
 
   /* 외부 언급만으로 다시 집계 */
-  var byDay = {}, sent = {positive:0, neutral:0, negative:0};
+  var byDay = {};
   ext.forEach(function(it){
     if (/^\d{4}-/.test(it.date)) byDay[it.date] = (byDay[it.date] || 0) + 1;
-    sent[it.sentiment] = (sent[it.sentiment] || 0) + 1;
   });
   var daily = Object.keys(byDay).sort().map(function(d){ return {date:d, count:byDay[d]}; });
-  var sentTot = ext.length;
   var peak = null;
   daily.forEach(function(d){ if (!peak || d.count > peak.count) peak = d; });
 
@@ -442,16 +438,19 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   $("#newsFrom").textContent = newsDates[0] || "-";
 
   /* ── 요약 ─────────────────────────────── */
-  $("#sumTotal").innerHTML = num(ext.length) + "<small>건</small>";
+  var issueList = issues.filter(function(x){ return x.name !== "기타"; });
+  var issueCnt = issueList.length;
+  var etcN = issueN["기타"] || 0;
+  $("#sumTotal").innerHTML = "<b>" + issueCnt + "</b>개 이슈 · <b>" + num(ext.length) + "</b>건 노출" +
+    (etcN ? ' <span style="color:#8A94A6;font-weight:700">· 기타 ' + etcN + '건</span>' : "");
   $("#sumPeak").textContent = peak ? peak.date + " (" + peak.count + "건)" : "-";
-  $("#sumIssue").textContent = issues.length ? issues[0].name + " (" + issues[0].count + "건)" : "-";
+  $("#sumIssue").textContent = issueList.length ? issueList[0].name + " (" + issueList[0].count + "건)" : "-";
   $("#sumEx").innerHTML = num(ownN + noneN) + "<small>건</small>";
 
   var findList = [];
   findList.push("수집한 " + num(items.length) + "건 중 <b>외부 언급은 " + ext.length + "건</b>입니다. 자체 채널 " + ownN + "건과 관련 없는 문서 " + noneN + "건은 집계에서 뺐습니다.");
-  if (issues.length) findList.push("이슈별로는 <b>" + issues.map(function(x){ return esc(x.name) + " " + x.count + "건"; }).join(" · ") + "</b>입니다.");
+  if (issueList.length) findList.push("이슈별로는 <b>" + issueList.map(function(x){ return esc(x.name) + " " + x.count + "건"; }).join(" · ") + "</b>입니다.");
   if (peak) findList.push("<b>" + esc(peak.date) + "</b>에 " + peak.count + "건으로 가장 많았습니다.");
-  findList.push(sent.negative ? "자동 분류에서 부정으로 잡힌 문서가 <b>" + sent.negative + "건</b> 있으니 원문을 확인해 주세요." : "외부 언급 중 자동 분류에서 부정으로 잡힌 문서는 없습니다.");
   $("#sumList").innerHTML = findList.map(function(t){ return "<li>" + t + "</li>"; }).join("");
 
   /* ── 01. 트렌드 ────────────────────────── */
@@ -622,22 +621,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     rzTimer = setTimeout(function(){ drawTrend(); drawDaily(); }, 160);
   });
 
-  /* ── 03. 감성 ──────────────────────────── */
-  var rows = [
-    {k:"긍정", c:"pos", v:sent.positive || 0},
-    {k:"중립", c:"neu", v:sent.neutral || 0},
-    {k:"부정", c:"neg", v:sent.negative || 0}
-  ];
-  var sMax = Math.max.apply(null, rows.map(function(r){ return r.v; })) || 1;
-  $("#sentNote").innerHTML = "※ 외부 언급 " + ext.length + "건의 제목·요약을 키워드로 자동 분류한 <b>참고용</b> 결과입니다. 보도자료 성격의 기사가 많고 ‘예술’·‘함께’ 같은 단어도 긍정으로 잡히므로, 여론이나 만족도로 해석하거나 보고서 수치로 인용하지 마세요.";
-  $("#sentArea").innerHTML = rows.map(function(r){
-    var pct = sentTot ? Math.round(r.v / sentTot * 100) : 0;
-    return '<div class="srow '+r.c+'"><span class="k">'+r.k+'</span>' +
-      '<span class="bar"><i style="width:'+(r.v / sMax * 100).toFixed(1)+'%"></i></span>' +
-      '<span class="v">'+r.v+'건 ('+pct+'%)</span></div>';
-  }).join("");
-
-  /* ── 04. 워드클라우드 ──────────────────── */
+  /* ── 03. 워드클라우드 ──────────────────── */
   var TOPICS = ["전시","공연","음악","미술","고용","채용","협약","후원","제일은행","우리은행","코이카","주간활동","작가","앙상블","아르떼","브릿지온","세계 장애인의 날","인식개선","콘서트"];
   var cloud = TOPICS.map(function(w){
     return {word:w, sentiment:"neutral", count: ext.filter(function(it){ return textOf(it).indexOf(w) >= 0; }).length};
@@ -652,8 +636,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     }).join("");
   }
 
-  /* ── 05. 검색 결과 ─────────────────────── */
-  var sMap = {positive:"긍정", neutral:"중립", negative:"부정"};
+  /* ── 04. 검색 결과 ─────────────────────── */
   var srcLabel = {blog:"블로그", cafearticle:"카페·커뮤니티", news:"뉴스", webkr:"웹문서", youtube:"유튜브"};
   var tabOrder = ["all","blog","cafearticle","news","webkr","youtube"];
   var activeSrc = "all";
@@ -696,7 +679,6 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
         '<div class="item-top"><span class="tag-src">'+esc(it.source_label || srcLabel[it.source] || it.source)+'</span>' +
         '<span>'+(/^\d{4}-/.test(it.date) ? esc(it.date) : "날짜 없음")+'</span>' +
         (it.author ? '<span>· '+esc(it.author)+'</span>' : '') +
-        (relevant(it) ? '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span>' : '') +
         (relevant(it) ? '' : '<span class="tag-rel">'+kindLabel[it.kind]+'</span>') + '</div>' +
         '<a class="ttl" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">'+esc(it.title)+'</a>' +
         (it.snippet ? '<p class="sn">'+esc(it.snippet)+'</p>' : '') +
@@ -742,9 +724,9 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   $("#btnCsv").addEventListener("click", function(){
     var list = filtered();
     if (!list.length) return;
-    var rows = [["구분","출처","날짜","감성","작성자/채널","제목","요약","링크"]];
+    var rows = [["구분","출처","날짜","작성자/채널","제목","요약","링크"]];
     list.forEach(function(it){
-      rows.push([kindLabel[it.kind], it.source_label || srcLabel[it.source] || it.source, it.date, relevant(it) ? (sMap[it.sentiment] || "중립") : "",
+      rows.push([kindLabel[it.kind], it.source_label || srcLabel[it.source] || it.source, it.date,
         it.author || "", it.title, it.snippet || "", it.link]);
     });
     var csv = "\uFEFF" + rows.map(function(r){
@@ -760,16 +742,18 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   });
 
-  /* ── 06. 유튜브 ────────────────────────── */
+  /* ── 05. 유튜브 ────────────────────────── */
   var vids = R.videos || [];
   if (!vids.length){
     $("#videoArea").innerHTML = '<div class="emptybox">기간 내 검색된 유튜브 영상이 없습니다.</div>';
   } else {
     $("#videoArea").innerHTML = '<div class="vgrid">' + vids.map(function(v){
+      var ownCh = OWN_CHANNELS.indexOf(v.channel) >= 0;
       return '<div class="vcard">' +
         (v.thumbnail ? '<a class="thumb" href="'+esc(v.link)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(v.thumbnail)+'" alt="'+esc(v.title)+'" loading="lazy"></a>' : '') +
         '<div class="vb"><a class="vt" href="'+esc(v.link)+'" target="_blank" rel="noopener noreferrer">'+esc(v.title)+'</a>' +
-        '<div class="vm">'+esc(v.channel)+' · '+esc(v.date)+'</div></div></div>';
+        '<div class="vm"><span class="vch '+(ownCh ? "own" : "ext")+'">'+(ownCh ? "자체 채널" : "외부 채널")+'</span>' +
+        '<span>'+esc(v.channel)+' · '+esc(v.date)+'</span></div></div></div>';
     }).join("") + '</div>';
   }
 })();
