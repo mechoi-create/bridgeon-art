@@ -274,7 +274,7 @@
     [1, 2, 2.5, 5, 10].forEach(function (k) {
       var step = k * p;
       var max = Math.ceil(v / step) * step;
-      if (max / step > 8) return; /* 눈금이 너무 촘촘하면 건너뜀 */
+      if (max / step > 6) return; /* 눈금이 너무 촘촘하면 건너뜀 */
       if (!best || max < best.max) best = { max: max, step: step };
     });
     if (!best) best = { max: v, step: v / 4 };
