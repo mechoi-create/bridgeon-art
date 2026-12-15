@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.0",
+  "version": "v3.1",
   "range": {
    "start": "2026-09-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-15 22:52",
+  "generated_at": "2026-12-15 23:12",
   "data_updated": "2026-12-15",
   "collection_start": "2026-09-01",
   "news_coverage_start": "2026-10-28",
@@ -26,8 +26,8 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 1155,
-  "ext_total": 925,
+  "dataset_total": 1182,
+  "ext_total": 952,
   "own_total": 230,
   "source_labels": {
    "blog": "블로그",
@@ -63,39 +63,36 @@
    "own": "재단 홈페이지·공식 블로그·자체 유튜브 채널·재단 운영 카페",
    "yt": "유튜브 검색으로 수집된 외부 채널 영상"
   },
-  "sentiment_labels": {
-   "pos": "긍정",
-   "neu": "중립",
-   "neg": "부정",
-   "hold": "판단 보류"
-  },
+  "date_basis": "대표 숫자는 조회 기간 안의 날짜가 확인된 문서만 셉니다. 날짜 없는 문서(웹문서·카페글)는 '기간 미확인(참고)'로 따로 표시하고 합계에 넣지 않습니다.",
   "auto_update": {
-   "enabled": true,
+   "enabled": false,
    "status": "manual",
-   "last_mode": "수동 수집(2단계 데이터 이관)",
-   "schedule": "매일 06:00 (KST)",
-   "cron": "0 21 * * * (UTC)",
-   "workflow": ".github/workflows/update-search-insight.yml",
+   "last_mode": "수동 수집",
    "last_success": "2026-12-15",
    "collector": "search-insight/scripts/collect_update.py",
-   "note": "GitHub Actions가 매일 06:00 KST에 증분 수집합니다. 실패해도 이전 데이터를 그대로 두고 오류만 기록합니다."
+   "note": "자동 수집은 아직 켜지 않았습니다. 데이터는 수동 수집으로 갱신합니다."
   }
  },
  "collection": {
   "collected_total": 9504,
   "unique_all": 11653,
   "out_of_range": 2149,
-  "ext_total": 925,
-  "ext_dated": 149,
-  "ext_nodate": 776,
+  "ext_total": 952,
+  "ext_dated": 157,
+  "ext_nodate": 795,
   "own_relevant": 230,
+  "own_dated": 14,
+  "own_nodate": 216,
   "own_all": 638,
   "own_from_ext": {
    "cafe.naver.com": 7
   },
   "own_excluded": 415,
   "regional": 144,
-  "none": 7790,
+  "none": 7763,
+  "videos_total": 65,
+  "videos_kept": 10,
+  "videos_dropped": 55,
   "per_source": {
    "blog": {
     "label": "블로그",
@@ -134,9 +131,9 @@
    }
   },
   "in_dataset": {
-   "blog": 31,
-   "news": 122,
-   "webkr": 851,
+   "blog": 34,
+   "news": 127,
+   "webkr": 870,
    "cafearticle": 141,
    "youtube": 10
   },
@@ -573,12 +570,12 @@
   ],
   "runs": [
    {
-    "at": "2026-12-15 22:52",
-    "mode": "초기 수집(2단계 데이터 이관)",
-    "added": 1155,
-    "total": 1155,
+    "at": "2026-12-15 23:12",
+    "mode": "수동 재분류(센터 명칭 기준 추가)",
+    "added": 1182,
+    "total": 1182,
     "ok": true,
-    "note": "네이버 검색 API·데이터랩·YouTube 수집 결과를 새 스키마로 옮김"
+    "note": "수집 원본 9,504건을 새 기준으로 다시 분류"
    }
   ]
  },
@@ -637,9 +634,9 @@
     "인권\\s*교육",
     "인식개선\\s*캠페인"
    ],
-   "count": 195,
+   "count": 197,
    "dated": 14,
-   "nodate": 181
+   "nodate": 183
   },
   {
    "id": "kac",
@@ -690,9 +687,9 @@
     "교육생\\s*모집",
     "예술\\s*역량"
    ],
-   "count": 118,
-   "dated": 24,
-   "nodate": 94
+   "count": 124,
+   "dated": 27,
+   "nodate": 97
   },
   {
    "id": "employ",
@@ -709,9 +706,9 @@
     "고용\\s*협약",
     "파트너스"
    ],
-   "count": 43,
+   "count": 44,
    "dated": 8,
-   "nodate": 35
+   "nodate": 36
   },
   {
    "id": "exhibit",
@@ -735,9 +732,9 @@
     "갤러리",
     "展"
    ],
-   "count": 697,
-   "dated": 126,
-   "nodate": 571
+   "count": 708,
+   "dated": 128,
+   "nodate": 580
   },
   {
    "id": "other",
@@ -745,9 +742,9 @@
    "group": "기타",
    "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
    "keywords": [],
-   "count": 92,
-   "dated": 15,
-   "nodate": 77
+   "count": 103,
+   "dated": 20,
+   "nodate": 83
   }
  ],
  "issues": [
@@ -2271,15 +2268,6 @@
  },
  "videos": [
   {
-   "id": "3txWafhIUvA",
-   "t": "내전 속 청년 304명, 서로의 버팀목이 되다 #shorts",
-   "ch": "한국사회복지저널",
-   "d": "2026-12-14",
-   "th": "https://i.ytimg.com/vi/3txWafhIUvA/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=3txWafhIUvA",
-   "own": 0
-  },
-  {
    "id": "UmgWNhqPaYY",
    "t": "I’m a musician | 황가람 X 브릿지온앙상블 - 나는 반딧불",
    "ch": "밀알복지재단",
@@ -2287,96 +2275,6 @@
    "th": "https://i.ytimg.com/vi/UmgWNhqPaYY/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=UmgWNhqPaYY",
    "own": 1
-  },
-  {
-   "id": "oQ0p4VyIW70",
-   "t": "“Under the Bridge” performed by the Miami Sunset Advanced Guitar Ensemble at the 2026 Winter Concert",
-   "ch": "Elizabeth Urquiola",
-   "d": "2026-12-10",
-   "th": "https://i.ytimg.com/vi/oQ0p4VyIW70/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=oQ0p4VyIW70",
-   "own": 0
-  },
-  {
-   "id": "lxrHvituTso",
-   "t": "밀알복지재단 연우",
-   "ch": "Highland",
-   "d": "2026-12-07",
-   "th": "https://i.ytimg.com/vi/lxrHvituTso/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=lxrHvituTso",
-   "own": 0
-  },
-  {
-   "id": "Mlch5oTnHzs",
-   "t": "밀알복지재단 연우",
-   "ch": "Highland",
-   "d": "2026-12-07",
-   "th": "https://i.ytimg.com/vi/Mlch5oTnHzs/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=Mlch5oTnHzs",
-   "own": 0
-  },
-  {
-   "id": "ONsp9axKUKo",
-   "t": "♥2026.12.5.(토)🎷흔수생각 색소폰공연❀/ 전남밀알복지재단 밀알사랑노인요양원(여수요양원,여수요양병원)",
-   "ch": "김은주",
-   "d": "2026-12-05",
-   "th": "https://i.ytimg.com/vi/ONsp9axKUKo/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=ONsp9axKUKo",
-   "own": 0
-  },
-  {
-   "id": "NniWXUVaMAI",
-   "t": "2026.11.18.(수)❤ 사회복지법인 전남밀알복지재단 🌴동계워크샵 1일차 IN 제주도FEAT 선녀와나무꾼, 라임오렌지빌🎵",
-   "ch": "김은주",
-   "d": "2026-12-05",
-   "th": "https://i.ytimg.com/vi/NniWXUVaMAI/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=NniWXUVaMAI",
-   "own": 0
-  },
-  {
-   "id": "JDHQatWukrk",
-   "t": "2026.11.19.(목) 🎈전남밀알복지재단 동계워크샵 2일차 in JEJU 🍀FEAT 우도잠수함, 🏠예담노인전문요양원",
-   "ch": "김은주",
-   "d": "2026-12-05",
-   "th": "https://i.ytimg.com/vi/JDHQatWukrk/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=JDHQatWukrk",
-   "own": 0
-  },
-  {
-   "id": "nLbJ3bHZ9r0",
-   "t": "[한마음스케치] 한마음의 11월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-12-03",
-   "th": "https://i.ytimg.com/vi/nLbJ3bHZ9r0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=nLbJ3bHZ9r0",
-   "own": 0
-  },
-  {
-   "id": "6nABY1UJrrQ",
-   "t": "[한마음스케치-화면해설] 한마음의 10월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-12-03",
-   "th": "https://i.ytimg.com/vi/6nABY1UJrrQ/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=6nABY1UJrrQ",
-   "own": 0
-  },
-  {
-   "id": "hb8xAkGwW9Q",
-   "t": "[한마음스케치] 한마음의 10월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-12-03",
-   "th": "https://i.ytimg.com/vi/hb8xAkGwW9Q/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=hb8xAkGwW9Q",
-   "own": 0
-  },
-  {
-   "id": "QUmed9b_fMc",
-   "t": "2026.11.20.(금) 🎈전남밀알복지재단 동계워크샵 3일차 in JEJU 🍀FEAT 스카이워터쇼, 동문시장",
-   "ch": "김은주",
-   "d": "2026-12-01",
-   "th": "https://i.ytimg.com/vi/QUmed9b_fMc/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=QUmed9b_fMc",
-   "own": 0
   },
   {
    "id": "ZZRLgn1-NwU",
@@ -2388,129 +2286,12 @@
    "own": 1
   },
   {
-   "id": "7pxoIV9TK_4",
-   "t": "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
-   "ch": "Why It’s Listed",
-   "d": "2026-11-28",
-   "th": "https://i.ytimg.com/vi/7pxoIV9TK_4/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=7pxoIV9TK_4",
-   "own": 0
-  },
-  {
-   "id": "rme_SqRbpF4",
-   "t": "장윤정 “검소한척 하더니, 생일날 1억을 썼다고???”",
-   "ch": "김미미의 스토리보드",
-   "d": "2026-11-26",
-   "th": "https://i.ytimg.com/vi/rme_SqRbpF4/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=rme_SqRbpF4",
-   "own": 0
-  },
-  {
-   "id": "SIqZj-kCff0",
-   "t": "라온이 7살 마지막 밀알의밤❤️#평택#평안밀알복지재단#평택맘#이쁜둘째딸❤️",
-   "ch": "라자매",
-   "d": "2026-11-24",
-   "th": "https://i.ytimg.com/vi/SIqZj-kCff0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=SIqZj-kCff0",
-   "own": 0
-  },
-  {
-   "id": "Dc8QnVxd4pw",
-   "t": "제 25회 밀알의 밤",
-   "ch": "평안밀알선교단",
-   "d": "2026-11-24",
-   "th": "https://i.ytimg.com/vi/Dc8QnVxd4pw/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=Dc8QnVxd4pw",
-   "own": 0
-  },
-  {
-   "id": "Scc6c4EJI5s",
-   "t": "[CBS 뉴스] 밀알복지재단, 네팔 홍수 피해 장애인·취약계층 일상 회복 지원",
-   "ch": "CBS크리스천노컷뉴스",
-   "d": "2026-11-23",
-   "th": "https://i.ytimg.com/vi/Scc6c4EJI5s/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=Scc6c4EJI5s",
-   "own": 0
-  },
-  {
-   "id": "86bIMyKDaBA",
-   "t": "학교 대신 일터로 향하던 아이들",
-   "ch": "특별한 여정",
-   "d": "2026-11-23",
-   "th": "https://i.ytimg.com/vi/86bIMyKDaBA/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=86bIMyKDaBA",
-   "own": 0
-  },
-  {
-   "id": "xoIngbMtDV0",
-   "t": "밀알복지재단과 함께 제작한 #기업임직원#목공봉사활동 #사회공헌활동 -원목 옷걸이 만들기, 충북 11개 지역아동센터 지원#기업CSR #단체봉사활동",
-   "ch": "HASHTHEWOOD",
-   "d": "2026-11-22",
-   "th": "https://i.ytimg.com/vi/xoIngbMtDV0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=xoIngbMtDV0",
-   "own": 0
-  },
-  {
-   "id": "7aagSHPAYVw",
-   "t": "필리핀에서 나눈 따뜻한 마음",
-   "ch": "이재명",
-   "d": "2026-11-18",
-   "th": "https://i.ytimg.com/vi/7aagSHPAYVw/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=7aagSHPAYVw",
-   "own": 0
-  },
-  {
-   "id": "JI4mjP6nuU0",
-   "t": "[🔴FOCUS] 김혜경 여사 ‘히즈빈즈 키친’ 나눔 도시락 만들기 | 2026.11.17",
-   "ch": "전주MBC News",
-   "d": "2026-11-18",
-   "th": "https://i.ytimg.com/vi/JI4mjP6nuU0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=JI4mjP6nuU0",
-   "own": 0
-  },
-  {
-   "id": "EQBrr0EJSu4",
-   "t": "세상에 혼자 남겨진 수아",
-   "ch": "밀알복지재단",
-   "d": "2026-11-17",
-   "th": "https://i.ytimg.com/vi/EQBrr0EJSu4/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=EQBrr0EJSu4",
-   "own": 1
-  },
-  {
-   "id": "Ffky-xSAXGs",
-   "t": "장애 아동의 치료 골든 타임을 지키는 [월간 한 모금] l 한화M&S",
-   "ch": "밀알복지재단",
-   "d": "2026-11-15",
-   "th": "https://i.ytimg.com/vi/Ffky-xSAXGs/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=Ffky-xSAXGs",
-   "own": 1
-  },
-  {
    "id": "ssfrl2HbICM",
    "t": "KB 알레그로 · 봄 스토리 | 알레그로의 봄 오프닝 공연",
    "ch": "밀알문화예술센터",
    "d": "2026-11-12",
    "th": "https://i.ytimg.com/vi/ssfrl2HbICM/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=ssfrl2HbICM",
-   "own": 1
-  },
-  {
-   "id": "1IZyqzKkoPk",
-   "t": "[CBS 뉴스] 밀알복지재단, 어르신 260명과 '꽃보다 시니어, 나들이 DAY' 진행",
-   "ch": "CBS크리스천노컷뉴스",
-   "d": "2026-11-11",
-   "th": "https://i.ytimg.com/vi/1IZyqzKkoPk/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=1IZyqzKkoPk",
-   "own": 0
-  },
-  {
-   "id": "lT4cCu3XTuA",
-   "t": "장애 아동의 치료 골든 타임을 지키는 [월간 한 모금] l 한화M&S",
-   "ch": "밀알복지재단",
-   "d": "2026-11-09",
-   "th": "https://i.ytimg.com/vi/lT4cCu3XTuA/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=lT4cCu3XTuA",
    "own": 1
   },
   {
@@ -2550,24 +2331,6 @@
    "own": 0
   },
   {
-   "id": "UUQy1jW9Rfk",
-   "t": "평택에서 이런걸 한다고? ㅣ 제25회 밀알의밤 ㅣ 물고기 두 마리와 보리떡 다섯개의 기적",
-   "ch": "평안밀알TV",
-   "d": "2026-11-03",
-   "th": "https://i.ytimg.com/vi/UUQy1jW9Rfk/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=UUQy1jW9Rfk",
-   "own": 0
-  },
-  {
-   "id": "FB_z8y4RmiM",
-   "t": "365기도온 한덕진 목사(남부사랑하는교회, 평안밀알복지재단) 2026.10.26",
-   "ch": "더 미션 설교",
-   "d": "2026-11-02",
-   "th": "https://i.ytimg.com/vi/FB_z8y4RmiM/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=FB_z8y4RmiM",
-   "own": 0
-  },
-  {
    "id": "kbN0vf-jOns",
    "t": "2026 KB 봄 스토리 | 나를 기억해주세요, 이시호 작가 인터뷰",
    "ch": "밀알문화예술센터",
@@ -2575,141 +2338,6 @@
    "th": "https://i.ytimg.com/vi/kbN0vf-jOns/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=kbN0vf-jOns",
    "own": 1
-  },
-  {
-   "id": "R0_sqDAFb8I",
-   "t": "♥2026.10.21.(수) 🐟여수세계섬박람회장 나들이🪸 전남밀알복지재단 밀알사랑노인요양원(여수요양원,여수요양병원)",
-   "ch": "김은주",
-   "d": "2026-10-29",
-   "th": "https://i.ytimg.com/vi/R0_sqDAFb8I/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=R0_sqDAFb8I",
-   "own": 0
-  },
-  {
-   "id": "_kMVpaL_kAM",
-   "t": "너와 함께라면 어디든 ㅣ 평안밀알발달장애인주간활동센터 전시회 노래",
-   "ch": "평안밀알TV",
-   "d": "2026-10-26",
-   "th": "https://i.ytimg.com/vi/_kMVpaL_kAM/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=_kMVpaL_kAM",
-   "own": 0
-  },
-  {
-   "id": "3d0dU-WQmHE",
-   "t": "남인근 작품 소장 #사진예술 #namingeun #photography #남인근 #작품소장 #평안밀알복지재단",
-   "ch": "남인근 | NAM,INGEUN",
-   "d": "2026-10-25",
-   "th": "https://i.ytimg.com/vi/3d0dU-WQmHE/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=3d0dU-WQmHE",
-   "own": 0
-  },
-  {
-   "id": "uLU0osCNSC0",
-   "t": "발달장애인들의 태권도? #쇼츠 #쇼츠추천 #태권도 #사회복지 #평안밀알 #애상",
-   "ch": "평안밀알TV",
-   "d": "2026-10-23",
-   "th": "https://i.ytimg.com/vi/uLU0osCNSC0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=uLU0osCNSC0",
-   "own": 0
-  },
-  {
-   "id": "xzn1BeANxD0",
-   "t": "점프 2026 스토리 | KB국민카드와 함께하는 저소득 장애청소년 운동선수 지원 기록",
-   "ch": "밀알복지재단",
-   "d": "2026-10-22",
-   "th": "https://i.ytimg.com/vi/xzn1BeANxD0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=xzn1BeANxD0",
-   "own": 1
-  },
-  {
-   "id": "ak_4dbzOdpo",
-   "t": "아프리카에 학교 지은 조인성",
-   "ch": "잡학보감",
-   "d": "2026-10-21",
-   "th": "https://i.ytimg.com/vi/ak_4dbzOdpo/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=ak_4dbzOdpo",
-   "own": 0
-  },
-  {
-   "id": "hBNOzf8xQHQ",
-   "t": "여기서도 고기파티 가능!? #고기 #먹방 #사회복지 #평안밀알 #쇼츠 #쇼츠추천",
-   "ch": "평안밀알TV",
-   "d": "2026-10-21",
-   "th": "https://i.ytimg.com/vi/hBNOzf8xQHQ/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=hBNOzf8xQHQ",
-   "own": 0
-  },
-  {
-   "id": "-2j0Y6wbs_o",
-   "t": "[예고] \"우리의 관심이 기적이 됩니다\" 유선X손빈아X전유진과 함께하는 MBC [가을의 기적] 2부",
-   "ch": "밀알복지재단",
-   "d": "2026-10-21",
-   "th": "https://i.ytimg.com/vi/-2j0Y6wbs_o/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=-2j0Y6wbs_o",
-   "own": 1
-  },
-  {
-   "id": "TKs4bKOu7Ac",
-   "t": "2026 10 18 DIE BRÜCKE AM KWAI , Merci arte",
-   "ch": "Ruediger Georg Glaser",
-   "d": "2026-10-17",
-   "th": "https://i.ytimg.com/vi/TKs4bKOu7Ac/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=TKs4bKOu7Ac",
-   "own": 0
-  },
-  {
-   "id": "_AzcVDDNmv4",
-   "t": "밀알야학 홍보영상 2026",
-   "ch": "인천밀알",
-   "d": "2026-10-16",
-   "th": "https://i.ytimg.com/vi/_AzcVDDNmv4/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=_AzcVDDNmv4",
-   "own": 0
-  },
-  {
-   "id": "qrGyfs7g8yc",
-   "t": "[2026 CSR 필름 페스티벌 어워드] 사회복지법인밀알복지재단 - 함께 일하는 동료, 함께 꿈꾸는 내일 — 굿윌스토어 비전데이·체육대회",
-   "ch": "CSR 필름 페스티벌 어워드",
-   "d": "2026-10-14",
-   "th": "https://i.ytimg.com/vi/qrGyfs7g8yc/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=qrGyfs7g8yc",
-   "own": 0
-  },
-  {
-   "id": "WKBrbnyO5lo",
-   "t": "[한마음스케치] 한마음의 9월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-10-12",
-   "th": "https://i.ytimg.com/vi/WKBrbnyO5lo/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=WKBrbnyO5lo",
-   "own": 0
-  },
-  {
-   "id": "zFQy0RcUbrI",
-   "t": "Leccion 23-1 EJERCICIO PRÁCTICO 1: El Arte de la DEFENSA en Bridge",
-   "ch": "Bridge Tarragona Academy",
-   "d": "2026-10-12",
-   "th": "https://i.ytimg.com/vi/zFQy0RcUbrI/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=zFQy0RcUbrI",
-   "own": 0
-  },
-  {
-   "id": "sKsSTqAxazE",
-   "t": "Leccion 23-1 Domina el Arte de la DEFENSA en Bridge (¡Frustra al Declarante!)",
-   "ch": "Bridge Tarragona Academy",
-   "d": "2026-10-12",
-   "th": "https://i.ytimg.com/vi/sKsSTqAxazE/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=sKsSTqAxazE",
-   "own": 0
-  },
-  {
-   "id": "fLJSH3SmIIw",
-   "t": "[2026 CSR 필름 페스티벌 어워드] 사회복지법인밀알복지재단, 로보락코리아, 이화여자대학교 EPRIS - 자선이 아닌 기회를 주는 매장, 밀알복지재단 굿윌스토어",
-   "ch": "CSR 필름 페스티벌 어워드",
-   "d": "2026-10-08",
-   "th": "https://i.ytimg.com/vi/fLJSH3SmIIw/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=fLJSH3SmIIw",
-   "own": 0
   },
   {
    "id": "lUiwL4dNK_g",
@@ -2721,42 +2349,6 @@
    "own": 0
   },
   {
-   "id": "qfeGfITQ1VU",
-   "t": "이렇게 귀여워도 될까요? ㅣ푸른나무어린이집 추석 전통놀이 한마당",
-   "ch": "평안밀알TV",
-   "d": "2026-10-01",
-   "th": "https://i.ytimg.com/vi/qfeGfITQ1VU/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=qfeGfITQ1VU",
-   "own": 0
-  },
-  {
-   "id": "FuSIKb94XCM",
-   "t": "심장이 몸 밖에 나온 채 태어난 서린이",
-   "ch": "밀알복지재단",
-   "d": "2026-09-30",
-   "th": "https://i.ytimg.com/vi/FuSIKb94XCM/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=FuSIKb94XCM",
-   "own": 1
-  },
-  {
-   "id": "3dVSwDYG96I",
-   "t": "[26.9.28] MBC와 밀알복지재단이 함께 하는 가을의 기적 MC 준비중인 손빈아",
-   "ch": "보배의손빈아",
-   "d": "2026-09-28",
-   "th": "https://i.ytimg.com/vi/3dVSwDYG96I/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=3dVSwDYG96I",
-   "own": 0
-  },
-  {
-   "id": "UgS-DJKqxnE",
-   "t": "평안밀알바우처센터에서 교육장을 오픈했습니다",
-   "ch": "평안밀알TV",
-   "d": "2026-09-22",
-   "th": "https://i.ytimg.com/vi/UgS-DJKqxnE/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=UgS-DJKqxnE",
-   "own": 0
-  },
-  {
    "id": "SV_AY23pmOQ",
    "t": "KB 알레그로 2026 여름캠프 이야기 | KB국민카드와 신용카드사회공헌재단이 함께하는 발달장애인 음악교육 지원사업 KB 알레그로",
    "ch": "밀알복지재단",
@@ -2764,107 +2356,17 @@
    "th": "https://i.ytimg.com/vi/SV_AY23pmOQ/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=SV_AY23pmOQ",
    "own": 1
-  },
-  {
-   "id": "Msf62TzqgKg",
-   "t": "『전남밀알복지재단』",
-   "ch": "시리라이프",
-   "d": "2026-09-21",
-   "th": "https://i.ytimg.com/vi/Msf62TzqgKg/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=Msf62TzqgKg",
-   "own": 0
-  },
-  {
-   "id": "uDfVg0srLMk",
-   "t": "LECCION 16: EL ARTE DE LA DEFENSA EN BRIDGE -DESCIFRA EL CÓDIGO",
-   "ch": "Bridge Tarragona Academy",
-   "d": "2026-09-19",
-   "th": "https://i.ytimg.com/vi/uDfVg0srLMk/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=uDfVg0srLMk",
-   "own": 0
-  },
-  {
-   "id": "gy3v6e5h8sw",
-   "t": "사회복지사들이 모이면 이렇게 재밌습니다",
-   "ch": "평안밀알TV",
-   "d": "2026-09-16",
-   "th": "https://i.ytimg.com/vi/gy3v6e5h8sw/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=gy3v6e5h8sw",
-   "own": 0
-  },
-  {
-   "id": "CH4lWUlM4A0",
-   "t": "발달장애인들과 함께 떠나는 1박2일 캠프 EP2 #캠프 #먹방 #사회복지 #쇼츠 #쇼츠추천",
-   "ch": "평안밀알TV",
-   "d": "2026-09-16",
-   "th": "https://i.ytimg.com/vi/CH4lWUlM4A0/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=CH4lWUlM4A0",
-   "own": 0
-  },
-  {
-   "id": "5ldxGUMW8_A",
-   "t": "발달장애인들과 서울여행!? 어떤일들이 있었을까요? #서울 #먹방 #여행 #사회복지 #쇼츠 #쇼츠추천",
-   "ch": "평안밀알TV",
-   "d": "2026-09-16",
-   "th": "https://i.ytimg.com/vi/5ldxGUMW8_A/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=5ldxGUMW8_A",
-   "own": 0
-  },
-  {
-   "id": "tcGGFdHXSWw",
-   "t": "[한마음스케치-화면해설] 한마음의 8월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-09-16",
-   "th": "https://i.ytimg.com/vi/tcGGFdHXSWw/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=tcGGFdHXSWw",
-   "own": 0
-  },
-  {
-   "id": "BhMohb4CXvM",
-   "t": "2026.9.7.(월) 추석송편만들기 / 전남밀알복지재단 밀알사랑노인요양원(여수요양원,여수요양병원)",
-   "ch": "김은주",
-   "d": "2026-09-14",
-   "th": "https://i.ytimg.com/vi/BhMohb4CXvM/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=BhMohb4CXvM",
-   "own": 0
-  },
-  {
-   "id": "FvzgXuedPLs",
-   "t": "복지TV뉴스24_ “후원 넘어 고용으로”…밀알복지재단, 장애문화예술 임팩트 컨퍼런스 (2026.9.9)",
-   "ch": "복지TV",
-   "d": "2026-09-10",
-   "th": "https://i.ytimg.com/vi/FvzgXuedPLs/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=FvzgXuedPLs",
-   "own": 0
-  },
-  {
-   "id": "0nGW3Svtzzo",
-   "t": "[한마음스케치] 한마음의 8월 함께해요!",
-   "ch": "한마음복지관",
-   "d": "2026-09-08",
-   "th": "https://i.ytimg.com/vi/0nGW3Svtzzo/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=0nGW3Svtzzo",
-   "own": 0
-  },
-  {
-   "id": "sSZOHHw-j40",
-   "t": "Bridge Art!",
-   "ch": "406GoldenLove",
-   "d": "2026-09-02",
-   "th": "https://i.ytimg.com/vi/sSZOHHw-j40/mqdefault.jpg",
-   "l": "https://www.youtube.com/watch?v=sSZOHHw-j40",
-   "own": 0
   }
  ],
  "rules": {
-  "external_basis": "제목·요약에 '밀알문화예술센터' 또는 '브릿지온'(아르떼·앙상블 포함)이 직접 나오는 문서. 재단 전체 타 사업 캠페인은 범위 밖.",
+  "external_basis": "제목·요약에 '밀알문화예술센터'·'밀알복지재단 문화예술센터' 또는 '브릿지온'(아르떼·앙상블 포함)이 직접 나오는 문서. 재단 전체 타 사업 캠페인은 범위 밖.",
   "own_basis": "miral.org·공식 네이버 블로그(miralorg)·자체 유튜브 채널(밀알문화예술센터·밀알복지재단)·재단이 운영하는 카페(대학생 기자단)",
   "exclude_basis": "전남·평안·의정부 등 다른 지역 '밀알' 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서",
   "dedupe_basis": "원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 문서는 각각 세되, 이슈 수는 행사 단위로 묶음.",
   "program_multi": "한 문서가 여러 사업에 해당하면 복수 태그. 사업별 합계의 합은 고유 문서 수보다 클 수 있음(전체 합계는 고유 문서 기준).",
-  "sentiment_basis": "제목·요약의 평가 단어로만 판정. 근거 단어를 함께 표시하고, 근거가 약하면 '판단 보류'. 원문 전체를 읽지 않았으므로 참고 지표.",
   "org_basis": "기관·기업 사전 매칭. 사전에 없는 기관은 집계되지 않음.",
-  "date_basis": "웹문서·카페글은 네이버 API가 날짜를 주지 않아 '날짜 없음'으로 분리. 날짜를 추정하지 않음.",
+  "date_basis": "웹문서·카페글은 네이버 API가 날짜를 주지 않아 '기간 미확인(참고)'으로 분리. 대표 숫자에는 넣지 않음.",
+  "video_basis": "유튜브는 외부 언급 또는 센터 관련 자체 홍보로 분류된 영상만 표시. 센터와 무관한 영상은 제외.",
   "view_basis": "유튜브 조회수는 검색 API가 제공하지 않아 표시하지 않음(미제공)."
  }
 }

@@ -2,12 +2,14 @@
 """Search Insight 분류 규칙 (단일 기준).
 
 수집 스크립트(collect_update.py)와 초기 빌드가 같은 규칙을 쓰도록 여기에 모은다.
-  · 외부 언급/자체 채널/제외 판정
+  · 외부 언급/자체 채널/제외 판정 (센터 명칭은 '밀알문화예술센터'·'밀알복지재단 문화예술센터'·'브릿지온')
   · 사업 9분류(복수 태그)
   · 채널·성격 7분류
-  · 반응 4단계(근거 단어 포함)
   · 기관·기업 사전 매칭
   · 이슈(행사·사안) 묶음
+  · 유튜브 영상 필터(외부 언급·센터 관련 자체 홍보만)
+
+반응 4단계(긍정·중립·부정·판단 보류) 판정은 쓰지 않는다(2026-12-15 제거).
 """
 import re
 from urllib.parse import urlsplit
@@ -20,7 +22,8 @@ OWN_RELEVANT = re.compile(
     r"드림윙즈|알레그로|봄\s*프로젝트|봄\s*스토리|주간\s*활동|예술가의\s*여행지도|"
     r"내가\s*GREEN|최석원|황가람)")
 REGIONAL = re.compile(r"(전남\s*밀알|평안\s*밀알|의정부\s*밀알|jnmiral|인천\s*밀알)")
-CORE = ("밀알문화예술센터", "브릿지온")
+# 센터를 가리키는 표기(공백 제거 후 비교). '밀알복지재단 문화예술센터'를 포함한다.
+CORE = ("밀알문화예술센터", "밀알복지재단문화예술센터", "브릿지온")
 EXCLUDE_WORDS = ("굿윌스토어",)
 DATE_OK = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -127,11 +130,6 @@ ORGS = [
 COOP_CUES = re.compile(
     r"(업무\s*협약|MOU|양해\s*각서|후원|협찬|파트너|위촉|공동\s*개최|공동\s*주최|"
     r"협력\s*사업|협업|기부|기증|사회\s*공헌|초청|함께\s*하는|지원\s*사업|지원협약)")
-
-POS_STRONG = ["감동", "호평", "큰 호응", "성료", "박수", "뜻깊", "화제", "칭찬", "격려", "응원", "축하"]
-POS_WEAK = ["기대", "관심", "성과", "자립", "성장", "나눔", "따뜻", "희망", "도움", "보람", "기여"]
-NEG = ["논란", "비판", "갈등", "지적", "우려", "불만", "실망", "유감", "항의", "의혹", "피해", "거부", "무시", "문제"]
-NEG_NEGATORS = re.compile(r"(없|않|제거|예방|극복|해소|불식|넘어|해결)")
 
 CHANNEL_LABELS = {
     "press": "언론보도",
@@ -283,27 +281,6 @@ def orgs_of(it):
     return out
 
 
-def sentiment_of(it):
-    t = text_of(it)
-    neg_hits = []
-    for w in NEG:
-        for m in re.finditer(re.escape(w), t):
-            tail, head = t[m.end():m.end() + 6], t[max(0, m.start() - 6):m.start()]
-            if NEG_NEGATORS.search(tail) or NEG_NEGATORS.search(head):
-                continue
-            neg_hits.append(w)
-            break
-    if neg_hits:
-        return "neg", ", ".join(dict.fromkeys(neg_hits))[:40]
-    pos = [w for w in POS_STRONG if w in t]
-    weak = [w for w in POS_WEAK if w in t]
-    if pos or len(weak) >= 2:
-        return "pos", ", ".join(list(dict.fromkeys(pos + weak))[:3])[:40]
-    if len(t) >= 70:
-        return "neu", ""
-    return "hold", ""
-
-
 def issue_of(it):
     t = text_of(it)
     for name, rx in ISSUE_RE:
@@ -325,7 +302,6 @@ def to_item(raw, idx=0):
         kind = "own"
     if kind == "own" and not OWN_RELEVANT.search(text_of(raw)):
         return None
-    sent, ev = sentiment_of(raw)
     return {
         "id": raw.get("id") or f"d{idx:05d}",
         "src": raw.get("source") or raw.get("src"),
@@ -338,7 +314,14 @@ def to_item(raw, idx=0):
         "prog": programs_of(raw),
         "ch": chan,
         "orgs": orgs_of(raw),
-        "sent": sent,
-        "ev": ev,
         "iss": issue_of(raw),
     }
+
+
+def video_relevant(v):
+    """유튜브 영상 필터: 외부 언급 또는 센터 관련 자체 홍보 영상만 남긴다."""
+    t = flat((v.get("t") or v.get("title") or "") + " " + (v.get("n") or v.get("snippet") or ""))
+    ch = v.get("ch") or v.get("channel") or ""
+    if ch in OWN_CHANNELS:
+        return bool(OWN_RELEVANT.search(t))
+    return any(c in t for c in CORE)

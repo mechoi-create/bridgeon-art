@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Search Insight 증분 수집 (GitHub Actions에서 매일 06:00 KST 실행).
+"""Search Insight 증분 수집 (자동화를 켰을 때 실행).
 
 하는 일
   1) 네이버 검색 API(블로그·뉴스·카페·웹문서)에서 최근 문서를 날짜순으로 받아 기존 data/items.json에 없는 것만 추가
-  2) YouTube Data API로 최근 영상을 받아 data/report.json의 videos에 병합
+  2) YouTube Data API로 최근 영상을 받아 data/report.json의 videos에 병합(센터 관련 영상만)
   3) 네이버 데이터랩 검색어 트렌드를 전체 기간으로 다시 받아 교체
      (데이터랩 지수는 요청 기간 안에서 정규화되므로, 기간이 바뀌면 전체를 다시 받아야 비교가 맞는다)
   4) report.json의 집계(사업별 문서 수·출처별·총계·업데이트 시각)를 다시 계산
+
+지금은 자동 수집을 켜지 않은 상태이며, 데이터는 수동 수집으로 갱신한다.
 
 지키는 것
   · API 키는 환경변수(NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, YOUTUBE_API_KEY)로만 받는다. 파일에 쓰지 않는다.
@@ -146,14 +148,19 @@ def collect_youtube(existing_ids, after):
                 sn = it.get("snippet") or {}
                 if not vid or vid in existing_ids:
                     continue
-                existing_ids.add(vid)
-                out.append({
+                rec = {
                     "id": vid, "t": strip_tags(sn.get("title")), "ch": sn.get("channelTitle") or "",
                     "d": (sn.get("publishedAt") or "")[:10],
                     "th": ((sn.get("thumbnails") or {}).get("medium") or {}).get("url") or "",
                     "l": f"https://www.youtube.com/watch?v={vid}",
                     "own": 1 if (sn.get("channelTitle") or "") in C.OWN_CHANNELS else 0,
-                })
+                    "n": strip_tags(sn.get("description"))[:200],
+                }
+                # 센터와 무관한 영상은 목록에 넣지 않는다(외부 언급·센터 관련 자체 홍보만)
+                if not C.video_relevant(rec):
+                    continue
+                existing_ids.add(vid)
+                out.append({k: rec[k] for k in ("id", "t", "ch", "d", "th", "l", "own")})
     return out, errors
 
 
