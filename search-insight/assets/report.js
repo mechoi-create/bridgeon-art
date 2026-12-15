@@ -81,17 +81,33 @@
     var monthRows = monthKeys.map(function (m) { return { label: (+m.slice(5)) + "월", v: byMonth[m] || 0 }; });
 
     var prev = null;
-    var len = (Date.parse(range[1]) - Date.parse(range[0])) / 86400000 + 1;
-    var pe = SI.dadd(range[0], -1), ps = SI.dadd(pe, -(len - 1));
-    if (ps >= SI.DATA_START()) {
-      var prevList = SI.itemsIn(ps, pe, { own: 0 });
-      prev = { start: ps, end: pe, n: prevList.length };
+    var pr = prevRangeOf(type, key, range);
+    if (pr[1] >= SI.DATA_START()) {
+      var prevList = SI.itemsIn(pr[0], pr[1], { own: 0 });
+      prev = { start: pr[0] > SI.DATA_START() ? pr[0] : SI.DATA_START(), end: pr[1], n: prevList.length };
     }
     return {
       type: type, key: key, label: labelOf(type, key), range: range, s: s, ext: ext, dated: dated,
       press: press, issues: issues, progs: progs, chs: chs, orgs: orgs, vids: vids,
       monthRows: monthRows, prev: prev, title: reportTitle(type, key)
     };
+  }
+
+  function prevRangeOf(type, key, range) {
+    if (type === "monthly") {
+      var y = +key.slice(0, 4), m = +key.slice(5) - 1;
+      if (m < 1) { m = 12; y -= 1; }
+      return rangeOfKey("monthly", y + "-" + String(m).padStart(2, "0"));
+    }
+    if (type === "quarterly") {
+      var y2 = +key.slice(0, 4), q = +key.slice(6) - 1;
+      if (q < 1) { q = 4; y2 -= 1; }
+      return rangeOfKey("quarterly", y2 + "-Q" + q);
+    }
+    if (type === "yearly") return rangeOfKey("yearly", String(+key - 1));
+    var len = (Date.parse(range[1]) - Date.parse(range[0])) / 86400000 + 1;
+    var pe = SI.dadd(range[0], -1), ps = SI.dadd(pe, -(len - 1));
+    return [ps, pe];
   }
 
   function reportTitle(type, key) {
