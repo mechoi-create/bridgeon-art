@@ -304,7 +304,6 @@ body.print-report .no-print{display:none!important}
   .main{margin:0!important}
   .app{display:block}
   .view{padding:0!important;max-width:none!important}
-  .view:not(.print-me){display:none!important}
   .card{box-shadow:none!important;border-color:#DADFDA!important;break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm}
   .report-shell{border:0;box-shadow:none;padding:0;border-radius:0}
   .report-shell h3{break-after:avoid;page-break-after:avoid}

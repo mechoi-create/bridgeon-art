@@ -317,7 +317,6 @@
     $("#btnRepPrint").addEventListener("click", function () {
       document.body.classList.add("print-report");
       window.print();
-      setTimeout(function () { document.body.classList.remove("print-report"); }, 800);
     });
   }
 
