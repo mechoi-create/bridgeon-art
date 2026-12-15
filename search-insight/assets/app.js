@@ -334,16 +334,19 @@
       s += '<line x1="' + xx.toFixed(1) + '" y1="' + padT + '" x2="' + xx.toFixed(1) + '" y2="' + (padT + ph) + '" stroke="#F4F7F5"/>';
       s += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="' + fs + '" fill="' + COLORS.axis + '">' + m0.slice(2, 7).replace("-", ".") + '</text>';
     });
+    var dense = W < 560;
     series.forEach(function (g, gi) {
       if (g.on === false) return;
       var sorted = g.points.slice().sort(function (a, b) { return dnum(a.d) - dnum(b.d); });
       if (sorted.length > 1) {
-        s += '<polyline fill="none" stroke="' + g.color + '" stroke-width="' + (g.width || 2.2) + '" stroke-linejoin="round" stroke-linecap="round" points="' +
+        s += '<polyline fill="none" stroke="' + g.color + '" stroke-width="' + (dense ? 1.6 : (g.width || 2.2)) + '" stroke-linejoin="round" stroke-linecap="round" points="' +
           sorted.map(function (p) { return x(p.d).toFixed(1) + "," + y(p.v).toFixed(1); }).join(" ") + '"/>';
       }
+      /* 점이 너무 많으면(휴대폰) 선만 그린다 */
+      if (dense && sorted.length > 40) return;
       sorted.forEach(function (p) {
         var t = "<b>" + esc(g.name) + "</b><br>" + ymd(p.d) + " · " + (opts.yFmt ? opts.yFmt(p.v) : num(p.v));
-        s += '<circle cx="' + x(p.d).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="10" fill="transparent" data-tip="' + esc(t) + '"/>';
+        s += '<circle cx="' + x(p.d).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + (dense ? 8 : 10) + '" fill="transparent" data-tip="' + esc(t) + '"/>';
         s += '<g pointer-events="none">' + marker(MARK[gi % MARK.length], +x(p.d).toFixed(1), +y(p.v).toFixed(1), g.color) + '</g>';
       });
     });
@@ -600,6 +603,9 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>언급 추이 (' + (state.gran === "month" ? "월별" : state.gran === "quarter" ? "분기별" : "연도별") + ')</h2>' +
       '<span class="hint">외부 언급 · 자체 홍보 구분 · 날짜 있는 문서만</span></div>' +
       '<div class="chart" id="cMonthly"></div>' +
+      '<div class="legend"><span class="lg"><span class="sw" style="background:' + COLORS.ext + '"></span>외부 언급</span>' +
+      '<span class="lg"><span class="sw" style="background:' + COLORS.own + '"></span>자체 홍보</span>' +
+      '<span class="lg"><span class="sw" style="background:#9AA8A1"></span>합계(두 값을 쌓아 표시)</span></div>' +
       '<p class="note">※ 막대 위에 마우스를 올리거나 손가락으로 누르면 수치가 나옵니다. 날짜가 없는 문서(' + num(s.nodateExt.length + s.nodateOwn.length) + '건)는 추이에 넣지 않았습니다.</p></div>' +
 
       '<div class="grid g2">' +
@@ -1063,8 +1069,8 @@
     var months = uniq(vids.map(function (v) { return (v.d || "").slice(0, 7); })).filter(Boolean).sort();
     var catRows = months.map(function (m) {
       return { label: m.slice(2).replace("-", "."), vals: [
-        { name: "자체 채널", v: vids.filter(function (v) { return v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.ext },
-        { name: "외부 채널", v: vids.filter(function (v) { return !v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.own }
+        { name: "외부 채널", v: vids.filter(function (v) { return !v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.own },
+        { name: "자체 채널", v: vids.filter(function (v) { return v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.ext }
       ] };
     });
     var q = state.q.trim().toLowerCase();
@@ -1079,7 +1085,9 @@
       kpiCard({ k: "최근 업로드", v: vids[0] ? ymd(vids[0].d) : "없음", small: true, b: "조회수는 검색 API가 제공하지 않아 표시하지 않습니다", go: "" }) +
       '</div>' +
       '<div class="grid g2">' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 영상 수</h2><span class="hint">자체·외부 채널 구분</span></div><div class="chart" id="cVid"></div></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 영상 수</h2><span class="hint">자체·외부 채널 구분</span></div><div class="chart" id="cVid"></div>' +
+      '<div class="legend"><span class="lg"><span class="sw" style="background:' + COLORS.ext + '"></span>자체 채널</span>' +
+      '<span class="lg"><span class="sw" style="background:' + COLORS.own + '"></span>외부 채널</span></div></div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널 순위</h2></div>' +
       (chRows.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>채널</th><th>구분</th><th class="num">영상</th></tr></thead><tbody>' +
         chRows.slice(0, 12).map(function (r) { return '<tr><td><b>' + esc(r.k) + '</b></td><td>' + (r.own ? '<span class="tag green">자체</span>' : '<span class="tag gray">외부</span>') + '</td><td class="num">' + num(r.n) + '</td></tr>'; }).join("") +
