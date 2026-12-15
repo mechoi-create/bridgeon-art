@@ -58,8 +58,8 @@
   /* ---------- header ---------- */
   header.site{
     position:sticky;top:0;z-index:50;
-    background:rgba(252,243,234,.86);
-    backdrop-filter:saturate(1.2) blur(10px);
+    background:rgba(252,243,234,.96);
+    backdrop-filter:saturate(1.2) blur(12px);
     border-bottom:1px solid rgba(227,216,201,.7);
   }
   .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
@@ -79,7 +79,7 @@
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;padding:56px 0 72px}
   .hero .water{position:absolute;inset:0;pointer-events:none;z-index:0}
-  .hero .water svg{position:absolute;bottom:-2px;left:0;width:100%;height:auto;filter:blur(.4px)}
+  .hero .water svg{position:absolute;bottom:-2px;left:0;width:100%;height:auto;filter:blur(1px)}
   .hero .glow{
     position:absolute;inset:0;pointer-events:none;z-index:0;
     background:
@@ -146,7 +146,7 @@
   .datecard .users{margin-top:18px;display:inline-flex;align-items:center;gap:8px;background:var(--green-100);color:var(--green-800);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
 
   /* ---------- sections ---------- */
-  section{padding:78px 0}
+  section{padding:78px 0;scroll-margin-top:76px}
   .sec-head{margin-bottom:34px}
   .sec-head .tag{
     display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;
@@ -357,7 +357,7 @@
   /* footer */
   footer{background:#0B2E1A;color:rgba(255,255,255,.72);padding:46px 0 54px;font-size:13.5px}
   footer .frow{display:flex;gap:26px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-  footer img{height:24px;width:auto;filter:brightness(0) invert(1);opacity:.92}
+  footer img{height:24px;width:auto;opacity:.95}
   footer .meta{margin-top:14px;line-height:1.9}
   footer .meta b{color:#fff;font-weight:700}
   footer .r{text-align:right;opacity:.72}
@@ -388,10 +388,11 @@
   <section class="hero">
     <div class="glow" aria-hidden="true"></div>
     <div class="water" aria-hidden="true">
-      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" style="height:230px">
-        <path d="M0,240 C220,180 380,268 600,236 C820,204 980,262 1200,214 C1310,190 1400,206 1440,196 L1440,320 L0,320 Z" fill="#CDE8C2" opacity=".55"/>
-        <path d="M0,272 C180,238 400,300 640,268 C880,236 1080,296 1300,254 C1370,240 1420,246 1440,242 L1440,320 L0,320 Z" fill="#8FC57F" opacity=".40"/>
-        <path d="M0,300 C260,276 520,318 780,300 C1040,282 1240,312 1440,292 L1440,320 L0,320 Z" fill="#2E7D32" opacity=".22"/>
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" style="height:250px">
+        <path d="M0,214 C150,168 300,236 470,222 C700,204 830,150 1010,178 C1170,203 1300,176 1440,150 L1440,320 L0,320 Z" fill="#D9EDCB" opacity=".75"/>
+        <path d="M0,248 C180,208 360,276 560,258 C780,238 920,196 1120,220 C1270,238 1370,222 1440,206 L1440,320 L0,320 Z" fill="#A9D597" opacity=".62"/>
+        <path d="M0,278 C220,250 420,304 640,286 C880,266 1040,232 1240,254 C1340,266 1400,262 1440,256 L1440,320 L0,320 Z" fill="#7FBD6E" opacity=".48"/>
+        <path d="M0,302 C260,286 520,318 780,304 C1040,290 1240,310 1440,296 L1440,320 L0,320 Z" fill="#2E7D32" opacity=".26"/>
       </svg>
     </div>
 
@@ -589,7 +590,7 @@
 <footer>
   <div class="wrap frow">
     <div>
-      <img src="assets/miral-logo.png" srcset="assets/miral-logo.png 1x, assets/miral-logo@2x.png 2x" alt="밀알복지재단">
+      <img src="assets/miral-logo-white.png" alt="밀알복지재단">
       <div class="meta">
         <b>밀알복지재단 교육지원사업 설명회</b><br>
         2027. 1. 27.(수) 11:00 · 밀알학교(밀알아트센터)
