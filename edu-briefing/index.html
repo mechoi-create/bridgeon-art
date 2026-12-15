@@ -14,6 +14,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  /* 페이지에 쓰인 글자만 담은 자체 호스팅 서브셋(약 38KB/굵기).
+     네트워크에서 Google Fonts가 막혀도 동일한 서체로 보이게 합니다. */
+  @font-face{font-family:"NotoKR";src:url("assets/noto-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"NotoKR";src:url("assets/noto-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+  @font-face{font-family:"NotoKR";src:url("assets/noto-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:"NotoKR";src:url("assets/noto-900.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
   :root{
     --cream:#FCF3EA;
     --cream-deep:#F6E8D9;
@@ -36,7 +42,7 @@
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{
     margin:0;
-    font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    font-family:"NotoKR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
     background:var(--cream);
     color:var(--ink);
     line-height:1.65;
@@ -73,7 +79,7 @@
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;padding:56px 0 72px}
   .hero .water{position:absolute;inset:0;pointer-events:none;z-index:0}
-  .hero .water svg{position:absolute;bottom:-2px;left:0;width:100%;height:auto}
+  .hero .water svg{position:absolute;bottom:-2px;left:0;width:100%;height:auto;filter:blur(.4px)}
   .hero .glow{
     position:absolute;inset:0;pointer-events:none;z-index:0;
     background:
