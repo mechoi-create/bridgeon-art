@@ -319,7 +319,7 @@
   /* success */
   .done{display:none}
   .done.on{display:block}
-  .card-form.off{display:none}
+  #applyForm.off{display:none}
   .done .tick{
     width:64px;height:64px;border-radius:50%;background:var(--green-100);
     display:grid;place-items:center;margin:0 auto 20px;color:var(--green-700);
@@ -773,7 +773,7 @@
       ? "온라인 참가로 신청해 주셨습니다. 설명회 전날까지 유튜브 링크를 문자로 보내드립니다."
       : "오프라인 참석으로 신청해 주셨습니다. 소정의 기념품과 음악·미술 분야 전문 강사 상담이 준비되어 있습니다.";
 
-    card.classList.add("off");
+    form.classList.add("off");
     done.classList.add("on");
     done.scrollIntoView({block:"start", behavior:"smooth"});
     try { done.querySelector("h3").setAttribute("tabindex","-1"); done.querySelector("h3").focus({preventScroll:true}); } catch(e){}
@@ -800,7 +800,7 @@
     btn.disabled = false;
     label.textContent = "참가 신청하기";
     done.classList.remove("on");
-    card.classList.remove("off");
+    form.classList.remove("off");
     card.scrollIntoView({block:"start", behavior:"smooth"});
   });
 
