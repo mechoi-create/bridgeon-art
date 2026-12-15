@@ -47,6 +47,8 @@
     color:var(--ink);
     line-height:1.65;
     letter-spacing:-.01em;
+    word-break:keep-all;
+    overflow-wrap:break-word;
     -webkit-font-smoothing:antialiased;
   }
   img{max-width:100%;display:block}
@@ -363,6 +365,11 @@
   footer .r{text-align:right;opacity:.72}
   @media (max-width:600px){ footer .r{text-align:left} }
 
+  @media (max-width:720px){
+    section{padding:56px 0}
+    .hero{padding:34px 0 54px}
+    footer{padding:36px 0 42px}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
