@@ -1,0 +1,422 @@
+/* 성과보고서 · 데이터 관리 (정적 사이트 읽기 전용) */
+(function () {
+  "use strict";
+  var SI = window.SI;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function monthsBetween(a, b) {
+    var out = [], y = +a.slice(0, 4), m = +a.slice(5, 7), ey = +b.slice(0, 4), em = +b.slice(5, 7);
+    while (y < ey || (y === ey && m <= em)) { out.push(y + "-" + String(m).padStart(2, "0")); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function quartersBetween(a, b) {
+    var out = [], y = +a.slice(0, 4), q = Math.floor((+a.slice(5, 7) - 1) / 3) + 1, ey = +b.slice(0, 4), eq = Math.floor((+b.slice(5, 7) - 1) / 3) + 1;
+    while (y < ey || (y === ey && q <= eq)) { out.push(y + "-Q" + q); q++; if (q > 4) { q = 1; y++; } }
+    return out;
+  }
+  function rangeOfKey(type, key) {
+    var DS = SI.DATA_START(), DE = SI.DATA_END();
+    if (type === "monthly") {
+      var s = key + "-01", e = key + "-31";
+      if (e > DE) e = DE;
+      return [s < DS ? DS : s, e];
+    }
+    if (type === "quarterly") {
+      var y = +key.slice(0, 4), q = +key.slice(6), m0 = (q - 1) * 3 + 1, m1 = m0 + 2;
+      var s2 = y + "-" + String(m0).padStart(2, "0") + "-01";
+      var e2 = y + "-" + String(m1).padStart(2, "0") + "-31";
+      if (e2 > DE) e2 = DE;
+      return [s2 < DS ? DS : s2, e2];
+    }
+    if (type === "yearly") {
+      var s3 = key + "-01-01", e3 = key + "-12-31";
+      if (e3 > DE) e3 = DE;
+      return [s3 < DS ? DS : s3, e3];
+    }
+    return [SI.state.start, SI.state.end];
+  }
+  function labelOf(type, key) {
+    if (type === "monthly") return key.slice(0, 4) + "년 " + (+key.slice(5)) + "월";
+    if (type === "quarterly") return key.slice(0, 4) + "년 " + key.slice(6) + "분기";
+    if (type === "yearly") return key + "년";
+    if (type === "program") return SI.progName(key) + " 사업";
+    return "언론보도 리스트";
+  }
+
+  function reportKeys(type) {
+    var DS = SI.DATA_START(), DE = SI.DATA_END();
+    if (type === "monthly") return monthsBetween(DS, DE);
+    if (type === "quarterly") return quartersBetween(DS, DE);
+    if (type === "yearly") return uniqYears(DS, DE);
+    if (type === "program") return (SI.R.programs || []).map(function (p) { return p.id; });
+    return ["all"];
+  }
+  function uniqYears(a, b) {
+    var out = [];
+    for (var y = +a.slice(0, 4); y <= +b.slice(0, 4); y++) out.push(String(y));
+    return out;
+  }
+
+  function model() {
+    var type = SI.state.reportType;
+    var keys = reportKeys(type);
+    var key = SI.state.reportKey;
+    if (keys.indexOf(key) < 0) { key = keys[keys.length - 1]; SI.state.reportKey = key; }
+    var range = rangeOfKey(type, key);
+    var s = SI.scope({ period: "custom", start: range[0], end: range[1], includeNoDate: false });
+    var ext = s.ext;
+    if (type === "program") ext = ext.filter(function (i) { return i.prog.indexOf(key) >= 0; });
+    var dated = ext.filter(SI.hasDate);
+    var press = ext.filter(function (i) { return i.ch === "press"; });
+    var issues = SI.issueStats(ext);
+    var progs = SI.programStats(ext);
+    var chs = SI.channelStats(ext);
+    var orgs = SI.orgStats(ext).filter(function (o) { return o.coop > 0; });
+    var vids = (SI.R.videos || []).filter(function (v) { return v.d >= range[0] && v.d <= range[1]; });
+
+    var byMonth = {};
+    dated.forEach(function (i) { var k = i.d.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + 1; });
+    var monthKeys = monthsBetween(range[0], range[1]);
+    var monthRows = monthKeys.map(function (m) { return { label: (+m.slice(5)) + "월", v: byMonth[m] || 0 }; });
+
+    var prev = null;
+    var len = (Date.parse(range[1]) - Date.parse(range[0])) / 86400000 + 1;
+    var pe = SI.dadd(range[0], -1), ps = SI.dadd(pe, -(len - 1));
+    if (ps >= SI.DATA_START()) {
+      var prevList = SI.itemsIn(ps, pe, { own: 0 });
+      prev = { start: ps, end: pe, n: prevList.length };
+    }
+    return {
+      type: type, key: key, label: labelOf(type, key), range: range, s: s, ext: ext, dated: dated,
+      press: press, issues: issues, progs: progs, chs: chs, orgs: orgs, vids: vids,
+      monthRows: monthRows, prev: prev, title: reportTitle(type, key)
+    };
+  }
+
+  function reportTitle(type, key) {
+    if (type === "monthly") return labelOf(type, key) + " 홍보성과 보고서";
+    if (type === "quarterly") return labelOf(type, key) + " 홍보성과 보고서";
+    if (type === "yearly") return labelOf(type, key) + " 홍보성과 보고서";
+    if (type === "program") return SI.progName(key) + " 사업 홍보성과 보고서";
+    return "언론보도 리스트";
+  }
+
+  function rateText(m) {
+    if (!m.prev) return "미집계 (직전 동일 기간이 수집 시작 이전)";
+    if (!m.prev.n) return "미집계 (직전 기간 수집 문서 없음)";
+    var r = ((m.dated.length - m.prev.n) / m.prev.n) * 100;
+    return (r > 0 ? "+" : "") + Math.round(r * 10) / 10 + "% (" + SI.ymd(m.prev.start) + "~" + SI.ymd(m.prev.end) + " " + SI.num(m.prev.n) + "건 대비)";
+  }
+
+  function reportHTML(m) {
+    var topProgs = m.progs.filter(function (p) { return p.count > 0; });
+    var pressHosts = {};
+    m.press.forEach(function (i) { var h = SI.hostOf(i.l) || "(도메인 없음)"; pressHosts[h] = (pressHosts[h] || 0) + 1; });
+    var hostRows = Object.keys(pressHosts).map(function (h) { return [h, pressHosts[h]]; }).sort(function (a, b) { return b[1] - a[1]; });
+
+    return '<div class="report-shell" id="reportDoc">' +
+      '<h2>' + SI.esc(m.title) + '</h2>' +
+      '<div class="rep-meta"><span>조회 기간 <b>' + SI.ymd(m.range[0]) + ' ~ ' + SI.ymd(m.range[1]) + '</b></span>' +
+      '<span>작성 기준일 ' + SI.ymd(SI.DATA_END()) + '</span>' +
+      '<span>작성 ' + SI.esc(SI.META.org) + '</span>' +
+      '<span>데이터 출처 네이버 검색·데이터랩, YouTube</span></div>' +
+
+      '<h3>1. 핵심 성과</h3>' +
+      '<div class="rep-kpi">' +
+      '<div><div class="k">외부 언급(기간 내)</div><div class="v">' + SI.num(m.dated.length) + '<small>건</small></div></div>' +
+      '<div><div class="k">언론보도</div><div class="v">' + SI.num(m.press.length) + '<small>건</small></div></div>' +
+      '<div><div class="k">주요 이슈(중복 제외)</div><div class="v">' + SI.num(m.issues.length) + '<small>개</small></div></div>' +
+      '<div><div class="k">유튜브 영상</div><div class="v">' + SI.num(m.vids.length) + '<small>편</small></div></div>' +
+      '<div><div class="k">자체 홍보 문서</div><div class="v">' + SI.num(m.s.own.length) + '<small>건</small></div></div>' +
+      '<div><div class="k">전월·직전 동일 기간 대비</div><div class="v" style="font-size:13px">' + SI.esc(rateText(m)) + '</div></div>' +
+      '<div><div class="k">보도 매체</div><div class="v">' + SI.num(hostRows.length) + '<small>곳</small></div></div>' +
+      '<div><div class="k">협력 확인 기관</div><div class="v">' + SI.num(m.orgs.length) + '<small>곳</small></div></div>' +
+      '</div>' +
+      '<p>※ 위 수치는 제목·요약에 ‘밀알문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 <b>수집 문서</b> 기준입니다. 날짜가 없는 문서(웹문서·카페글)는 기간 판정을 할 수 없어 이 보고서의 기간 수치에서 제외했습니다' +
+      (m.s.nodateExt.length ? ' (선택 기간과 무관하게 수집된 날짜 없음 문서 ' + SI.num(m.s.nodateExt.length) + '건은 별도)' : '') + '.</p>' +
+
+      '<h3>2. 사업별 성과</h3>' +
+      (topProgs.length ? '<table class="tbl"><thead><tr><th>사업</th><th class="num">문서</th><th class="num">기간 내</th><th class="num">비중</th></tr></thead><tbody>' +
+        topProgs.map(function (p) {
+          return '<tr><td>' + SI.esc(p.name) + '</td><td class="num">' + SI.num(p.count) + '</td><td class="num">' + SI.num(p.dated) + '</td><td class="num">' + SI.pct(p.count, m.ext.length) + '</td></tr>';
+        }).join("") + '</tbody></table>' : '<p>기간 내 사업별 문서가 없습니다.</p>') +
+      '<p style="font-size:11px;color:#666">한 문서가 여러 사업에 해당하면 복수 태그되어 사업별 합계가 전체 문서 수보다 클 수 있습니다.</p>' +
+
+      '<h3>3. 주요 그래프</h3>' +
+      '<div class="rep-break"><p style="font-weight:700;font-size:11.5px;margin-bottom:4px">월별 외부 언급</p><div class="chart" id="repMonthly"></div></div>' +
+      '<div class="rep-break"><p style="font-weight:700;font-size:11.5px;margin:8px 0 4px">사업별 언급량</p><div id="repProgBars"></div></div>' +
+      '<div class="rep-break"><p style="font-weight:700;font-size:11.5px;margin:8px 0 4px">출처 비중</p><div id="repSrcBars"></div></div>' +
+
+      '<h3>4. 언론보도 현황</h3>' +
+      '<p>기간 내 언론보도 <b>' + SI.num(m.press.length) + '건</b>, 보도 매체 <b>' + SI.num(hostRows.length) + '곳</b>입니다.</p>' +
+      (hostRows.length ? '<table class="tbl"><thead><tr><th>매체</th><th class="num">건수</th></tr></thead><tbody>' +
+        hostRows.slice(0, 8).map(function (r) { return '<tr><td>' + SI.esc(r[0]) + '</td><td class="num">' + SI.num(r[1]) + '</td></tr>'; }).join("") + '</tbody></table>' : '<p>기간 내 언론보도가 없습니다.</p>') +
+      (m.press.length ? '<p style="font-weight:700;font-size:11.5px;margin:10px 0 4px">주요 보도</p><table class="tbl"><thead><tr><th>제목</th><th>매체</th><th>게시일</th></tr></thead><tbody>' +
+        m.press.slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); }).slice(0, 10).
+          map(function (i) { return '<tr><td>' + SI.esc(i.t) + '</td><td>' + SI.esc(SI.hostOf(i.l)) + '</td><td>' + (SI.hasDate(i) ? SI.ymd(i.d) : "날짜 없음") + '</td></tr>'; }).join("") +
+        '</tbody></table>' : '') +
+
+      '<h3>5. 주요 이슈</h3>' +
+      (m.issues.length ? '<table class="tbl"><thead><tr><th>이슈</th><th class="num">문서</th><th class="num">기간 내</th><th>대표 원문</th></tr></thead><tbody>' +
+        m.issues.slice(0, 10).map(function (x) {
+          var rep = x.items.filter(SI.hasDate)[0] || x.items[0];
+          return '<tr><td>' + SI.esc(x.name) + '</td><td class="num">' + SI.num(x.count) + '</td><td class="num">' + SI.num(x.dated) + '</td><td style="font-size:10.5px">' + SI.esc(rep.t).slice(0, 70) + '</td></tr>';
+        }).join("") + '</tbody></table>' : '<p>기간 내 이슈로 묶인 문서가 없습니다.</p>') +
+
+      '<h3>6. 데이터 출처 및 집계 기준</h3>' +
+      '<ul style="font-size:11.5px;line-height:1.75;padding-left:18px;margin:4px 0">' +
+      '<li>데이터 출처: 네이버 검색 API(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, YouTube Data API.</li>' +
+      '<li>외부 언급: 제목·요약에 ‘밀알문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단 홈페이지·공식 블로그·자체 유튜브·재단 운영 카페는 자체 홍보로 분류해 제외.</li>' +
+      '<li>제외: 전남·평안·의정부 등 다른 지역 ‘밀알’ 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서.</li>' +
+      '<li>중복: 원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 이슈는 1개로 묶고 문서는 각각 셈.</li>' +
+      '<li>날짜 없음: 웹문서·카페글은 API가 날짜를 주지 않아 기간 집계에서 제외하고 별도 표기.</li>' +
+      '<li>수집 한계: 검색어당 최대 1,000건까지만 수집되어 전체 언급량이 아닌 표본입니다. 뉴스는 ' + SI.ymd(SI.DATA_NEWS_FROM()) + ' 이후 기사만 포함되어 그 이전 보도가 일부 빠져 있을 수 있습니다.</li>' +
+      '<li>반응 판정: 제목·요약의 평가 단어 기준이며 근거가 약하면 ‘판단 보류’로 표시합니다. 원문 전체를 읽고 판정한 것이 아닙니다.</li>' +
+      '</ul>' +
+      '<div class="rep-sign"><span>작성자: ________________</span><span>확인: ________________</span><span>작성일: ' + SI.ymd(SI.DATA_END()) + '</span></div>' +
+      '</div>';
+  }
+
+  function reportCSV(m) {
+    var rows = [["구분", "항목", "값"]];
+    rows.push(["기간", "조회 기간", SI.ymd(m.range[0]) + "~" + SI.ymd(m.range[1])]);
+    rows.push(["핵심성과", "외부 언급(기간 내)", m.dated.length]);
+    rows.push(["핵심성과", "언론보도", m.press.length]);
+    rows.push(["핵심성과", "주요 이슈(중복 제외)", m.issues.length]);
+    rows.push(["핵심성과", "유튜브 영상", m.vids.length]);
+    rows.push(["핵심성과", "자체 홍보 문서", m.s.own.length]);
+    rows.push(["핵심성과", "직전 동일 기간 대비", rateText(m)]);
+    rows.push([]);
+    rows.push(["사업별", "사업", "문서", "기간 내", "비중"]);
+    m.progs.filter(function (p) { return p.count; }).forEach(function (p) { rows.push(["사업별", p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]); });
+    rows.push([]);
+    rows.push(["이슈", "이슈", "문서", "기간 내"]);
+    m.issues.forEach(function (x) { rows.push(["이슈", x.name, x.count, x.dated]); });
+    rows.push([]);
+    rows.push(["언론보도", "제목", "매체", "게시일", "링크"]);
+    m.press.forEach(function (i) { rows.push(["언론보도", i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]); });
+    return SI.toCSV(rows);
+  }
+
+  function reportXls(m) {
+    var blocks = [];
+    blocks.push({ caption: m.title + " — 핵심 성과", head: ["항목", "값"], rows: [
+      ["조회 기간", SI.ymd(m.range[0]) + "~" + SI.ymd(m.range[1])],
+      ["외부 언급(기간 내)", m.dated.length], ["언론보도", m.press.length],
+      ["주요 이슈(중복 제외)", m.issues.length], ["유튜브 영상", m.vids.length],
+      ["자체 홍보 문서", m.s.own.length], ["직전 동일 기간 대비", rateText(m)]
+    ] });
+    blocks.push({ caption: "사업별 성과", head: ["사업", "문서", "기간 내", "비중"], rows:
+      m.progs.filter(function (p) { return p.count; }).map(function (p) { return [p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]; }) });
+    blocks.push({ caption: "주요 이슈", head: ["이슈", "문서", "기간 내"], rows: m.issues.map(function (x) { return [x.name, x.count, x.dated]; }) });
+    blocks.push({ caption: "언론보도", head: ["제목", "매체", "게시일", "링크"], rows: m.press.map(function (i) { return [i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]; }) });
+    if (m.type === "press") {
+      blocks.push({ caption: "언론보도 리스트(전체)", head: ["게시일", "매체", "제목", "이슈", "링크"], rows: m.press.map(function (i) { return [SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.t, i.iss || "", i.l]; }) });
+    }
+    SI.exportXls("밀알문화예술센터_" + m.title.replace(/\s+/g, "_"), blocks);
+  }
+
+  function drawReportCharts(m) {
+    var mo = $("#repMonthly");
+    if (mo) SI.drawBars(mo, m.monthRows.map(function (r) { return { label: r.label, vals: [{ name: "외부 언급", v: r.v, color: SI.COLORS.ext }] }; }), { height: 190, aria: "월별 외부 언급" });
+    var pb = $("#repProgBars");
+    if (pb) {
+      var rows = m.progs.filter(function (p) { return p.count > 0; }).map(function (p) { return { label: p.name, v: p.count, cls: p.id === "exhibit" ? "alt" : "" }; });
+      pb.innerHTML = rows.length ? SI.hbars(rows) : SI.empty("기간 내 사업 태그 문서가 없습니다.");
+    }
+    var sb = $("#repSrcBars");
+    if (sb) {
+      var srows = Object.keys(SI.META.source_labels || {}).map(function (k) {
+        return { label: SI.srcName(k), v: m.ext.filter(function (i) { return i.src === k; }).length };
+      }).filter(function (r) { return r.v; }).sort(function (a, b) { return b.v - a.v; });
+      sb.innerHTML = srows.length ? SI.hbars(srows) : SI.empty("출처별 문서가 없습니다.");
+    }
+  }
+
+  function renderReport() {
+    var root = SI.viewRoot();
+    var type = SI.state.reportType;
+    var keys = reportKeys(type);
+    var key = keys.indexOf(SI.state.reportKey) >= 0 ? SI.state.reportKey : keys[keys.length - 1];
+    SI.state.reportKey = key;
+    var m = model();
+
+    root.innerHTML =
+      '<div class="card no-print"><div class="card-hd"><h2><span class="sq"></span>보고서 만들기</h2>' +
+      '<span class="hint">내부 업무보고·후원사 결과보고용 · A4 인쇄 최적화</span></div>' +
+      '<div class="toolbar">' +
+      '<div class="seg" id="repType">' +
+      '<button data-rt="monthly" class="' + (type === "monthly" ? "on" : "") + '">월간</button>' +
+      '<button data-rt="quarterly" class="' + (type === "quarterly" ? "on" : "") + '">분기별</button>' +
+      '<button data-rt="yearly" class="' + (type === "yearly" ? "on" : "") + '">연간</button>' +
+      '<button data-rt="program" class="' + (type === "program" ? "on" : "") + '">사업별</button>' +
+      '<button data-rt="press" class="' + (type === "press" ? "on" : "") + '">언론보도 리스트</button>' +
+      '</div>' +
+      '<select id="repKey" class="btn" style="padding:7px 10px" aria-label="보고서 대상">' +
+      keys.map(function (k) { return '<option value="' + SI.esc(k) + '"' + (k === key ? " selected" : "") + '>' + SI.esc(type === "program" ? SI.progName(k) : (type === "press" ? "현재 조회 기간" : k)) + '</option>'; }).join("") +
+      '</select>' +
+      '<span class="spacer"></span>' +
+      '<button class="btn" type="button" id="btnRepCsv">CSV 다운로드</button>' +
+      '<button class="btn" type="button" id="btnRepXls">엑셀(.xls) 다운로드</button>' +
+      '<button class="btn pri" type="button" id="btnRepPrint">A4 PDF 인쇄/저장</button>' +
+      '</div>' +
+      '<p class="note">※ 사업별·언론보도 리스트는 위 기간 필터의 조회 기간을 그대로 사용합니다. 월간·분기·연간은 고른 기간으로 다시 집계합니다. ' +
+      '인쇄 대화상자에서 ‘PDF로 저장’을 고르면 A4 PDF가 만들어집니다(사이드바·버튼은 인쇄에서 빠집니다).</p></div>' +
+      '<div id="reportArea">' + reportHTML(m) + '</div>';
+
+    drawReportCharts(m);
+
+    $$("#repType button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        SI.state.reportType = b.getAttribute("data-rt");
+        SI.state.reportKey = "";
+        renderReport();
+      });
+    });
+    var sel = $("#repKey");
+    if (sel) sel.addEventListener("change", function () { SI.state.reportKey = sel.value; renderReport(); });
+    $("#btnRepCsv").addEventListener("click", function () {
+      SI.download("밀알문화예술센터_" + m.title.replace(/\s+/g, "_") + ".csv", reportCSV(m), "text/csv;charset=utf-8;");
+    });
+    $("#btnRepXls").addEventListener("click", function () { reportXls(m); });
+    $("#btnRepPrint").addEventListener("click", function () {
+      document.body.classList.add("print-report");
+      window.print();
+      setTimeout(function () { document.body.classList.remove("print-report"); }, 800);
+    });
+  }
+
+  /* ───────────── ⑨ 데이터 관리 ───────────── */
+  function renderData() {
+    var root = SI.viewRoot();
+    var C = SI.R.collection || {};
+    var auto = SI.META.auto_update || {};
+    var rules = SI.R.rules || {};
+    var progs = SI.R.programs || [];
+    var chOrder = SI.R.channel_order || [];
+    var chLabels = SI.META.channel_labels || {};
+    var chRules = SI.META.channel_rules || {};
+    var ps = C.per_source || {};
+    var cov = (C.coverage || []).slice();
+    var limits = C.limits || [];
+
+    var q = SI.state.dataQ.trim().toLowerCase();
+    var checkList = SI.ITEMS.filter(function (i) {
+      if (!q) return false;
+      return (i.t + " " + i.n).toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 30);
+
+    root.innerHTML =
+      '<div class="note info" style="margin-bottom:14px"><b>이 화면은 읽기 전용입니다.</b> 검색 키워드·사업 분류·제외 기준을 실제로 바꾸려면 저장소의 규칙 파일을 고쳐 다시 수집해야 합니다(아래 ‘수정 절차’ 참고). ' +
+      '화면에 비밀번호 입력창만 두는 방식의 가짜 보안은 쓰지 않습니다.</div>' +
+
+      '<div class="grid g4" style="margin-bottom:16px">' +
+      SI.kpiCard({ k: "수집 원본", v: SI.num(C.collected_total) + "<small>건</small>", b: "네이버 검색·유튜브 API 수집(중복 제거 후)", go: "" }) +
+      SI.kpiCard({ k: "플랫폼 데이터", v: SI.num(C.ext_total + C.own_relevant) + "<small>건</small>", b: "외부 언급 " + SI.num(C.ext_total) + " + 자체 홍보 " + SI.num(C.own_relevant), go: "" }) +
+      SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional), go: "" }) +
+      SI.kpiCard({ k: "최근 수집일", v: SI.ymd(SI.META.data_updated), small: true, b: "생성 " + SI.esc(SI.META.generated_at) + " · 자동 수집 매일 06:00 KST", go: "" }) +
+      '</div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>자동 업데이트 상태</h2><span class="hint">GitHub Actions</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>' +
+      '<tr><td>예약</td><td>' + SI.esc(auto.schedule || "매일 06:00 (KST)") + ' · cron <code>' + SI.esc(auto.cron || "0 21 * * *") + '</code></td></tr>' +
+      '<tr><td>워크플로우</td><td><code>' + SI.esc(auto.workflow || ".github/workflows/update-search-insight.yml") + '</code></td></tr>' +
+      '<tr><td>수집 스크립트</td><td><code>' + SI.esc(auto.collector || "search-insight/scripts/collect_update.py") + '</code></td></tr>' +
+      '<tr><td>현재 데이터</td><td><b>수동 수집</b> · ' + SI.ymd(auto.last_success || SI.META.data_updated) + ' 기준</td></tr>' +
+      '<tr><td>자동 수집 켜기</td><td>저장소에 워크플로우 파일을 한 번 등록하고 Secrets 3개를 넣어야 동작합니다. 등록 전에는 이 사이트의 데이터가 자동으로 바뀌지 않습니다.</td></tr>' +
+      '<tr><td>실행 이력 · 실패 처리</td><td>저장소 <b>Actions</b> 탭에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 <code>data/update_status.json</code>에 기록합니다.</td></tr>' +
+      '<tr><td>필요한 Secrets</td><td><code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</td></tr>' +
+      '</tbody></table></div>' +
+      '<p class="note">※ API 키는 이 사이트의 HTML·JS·JSON 어디에도 들어 있지 않습니다. 수집은 GitHub Actions에서 Secrets를 환경변수로 받아 실행됩니다.</p></div>' +
+
+      '<div class="grid g2">' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>검색 키워드</h2><span class="hint">수집 기준</span></div>' +
+      '<div class="row" style="gap:6px">' + (SI.META.keywords || []).map(function (k) { return '<span class="tag green">' + SI.esc(k) + '</span>'; }).join("") + '</div>' +
+      '<div class="subhead">비교 키워드(데이터랩)</div>' +
+      '<div class="row" style="gap:6px">' + (SI.META.compare_keywords || []).map(function (k) { return '<span class="tag outline">' + SI.esc(k) + '</span>'; }).join("") + '</div>' +
+      '<p class="note">변경 방법: <code>search-insight/scripts/config.json</code>의 <code>keywords</code>를 고치고 Actions에서 수동 실행하면 다음 수집부터 반영됩니다.</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>출처별 수집 현황</h2></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>출처</th><th class="num">수집</th><th class="num">플랫폼</th><th>최신</th><th>가장 오래된</th></tr></thead><tbody>' +
+      Object.keys(SI.META.source_labels || {}).map(function (k) {
+        var p = ps[k] || {};
+        return '<tr><td><b>' + SI.esc(SI.srcName(k)) + '</b></td><td class="num">' + SI.num(p.collected) + '</td><td class="num">' + SI.num((C.in_dataset || {})[k]) + '</td>' +
+          '<td class="nowrap">' + SI.esc(p.newest || "-") + '</td><td class="nowrap">' + SI.esc(p.oldest || "-") + '</td></tr>';
+      }).join("") + '</tbody></table></div>' +
+      '<p class="note">※ ‘수집’은 원본 수집 건수, ‘플랫폼’은 이 사이트에 담긴 건수입니다. 웹문서·카페글은 날짜가 없어 가장 오래된 날짜가 표시되지 않습니다.</p></div>' +
+      '</div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">9개 분류 · 복수 태그</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th>설명</th><th>검색·분류 키워드(정규식)</th><th class="num">문서</th></tr></thead><tbody>' +
+      progs.map(function (p) {
+        return '<tr><td><b>' + SI.esc(p.name) + '</b><div class="mini">' + SI.esc(p.group) + '</div></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(p.desc) + '</td>' +
+          '<td style="font-size:11px;color:var(--muted)"><code>' + SI.esc((p.keywords || []).slice(0, 4).join(" | ") || "—") + '</code></td>' +
+          '<td class="num">' + SI.num(p.count) + '</td></tr>';
+      }).join("") + '</tbody></table></div>' +
+      '<p class="note">' + SI.esc(rules.program_multi || "") + '</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격 분류 규칙</h2><span class="hint">7개 분류</span></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th></tr></thead><tbody>' +
+      chOrder.map(function (k) { return '<tr><td><b>' + SI.esc(chLabels[k] || k) + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(chRules[k] || "") + '</td></tr>'; }).join("") +
+      '</tbody></table></div></div>' +
+
+      '<div class="grid g2">' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>제외·중복·자체 채널 기준</h2></div>' +
+      '<ul class="find">' +
+      '<li><b>외부 언급</b>: ' + SI.esc(rules.external_basis || "") + '</li>' +
+      '<li><b>자체 채널</b>: ' + SI.esc(rules.own_basis || "") + '</li>' +
+      '<li><b>제외</b>: ' + SI.esc(rules.exclude_basis || "") + '</li>' +
+      '<li><b>중복</b>: ' + SI.esc(rules.dedupe_basis || "") + '</li>' +
+      '<li><b>날짜</b>: ' + SI.esc(rules.date_basis || "") + '</li>' +
+      '</ul></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>반응·기관 판정 기준</h2></div>' +
+      '<ul class="find">' +
+      '<li><b>반응 4단계</b>: ' + SI.esc(rules.sentiment_basis || "") + '</li>' +
+      '<li><b>기관</b>: ' + SI.esc(rules.org_basis || "") + ' 현재 사전 <b>' + SI.num((SI.R.orgs || []).length) + '곳</b>.</li>' +
+      '<li><b>조회수</b>: ' + SI.esc(rules.view_basis || "") + '</li>' +
+      '</ul></div>' +
+      '</div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수집 이력 <span class="hint" style="margin:0">' + cov.length + '개 조회 조건</span></h2></div>' +
+      '<div class="tbl-wrap" style="max-height:420px;overflow:auto"><table class="tbl"><thead><tr><th>검색어</th><th>출처</th><th>정렬</th><th class="num">수집</th><th class="num">페이지</th><th>최신</th><th>가장 오래된</th><th>중단 사유</th></tr></thead><tbody>' +
+      cov.map(function (c) {
+        return '<tr><td><b>' + SI.esc(c.keyword) + '</b></td><td>' + SI.esc(SI.srcName(c.source)) + '</td><td>' + SI.esc(c.sort === "date" ? "날짜순" : "정확도순") + '</td>' +
+          '<td class="num">' + SI.num(c.raw) + '</td><td class="num">' + SI.num(c.pages) + '</td><td class="nowrap">' + SI.esc(c.newest || "-") + '</td><td class="nowrap">' + SI.esc(c.oldest || "-") + '</td>' +
+          '<td style="font-size:11px;color:var(--muted)">' + SI.esc(c.stop || "") + '</td></tr>';
+      }).join("") + '</tbody></table></div></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>누락 가능성 안내</h2><span class="hint">수집 한계</span></div>' +
+      '<ul class="find">' + limits.map(function (t) { return '<li>' + SI.esc(t) + '</li>'; }).join("") + '</ul>' +
+      '<p class="note">※ 위 한계 때문에 이 사이트의 수치는 전체 언급량이 아니라 <b>수집된 표본</b>입니다. 증감률을 해석할 때 함께 봐 주세요.</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>문서 분류 점검</h2><span class="hint">잘못 분류된 문서 찾기(읽기 전용)</span></div>' +
+      '<div class="search' + (SI.state.dataQ ? " has" : "") + '" style="max-width:340px;margin-bottom:10px"><span class="ic">⌕</span>' +
+      '<input type="text" id="dataQ" value="' + SI.esc(SI.state.dataQ) + '" placeholder="제목·요약으로 문서 찾기" aria-label="문서 찾기"></div>' +
+      (q ? (checkList.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>문서</th><th>사업 태그</th><th>채널</th><th>반응</th><th>게시일</th></tr></thead><tbody>' +
+        checkList.map(function (i) {
+          return '<tr><td class="t"><a href="' + SI.esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + SI.esc(i.t) + '</a></td>' +
+            '<td>' + (i.prog || []).map(function (p) { return '<span class="tag outline">' + SI.esc(SI.progName(p)) + '</span>'; }).join(" ") + '</td>' +
+            '<td>' + SI.tagChannel(i.ch) + '</td><td>' + SI.tagSent(i.sent) + '</td><td class="nowrap">' + (SI.hasDate(i) ? SI.ymd(i.d) : "날짜 없음") + '</td></tr>';
+        }).join("") + '</tbody></table></div>' : SI.empty("검색어와 맞는 문서가 없습니다.")) : '<p class="note">문서 제목이나 요약 일부를 넣으면 그 문서에 붙은 사업·채널·반응 태그를 볼 수 있습니다. 분류가 틀렸다면 아래 절차로 규칙을 고쳐 주세요.</p>') +
+      '</div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수정 절차 (관리자용)</h2><span class="hint">정적 사이트 · 별도 인증 필요</span></div>' +
+      '<ol style="font-size:12.5px;line-height:1.85;padding-left:20px;margin:4px 0">' +
+      '<li>검색 키워드·제외어·사업 분류·기관 사전은 <code>search-insight/scripts/config.json</code>과 <code>scripts/classify.py</code>에서 관리합니다.</li>' +
+      '<li>규칙을 고친 뒤 저장소에 커밋하면, 다음 자동 수집(매일 06:00)이 새 규칙으로 다시 계산합니다. 바로 반영하려면 Actions에서 워크플로우를 수동 실행합니다.</li>' +
+      '<li>API 키는 GitHub 저장소 <b>Settings → Secrets and variables → Actions</b>에만 저장합니다. HTML·JS·JSON에는 절대 넣지 않습니다.</li>' +
+      '<li>실제 관리자 인증과 화면에서의 직접 수정이 필요하면 별도 백엔드(인증 포함)를 붙여야 합니다. 이 정적 사이트에는 수정 API가 없습니다.</li>' +
+      '</ol></div>';
+
+    var dq = $("#dataQ");
+    if (dq) dq.addEventListener("input", function () {
+      SI.state.dataQ = dq.value;
+      renderData();
+      var nq = $("#dataQ"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
+    });
+  }
+
+  window.SIReport = { render: renderReport };
+  window.SIData = { render: renderData };
+})();

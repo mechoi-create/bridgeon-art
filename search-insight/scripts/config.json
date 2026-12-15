@@ -1,0 +1,36 @@
+{
+  "site": {
+    "name": "밀알문화예술센터 Search Insight",
+    "org": "밀알복지재단 밀알문화예술센터",
+    "noindex": true
+  },
+  "naver": {
+    "keywords": [
+      "밀알문화예술센터",
+      "밀알복지재단",
+      "브릿지온 아르떼",
+      "브릿지온아르떼",
+      "브릿지온 앙상블",
+      "브릿지온앙상블"
+    ],
+    "sources": ["blog", "news", "cafearticle", "webkr"],
+    "display": 100,
+    "max_pages_per_query": 3,
+    "lookback_days": 7,
+    "trend_groups": [
+      { "groupName": "밀알문화예술센터", "keywords": ["밀알문화예술센터"] },
+      { "groupName": "브릿지온 아르떼", "keywords": ["브릿지온 아르떼", "브릿지온아르떼"] },
+      { "groupName": "브릿지온 앙상블", "keywords": ["브릿지온 앙상블", "브릿지온앙상블"] },
+      { "groupName": "밀알복지재단", "keywords": ["밀알복지재단"] },
+      { "groupName": "장애인식개선교육", "keywords": ["장애인식개선교육"] }
+    ]
+  },
+  "youtube": {
+    "queries": ["밀알문화예술센터", "밀알복지재단 브릿지온"],
+    "max_pages": 2
+  },
+  "notes": {
+    "keywords": "검색 키워드를 바꾸면 다음 수집부터 적용됩니다. 과거 문서는 삭제되지 않습니다.",
+    "limits": "네이버 검색 API는 검색어당 최대 1,000건까지만 제공하므로 자동 수집도 최근 문서 위주로 누적됩니다."
+  }
+}

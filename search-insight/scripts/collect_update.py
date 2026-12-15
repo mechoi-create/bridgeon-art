@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Search Insight 증분 수집 (GitHub Actions에서 매일 06:00 KST 실행).
+
+하는 일
+  1) 네이버 검색 API(블로그·뉴스·카페·웹문서)에서 최근 문서를 날짜순으로 받아 기존 data/items.json에 없는 것만 추가
+  2) YouTube Data API로 최근 영상을 받아 data/report.json의 videos에 병합
+  3) 네이버 데이터랩 검색어 트렌드를 전체 기간으로 다시 받아 교체
+     (데이터랩 지수는 요청 기간 안에서 정규화되므로, 기간이 바뀌면 전체를 다시 받아야 비교가 맞는다)
+  4) report.json의 집계(사업별 문서 수·출처별·총계·업데이트 시각)를 다시 계산
+
+지키는 것
+  · API 키는 환경변수(NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, YOUTUBE_API_KEY)로만 받는다. 파일에 쓰지 않는다.
+  · 실패하면 데이터를 건드리지 않고 update_status.json에 오류만 남긴 뒤 종료코드 1로 끝난다(이전 데이터 유지).
+  · 기존 문서는 삭제하지 않는다(누적).
+  · 날짜·조회수를 만들지 않는다. API가 주지 않으면 비워 둔다.
+"""
+import json, os, re, sys, time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import urllib.parse
+import urllib.request
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "data"
+CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
+
+import importlib.util
+spec = importlib.util.spec_from_file_location("cls", HERE / "classify.py")
+C = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(C)
+
+KST = timezone(timedelta(hours=9))
+SOURCES = CONFIG["naver"]["sources"]
+LOOKBACK_DAYS = CONFIG["naver"].get("lookback_days", 7)
+MAX_PAGES = CONFIG["naver"].get("max_pages_per_query", 3)
+DISPLAY = CONFIG["naver"].get("display", 100)
+
+
+def now_kst():
+    return datetime.now(KST)
+
+
+def http_json(url, headers=None, data=None, method="GET"):
+    req = urllib.request.Request(url, data=data, method=method)
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def strip_tags(s):
+    return re.sub(r"<[^>]+>", "", s or "").replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+
+
+def norm_date(s):
+    s = (s or "").strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        return s
+    if re.match(r"^\d{8}$", s):
+        return s[:4] + "-" + s[4:6] + "-" + s[6:8]
+    m = re.match(r"^\w{3},\s+(\d{1,2})\s+(\w{3})\s+(\d{4})", s)
+    if m:
+        mon = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+               "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}[m.group(2)]
+        return f"{m.group(3)}-{mon:02d}-{int(m.group(1)):02d}"
+    return ""
+
+
+def naver_search(keyword, source, start, sort="date"):
+    q = urllib.parse.urlencode({"query": keyword, "display": DISPLAY, "start": start, "sort": sort})
+    url = f"https://openapi.naver.com/v1/search/{source}.json?{q}"
+    return http_json(url, headers={
+        "X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
+        "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"],
+    })
+
+
+def collect_naver(existing_links, cutoff):
+    added, errors, calls = [], [], 0
+    for kw in CONFIG["naver"]["keywords"]:
+        for src in SOURCES:
+            stop = False
+            for page in range(MAX_PAGES):
+                start = page * DISPLAY + 1
+                try:
+                    res = naver_search(kw, src, start)
+                    calls += 1
+                except Exception as e:  # noqa: BLE001
+                    errors.append(f"{kw}/{src} p{page + 1}: {e}")
+                    break
+                items = res.get("items") or []
+                if not items:
+                    break
+                for it in items:
+                    link = it.get("link") or ""
+                    if not link:
+                        continue
+                    d = norm_date(it.get("postdate") or it.get("pubDate") or "")
+                    if d and d < cutoff:
+                        stop = True
+                        continue
+                    key = link.split("#")[0]
+                    if key in existing_links:
+                        continue
+                    raw = {
+                        "source": src, "title": strip_tags(it.get("title")),
+                        "snippet": strip_tags(it.get("description")),
+                        "date": d, "link": link,
+                        "author": strip_tags(it.get("bloggername") or it.get("cafename") or ""),
+                    }
+                    rec = C.to_item(raw)
+                    if rec:
+                        existing_links.add(key)
+                        added.append(rec)
+                if stop:
+                    break
+                time.sleep(0.12)
+    return added, errors, calls
+
+
+def collect_youtube(existing_ids, after):
+    key = os.environ.get("YOUTUBE_API_KEY")
+    out, errors = [], []
+    if not key:
+        return out, ["YOUTUBE_API_KEY 없음"]
+    for q in CONFIG["youtube"]["queries"]:
+        token = ""
+        for page in range(CONFIG["youtube"].get("max_pages", 2)):
+            params = {"part": "snippet", "q": q, "type": "video", "maxResults": 25,
+                      "order": "date", "publishedAfter": after + "T00:00:00Z", "key": key}
+            if token:
+                params["pageToken"] = token
+            try:
+                res = http_json("https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(params))
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"youtube {q}: {e}")
+                break
+            token = res.get("nextPageToken") or ""
+            if not token:
+                break
+            for it in res.get("items") or []:
+                vid = (it.get("id") or {}).get("videoId")
+                sn = it.get("snippet") or {}
+                if not vid or vid in existing_ids:
+                    continue
+                existing_ids.add(vid)
+                out.append({
+                    "id": vid, "t": strip_tags(sn.get("title")), "ch": sn.get("channelTitle") or "",
+                    "d": (sn.get("publishedAt") or "")[:10],
+                    "th": ((sn.get("thumbnails") or {}).get("medium") or {}).get("url") or "",
+                    "l": f"https://www.youtube.com/watch?v={vid}",
+                    "own": 1 if (sn.get("channelTitle") or "") in C.OWN_CHANNELS else 0,
+                })
+    return out, errors
+
+
+def fetch_trend(start, end):
+    body = json.dumps({
+        "startDate": start, "endDate": end, "timeUnit": "date",
+        "keywordGroups": CONFIG["naver"]["trend_groups"],
+    }, ensure_ascii=False).encode("utf-8")
+    res = http_json("https://openapi.naver.com/v1/datalab/search", data=body, method="POST", headers={
+        "X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
+        "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"],
+    })
+    results = []
+    for g in res.get("results") or []:
+        results.append({
+            "title": g.get("title"),
+            "keywords": g.get("keywords"),
+            "data": [{"period": d["period"], "ratio": d["ratio"]} for d in (g.get("data") or [])],
+        })
+    return {"ok": True, "results": results}
+
+
+def main():
+    started = now_kst()
+    status_path = DATA / "update_status.json"
+    try:
+        for k in ("NAVER_CLIENT_ID", "NAVER_CLIENT_SECRET"):
+            if not os.environ.get(k):
+                raise RuntimeError(f"환경변수 {k}가 없습니다 (GitHub Secrets 확인)")
+        items_doc = json.loads((DATA / "items.json").read_text(encoding="utf-8"))
+        report = json.loads((DATA / "report.json").read_text(encoding="utf-8"))
+        items = items_doc["items"]
+        existing = set(i["l"].split("#")[0] for i in items)
+
+        today = started.strftime("%Y-%m-%d")
+        cutoff = (started - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
+        new_items, err_n, calls = collect_naver(existing, cutoff)
+
+        vid_ids = set(v["id"] for v in report.get("videos") or [])
+        new_vids, err_y = collect_youtube(vid_ids, cutoff)
+        errs = err_n + err_y
+
+        # 트렌드 전체 재수집(정규화 기준 유지)
+        trend = report.get("trend") or {}
+        try:
+            rng = report["meta"]["range"]
+            trend = fetch_trend(rng["start"], today)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"datalab: {e}")
+
+        items.extend(new_items)
+        items.sort(key=lambda x: (x.get("d") or "", x.get("id") or ""), reverse=True)
+        report.setdefault("videos", [])
+        report["videos"] = sorted(report["videos"] + new_vids, key=lambda v: v.get("d") or "", reverse=True)
+
+        # 집계 갱신
+        col = report.setdefault("collection", {})
+        meta = report["meta"]
+        prog = {p["id"]: {"count": 0, "dated": 0, "nodate": 0} for p in report["programs"]}
+        src_count = {}
+        for it in items:
+            for pid in it["prog"]:
+                if pid in prog:
+                    prog[pid]["count"] += 1
+                    prog[pid]["dated" if it.get("d") else "nodate"] += 1
+            src_count[it["src"]] = src_count.get(it["src"], 0) + 1
+        for p in report["programs"]:
+            p.update(prog.get(p["id"], {"count": 0, "dated": 0, "nodate": 0}))
+        ext = sum(1 for i in items if not i.get("own"))
+        own = sum(1 for i in items if i.get("own"))
+        ext_dated = sum(1 for i in items if not i.get("own") and i.get("d"))
+        meta["dataset_total"] = len(items)
+        meta["ext_total"] = ext
+        meta["own_total"] = own
+        meta["generated_at"] = started.strftime("%Y-%m-%d %H:%M")
+        meta["data_updated"] = today
+        meta["range"]["end"] = max(meta["range"]["end"], today)
+        col["ext_total"] = ext
+        col["ext_dated"] = ext_dated
+        col["ext_nodate"] = ext - ext_dated
+        col["own_relevant"] = own
+        col["in_dataset"] = {k: src_count.get(k, 0) for k in (col.get("in_dataset") or src_count)}
+        col["collected_total"] = len(items) + int(col.get("none") or 0) + int(col.get("regional") or 0)
+        if trend.get("ok"):
+            report["trend"] = trend
+        col.setdefault("runs", [])
+        col["runs"] = ([{
+            "at": started.strftime("%Y-%m-%d %H:%M"),
+            "mode": "자동 수집",
+            "added": len(new_items) + len(new_vids),
+            "total": len(items),
+            "ok": True,
+            "note": f"API 호출 {calls}회" + (f" · 경고 {len(errs)}건" if errs else ""),
+        }] + col["runs"])[:60]
+
+        (DATA / "items.json").write_text(json.dumps({"items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        status = {"ok": True, "at": started.strftime("%Y-%m-%d %H:%M"), "added": len(new_items),
+                  "added_videos": len(new_vids), "total": len(items), "warnings": errs}
+        status_path.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps(status, ensure_ascii=False))
+        return 0
+    except Exception as e:  # noqa: BLE001
+        status = {"ok": False, "at": started.strftime("%Y-%m-%d %H:%M"), "error": str(e)}
+        try:
+            status_path.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+        print("ERROR:", e, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
