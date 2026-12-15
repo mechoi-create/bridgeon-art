@@ -3,13 +3,15 @@
 
 수집 스크립트(collect_update.py)와 초기 빌드가 같은 규칙을 쓰도록 여기에 모은다.
   · 외부 언급/자체 채널/제외 판정 (센터 명칭은 '밀알문화예술센터'·'밀알복지재단 문화예술센터'·'브릿지온')
-  · 사업 9분류(복수 태그)
+  · 사업 8분류(복수 태그) — '하나 아트 ON'은 2027년 사업이라 목록에서 뺐다(2026-12-16).
   · 채널·성격 7분류
   · 기관·기업 사전 매칭
   · 이슈(행사·사안) 묶음
   · 유튜브 영상 필터(외부 언급·센터 관련 자체 홍보만)
 
 반응 4단계(긍정·중립·부정·판단 보류) 판정은 쓰지 않는다(2026-12-15 제거).
+협력기관은 자동 단어 매칭으로 확정하지 않는다. CONFIRMED_PARTNERS에 사용자가 확인한
+기관만 넣고, 그 기관만 '협력 확인', 나머지는 '함께 언급'으로 표시한다(2026-12-16).
 """
 import re
 from urllib.parse import urlsplit
@@ -44,9 +46,6 @@ PROGRAMS = [
     {"id": "kac", "name": "KAC 아트라운지", "group": "교육",
      "desc": "KAC 아트라운지 연계 사업",
      "patterns": [r"KAC", r"아트\s*라운지", r"아트라운지"]},
-    {"id": "hana", "name": "하나아트온", "group": "교육",
-     "desc": "하나 아트 ON 자체 공모·교육지원 사업",
-     "patterns": [r"하나\s*아트\s*ON", r"하나아트온", r"하나\s*아트온", r"HANA\s*ART\s*ON"]},
     {"id": "edu", "name": "발달장애 예술인 교육지원", "group": "교육",
      "desc": "미술·음악 교육, 주간활동서비스, IBK드림윙즈·KB알레그로 등",
      "patterns": [r"교육\s*지원", r"미술\s*교육", r"음악\s*교육", r"예술\s*교육", r"문화\s*예술\s*교육",
@@ -127,6 +126,13 @@ ORGS = [
     ("청주교육대학교", "교육기관", ["청주교육대학교"]),
 ]
 
+# 협력기관은 자동 단어 매칭으로 확정하지 않는다(2026-12-16).
+# 아래 목록에 사용자가 직접 확인해 준 기관 이름을 넣은 기관만 '협력 확인'이 되고,
+# 나머지는 모두 '함께 언급'으로 표시한다. 화면(app.js)·보고서(report.js)도 같은 기준을 쓴다.
+CONFIRMED_PARTNERS: list[str] = ["우리은행", "SC제일은행", "KB국민카드", "코이카"]
+
+# 협력 표현(업무협약·후원·공동개최 등)이 같은 문서에 있는지 보는 참고용 패턴.
+# 이 표현이 있다는 사실만으로 '협력 확인'으로 확정하지 않는다(후보 근거로만 쓴다).
 COOP_CUES = re.compile(
     r"(업무\s*협약|MOU|양해\s*각서|후원|협찬|파트너|위촉|공동\s*개최|공동\s*주최|"
     r"협력\s*사업|협업|기부|기증|사회\s*공헌|초청|함께\s*하는|지원\s*사업|지원협약)")
@@ -158,20 +164,28 @@ COMPANY_HOSTS = ("wooribank", "scfirstbank", "kbank", "kbcard", "kbfg", "hanaban
 VISITOR_CUES = re.compile(r"(후기|관람|방문|다녀왔|다녀온|솔직|리뷰|인증|구경|체험\s*후|직접\s*가\s*보)")
 MEDIA_HOST = re.compile(r"(news|ilbo|daily|times|post|press|journal|today|media|tv|신문|방송|뉴스|저널|타임즈|일보)")
 
+# 이슈(행사·사안) 묶음 — 위에서부터 먼저 맞는 이름 하나를 쓴다.
+# 2026-12-16 보완: '우리은행'은 아래 WON_ARTE_* 로 날짜를 보고 나눠 붙이고,
+#   여행지도는 전시 장소(MOKA가든·현대프리미엄아울렛)·특별전 표기까지,
+#   KB 봄은 '언제나, 봄' 표기까지, 장애인식개선교육은 '장애 인식 개선 교육'·'장애인식 교육'·지자체(구로·송파) 기사까지,
+#   임팩트 컨퍼런스는 '콘퍼런스'·'후원 넘어 고용'·'33억' 표기까지 잡는다.
 ISSUES = [
     ("최석원 작가 개인전 《서로의 곁》", r"최석원|서로의\s*곁"),
     ("황가람 · 브릿지온 앙상블 협연", r"황가람"),
-    ("브릿지온 아르떼 《예술가의 여행지도》", r"여행지도"),
-    ("우리은행 WON 아르떼 갤러리", r"WON\s*아르떼|WON아르떼|원\s*아르떼"),
-    ("KB 봄 프로젝트 작품전", r"봄\s*프로젝트|KB\s*봄|봄프로젝트"),
+    ("강남구 별별마켓", r"별별\s*마켓"),
+    ("브릿지온 아르떼 《예술가의 여행지도》",
+     r"여행지도|예술가의\s*여행지|모카\s*가든|MOKA\s*가든|스페이스원|현대프리미엄아울렛|브릿지온\s*아르떼\s*특별전"),
+    ("우리은행 WON 아르떼 갤러리", r"WON\s*아르떼|WON아르떼|원\s*아르떼|원\s*\(WON\)\s*아르떼|아르떼\s*갤러리"),
+    # 광화문 '언제나, 봄' 전시 후기와, 행사명 대신 인용 문구만 제목에 쓴 10-08 기사(제12회 KB 봄 정기전시회 '언제나, 봄')까지.
+    ("KB 봄 프로젝트 작품전", r"봄\s*프로젝트|KB\s*봄|봄프로젝트|언제나\s*,?\s*봄|광화문|피어나는\s*때가\s*다르다"),
     ("KB알레그로 제2회 정기연주회", r"알레그로"),
     ("코이카 업무협약", r"코이카|KOICA"),
     ("SC제일은행 전시·행사", r"제일은행"),
-    ("우리은행 사회공헌", r"우리은행"),
     ("주간활동서비스 모집", r"주간활동"),
     ("브릿지온 콘서트", r"브릿지온\s*콘서트"),
-    ("기업·지자체 장애인식개선교육", r"장애인식개선"),
-    ("장애문화예술 임팩트 컨퍼런스", r"임팩트\s*컨퍼런스"),
+    ("기업·지자체 장애인식개선교육", r"장애인식개선|장애\s*인식\s*개선\s*교육|장애인식\s*교육"),
+    ("기업·지자체 장애인식개선교육", r"(구로구|송파구)[^.]{0,30}(교육|공연)"),
+    ("장애문화예술 임팩트 컨퍼런스", r"임팩트\s*컨퍼런스|콘퍼런스|컨퍼런스|후원[을만]?\s*넘어|33억"),
     ("디자인아트페어 참가", r"디자인\s*아트\s*페어"),
     ("대한민국민화아트페어 참가", r"민화\s*아트\s*페어|K-?MINAF"),
     ("《렛츠 플레이 아트전》 참여", r"렛츠\s*플레이\s*아트|Let'?s\s*Play\s*Art"),
@@ -180,9 +194,18 @@ ISSUES = [
     ("IBK 드림윙즈 작가 육성", r"드림윙즈"),
 ]
 
+# 우리은행: 2026-11-20~22 온라인 전시(WON 아르떼 갤러리 4회차) 기사는 제목·요약에
+# 'WON 아르떼'가 없어도 같은 행사로 보고 날짜 창으로 묶는다. 12-15 기획 기사는 따로 둔다.
+WON_ARTE_ISSUE = "우리은행 WON 아르떼 갤러리"
+WON_SOCIAL_ISSUE = "우리은행 사회공헌"
+WON_ARTE_WINDOW = ("2026-11-19", "2026-11-23")
+WON_ARTE_CUES = re.compile(r"(우리은행|우리금융|우리WON|WON\s*뱅킹)")
+WON_ARTE_EVENT = re.compile(r"(온라인\s*전시|전시|갤러리|발달장애\s*작가|발달장애\s*미술인|다정한\s*동물)")
+
 PROG_RE = {p["id"]: [re.compile(x, re.I) for x in p["patterns"]] for p in PROGRAMS if p["patterns"]}
 ISSUE_RE = [(n, re.compile(p)) for n, p in ISSUES]
-ORG_OBJ = [{"id": f"org{i:02d}", "name": n, "type": t, "aliases": a} for i, (n, t, a) in enumerate(ORGS, 1)]
+ORG_OBJ = [{"id": f"org{i:02d}", "name": n, "type": t, "aliases": a,
+            "confirmed": 1 if n in CONFIRMED_PARTNERS else 0} for i, (n, t, a) in enumerate(ORGS, 1)]
 ORG_RE = [(o["id"], o["name"], [re.compile(re.escape(x), re.I) for x in o["aliases"]]) for o in ORG_OBJ]
 
 
@@ -286,6 +309,16 @@ def issue_of(it):
     for name, rx in ISSUE_RE:
         if rx.search(t):
             return name
+    if WON_ARTE_CUES.search(t):
+        d = it.get("date") or it.get("d") or ""
+        if WON_ARTE_WINDOW[0] <= d <= WON_ARTE_WINDOW[1] and WON_ARTE_EVENT.search(t):
+            return WON_ARTE_ISSUE
+        return WON_SOCIAL_ISSUE
+    # 11.20 금융권 종합 기사 중 제목·요무에 '우리은행' 없이 전시만 설명한 경우도 같은 행사로 분류한다.
+    d2 = it.get("date") or it.get("d") or ""
+    if (WON_ARTE_WINDOW[0] <= d2 <= WON_ARTE_WINDOW[1] and "밀알문화예술센터" in flat(t)
+            and WON_ARTE_EVENT.search(t)):
+        return WON_ARTE_ISSUE
     return ""
 
 

@@ -80,8 +80,12 @@
     var issues = SI.issueStats(ext);
     var progs = SI.programStats(ext);
     var chs = SI.channelStats(ext);
-    var orgs = SI.orgStats(ext).filter(function (o) { return o.coop > 0; });
+    var orgsAll = SI.orgStats(ext);
+    var orgs = orgsAll.filter(function (o) { return o.confirmed; });
+    /* 협력 확인은 사용자가 확인한 기관 목록(사전) 기준으로 기간과 무관한 고정값이다. */
+    var confirmedTotal = (SI.R.orgs || []).filter(function (o) { return o.confirmed; }).length;
     var vids = (SI.R.videos || []).filter(function (v) { return v.d >= range[0] && v.d <= range[1]; });
+    var un = ext.filter(function (i) { return !i.iss; });
 
     var byMonth = {};
     dated.forEach(function (i) { var k = i.d.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + 1; });
@@ -98,7 +102,8 @@
     return {
       type: type, key: key, label: labelOf(type, key), range: range,
       s: Object.assign({}, s, { own: ownSel }), ext: ext, dated: dated,
-      press: press, issues: issues, progs: progs, chs: chs, orgs: orgs, vids: vids,
+      press: press, issues: issues, progs: progs, chs: chs, orgs: orgs, orgsAll: orgsAll, vids: vids, un: un,
+      confirmedTotal: confirmedTotal,
       monthRows: monthRows, prev: prev, title: reportTitle(type, key)
     };
   }
@@ -144,7 +149,7 @@
       txt += " · 진행 중인 달이라 같은 날짜까지 비교";
     }
     if (SI.META.news_coverage_start && m.prev.start < SI.META.news_coverage_start) {
-      return "비교 제한 (참고 " + txt + " · 직전 기간 뉴스 수집이 " + SI.ymd(SI.META.news_coverage_start) + "부터)";
+      return "비교 제한 (참고 " + txt + " · 직전 기간 뉴스는 9~10월 기사가 일부만 수집됨)";
     }
     return txt;
   }
@@ -171,7 +176,7 @@
       '<div><div class="k">자체 홍보 문서</div><div class="v">' + SI.num(m.s.own.length) + '<small>건</small></div></div>' +
       '<div><div class="k">전월·직전 동일 기간 대비</div><div class="v" style="font-size:13px">' + SI.esc(rateText(m)) + '</div></div>' +
       '<div><div class="k">보도 매체</div><div class="v">' + SI.num(hostRows.length) + '<small>곳</small></div></div>' +
-      '<div><div class="k">협력 확인 기관</div><div class="v">' + SI.num(m.orgs.length) + '<small>곳</small></div></div>' +
+      '<div><div class="k">함께 언급 기관(협력 확인 ' + SI.num(m.confirmedTotal) + '곳)</div><div class="v">' + SI.num(m.orgsAll.length) + '<small>곳</small></div></div>' +
       '</div>' +
       '<p>※ 위 수치는 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 <b>수집 문서 중 조회 기간 안의 날짜가 확인된 문서</b> 기준입니다. 날짜가 없는 문서(웹문서·카페글)는 기간을 판정할 수 없어 대표 숫자에서 빼고 ‘기간 미확인(참고)’으로 따로 적습니다' +
       (m.s.nodateExt.length ? ' (수집된 기간 미확인 문서 외부 ' + SI.num(m.s.nodateExt.length) + '건 · 자체 ' + SI.num(m.s.nodateOwn.length) + '건)' : '') + '. ' +
@@ -203,18 +208,23 @@
         m.issues.slice(0, 10).map(function (x) {
           var rep = x.items.filter(SI.hasDate)[0] || x.items[0];
           return '<tr><td>' + SI.esc(x.name) + '<div class="show-narrow mini">' + SI.esc(rep.t).slice(0, 70) + '</div></td><td class="num">' + SI.num(x.count) + '</td><td class="num">' + SI.num(x.dated) + '</td><td class="hide-narrow" style="font-size:10.5px">' + SI.esc(rep.t).slice(0, 70) + '</td></tr>';
-        }).join("") + '</tbody></table></div>' : '<p>기간 내 이슈로 묶인 문서가 없습니다.</p>') +
+        }).join("") +
+        (m.un.length ? '<tr><td><b>미분류</b><div class="show-narrow mini">이슈가 확정되지 않은 문서</div></td><td class="num">' + SI.num(m.un.length) + '</td><td class="num">' + SI.num(m.un.length) + '</td><td class="hide-narrow" style="font-size:10.5px">이슈가 확정되지 않은 문서 ' + SI.num(m.un.length) + '건</td></tr>' : "") +
+        '</tbody></table></div>' : '<p>기간 내 이슈로 묶인 문서가 없습니다.</p>') +
+      (m.un.length ? '<p style="font-size:11px;color:#666">미분류 <b>' + SI.num(m.un.length) + '건</b>은 어느 이슈에도 묶이지 않은 문서입니다. 제목·날짜·링크는 아래 CSV·엑셀의 ‘미분류’ 목록에 담깁니다.</p>' : "") +
 
       '<h3>6. 데이터 출처 및 집계 기준</h3>' +
       '<ul style="font-size:11.5px;line-height:1.75;padding-left:18px;margin:4px 0">' +
       '<li>데이터 출처: 네이버 검색 API(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, YouTube Data API.</li>' +
-      '<li>대표 숫자: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셀니다. 날짜 없는 문서는 ‘기간 미확인(참고)’으로 따로 적고 합계에 넣지 않습니다.</li>' +
+      '<li>대표 숫자: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셉니다. 날짜 없는 문서는 ‘기간 미확인(참고)’으로 따로 적고 합계에 넣지 않습니다.</li>' +
       '<li>외부 언급: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단 홈페이지·공식 블로그·자체 유튜브·재단 운영 카페는 자체 홍보로 분류해 제외.</li>' +
-      '<li>자체 홍보 비율의 분모: ‘외부 언급 + 자체 홍보’. 두 값을 더한 건수를 분모로 셀니다.</li>' +
+      '<li>자체 홍보 비율의 분모: ‘외부 언급 + 자체 홍보’. 두 값을 더한 건수를 분모로 셉니다.</li>' +
       '<li>제외: 전남·평안·의정부 등 다른 지역 ‘밀알’ 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서.</li>' +
-      '<li>유튜브: 외부 언급 또는 센터 관련 자체 채널 영상만 셀니다. 센터와 무관한 영상은 제외.</li>' +
+      '<li>기관: 기업·기관 사전에 이름이 나온 문서를 ‘함께 언급’으로 셉니다. ‘협력 확인’은 사용자가 직접 확인한 기관만 표시하며(현재 ' + SI.num(m.confirmedTotal) + '곳 · 이 기간 언급 ' + SI.num(m.orgs.length) + '곳), 협약·후원 같은 표현만으로 확정하지 않습니다.</li>' +
+      '<li>이슈: 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 ‘미분류’로 따로 셉니다.</li>' +
+      '<li>유튜브: 외부 언급 또는 센터 관련 자체 채널 영상만 셉니다. 센터와 무관한 영상은 제외.</li>' +
       '<li>중복: 원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 이슈는 1개로 묶고 문서는 각각 셈.</li>' +
-      '<li>수집 한계: 검색어당 최대 1,000건까지만 수집되어 전체 언급량이 아닌 표본입니다. 뉴스는 ' + SI.ymd(SI.DATA_NEWS_FROM()) + ' 이후 기사만 포함되어 그 이전 보도가 일부 빠져 있을 수 있습니다.</li>' +
+      '<li>수집 한계: 검색어당 최대 1,000건까지만 수집되어 전체 언급량이 아닌 표본입니다. 뉴스는 9~10월 기사가 일부만 수집되어 그 이전 보도가 빠져 있을 수 있습니다.</li>' +
       '<li>수집 방식: 수동 수집(자동 수집은 아직 미실행). 데이터 기준일 ' + SI.ymd(SI.META.data_updated) + '.</li>' +
       '</ul>' +
       '<div class="rep-sign"><span>작성자: ________________</span><span>확인: ________________</span><span>작성일: ' + SI.ymd(SI.DATA_END()) + '</span></div>' +
@@ -230,12 +240,18 @@
     rows.push(["핵심성과", "유튜브 영상", m.vids.length]);
     rows.push(["핵심성과", "자체 홍보 문서", m.s.own.length]);
     rows.push(["핵심성과", "직전 동일 기간 대비", rateText(m)]);
+    rows.push(["핵심성과", "함께 언급 기관", m.orgsAll.length]);
+    rows.push(["핵심성과", "협력 확인 기관(사용자 확인)", m.confirmedTotal]);
     rows.push([]);
     rows.push(["사업별", "사업", "문서", "기간 내", "비중"]);
     m.progs.filter(function (p) { return p.count; }).forEach(function (p) { rows.push(["사업별", p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]); });
     rows.push([]);
     rows.push(["이슈", "이슈", "문서", "기간 내"]);
     m.issues.forEach(function (x) { rows.push(["이슈", x.name, x.count, x.dated]); });
+    if (m.un.length) rows.push(["이슈", "미분류", m.un.length, m.un.length]);
+    rows.push([]);
+    rows.push(["미분류", "제목", "게시일", "매체", "링크"]);
+    m.un.forEach(function (i) { rows.push(["미분류", i.t, SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.l]); });
     rows.push([]);
     rows.push(["언론보도", "제목", "매체", "게시일", "링크"]);
     m.press.forEach(function (i) { rows.push(["언론보도", i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]); });
@@ -248,11 +264,16 @@
       ["조회 기간", SI.ymd(m.range[0]) + "~" + SI.ymd(m.range[1])],
       ["외부 언급(기간 내)", m.dated.length], ["언론보도", m.press.length],
       ["주요 이슈(중복 제외)", m.issues.length], ["유튜브 영상", m.vids.length],
-      ["자체 홍보 문서", m.s.own.length], ["직전 동일 기간 대비", rateText(m)]
+      ["자체 홍보 문서", m.s.own.length], ["직전 동일 기간 대비", rateText(m)],
+      ["함께 언급 기관", m.orgsAll.length], ["협력 확인 기관(사용자 확인)", m.confirmedTotal]
     ] });
     blocks.push({ caption: "사업별 성과", head: ["사업", "문서", "기간 내", "비중"], rows:
       m.progs.filter(function (p) { return p.count; }).map(function (p) { return [p.name, p.count, p.dated, SI.pct(p.count, m.ext.length)]; }) });
-    blocks.push({ caption: "주요 이슈", head: ["이슈", "문서", "기간 내"], rows: m.issues.map(function (x) { return [x.name, x.count, x.dated]; }) });
+    var issueRows = m.issues.map(function (x) { return [x.name, x.count, x.dated]; });
+    if (m.un.length) issueRows.push(["미분류", m.un.length, m.un.length]);
+    blocks.push({ caption: "주요 이슈", head: ["이슈", "문서", "기간 내"], rows: issueRows });
+    if (m.un.length) blocks.push({ caption: "미분류 목록", head: ["제목", "게시일", "매체", "링크"],
+      rows: m.un.map(function (i) { return [i.t, SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.l]; }) });
     blocks.push({ caption: "언론보도", head: ["제목", "매체", "게시일", "링크"], rows: m.press.map(function (i) { return [i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]; }) });
     if (m.type === "press") {
       blocks.push({ caption: "언론보도 리스트(전체)", head: ["게시일", "매체", "제목", "이슈", "링크"], rows: m.press.map(function (i) { return [SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.t, i.iss || "", i.l]; }) });
@@ -356,7 +377,7 @@
       '<div class="grid g4" style="margin-bottom:16px">' +
       SI.kpiCard({ k: "수집 원본", v: SI.num(C.collected_total) + "<small>건</small>", b: "네이버 검색·유튜브 API 수집(중복 제거 후)", go: "" }) +
       SI.kpiCard({ k: "플랫폼 데이터", v: SI.num(C.ext_total + C.own_relevant) + "<small>건</small>", b: "외부 언급 " + SI.num(C.ext_total) + " + 자체 홍보 " + SI.num(C.own_relevant) + " · 기간 내 날짜 확인 " + SI.num((C.ext_dated || 0) + (C.own_dated || 0)) + " / " + ("기간 미확인 " + SI.num((C.ext_nodate || 0) + (C.own_nodate || 0))), go: "" }) +
-      SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional + (C.own_excluded || 0)) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional) + " · 센터 무관 자체 채널 " + SI.num(C.own_excluded || 0), go: "" }) +
+      SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional + (C.own_excluded || 0) + (C.personal_excluded || 0)) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional) + " · 센터 무관 자체 채널 " + SI.num(C.own_excluded || 0) + " · 개인 일상·생일 글 " + SI.num(C.personal_excluded || 0), go: "" }) +
       SI.kpiCard({ k: "최근 수집일", v: SI.ymd(SI.META.data_updated), small: true, b: "생성 " + SI.esc(SI.META.generated_at) + " · 수집 방식 수동", go: "" }) +
       '</div>' +
 
@@ -386,10 +407,11 @@
         return '<tr><td><b>' + SI.esc(SI.srcName(k)) + '</b></td><td class="num">' + SI.num(p.collected) + '</td><td class="num">' + SI.num((C.in_dataset || {})[k]) + '</td>' +
           '<td class="nowrap">' + SI.esc(p.newest || "-") + '</td><td class="nowrap">' + SI.esc(p.oldest || "-") + '</td></tr>';
       }).join("") + '</tbody></table></div>' +
-      '<p class="note">※ ‘수집’은 원본 수집 건수, ‘플랫폼’은 이 사이트에 담긴 건수입니다. 웹문서·카페글은 날짜가 없어 가장 오래된 날짜가 표시되지 않습니다.</p></div>' +
+      '<p class="note">※ ‘수집’은 원본 수집 건수, ‘플랫폼’은 이 사이트에 담긴 건수입니다. 웹문서·카페글은 날짜가 없어 가장 오래된 날짜가 표시되지 않습니다.</p>' +
+      (C.personal_excluded ? '<p class="note">※ ' + SI.esc(C.personal_excluded_note || "") + '</p>' : '') + '</div>' +
       '</div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">9개 분류 · 복수 태그</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">' + SI.num((SI.R.programs || []).length) + '개 분류 · 복수 태그</span></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th>설명</th><th>검색·분류 키워드(정규식)</th><th class="num">문서</th></tr></thead><tbody>' +
       progs.map(function (p) {
         return '<tr><td><b>' + SI.esc(p.name) + '</b><div class="mini">' + SI.esc(p.group) + '</div></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(p.desc) + '</td>' +
@@ -411,10 +433,13 @@
       '<li><b>제외</b>: ' + SI.esc(rules.exclude_basis || "") + '</li>' +
       '<li><b>중복</b>: ' + SI.esc(rules.dedupe_basis || "") + '</li>' +
       '<li><b>날짜</b>: ' + SI.esc(rules.date_basis || "") + '</li>' +
+      '<li><b>이슈</b>: ' + SI.esc(rules.issue_basis || "") + '</li>' +
+      '<li><b>뉴스</b>: ' + SI.esc(rules.news_basis || "") + '</li>' +
       '</ul></div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기관·조회수 판정 기준</h2></div>' +
       '<ul class="find">' +
-      '<li><b>기관</b>: ' + SI.esc(rules.org_basis || "") + ' 현재 사전 <b>' + SI.num((SI.R.orgs || []).length) + '곳</b>.</li>' +
+      '<li><b>기관</b>: ' + SI.esc(rules.org_basis || "") + ' 현재 사전 <b>' + SI.num((SI.R.orgs || []).length) + '곳</b> · 사용자가 확인한 기관 <b>' + SI.num(((SI.R.orgs || []).filter(function (o) { return o.confirmed; })).length) + '곳</b>.</li>' +
+      '<li><b>협력 표현</b>: ' + SI.esc(rules.coop_basis || "") + '</li>' +
       '<li><b>유튜브</b>: ' + SI.esc(rules.video_basis || "") + '</li>' +
       '<li><b>조회수</b>: ' + SI.esc(rules.view_basis || "") + '</li>' +
       '</ul></div>' +
