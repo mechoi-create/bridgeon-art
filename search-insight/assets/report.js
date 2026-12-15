@@ -347,7 +347,7 @@
       '<div class="grid g4" style="margin-bottom:16px">' +
       SI.kpiCard({ k: "수집 원본", v: SI.num(C.collected_total) + "<small>건</small>", b: "네이버 검색·유튜브 API 수집(중복 제거 후)", go: "" }) +
       SI.kpiCard({ k: "플랫폼 데이터", v: SI.num(C.ext_total + C.own_relevant) + "<small>건</small>", b: "외부 언급 " + SI.num(C.ext_total) + " + 자체 홍보 " + SI.num(C.own_relevant), go: "" }) +
-      SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional), go: "" }) +
+      SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional + (C.own_excluded || 0)) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional) + " · 센터 무관 자체 채널 " + SI.num(C.own_excluded || 0), go: "" }) +
       SI.kpiCard({ k: "최근 수집일", v: SI.ymd(SI.META.data_updated), small: true, b: "생성 " + SI.esc(SI.META.generated_at) + " · 자동 수집 매일 06:00 KST", go: "" }) +
       '</div>' +
 

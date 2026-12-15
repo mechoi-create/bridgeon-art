@@ -7,7 +7,7 @@
    "start": "2026-09-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-15 22:34",
+  "generated_at": "2026-12-15 22:52",
   "data_updated": "2026-12-15",
   "collection_start": "2026-09-01",
   "news_coverage_start": "2026-10-28",
@@ -93,6 +93,7 @@
   "own_from_ext": {
    "cafe.naver.com": 7
   },
+  "own_excluded": 415,
   "regional": 144,
   "none": 7790,
   "per_source": {
@@ -572,7 +573,7 @@
   ],
   "runs": [
    {
-    "at": "2026-12-15 22:34",
+    "at": "2026-12-15 22:52",
     "mode": "초기 수집(2단계 데이터 이관)",
     "added": 1155,
     "total": 1155,
