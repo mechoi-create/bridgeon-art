@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밀알문화예술센터 서치 인사이트 | 2026-09-01 ~ 2026-12-15</title>
+<meta name="description" content="밀알문화예술센터의 온라인 언급량·검색 트렌드·감성 분석을 정리한 팀 공유 리포트 (2026-09-01 ~ 2026-12-15).">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="밀알문화예술센터 서치 인사이트">
+<meta property="og:description" content="2026-09-01 ~ 2026-12-15 온라인 언급·트렌드·감성 분석 리포트 (팀 공유용)">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --blue:#1442E6;
+    --blue-deep:#0D2EA8;
+    --blue-soft:#EEF3FF;
+    --yellow:#FFD426;
+    --ink:#161B26;
+    --muted:#5B6475;
+    --line:#E3E8F2;
+    --bg:#F5F7FC;
+    --card:#FFFFFF;
+    --pos:#0D8A4E;
+    --pos-bg:#E9F8F0;
+    --neg:#C93636;
+    --neg-bg:#FDEEEE;
+    --neu:#546072;
+    --neu-bg:#EFF2F7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
+  img{max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px 16px 56px}
+
+  /* ── hero ───────────────────────────────── */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;border-radius:22px;padding:24px 22px 20px;
+    background:linear-gradient(135deg,#1B4BEF 0%,#1442E6 45%,#0D2EA8 100%);
+    box-shadow:0 22px 44px -30px rgba(20,66,230,.85);
+  }
+  .hero:after{
+    content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,rgba(255,212,38,.30),rgba(255,212,38,0) 68%);
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+  .logo{height:22px;width:auto;display:block;opacity:.95}
+  .badge{display:inline-block;background:var(--yellow);color:#111;font-weight:800;font-size:11.5px;
+    padding:4px 11px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+  .hero h1{margin:14px 0 6px;font-size:26px;line-height:1.32;font-weight:900;letter-spacing:-.02em;position:relative;z-index:1}
+  .hero .mission{margin:0;font-size:13.5px;color:rgba(255,255,255,.9);position:relative;z-index:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+  .chip{font-size:11.5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.24);color:#fff;white-space:nowrap}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+  .meta>div{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);border-radius:10px;
+    padding:7px 11px;display:flex;flex-direction:column;gap:1px;min-width:0}
+  .meta .mk{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.72);letter-spacing:.03em}
+  .meta .mv{font-size:12.5px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+
+  /* ── cards ──────────────────────────────── */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;
+    margin-top:16px;box-shadow:0 10px 24px -22px rgba(15,30,70,.45)}
+  .card-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .card-hd h2{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 7px;
+    border-radius:7px;background:var(--blue);color:#fff;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .num.y{background:var(--yellow);color:#111}
+  .note-sm{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .note-sm b{color:#3C465A}
+  .subhead{font-size:12.5px;font-weight:800;color:var(--muted);margin:0 0 8px;letter-spacing:.01em}
+
+  /* ── program intro ─────────────────────── */
+  .prog{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(max-width:720px){.prog{grid-template-columns:1fr}}
+  .prog-it{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#FCFDFF}
+  .prog-it h3{margin:0 0 4px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:7px}
+  .prog-it h3 .sq{width:7px;height:7px;border-radius:2px;background:var(--blue);display:inline-block;flex:0 0 auto}
+  .prog-it p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.62}
+  .contact{margin-top:12px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+  .contact b{color:#3C465A;font-weight:700}
+
+  /* ── summary ───────────────────────────── */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#FCFDFE}
+  .stat .k{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .stat .v{font-size:21px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:1px}
+  .stat .v small{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .find{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+  .find li{position:relative;padding-left:20px;font-size:13px;color:#2C3546}
+  .find li:before{content:"";position:absolute;left:6px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--yellow);border:1px solid #E5B900}
+  .find li b{font-weight:800;color:var(--blue-deep);font-variant-numeric:tabular-nums}
+
+  /* ── chart ─────────────────────────────── */
+  .chart-box{border:1px solid var(--line);border-radius:14px;padding:10px 8px 4px;background:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3C465A;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;
+    font-family:inherit;transition:.12s}
+  .lg:hover{border-color:#B7CAF9}
+  .lg .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto}
+  .lg .mx{color:var(--muted);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+  .lg.off{opacity:.4;text-decoration:line-through}
+  .chart-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .tbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 11px;font-size:12px;
+    font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tbtn.on{background:var(--blue-soft);color:var(--blue);border-color:#B7CAF9}
+
+  /* ── channels / daily ──────────────────── */
+  .ch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media(max-width:760px){.ch-grid{grid-template-columns:repeat(2,1fr)}}
+  .ch{border:1px solid var(--line);border-radius:13px;padding:11px;background:#FCFDFE}
+  .ch .nm{font-size:12px;font-weight:700;color:var(--muted)}
+  .ch .cnt{font-size:20px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .ch .cnt small{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .ch .st{font-size:11px;margin-top:3px;font-weight:700;color:var(--pos)}
+  .ch .st.na{color:#8A94A6}
+  .ch.na{background:#F7F8FB;border-style:dashed}
+
+  /* ── sentiment ─────────────────────────── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:880px){.grid2{grid-template-columns:1fr}}
+  .sent{display:grid;gap:8px}
+  .srow{display:grid;grid-template-columns:54px 1fr 64px;gap:9px;align-items:center}
+  .srow .k{font-size:12.5px;font-weight:800}
+  .srow .bar{height:12px;border-radius:999px;background:#F0F3F9;overflow:hidden}
+  .srow .bar i{display:block;height:100%;border-radius:999px}
+  .srow .v{font-size:12.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .srow.pos .k{color:var(--pos)} .srow.pos .bar i{background:var(--pos)}
+  .srow.neu .k{color:var(--neu)} .srow.neu .bar i{background:#98A3B4}
+  .srow.neg .k{color:var(--neg)} .srow.neg .bar i{background:var(--neg)}
+
+  /* ── word cloud ────────────────────────── */
+  .cloud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 0}
+  .wtag{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:800;border:1px solid transparent;
+    font-variant-numeric:tabular-nums;line-height:1.5}
+  .wtag.positive{background:var(--pos-bg);color:var(--pos);border-color:#BCE8D0}
+  .wtag.negative{background:var(--neg-bg);color:var(--neg);border-color:#F2C4C4}
+  .wtag.neutral{background:var(--neu-bg);color:var(--neu);border-color:#D8E0EB}
+
+  /* ── filters / list ────────────────────── */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;
+    font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap}
+  .tab:hover{border-color:#B7CAF9}
+  .tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .tab .n{font-variant-numeric:tabular-nums;opacity:.75;margin-left:3px;font-size:11px}
+  .search{position:relative;display:flex;align-items:center}
+  .search input{width:220px;padding:8px 30px 8px 32px;border:1px solid #CFD8EA;border-radius:999px;
+    font:inherit;font-size:13px;background:#FAFBFD;color:var(--ink)}
+  .search input:focus{outline:2px solid #B7CAF9;outline-offset:1px;background:#fff}
+  .search .ic{position:absolute;left:11px;font-size:12px;color:#8A94A6;pointer-events:none}
+  .search .clr{position:absolute;right:6px;border:0;background:#E9EEF8;color:#5B6475;width:19px;height:19px;
+    border-radius:50%;cursor:pointer;font-size:11px;line-height:1;display:none}
+  .search.has .clr{display:block}
+  @media(max-width:720px){
+    .filters{flex-direction:column;align-items:stretch}
+    .tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+    .search input{width:100%}
+  }
+  .list{display:grid;gap:8px}
+  .item{border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:#fff}
+  .item:hover{border-color:#C9D6F2;box-shadow:0 6px 16px -14px rgba(15,30,70,.5)}
+  .item-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+  .tag-src{background:var(--blue-soft);color:var(--blue);font-weight:800;padding:2px 7px;border-radius:6px}
+  .tag-s{font-weight:800;padding:2px 7px;border-radius:6px}
+  .tag-s.positive{background:var(--pos-bg);color:var(--pos)}
+  .tag-s.negative{background:var(--neg-bg);color:var(--neg)}
+  .tag-s.neutral{background:var(--neu-bg);color:var(--neu)}
+  .item a.ttl{display:block;font-size:14.5px;font-weight:800;color:var(--ink);text-decoration:none;line-height:1.45}
+  .item a.ttl:hover{text-decoration:underline;color:var(--blue)}
+  .item p.sn{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .more-row{display:flex;justify-content:center;margin-top:12px}
+  .btn{appearance:none;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-size:13px;font-weight:800;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn-pri{background:var(--blue);color:#fff}
+  .btn-pri:hover{background:#0F37C4}
+  .btn-sec{background:#EDF2FC;color:var(--blue-deep);border:1px solid #D4E0FA}
+  .btn-sec:hover{background:#E2EAFB}
+  .count-line{font-size:12px;color:var(--muted);font-weight:700}
+  .count-line b{color:var(--blue);font-variant-numeric:tabular-nums}
+
+  /* ── videos ────────────────────────────── */
+  .vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:720px){.vgrid{grid-template-columns:1fr}}
+  .vcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .vcard .thumb{display:block;position:relative;background:#E9EEF8}
+  .vcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .vcard .vb{padding:11px 13px}
+  .vcard .vt{font-size:13.5px;font-weight:800;color:var(--ink);text-decoration:none;display:block;line-height:1.45}
+  .vcard .vt:hover{color:var(--blue);text-decoration:underline}
+  .vcard .vm{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+  /* ── misc ──────────────────────────────── */
+  .emptybox{background:#F7F9FD;border:1px dashed #D3DDF0;color:var(--muted);border-radius:12px;
+    padding:16px;font-size:13px;text-align:center}
+  .srcline{font-size:11.5px;color:#8A94A6}
+  footer{margin-top:22px;padding:16px 4px 0;border-top:1px solid var(--line);font-size:11.5px;color:#8A94A6;
+    display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <img class="logo" src="../edu-briefing/assets/miral-logo-white.svg" alt="밀알복지재단">
+      <span class="badge">서치 인사이트</span>
+    </div>
+    <h1>밀알문화예술센터<br>온라인 언급 &amp; 트렌드 리포트</h1>
+    <p class="mission">문화와 예술로 장애인과 비장애인이 함께 어우러져 살아가는 사회를 만듭니다.</p>
+    <div class="chips">
+      <span class="chip">브릿지온 아르떼</span>
+      <span class="chip">브릿지온 앙상블</span>
+      <span class="chip">장애인식개선교육</span>
+      <span class="chip">하나 아트 ON</span>
+    </div>
+    <div class="meta">
+      <div><span class="mk">조회 기간</span><span class="mv" id="metaRange">2026-09-01 ~ 2026-12-15</span></div>
+      <div><span class="mk">기준 검색어</span><span class="mv" id="metaKeyword">밀알문화예술센터</span></div>
+      <div><span class="mk">업데이트</span><span class="mv" id="metaUpdated">2026-12-15</span></div>
+    </div>
+  </header>
+
+  <!-- 사업 소개 -->
+  <section class="card">
+    <div class="card-hd">
+      <h2><span class="num y">소개</span>밀알문화예술센터 사업</h2>
+    </div>
+    <div class="prog">
+      <div class="prog-it">
+        <h3><span class="sq"></span>문화예술 기획</h3>
+        <p>‘장애인 사회 통합’을 목표로 장애인과 비장애인을 연결하는 문화예술 사업과 행사를 직접 기획합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>브릿지온 아르떼</h3>
+        <p>발달장애 예술인의 미술 작업을 기반으로 전시회, 체험활동, 아트상품 제작·판매, 토크콘서트를 진행합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>브릿지온 앙상블</h3>
+        <p>성인 발달장애인 연주자로 구성된 예술단으로, 연주와 강의를 결합한 공연과 인식개선 교육을 함께 진행합니다.</p>
+      </div>
+      <div class="prog-it">
+        <h3><span class="sq"></span>장애인식개선교육</h3>
+        <p>문화·예술 체험형 법정의무교육(직장 내·사회적 장애인식개선교육)을 음악과 미술로 수행합니다.</p>
+      </div>
+    </div>
+    <div class="contact">
+      <span><b>주소</b> 서울특별시 강남구 밤고개로 1길 34 (수서동)</span>
+      <span><b>대표전화</b> 02-6411-3649</span>
+      <span><b>이메일</b> art@miral.org</span>
+    </div>
+  </section>
+
+  <!-- 한눈에 보기 -->
+  <section class="card">
+    <div class="card-hd">
+      <h2><span class="num y">요약</span>한눈에 보기</h2>
+      <span class="srcline">2026-09-01 ~ 2026-12-15 수집 결과 자동 집계</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">총 수집 문서</div><div class="v" id="sumTotal">-<small>건</small></div></div>
+      <div class="stat"><div class="k">가장 많이 언급된 날</div><div class="v" id="sumPeak" style="font-size:15px">-</div></div>
+      <div class="stat"><div class="k">긍정 비율</div><div class="v" id="sumPos">-<small>%</small></div></div>
+      <div class="stat"><div class="k">최다 연관어</div><div class="v" id="sumWord" style="font-size:16px">-</div></div>
+    </div>
+    <ul class="find" id="sumList"></ul>
+  </section>
+
+  <!-- 1. 트렌드 -->
+  <section class="card" id="trend">
+    <div class="card-hd">
+      <h2><span class="num">01</span>네이버 검색어 트렌드 비교</h2>
+      <span class="srcline">네이버 데이터랩 검색어 트렌드</span>
+    </div>
+    <div class="chart-box" id="trendArea"></div>
+    <div class="legend" id="trendLegend"></div>
+    <div class="chart-tools">
+      <button class="tbtn" type="button" id="btnZoom" aria-pressed="false">선택 키워드만 확대</button>
+      <span class="note-sm" style="margin:0">아래 범례를 누르면 그 키워드만 보거나 숨길 수 있습니다.</span>
+    </div>
+    <p class="note-sm">※ 검색어 트렌드는 실제 검색 횟수가 아니라 기간 내 최대 검색량을 100으로 둔 <b>상대 지수(0~100)</b>입니다.
+      <b>밀알문화예술센터</b>·<b>브릿지온 앙상블</b>은 절대 검색량이 적어 지수가 1 내외로 낮게 나타나므로, 확대 보기로 확인해 주세요.</p>
+  </section>
+
+  <!-- 2. 언급량 -->
+  <section class="card" id="mentions">
+    <div class="card-hd">
+      <h2><span class="num">02</span>기간별 온라인 언급량 · 출처별 현황</h2>
+      <span class="count-line" id="totalMentions"></span>
+    </div>
+    <div class="ch-grid" id="channelGrid"></div>
+    <p class="subhead" style="margin-top:16px">일자별 수집 건수</p>
+    <div class="chart-box" id="dailyArea"></div>
+    <p class="note-sm" id="cafeNote">※ <b>카페·커뮤니티</b>는 네이버 검색 API 권한 문제로 이번 수집에서 제외되었습니다(0건). 블로그·뉴스·웹문서·유튜브만 집계했습니다.</p>
+  </section>
+
+  <!-- 3. 감성 -->
+  <section class="grid2">
+    <section class="card" style="margin-top:0">
+      <div class="card-hd"><h2><span class="num">03</span>감성 분석</h2></div>
+      <div class="sent" id="sentArea"></div>
+      <p class="note-sm">※ 제목·요약문의 한국어 키워드 기반 자동 분류 결과로 <b>참고용</b>입니다.</p>
+    </section>
+    <section class="card" style="margin-top:0">
+      <div class="card-hd"><h2><span class="num">04</span>주요 연관어</h2></div>
+      <div class="cloud" id="cloudArea"></div>
+      <p class="note-sm">괄호 안 숫자는 해당 단어가 등장한 문서 수입니다. 색은 자동 분류된 감성입니다.</p>
+    </section>
+  </section>
+
+  <!-- 5. 검색 결과 -->
+  <section class="card" id="results">
+    <div class="card-hd">
+      <h2><span class="num">05</span>온라인 검색 결과</h2>
+      <button class="btn btn-sec" type="button" id="btnCsv">CSV 다운로드</button>
+    </div>
+    <div class="filters">
+      <div class="tabs" id="srcTabs"></div>
+      <label class="search" id="searchWrap">
+        <span class="ic">🔍</span>
+        <input type="text" id="q" placeholder="결과 내 키워드 검색" aria-label="결과 내 키워드 검색">
+        <button class="clr" type="button" id="qClear" aria-label="검색어 지우기">✕</button>
+      </label>
+    </div>
+    <div class="count-line" id="listCount" style="margin-bottom:9px"></div>
+    <div id="listArea" class="list"></div>
+    <div class="more-row" id="moreRow" hidden><button class="btn btn-pri" type="button" id="btnMore">더 보기</button></div>
+    <p class="note-sm">※ 네이버 블로그·뉴스·웹문서 검색과 유튜브 검색 결과를 그대로 모은 목록이라 검색어와 관련도가 낮은 문서가 섞여 있을 수 있습니다. 제목을 누르면 원문이 열립니다.</p>
+  </section>
+
+  <!-- 6. 유튜브 -->
+  <section class="card" id="videos">
+    <div class="card-hd">
+      <h2><span class="num">06</span>유튜브 관련 영상</h2>
+      <span class="srcline">YouTube Data API 검색 결과</span>
+    </div>
+    <div id="videoArea"></div>
+  </section>
+
+  <footer>
+    <span>밀알복지재단 밀알문화예술센터 · 서치 인사이트 (팀 공유용)</span>
+    <span>데이터 출처: 네이버 데이터랩 · 네이버 블로그/뉴스/웹문서 검색 · YouTube</span>
+    <span>업데이트 2026-12-15</span>
+  </footer>
+</div>
+
+<script>
+window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터","브릿지온 아르떼","브릿지온 앙상블","밀알복지재단","장애인식개선교육"],"end_date":"2026-12-15","keyword":"밀알문화예술센터","start_date":"2026-09-01"},"trend":{"ok":true,"results":[{"data":[{"period":"2026-09-01","ratio":1.2924},{"period":"2026-09-04","ratio":0.9693},{"period":"2026-09-16","ratio":0.9693},{"period":"2026-10-21","ratio":0.80775},{"period":"2026-10-28","ratio":0.80775},{"period":"2026-10-30","ratio":0.80775},{"period":"2026-11-04","ratio":0.9693},{"period":"2026-12-01","ratio":1.2924},{"period":"2026-12-02","ratio":1.13085},{"period":"2026-12-08","ratio":0.80775}],"keywords":["밀알문화예술센터"],"title":"밀알문화예술센터"},{"data":[],"keywords":["브릿지온 아르떼"],"title":"브릿지온 아르떼"},{"data":[{"period":"2026-10-07","ratio":0.80775},{"period":"2026-10-08","ratio":0.80775},{"period":"2026-10-25","ratio":0.80775},{"period":"2026-12-02","ratio":0.9693}],"keywords":["브릿지온 앙상블"],"title":"브릿지온 앙상블"},{"data":[{"period":"2026-09-01","ratio":82.06785},{"period":"2026-09-02","ratio":79.96768},{"period":"2026-09-03","ratio":61.87399},{"period":"2026-09-04","ratio":79.64458},{"period":"2026-09-05","ratio":37.1567},{"period":"2026-09-06","ratio":31.01777},{"period":"2026-09-07","ratio":73.50565},{"period":"2026-09-08","ratio":74.63651},{"period":"2026-09-09","ratio":61.55088},{"period":"2026-09-10","ratio":61.22778},{"period":"2026-09-11","ratio":70.75928},{"period":"2026-09-12","ratio":28.2714},{"period":"2026-09-13","ratio":28.2714},{"period":"2026-09-14","ratio":61.38933},{"period":"2026-09-15","ratio":76.57512},{"period":"2026-09-16","ratio":59.28917},{"period":"2026-09-17","ratio":59.61227},{"period":"2026-09-18","ratio":63.48949},{"period":"2026-09-19","ratio":31.01777},{"period":"2026-09-20","ratio":25.52504},{"period":"2026-09-21","ratio":52.50403},{"period":"2026-09-22","ratio":64.1357},{"period":"2026-09-23","ratio":52.98869},{"period":"2026-09-24","ratio":26.97899},{"period":"2026-09-25","ratio":35.21809},{"period":"2026-09-26","ratio":24.55573},{"period":"2026-09-27","ratio":23.10177},{"period":"2026-09-28","ratio":70.11308},{"period":"2026-09-29","ratio":70.27463},{"period":"2026-09-30","ratio":100},{"period":"2026-10-01","ratio":65.91276},{"period":"2026-10-02","ratio":47.33441},{"period":"2026-10-03","ratio":33.11793},{"period":"2026-10-04","ratio":27.9483},{"period":"2026-10-05","ratio":31.82552},{"period":"2026-10-06","ratio":63.32794},{"period":"2026-10-07","ratio":58.15831},{"period":"2026-10-08","ratio":52.66558},{"period":"2026-10-09","ratio":30.37156},{"period":"2026-10-10","ratio":27.78675},{"period":"2026-10-11","ratio":24.07108},{"period":"2026-10-12","ratio":61.06623},{"period":"2026-10-13","ratio":57.83521},{"period":"2026-10-14","ratio":59.61227},{"period":"2026-10-15","ratio":59.77382},{"period":"2026-10-16","ratio":71.08239},{"period":"2026-10-17","ratio":24.23263},{"period":"2026-10-18","ratio":22.45557},{"period":"2026-10-19","ratio":54.28109},{"period":"2026-10-20","ratio":64.7819},{"period":"2026-10-21","ratio":61.06623},{"period":"2026-10-22","ratio":54.28109},{"period":"2026-10-23","ratio":61.38933},{"period":"2026-10-24","ratio":34.89499},{"period":"2026-10-25","ratio":27.46365},{"period":"2026-10-26","ratio":60.58158},{"period":"2026-10-27","ratio":73.6672},{"period":"2026-10-28","ratio":71.56704},{"period":"2026-10-29","ratio":67.04361},{"period":"2026-10-30","ratio":68.65912},{"period":"2026-10-31","ratio":31.01777},{"period":"2026-11-01","ratio":28.75605},{"period":"2026-11-02","ratio":73.021},{"period":"2026-11-03","ratio":67.04361},{"period":"2026-11-04","ratio":61.71243},{"period":"2026-11-05","ratio":62.19709},{"period":"2026-11-06","ratio":66.55896},{"period":"2026-11-07","ratio":28.2714},{"period":"2026-11-08","ratio":32.31017},{"period":"2026-11-09","ratio":55.8966},{"period":"2026-11-10","ratio":66.72051},{"period":"2026-11-11","ratio":61.22778},{"period":"2026-11-12","ratio":59.93537},{"period":"2026-11-13","ratio":61.71243},{"period":"2026-11-14","ratio":30.21001},{"period":"2026-11-15","ratio":22.29402},{"period":"2026-11-16","ratio":65.105},{"period":"2026-11-17","ratio":62.84329},{"period":"2026-11-18","ratio":59.28917},{"period":"2026-11-19","ratio":52.50403},{"period":"2026-11-20","ratio":56.86591},{"period":"2026-11-21","ratio":27.9483},{"period":"2026-11-22","ratio":27.3021},{"period":"2026-11-23","ratio":72.05169},{"period":"2026-11-24","ratio":79.64458},{"period":"2026-11-25","ratio":88.04523},{"period":"2026-11-26","ratio":86.91437},{"period":"2026-11-27","ratio":63.00484},{"period":"2026-11-28","ratio":37.4798},{"period":"2026-11-29","ratio":30.21001},{"period":"2026-11-30","ratio":61.22778},{"period":"2026-12-01","ratio":78.67528},{"period":"2026-12-02","ratio":68.65912},{"period":"2026-12-03","ratio":62.84329},{"period":"2026-12-04","ratio":55.73505},{"period":"2026-12-05","ratio":29.40226},{"period":"2026-12-06","ratio":30.53311},{"period":"2026-12-07","ratio":62.84329},{"period":"2026-12-08","ratio":71.24394},{"period":"2026-12-09","ratio":64.7819},{"period":"2026-12-10","ratio":69.78998},{"period":"2026-12-11","ratio":57.35056},{"period":"2026-12-12","ratio":32.79483},{"period":"2026-12-13","ratio":27.6252},{"period":"2026-12-14","ratio":56.2197}],"keywords":["밀알복지재단"],"title":"밀알복지재단"},{"data":[{"period":"2026-09-01","ratio":20.84006},{"period":"2026-09-02","ratio":19.87075},{"period":"2026-09-03","ratio":19.3861},{"period":"2026-09-04","ratio":18.4168},{"period":"2026-09-05","ratio":6.13893},{"period":"2026-09-06","ratio":3.71567},{"period":"2026-09-07","ratio":28.43295},{"period":"2026-09-08","ratio":33.44103},{"period":"2026-09-09","ratio":26.33279},{"period":"2026-09-10","ratio":26.17124},{"period":"2026-09-11","ratio":20.19386},{"period":"2026-09-12","ratio":3.55411},{"period":"2026-09-13","ratio":4.36187},{"period":"2026-09-14","ratio":29.40226},{"period":"2026-09-15","ratio":24.23263},{"period":"2026-09-16","ratio":22.29402},{"period":"2026-09-17","ratio":17.93214},{"period":"2026-09-18","ratio":13.89337},{"period":"2026-09-19","ratio":5.16962},{"period":"2026-09-20","ratio":5.33117},{"period":"2026-09-21","ratio":20.03231},{"period":"2026-09-22","ratio":21.80936},{"period":"2026-09-23","ratio":11.79321},{"period":"2026-09-24","ratio":1.2924},{"period":"2026-09-25","ratio":1.6155},{"period":"2026-09-26","ratio":1.2924},{"period":"2026-09-27","ratio":3.39256},{"period":"2026-09-28","ratio":23.10177},{"period":"2026-09-29","ratio":27.6252},{"period":"2026-09-30","ratio":24.55573},{"period":"2026-10-01","ratio":20.67851},{"period":"2026-10-02","ratio":22.77867},{"period":"2026-10-03","ratio":6.78513},{"period":"2026-10-04","ratio":4.20032},{"period":"2026-10-05","ratio":4.03877},{"period":"2026-10-06","ratio":23.10177},{"period":"2026-10-07","ratio":22.77867},{"period":"2026-10-08","ratio":19.22455},{"period":"2026-10-09","ratio":4.68497},{"period":"2026-10-10","ratio":5.00807},{"period":"2026-10-11","ratio":4.03877},{"period":"2026-10-12","ratio":27.6252},{"period":"2026-10-13","ratio":26.49434},{"period":"2026-10-14","ratio":27.6252},{"period":"2026-10-15","ratio":24.71728},{"period":"2026-10-16","ratio":18.4168},{"period":"2026-10-17","ratio":1.45395},{"period":"2026-10-18","ratio":4.52342},{"period":"2026-10-19","ratio":24.23263},{"period":"2026-10-20","ratio":22.13247},{"period":"2026-10-21","ratio":23.42487},{"period":"2026-10-22","ratio":21.48626},{"period":"2026-10-23","ratio":21.16316},{"period":"2026-10-24","ratio":10.01615},{"period":"2026-10-25","ratio":8.56219},{"period":"2026-10-26","ratio":33.11793},{"period":"2026-10-27","ratio":30.53311},{"period":"2026-10-28","ratio":26.65589},{"period":"2026-10-29","ratio":20.19386},{"period":"2026-10-30","ratio":21.48626},{"period":"2026-10-31","ratio":4.68497},{"period":"2026-11-01","ratio":5.81583},{"period":"2026-11-02","ratio":28.43295},{"period":"2026-11-03","ratio":26.33279},{"period":"2026-11-04","ratio":24.07108},{"period":"2026-11-05","ratio":23.42487},{"period":"2026-11-06","ratio":21.16316},{"period":"2026-11-07","ratio":4.52342},{"period":"2026-11-08","ratio":4.03877},{"period":"2026-11-09","ratio":29.72536},{"period":"2026-11-10","ratio":23.10177},{"period":"2026-11-11","ratio":18.4168},{"period":"2026-11-12","ratio":22.77867},{"period":"2026-11-13","ratio":18.57835},{"period":"2026-11-14","ratio":5.97738},{"period":"2026-11-15","ratio":6.78513},{"period":"2026-11-16","ratio":23.74798},{"period":"2026-11-17","ratio":30.04846},{"period":"2026-11-18","ratio":30.21001},{"period":"2026-11-19","ratio":26.81744},{"period":"2026-11-20","ratio":29.40226},{"period":"2026-11-21","ratio":5.81583},{"period":"2026-11-22","ratio":5.97738},{"period":"2026-11-23","ratio":29.56381},{"period":"2026-11-24","ratio":22.13247},{"period":"2026-11-25","ratio":20.35541},{"period":"2026-11-26","ratio":22.29402},{"period":"2026-11-27","ratio":17.60904},{"period":"2026-11-28","ratio":4.84652},{"period":"2026-11-29","ratio":4.84652},{"period":"2026-11-30","ratio":21.00161},{"period":"2026-12-01","ratio":23.74798},{"period":"2026-12-02","ratio":25.52504},{"period":"2026-12-03","ratio":25.36348},{"period":"2026-12-04","ratio":19.7092},{"period":"2026-12-05","ratio":4.20032},{"period":"2026-12-06","ratio":3.87722},{"period":"2026-12-07","ratio":25.36348},{"period":"2026-12-08","ratio":30.04846},{"period":"2026-12-09","ratio":31.34087},{"period":"2026-12-10","ratio":31.01777},{"period":"2026-12-11","ratio":26.81744},{"period":"2026-12-12","ratio":5.49273},{"period":"2026-12-13","ratio":4.68497},{"period":"2026-12-14","ratio":30.37156}],"keywords":["장애인식개선교육"],"title":"장애인식개선교육"}]},"channels":{"blog":{"count":20,"error":null,"label":"블로그","ok":true},"cafearticle":{"count":0,"error":"HTTP 401","label":"카페·커뮤니티","ok":false},"news":{"count":20,"error":null,"label":"뉴스","ok":true},"webkr":{"count":20,"error":null,"label":"웹문서","ok":true},"youtube":{"count":4,"error":null,"label":"유튜브","ok":true}},"daily_mentions":[{"count":1,"date":"2026-09-21"},{"count":1,"date":"2026-10-07"},{"count":1,"date":"2026-10-29"},{"count":1,"date":"2026-11-12"},{"count":2,"date":"2026-11-27"},{"count":1,"date":"2026-12-02"},{"count":1,"date":"2026-12-03"},{"count":1,"date":"2026-12-07"},{"count":8,"date":"2026-12-08"},{"count":4,"date":"2026-12-09"},{"count":1,"date":"2026-12-10"},{"count":1,"date":"2026-12-11"},{"count":21,"date":"2026-12-15"}],"items":[{"author":"일본 여행","date":"2026-12-15","link":"https://kyla104.tistory.com/148","sentiment":"positive","snippet":"문화와 예술 지역의 전통 문화와 예술을 체험할 수 있는 다양한 프로그램이 제공됩니다. 또한... '다무르 해양스포츠센터'를 추천합니다. 이시가키섬에서 소중한 추억을 만들어보세요. 감동적인 순간들이...","source":"blog","source_label":"블로그","title":"2025년 이시가키섬 여행 초보자를 위한 5가지 팁!"},{"author":"항상 행복하게 여행을 떠나보자","date":"2026-12-15","link":"https://blog.naver.com/cht4918/224517511943","sentiment":"positive","snippet":"쇼핑센터 방문 없이 타이베이 시내 핵심 명소와 근교 필수 코스... 역사·문화 명소와 해안·산간 근교 마을을 동선 낭비 없이 알차게... 보물과 예술품을 관람합니다. 대표 유물인 배추 모양 옥 조각(취옥백채)...","source":"blog","source_label":"블로그","title":"대만 타이페이 여행 3박 4일 1월 30일 출발 확정! 노 쇼핑·4성급 호텔...."},{"author":"kamberra","date":"2026-12-15","link":"https://blog.naver.com/brightstar1012/224517507382","sentiment":"neutral","snippet":"내가 히로시마에 있던 12월 초가 원폭돔이 유네스코 세계문화유산으로 지정된 지 30주년 되는 날이었다. 아침 뉴스에서도 여러 번, 식당의 TV에서 여러 번 방송되었다. 아침밥으로는 역시 마츠야 !! 이 날은...","source":"blog","source_label":"블로그","title":"[26히로시마③] 덤으로 얻은 여행"},{"author":"굿브레인 (웰리스)연구소__AI프로그램특강기획자","date":"2026-12-15","link":"https://blog.naver.com/kshwa08/224517505801","sentiment":"positive","snippet":"독서·문화예술·스포츠·보드게임 통합교육입니다.... 생각하고, 예술로 표현하고, 스포츠로 성장하며, 보드게임으로 함께하는... 지역 파크골프장이나 평생교육기관, 가족센터와 연계한 '학부모·자녀...","source":"blog","source_label":"블로그","title":"굿브레인연구소와 [생각은 깊게(R), 표현은 멋지게(A), 몸은 활기차게...."},{"author":"레비체즈","date":"2026-12-15","link":"https://blog.naver.com/kgh1562/224517409483","sentiment":"positive","snippet":"오늘 밤 11시 59분이 문화누리카드 온라인 마감입니다. 카드를... (주민센터) | 12월 31일 18시 | 가능합니다 지원금 사용 | 12월 31일... 카드는 문화예술과 여행, 체육에 씁니다. 영화와 공연, 미술관...","source":"blog","source_label":"블로그","title":"문화누리카드 15만 원, 12월 15일 재발급 마감"},{"author":"도자기공방(Ceramic Studio)-인천도자기교육장","date":"2026-12-15","link":"https://blog.naver.com/jocerart/224517220072","sentiment":"positive","snippet":"서울 인사동 마루아트센터 1층 아트라인에서도 제 도자... @jocerart / @artline.insadong [문화저널코리아] 갤러리76 청담, 아트하노이 성료… 예술로 한국과 베트남을 잇다 https...","source":"blog","source_label":"블로그","title":"아트하노이(Art Hanoi) 전시 기록 | gallery76과 함께한 부조 달항아리 작...."},{"author":"Start","date":"2026-12-15","link":"https://blog.naver.com/start8596/224517502859","sentiment":"positive","snippet":"연말정산을 준비하는 직장인이라면 12월이 지나기 전에 확인해야 할 제도가 있습니다. 바로 고향사랑기부제입니다. 10만 원을 기부하면 세액공제를 통해 최대 10만 원의 세금을 줄이고, 최대 3만 원...","source":"blog","source_label":"블로그","title":"2026 고향사랑기부제, 10만 원 기부하면 13만 원 혜택? 20만 원 세액공...."},{"author":"나쁜늑대의 스타노트","date":"2026-12-15","link":"https://blog.naver.com/starnote_2026/224517500896","sentiment":"positive","snippet":"6 인천문화예술회관 대공연장 2.11 용인 3.13 용인포은아트홀 2.17 울산 4.3 KBS울산홀 3.12 전주 4.10 한국소리문화의전당 모악당 3.19 춘천 4.17 강원대학교 백령아트센터 3.26 고양 4.24 고양아람누리 아람극장...","source":"blog","source_label":"블로그","title":"우리들의 발라드2 전국투어 콘서트 일정, 서울부터 고양까지 11개 도...."},{"author":"나는 왜 이럴까","date":"2026-12-15","link":"https://blog.naver.com/n---roo/224517498771","sentiment":"positive","snippet":"심리적·문화적 틀이며 신화, 종교, 예술, 꿈 속의 상징을 통해 표현됩니다. 1. 연인·에로스의... 에너지 센터죠. 현대에는 서구의 요가와 뉴에이지 운동을 거치며 자기이해와 자기성찰, 개인의...","source":"blog","source_label":"블로그","title":"빨강 - 색채심리상담 성격 테스트"},{"author":"모먼트","date":"2026-12-15","link":"https://blog.naver.com/moment-log-/224517032169","sentiment":"positive","snippet":"AI 이미지 2027년 청년문화패스 신청 날짜는 아직 공식 발표 전이에요. 12월 15일 새벽에... 궁금한 건 청년문화예술패스 고객지원센터 1577-1968에 물어볼 수 있습니다. 날짜와 금액은 12월 15일 공식 안내를...","source":"blog","source_label":"블로그","title":"청년문화패스 34세까지 늘지만.. 신청은 언제부터일까?"},{"author":"news-shop님의 블로그","date":"2026-12-15","link":"https://blog.naver.com/news-shop/224501193287","sentiment":"positive","snippet":"만안평생학습센터 홈페이지 안양시 만안평생학습센터 홈페이지에서는 교육과정과 강좌별 모집정보를 확인할 수 있습니다. · 문화예술 교육 · 외국어 강좌 · 취미 및 생활교육 · 자기계발 프로그램 · 자격증...","source":"blog","source_label":"블로그","title":"만안평생학습센터 홈페이지 바로가기 안양 수강신청 강좌 시간표"},{"author":"대구콘서트하우스 공식 블로그","date":"2026-12-15","link":"https://blog.naver.com/citizen77_/224517493686","sentiment":"positive","snippet":"대구문화예술회관 〈사랑의 묘약〉, 〈로미오와 줄리엣〉,아르코예술극장 〈창작오페라 2.28〉, 부산콘서트홀 <사랑의묘약> 등... 경기아트센터 신개념 갈라콘서트 '웹툰 오페라' 등 국내외...","source":"blog","source_label":"블로그","title":"소프라노 박예솔 & 바리톤 임봉석 듀오 리사이틀, 한국 가곡부터 오...."},{"author":"최신뉴스","date":"2026-12-15","link":"https://blog.naver.com/newfilenews/224517493405","sentiment":"positive","snippet":"결혼과 육아를 거치며 오랫동안 마음에만 품었던 꿈은 문화센터에서 다시 시작됐다. 최 모델은 집에... 가락국의 역사를 공부하고, 가야의 역사와 문화를 패션과 예술 콘텐츠로 풀어 국내외에 알리는 데 힘을...","source":"blog","source_label":"블로그","title":"[인물탐구] 접어둔 꿈을 다시 펼치다…가야 왕후로 선 시니어모델 ...."},{"author":"원희정님의 블로그","date":"2026-12-15","link":"https://blog.naver.com/59727/224517493824","sentiment":"positive","snippet":"그 날 이후 12월 10일에 해양레포츠센터에서 만난 후배는 밝은 모습이어서 안심이 되었다. 왜 갑자기 그 날이 생각날까? ^^ (1) 저녁으로 거제문화예술회관 정문에 위치한 버거섬에서 셋이 햄버거를 먹고, (2) 서로...","source":"blog","source_label":"블로그","title":"[2026.12.15.(화) 감사일기] 연극 아빠들의 소꿉놀이(10.17. 토). 여전히 ...."},{"author":"\"김선철의 다른생각\"","date":"2026-12-15","link":"https://blog.naver.com/skrlaqkrtk/224517493165","sentiment":"positive","snippet":"작품 자료 | 간사이 국제공항 제1터미널 04 퐁피두센터 건축개요 프랑스 파리 | 1977년 개관 렌초 피아노와 리처드 로저스, 잔프랑코 프란키니가 함께 설계한 문화시설입니다. 구조와 설비, 주요 이동...","source":"blog","source_label":"블로그","title":"도심복합개발에 참고할 세계 건축가 3인 | 렌초 피아노·렘 콜하스·...."},{"author":"C'est la vie","date":"2026-12-15","link":"https://blog.naver.com/allie6691/224517490447","sentiment":"neutral","snippet":"안녕하세요! 여러분은 미술 작품을 감상하면서 그림 속 인물들의 행동을 법적인 관점에서 바라본 적이 있으신가요? 수백 년 전에 그려진 명화 속에서도 오늘날 우리가 마주하는 다양한 법적 쟁점을 발견할 수...","source":"blog","source_label":"블로그","title":"[제38기 대법원 대학생 기자단 지원_ 있을 法한 이야기] 명화 <이카로...."},{"author":"소밈님의 블로그","date":"2026-12-15","link":"https://lazybin.tistory.com/778","sentiment":"positive","snippet":"가평군농협효문화센터 근조화환 장례식화환배달 당일배송 59,000원 홈페이지보기 충청남도 당진시... 오브제꽃의 경우, 디자인의 독창성과 예술성을 고려하여 가격을 비교해야 합니다. 서비스 이용 전...","source":"blog","source_label":"블로그","title":"경남 창원 성균관대학교 삼성창원병원 장례식장 장례식화환 오브제...."},{"author":"트롯 공연 정리노트","date":"2026-12-15","link":"https://blog.naver.com/lyk147258/224512885996","sentiment":"positive","snippet":"충북 충주시 중원대로 3306에 있는 호암예술관은 2027년 1월 31일... 소규모 문화행사가 주로 열린다고 소개됩니다. 그래서 전석... 공공 데이터에는 충주국민체육센터 정류장이 191m, 호암사거리 정류장이 246m...","source":"blog","source_label":"블로그","title":"충주 호암예술관 가는 법, 권인하 1월 31일 전에 호암체육관 정류장...."},{"author":"*:･ﾟ✧(ꈍᴗꈍ)✧･ﾟ:*","date":"2026-12-15","link":"https://blog.naver.com/sojeongkoo/224517477197","sentiment":"positive","snippet":"2018년부터 교육부 소속 재외교육지원센터가 운영되고 있고 재외한국학교를 위한 교육과 정 개발... 한국 문화 예술 교 육, 다문화가정 학생들을 위한 체계적인 한국어 교육 등)이 필요하다는 것을 느꼈다. 45....","source":"blog","source_label":"블로그","title":"슬기로운 재외학교 생활"},{"author":"[매직팝엔터] 찾아가는 공연/행사/교육/체험 전문","date":"2026-12-15","link":"https://blog.naver.com/magicpop26/224517476714","sentiment":"positive","snippet":"되는 예술 장르입니다. 실시간으로 그려지는 모래 그림은 대형 스크린을 통해 감상할 수 있어 여러... ✔️어린이집·유치원 방학 행사 ✔️초등학교 돌봄교실 및 방학특강 ✔️도서관·문화센터 어린이...","source":"blog","source_label":"블로그","title":"겨울방학 이색체험 샌드아트 매직쇼 공연 섭외, 보기만 하는 공연은...."},{"author":"","date":"2026-12-15","link":"https://www.handmk.com/news/articleView.html?idxno=46068","sentiment":"positive","snippet":"이용자는 앱에서 작품을 무료로 감상할 수 있고, 밀알문화예술센터와 연계한 작가 후원과 구매도 안내된다. 모바일 앱이라는 일상적인 채널을 활용해 별도의 방문 없이도 전시를 볼 수 있다는 점이 특징이다. 갤러리는...","source":"news","source_label":"뉴스","title":"[우리은행 사회공헌]-① 30년째 이어온 문화인재 키움 '붓, 클라리넷 그..."},{"author":"","date":"2026-12-11","link":"https://www.newsis.com/view/NISX20261210_0003904336","sentiment":"positive","snippet":"육아종합지원센터 위탁체 선정 심의위원회, 제2회의실 ▲오후 6시30분, (사)밀알중앙회 전북지구... 공영주차장 ▲오후 3시30분, 부안군 근농인재육성재단 장학금 기탁식- (사)부안군생활문화예술동호회, 군수실","source":"news","source_label":"뉴스","title":"[오늘의 주요일정]전북(12월11일 금요일)"},{"author":"","date":"2026-12-10","link":"https://www.ibabynews.com/news/articleView.html?idxno=157789","sentiment":"positive","snippet":"◇ 밀알복지재단, 세계 장애인의 날 맞아 SC제일은행서 장애예술인 문화예술 행사 밀알복지재단의... 지난달 23일 시작한 이번 전시에서는 SC제일은행 본점과 압구정·도곡 프라이빗뱅킹센터, 주한영국대사관 등 4곳에서...","source":"news","source_label":"뉴스","title":"[문화 트렌드] 더 트리니티 갤러리의 아트맨션, 이완 개인전 '프레젠테..."},{"author":"","date":"2026-12-09","link":"https://www.ablenews.co.kr/news/articleView.html?idxno=235188","sentiment":"positive","snippet":"장애인 문화예술 행사를 펼쳤다. 밀알복지재단과 SC제일은행은 임직원과 고객이 발달장애 예술인의 작품과... 지난달 23일 시작한 이번 전시에는 SC제일은행 본점과 압구정·도곡 프라이빗뱅킹센터, 주한영국대사관 등...","source":"news","source_label":"뉴스","title":"밀알복지재단, 세계 장애인의 날 맞아 SC제일은행서 장애예술인 문화예..."},{"author":"","date":"2026-12-09","link":"http://www.beyondpost.co.kr/view.php?ud=20261209085517579846a9e4dd7f_30","sentiment":"positive","snippet":"함께하는 문화예술 행사를 개최했다. 이번 행사에서는 밀알복지재단이 운영하는 발달장애인 예술단... SC제일은행 본점과 압구정·도곡 프라이빗뱅킹센터, 주한영국대사관 등 4곳에서 브릿지온 아르떼 소속 작가...","source":"news","source_label":"뉴스","title":"밀알복지재단·SC제일은행, 세계 장애인의 날 기념 문화예술 행사 개최"},{"author":"","date":"2026-12-09","link":"https://www.welfarenews.net/news/articleView.html?idxno=213387","sentiment":"positive","snippet":"장애인 문화예술 행사를 펼쳤다. 밀알복지재단과 SC제일은행은 임직원과 고객이 발달장애 예술인의 작품과... 지난달 23일 시작한 이번 전시에는 SC제일은행 본점과 압구정·도곡 프라이빗뱅킹센터, 주한영국대사관 등...","source":"news","source_label":"뉴스","title":"밀알복지재단, 세계 장애인의 날 맞아SC제일은행서 장애예술인 문화예술..."},{"author":"","date":"2026-12-09","link":"https://www.ngonews.kr/news/articleView.html?idxno=245520","sentiment":"positive","snippet":"발달장애 예술인들이 미술과 음악을 통해 관람객과 만나는 문화예술 행사가 열렸다. 밀알복지재단은 세계... 작품은 SC제일은행 본점과 압구정·도곡 프라이빗뱅킹센터, 주한영국대사관 등 모두 4곳에서 만날 수 있다....","source":"news","source_label":"뉴스","title":"'그림으로 전하고 음악으로 잇다'…발달장애 예술인, 세상과 '소통'"},{"author":"","date":"2026-12-08","link":"https://www.fnnews.com/news/202612081421493896","sentiment":"positive","snippet":"밀알문화예술센터가 예술 역량을 갖춘 취업 희망자의 고용 연계를 맡을 예정이다. 재단은 이용자가 원하는 분야와 개인의 역량, 기업의 채용 수요를 함께 살필 계획이다. 재단은 발달장애 예술인의 창작과 고용을 돕는...","source":"news","source_label":"뉴스","title":"발달장애인에 미술·음악 수업…밀알복지재단, 주간활동 이용자 모집"},{"author":"","date":"2026-12-08","link":"http://www.financialreview.co.kr/news/articleView.html?idxno=46955","sentiment":"positive","snippet":"발달장애 예술가 특별 전시회…다양성·포용 문화 확산 SC제일은행(은행장 이광희)은 밀알복지재단... 선보이며 문화예술을 통한 교류의 시간을 마련했다. 압구정과 도곡 프라이빗 뱅킹 센터에서도 브릿지온 아르떼...","source":"news","source_label":"뉴스","title":"[오늘의 은행] 우리은행·IBK기업은행·카카오뱅크·SC제일은행"},{"author":"","date":"2026-12-08","link":"https://www.ibabynews.com/news/articleView.html?idxno=157714","sentiment":"positive","snippet":"예술적 역량을 갖추고 취업을 희망하는 이용자에게는 밀알문화예술센터를 통한 고용 연계도 추진한다. 희망 분야와 개인 역량, 기업의 채용 수요를 함께 고려해 예술 활동 경험이 일자리로 이어질 수 있도록 지원할...","source":"news","source_label":"뉴스","title":"[장애인뉴스] 한국장애인개발원 부산센터, 활동지원사 183명 대상 발달장..."},{"author":"","date":"2026-12-08","link":"https://www.g-enews.com/view.php?ud=202612080853377680bb91c46fcd_1","sentiment":"positive","snippet":"SC제일은행이 발달장애 예술가들의 작품을 소개하는 특별 전시회를 열고 다양성과 포용성 문화 확산에... 뱅킹 센터에서도 밀알복지재단 브릿지온 아르떼 소속 발달장애인 예술가들의 작품을 센터별로 4점씩 선보이고...","source":"news","source_label":"뉴스","title":"SC제일은행, 발달장애 예술가 9명 작품 전시…문화예술 통한 포용 실천"},{"author":"","date":"2026-12-08","link":"http://www.beyondpost.co.kr/view.php?ud=20261208091050204246a9e4dd7f_30","sentiment":"positive","snippet":"밀알문화예술센터와 협력해 개인의 예술적 역량과 희망 직무, 기업의 채용 수요 등을 종합적으로 고려하고 문화예술 활동 경험이 일자리로 이어질 수 있도록 지원할 계획이다. 센터는 미술·음악 교육 외에도 공연과 전시...","source":"news","source_label":"뉴스","title":"밀알복지재단, 미술·음악 특화 주간활동서비스 참여자 모집"},{"author":"","date":"2026-12-08","link":"https://www.ablenews.co.kr/news/articleView.html?idxno=235162","sentiment":"positive","snippet":"예술적 역량을 갖추고 취업을 희망하는 이용자에게는 밀알문화예술센터를 통한 고용 연계도 추진한다. 이용자가 희망하는 분야와 개인의 역량, 기업의 채용 수요를 함께 고려해 예술 활동 경험이 일자리로 이어질 수...","source":"news","source_label":"뉴스","title":"밀알복지재단, 미술·음악 특화 발달장애인 주간활동서비스 신규 이용자..."},{"author":"","date":"2026-12-08","link":"https://www.welfarenews.net/news/articleView.html?idxno=213331","sentiment":"positive","snippet":"예술적 역량을 갖추고 취업을 희망하는 이용자에게는 밀알문화예술센터를 통한 고용 연계도 추진한다. 이용자가 희망하는 분야와 개인의 역량, 기업의 채용 수요를 함께 고려해 예술 활동 경험이 일자리로 이어질 수...","source":"news","source_label":"뉴스","title":"밀알복지재단, 미술·음악 특화 발달장애인 주간활동서비스 신규 이용자..."},{"author":"","date":"2026-12-08","link":"https://thetracker.co.kr/View.aspx?No=4347762","sentiment":"positive","snippet":"고액자산가를 대상으로 운영하는 PB센터에도 전시를 마련해 금융서비스 공간에서 문화·예술을 매개로 한 포용 활동을 이어가고 있다. SC제일은행은 밀알복지재단의 브릿지온 아르떼 소속 발달장애인 예술가 9명의...","source":"news","source_label":"뉴스","title":"SC제일은행, PB센터까지 발달장애인 작품 전시…D&I 활동 고객 접점 확대"},{"author":"","date":"2026-12-07","link":"http://www.4th.kr/news/articleView.html?idxno=2123565","sentiment":"positive","snippet":"이미지=하나은행 하나은행, 국제 문화예술 교류 아트페어 개최 하나은행이 국내외 문화예술을 연결하는... 우리카드는 해당 기기를 밀알복지재단 굿윌스토어에 기부했다고 7일 밝혔다. 기부 물품은 다양한 멀티미디어...","source":"news","source_label":"뉴스","title":"[경제소식] KB금융, 음악으로 고객과 소통…별방 수면회 개최"},{"author":"","date":"2026-12-03","link":"http://www.chungnamilbo.co.kr/news/articleView.html?idxno=924602","sentiment":"positive","snippet":"(사진제공=대전밀알복지관) 발달장애인들이 평생교육을 통해 쌓아온 배움과 경험을 자신만의 예술작품으로... 작품을 통해 서로의 생각과 감성을 공유하고 발달장애인의 문화예술 활동과 사회참여에 대한 인식을 넓히자는...","source":"news","source_label":"뉴스","title":"대전밀알복지관, 발달장애인의 배움이 예술작품으로"},{"author":"","date":"2026-12-02","link":"https://www.nocutnews.co.kr/news/6615809?utm_source=naver&utm_medium=article&utm_campaign=20261202105236","sentiment":"positive","snippet":"문화예술 부문 진형운 목사는 1999년 의령 갑을교회에 부임한 뒤 성악을 공부해 주민들과 음악을 나눠 왔다. 2012년부터 야외 음악회를 열었고 2023년에는 혼성합창단을 창단했다. 노인요양원과 지역아동센터 등을 찾아...","source":"news","source_label":"뉴스","title":"제8회 경남기독문화상 시상식…김동권·진형운·이광용·한수욱 수상"},{"author":"","date":"2026-11-27","link":"http://www.beyondpost.co.kr/view.php?ud=20261127090610395946a9e4dd7f_30","sentiment":"positive","snippet":"밀알복지재단 문화예술센터가 한국국제협력단(KOICA·코이카)과 장애인의 복지 증진 및 고용 활성화를 위한 업무협약을 체결했다고 밝혔다. 지난 26일 코이카 본부에서 열린 협약식에는 정형석 밀알복지재단 상임대표와...","source":"news","source_label":"뉴스","title":"밀알복지재단, 코이카와 발달장애 예술인 고용 지원 협력"},{"author":"","date":"2026-11-27","link":"https://www.ablenews.co.kr/news/articleView.html?idxno=234922","sentiment":"positive","snippet":"밀알복지재단 문화예술센터가 한국국제협력단(KOICA, 이하 코이카)과 지난 26일 장애인의 복지 증진과 고용 활성화를 위한 업무협약을 체결했다. 이번 협약은 발달장애 예술인의 교육과 고용을 연계해 안정적인...","source":"news","source_label":"뉴스","title":"밀알복지재단, KOICA와 장애인 복지 증진·고용 활성화 업무협약 체결"},{"author":"밀알문화예술센터","date":"2026-11-12","link":"https://www.youtube.com/watch?v=ssfrl2HbICM","sentiment":"positive","snippet":"KB국민카드와 사회복지공동모금회가 지원하고, 밀알복지재단이 운영하는 「알레그로」는 발달장애 청소년을 위한 음악교육 지원 ...","source":"youtube","source_label":"유튜브","title":"KB 알레그로 · 봄 스토리 | 알레그로의 봄 오프닝 공연"},{"author":"밀알문화예술센터","date":"2026-10-29","link":"https://www.youtube.com/watch?v=kbN0vf-jOns","sentiment":"positive","snippet":"발달장애 아동 청소년 미술교육 지원사업 KB 봄(Seeing&Spring) KB 봄 프로젝트는 2014년 KB국민카드의 후원으로 시작된 발달장애 ...","source":"youtube","source_label":"유튜브","title":"2026 KB 봄 스토리 | 나를 기억해주세요, 이시호 작가 인터뷰"},{"author":"한국사회복지저널","date":"2026-10-07","link":"https://www.youtube.com/watch?v=lUiwL4dNK_g","sentiment":"positive","snippet":"밀알복지재단 밀알문화예술센터가 지난 6일 서울 강남 세라믹팔레스홀에서 브릿지온 콘서트 in 서울을 열었습니다. 발달장애인 ...","source":"youtube","source_label":"유튜브","title":"밀알복지재단 브릿지온 콘서트 in 서울, 발달장애인 연주자와 함께한 무대"},{"author":"밀알복지재단","date":"2026-09-21","link":"https://www.youtube.com/watch?v=SV_AY23pmOQ","sentiment":"positive","snippet":"여름, 음악으로 한 뼘 더 성장하는 시간! KB 알레그로 여름캠프 KB국민카드와 신용카드사회공헌재단이 함께하는발달장애인 음악교육 ...","source":"youtube","source_label":"유튜브","title":"KB 알레그로 2026 여름캠프 이야기 | KB국민카드와 신용카드사회공헌재단이 함께하는 발달장애인 음악교육 지원사업 KB 알레그로"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/","sentiment":"neutral","snippet":"문화예술을 통해 편견을 넘어 장애인과 비장애인을 연결하는 밀알복지재단의 문화예술센터입니다.","source":"webkr","source_label":"웹문서","title":"밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/ibkdreamwings","sentiment":"positive","snippet":"IBK기업은행과 함께하는 성인 발달장애인 육성 지원 프로젝트 \"IBK드림윙즈\"는 재능있는 성인 발달장애인의 미술교육 지원을 통해 전문 예술인으로서 성장하는 것을 목표로 하고 있습니다.","source":"webkr","source_label":"웹문서","title":"미술 | IBK드림윙즈"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/centernews","sentiment":"positive","snippet":"공지 [모집·공고]밀알문화예술센터 브릿지온 앙상블(바이올린,클라리넷) · 2026-11-12 ; 공지 [발표]밀알문화예술센터 브릿지온 앙상블 상임지휘자 채용 결과 안내 · 2026-10-29 ; 공지 [모집] 문화체험형 직장 내 장애인 인식....","source":"webkr","source_label":"웹문서","title":"소식 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/bridgeon_arte","sentiment":"positive","snippet":"브릿지온 아르떼는 성인 발달장애인 회화 작가들로 구성된 예술 그룹입니다. 각 작가는 자신만의 개성과 독창적인 표현 방식으로 작품을 창작하며, 다양한 소재와 기법, 분위기를 통해 예술적 세계를 펼쳐나갑니다. 브....","source":"webkr","source_label":"웹문서","title":"브릿지온 아르떼 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/goods","sentiment":"positive","snippet":"기업의 사회공헌을 위한 가치 있는 선택 ; 밀알문화예술센터는 발달장애인 예술단 \"브릿지온 아르떼\"의 작품을 활용하여 특별한 아트 굿즈를 제작했습니다. 상품적 가치를 넘어 장애 예술가들의 창작 활동을 지원하고, ....","source":"webkr","source_label":"웹문서","title":"작품·굿즈 구입 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/miral","sentiment":"neutral","snippet":"기독교 정신을 바탕으로 1993년 설립되어 장애인의 완전한 사회통합을 목표로 사회적 약자들의 권리와 인간다운 삶을 지원하고 있는 사회복지재단입니다. 진정성과 전문성을 바탕으로 지역사회와 협력하는 생애주기별 ....","source":"webkr","source_label":"웹문서","title":"밀알복지재단 소개"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/map","sentiment":"positive","snippet":"🚌 버스 ; 간선버스 : 333, 401 · 지선버스 : 3011, 101 · 공항버스 : 6300","source":"webkr","source_label":"웹문서","title":"오시는 길 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/spring","sentiment":"positive","snippet":"KB국민카드, 사회복지공동모금회가 함께하는 “봄(Seeing & Spring)”은 발달장애인 미술 역량강화를 위한 전문 미술교육사업입니다. 2014년에 시작된 이래로, 미술에 재능 있는 발달장애 아동·청소년을 발굴하여 미술작가로....","source":"webkr","source_label":"웹문서","title":"미술 | 봄 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/centernews/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9","sentiment":"positive","snippet":"공지 [사회복지법인 밀알복지재단] 기업 고용연계 미술작가 채용 ; 공지 [발표] 제3회 내가 GREEN 그림 발달장애 청소년 미술공모전 결과 ; 공지 성인 발달 작가 육성 프로젝트 KAC아트라운지2026 모집","source":"webkr","source_label":"웹문서","title":"밀알문화예술센터 소식"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/thewings","sentiment":"positive","snippet":"밀알첼로앙상블 날개는 2012년 10월 창단한 국내 최초의 발달장애 아동청소년 첼로 오케스트라로, 2016년부터 코리안리 재보험의 지원으로 운영되고 있습니다.","source":"webkr","source_label":"웹문서","title":"음악 | 날개 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/bridgeonhistory","sentiment":"positive","snippet":"⦁ 02. 브릿지온 앙상블, 스타필드 코엑스몰x밀알복지재단 소외계층을 위한 따뜻한 공간 나눔 캠페인 협약식 공연 ; ⦁⦁⦁ 03. 문화·체험형 직장 내 장애인 인식개선 교육 - 기업 초청 공연 및 pARTners Day 진행 (세라믹팔레....","source":"webkr","source_label":"웹문서","title":"히스토리 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/bridgeon_ensemble","sentiment":"neutral","snippet":"브릿지온 앙상블은 성인 발달장애인 연주자로 구성된 밀알복지재단의 예술단으로, 음악을 통해 장애에 대한 편견을 허물고 세상을 연결하는 다리(Bridge)의 역할을 합니다. 앙상블 단원들은 굿윌스토어 전국 지점에 정규....","source":"webkr","source_label":"웹문서","title":"브릿지온 앙상블 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/greeting","sentiment":"positive","snippet":"밀알문화예술센터는 '장애인의 완전한 사회통합'을 목표로 장애인과 비장애인을 잇는 다양한 문화예술 프로그램을 운영하고 있습니다. 우리는 예술의 힘으로 사람들 간의 장벽을 허물고, 서로 이해하고 소통할 수 있는 ....","source":"webkr","source_label":"웹문서","title":"센터장 인사말 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/education","sentiment":"positive","snippet":"직장 내 장애인 인식개선 교육(한국장애인고용공단) 사회적 장애인식개선 교육(한국장애인개발원) 사회적 장애인식개선 교육 직장 내 장애인 인식개선 교육 이외 일반 공연","source":"webkr","source_label":"웹문서","title":"문의 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/apply","sentiment":"positive","snippet":"사회복지법인 밀알복지재단 밀알문화예술센터는 예술적 재능을 지닌 장애인을 발굴하고, 기업과의 협력을 통한 고용 연계 지원사업을 운영하고 있습니다. 미술·음악 분야에 재능이 있는 분들이 서류를 접수해 주시면, ....","source":"webkr","source_label":"웹문서","title":"아티스트 접수 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/bridgeongallery","sentiment":"positive","snippet":"롯데컬처웍스×밀알복지재단 · 장애인의 날 기념〈한산：용의 출현〉특별 상영회 · (@ 롯데시네마 도곡점) · LG Inclusive Day 2026 접근성 및 장애인 인식개선 런치 콘서트 (@ LG유플러스 용산사옥) · 브릿지온 아르떼 작업 공....","source":"webkr","source_label":"웹문서","title":"활동 사진 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/108","sentiment":"positive","snippet":"KB국민카드, 사회복지공동모금회가 함께하는 “알레그로(AlleGrow)”는 발달장애인 음악 역량강화를 위한 현악 오케스트라 형태의 전문 음악교육사업입니다.","source":"webkr","source_label":"웹문서","title":"음악 | 알레그로"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/hiring","sentiment":"positive","snippet":"월 평균 상시근로자를 50인 이상을 고용하는 사업주는 소속 근로자 총수의 100분의 5 범위 안에서 대통령령으로 정하는 비율 이상에 해당하는 장애인 근로자를 의무적으로 고용해야 합니다. ■ 의무고용률에 못 미치는 장....","source":"webkr","source_label":"웹문서","title":"고용 연계 소개 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/jump","sentiment":"positive","snippet":"KB국민카드가 후원하고, 사회복지공동모금회가 지원하여 밀알복지재단이 수행하는 저소득 장애청소년 운동선수 지원사업 \"점프(JUMP) \"는 체육활동 지원을 통해 자아실현을 가능하게 하고, 재능을 개발하여 직업을 가진 ....","source":"webkr","source_label":"웹문서","title":"체육 | 점프 - 밀알문화예술센터"},{"author":"","date":"-","link":"http://xn--z92b9nw3kb0a79ij6aj63cymj.kr/centermission","sentiment":"positive","snippet":"🎨 예술에서 장애는 한계가 아닙니다. 최근 다양한 장애 인식 개선 활동이 진행되고 있지만, 여전히 많은 사람들이 장애인이 사회에서 완전히 공존하기 어렵다고 생각하며 한계를 설정하고 있습니다. 그러나 예술에서 ....","source":"webkr","source_label":"웹문서","title":"센터 사업 - 밀알문화예술센터"}],"sentiment":{"negative":0,"neutral":5,"positive":59},"videos":[{"channel":"밀알문화예술센터","date":"2026-11-12","link":"https://www.youtube.com/watch?v=ssfrl2HbICM","sentiment":"positive","thumbnail":"https://i.ytimg.com/vi/ssfrl2HbICM/mqdefault.jpg","title":"KB 알레그로 · 봄 스토리 | 알레그로의 봄 오프닝 공연","video_id":"ssfrl2HbICM"},{"channel":"밀알문화예술센터","date":"2026-10-29","link":"https://www.youtube.com/watch?v=kbN0vf-jOns","sentiment":"positive","thumbnail":"https://i.ytimg.com/vi/kbN0vf-jOns/mqdefault.jpg","title":"2026 KB 봄 스토리 | 나를 기억해주세요, 이시호 작가 인터뷰","video_id":"kbN0vf-jOns"},{"channel":"한국사회복지저널","date":"2026-10-07","link":"https://www.youtube.com/watch?v=lUiwL4dNK_g","sentiment":"positive","thumbnail":"https://i.ytimg.com/vi/lUiwL4dNK_g/mqdefault.jpg","title":"밀알복지재단 브릿지온 콘서트 in 서울, 발달장애인 연주자와 함께한 무대","video_id":"lUiwL4dNK_g"},{"channel":"밀알복지재단","date":"2026-09-21","link":"https://www.youtube.com/watch?v=SV_AY23pmOQ","sentiment":"positive","thumbnail":"https://i.ytimg.com/vi/SV_AY23pmOQ/mqdefault.jpg","title":"KB 알레그로 2026 여름캠프 이야기 | KB국민카드와 신용카드사회공헌재단이 함께하는 발달장애인 음악교육 지원사업 KB 알레그로","video_id":"SV_AY23pmOQ"}],"wordcloud":[{"count":110,"sentiment":"positive","word":"예술"},{"count":31,"sentiment":"positive","word":"함께"},{"count":22,"sentiment":"positive","word":"전시"},{"count":20,"sentiment":"positive","word":"공연"},{"count":16,"sentiment":"neutral","word":"발달장애"},{"count":15,"sentiment":"neutral","word":"문화예술"},{"count":12,"sentiment":"positive","word":"희망"},{"count":10,"sentiment":"neutral","word":"위한"},{"count":10,"sentiment":"neutral","word":"미술"},{"count":10,"sentiment":"neutral","word":"제일은행"},{"count":10,"sentiment":"neutral","word":"고용"},{"count":9,"sentiment":"neutral","word":"장애인의"},{"count":9,"sentiment":"neutral","word":"음악"},{"count":9,"sentiment":"positive","word":"재능"},{"count":9,"sentiment":"positive","word":"개선"},{"count":8,"sentiment":"neutral","word":"교육"},{"count":8,"sentiment":"positive","word":"소통"},{"count":7,"sentiment":"neutral","word":"작품을"},{"count":7,"sentiment":"neutral","word":"채용"},{"count":6,"sentiment":"neutral","word":"다양한"},{"count":6,"sentiment":"positive","word":"성장"},{"count":6,"sentiment":"neutral","word":"함께하는"},{"count":6,"sentiment":"neutral","word":"세계"},{"count":6,"sentiment":"positive","word":"후원"}]};
+</script>
+<script>
+(function(){
+  "use strict";
+  var R = window.INITIAL_REPORT || {};
+  var $ = function(s){ return document.querySelector(s); };
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+    });
+  }
+  function num(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  /* ── 기준 정보 ─────────────────────────── */
+  var q = R.query || {};
+  if (q.start_date && q.end_date) $("#metaRange").textContent = q.start_date + " ~ " + q.end_date;
+  if (q.keyword) $("#metaKeyword").textContent = q.keyword;
+  $("#metaUpdated").textContent = (q.end_date || "2026-12-15");
+
+  var items = (R.items || []).slice().sort(function(a,b){
+    return String(b.date || "").localeCompare(String(a.date || ""));
+  });
+
+  /* ── 요약 ─────────────────────────────── */
+  var peak = null;
+  (R.daily_mentions || []).forEach(function(d){ if (!peak || d.count > peak.count) peak = d; });
+  var sent = R.sentiment || {};
+  var sentTot = (sent.positive||0) + (sent.neutral||0) + (sent.negative||0);
+  var posRate = sentTot ? Math.round((sent.positive||0) / sentTot * 1000) / 10 : 0;
+  var topWord = (R.wordcloud || [])[0];
+
+  $("#sumTotal").innerHTML = num(items.length) + "<small>건</small>";
+  $("#sumPeak").textContent = peak ? peak.date + " (" + peak.count + "건)" : "-";
+  $("#sumPos").innerHTML = posRate + "<small>%</small>";
+  $("#sumWord").textContent = topWord ? topWord.word : "-";
+
+  var findList = [];
+  if (peak) findList.push("<b>" + esc(peak.date) + "</b>에 하루 " + peak.count + "건으로 언급이 가장 많았고, 이는 전체의 " + Math.round(peak.count / (items.length||1) * 100) + "%입니다.");
+  findList.push("전체 " + num(items.length) + "건 중 <b>긍정 " + (sent.positive||0) + "건(" + posRate + "%)</b> · 중립 " + (sent.neutral||0) + "건 · 부정 " + (sent.negative||0) + "건으로, 부정 언급은 확인되지 않았습니다.");
+  var ch = R.channels || {};
+  findList.push("출처는 블로그 " + ((ch.blog&&ch.blog.count)||0) + "건 · 뉴스 " + ((ch.news&&ch.news.count)||0) + "건 · 웹문서 " + ((ch.webkr&&ch.webkr.count)||0) + "건 · 유튜브 " + ((ch.youtube&&ch.youtube.count)||0) + "건이며, <b>카페·커뮤니티는 API 권한(401)으로 수집되지 않았습니다</b>.");
+  var wc = (R.wordcloud || []).slice(0,4).map(function(w){ return w.word; });
+  if (wc.length) findList.push("가장 많이 함께 등장한 단어는 <b>" + wc.map(esc).join(" · ") + "</b> 순입니다.");
+  $("#sumList").innerHTML = findList.map(function(t){ return "<li>" + t + "</li>"; }).join("");
+
+  /* ── 01. 트렌드 ────────────────────────── */
+  var COLORS = ["#1442E6","#F59E0B","#0D8A4E","#7C3AED","#C93636"];
+  var groups = ((R.trend && R.trend.results) || []).map(function(g, i){
+    return { title: g.title, data: g.data || [], color: COLORS[i % COLORS.length], on: true };
+  });
+  var allDates = [];
+  groups.forEach(function(g){ g.data.forEach(function(d){ if (allDates.indexOf(d.period) < 0) allDates.push(d.period); }); });
+  allDates.sort();
+  var zoom = false;
+
+  function innerW(el){
+    var w = el && el.getBoundingClientRect ? el.getBoundingClientRect().width : 0;
+    return Math.max(260, Math.round(w - 20));
+  }
+
+  function drawTrend(){
+    var area = $("#trendArea");
+    if (!allDates.length){
+      area.innerHTML = '<div class="emptybox">해당 기간의 트렌드 데이터가 없습니다.</div>';
+      $("#trendLegend").innerHTML = "";
+      return;
+    }
+    var shown = groups.filter(function(g){ return g.on && g.data.length; });
+    var maxV = 100;
+    if (zoom){
+      var m = 0;
+      shown.forEach(function(g){ g.data.forEach(function(p){ if (Number(p.ratio) > m) m = Number(p.ratio); }); });
+      maxV = m > 0 ? Math.ceil(m * 1.15) : 100;
+    }
+    var W = innerW(area), narrow = W < 520, H = narrow ? 230 : 290;
+    var padL = narrow ? 31 : 40, padR = 12, padT = 14, padB = 30;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var fs = narrow ? 10 : 11;
+    var xAt = function(p){
+      var i = allDates.indexOf(p);
+      return padL + (allDates.length <= 1 ? plotW/2 : plotW * i / (allDates.length - 1));
+    };
+    var yAt = function(v){ return padT + plotH * (1 - (Number(v) / maxV)); };
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="검색어 트렌드 비교 그래프">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function(f){
+      var v = Math.round(maxV * f);
+      var y = yAt(v);
+      s += '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#EDF1F8" stroke-width="1"/>';
+      s += '<text x="'+(padL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#8A94A6">'+v+'</text>';
+    });
+    var months = {};
+    allDates.forEach(function(d){ months[d.slice(0,7)] = d; });
+    Object.keys(months).sort().forEach(function(mo){
+      var x = xAt(months[mo]);
+      s += '<line x1="'+x.toFixed(1)+'" y1="'+padT+'" x2="'+x.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#F2F5FA" stroke-width="1"/>';
+      s += '<text x="'+x.toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="'+fs+'" fill="#8A94A6">'+mo.slice(2).replace("-",".")+'</text>';
+    });
+    shown.forEach(function(g){
+      var pts = g.data.map(function(p){ return xAt(p.period).toFixed(1) + "," + yAt(p.ratio).toFixed(1); }).join(" ");
+      s += '<polyline fill="none" stroke="'+g.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/>';
+      g.data.forEach(function(p){
+        s += '<circle cx="'+xAt(p.period).toFixed(1)+'" cy="'+yAt(p.ratio).toFixed(1)+'" r="'+(narrow?2.6:3)+'" fill="#fff" stroke="'+g.color+'" stroke-width="2"><title>'+esc(g.title)+' · '+esc(p.period)+' · 지수 '+esc(p.ratio)+'</title></circle>';
+      });
+    });
+    s += '</svg>';
+    area.innerHTML = s;
+
+    $("#trendLegend").innerHTML = groups.map(function(g, i){
+      var mx = g.data.length ? Math.max.apply(null, g.data.map(function(p){ return Number(p.ratio); })) : null;
+      return '<button type="button" class="lg' + (g.on ? "" : " off") + '" data-i="'+i+'">' +
+        '<span class="sw" style="background:'+g.color+'"></span>' + esc(g.title) +
+        '<span class="mx">' + (mx === null ? "데이터 없음" : "최고 " + (mx >= 10 ? Math.round(mx) : mx.toFixed(2))) + '</span></button>';
+    }).join("");
+    Array.prototype.forEach.call($("#trendLegend").children, function(btn){
+      btn.addEventListener("click", function(){
+        var g = groups[Number(btn.getAttribute("data-i"))];
+        if (!g) return;
+        g.on = !g.on;
+        if (!groups.some(function(x){ return x.on; })) { groups.forEach(function(x){ x.on = true; }); }
+        drawTrend();
+      });
+    });
+  }
+  $("#btnZoom").addEventListener("click", function(){
+    zoom = !zoom;
+    this.classList.toggle("on", zoom);
+    this.setAttribute("aria-pressed", zoom ? "true" : "false");
+    this.textContent = zoom ? "전체 눈금(0~100)으로 보기" : "선택 키워드만 확대";
+    drawTrend();
+  });
+  drawTrend();
+
+  /* ── 02. 채널 · 일자별 ─────────────────── */
+  var order = ["blog","cafearticle","news","webkr","youtube"];
+  var fallbackLabel = {blog:"블로그",cafearticle:"카페·커뮤니티",news:"뉴스",webkr:"웹문서",youtube:"유튜브"};
+  $("#channelGrid").innerHTML = order.map(function(k){
+    var c = (R.channels && R.channels[k]) || {label:fallbackLabel[k], ok:false, count:0};
+    if (!c.ok){
+      return '<div class="ch na"><div class="nm">'+esc(c.label || fallbackLabel[k])+'</div>' +
+        '<div class="cnt" style="color:#8A94A6">-</div>' +
+        '<div class="st na">이번 수집 제외</div></div>';
+    }
+    return '<div class="ch"><div class="nm">'+esc(c.label || fallbackLabel[k])+'</div>' +
+      '<div class="cnt">'+c.count+'<small>건</small></div>' +
+      '<div class="st">수집 정상</div></div>';
+  }).join("");
+  $("#totalMentions").innerHTML = '총 <b>' + num(items.length) + '건</b> 수집';
+
+  var daily = R.daily_mentions || [];
+  function drawDaily(){
+    var area = $("#dailyArea");
+    if (!daily.length){
+      area.innerHTML = '<div class="emptybox">일별 언급 데이터가 없습니다.</div>';
+      return;
+    }
+    var maxC = Math.max.apply(null, daily.map(function(d){ return d.count; })) || 1;
+    var W2 = innerW(area), narrow = W2 < 560, H2 = narrow ? 190 : 200;
+    var pL = narrow ? 30 : 38, pR = 12, pT = 16, pB = narrow ? 42 : 32;
+    var pw = W2 - pL - pR, ph = H2 - pT - pB;
+    var bw = Math.max(5, Math.min(30, (pw / daily.length) * 0.6));
+    var fs = narrow ? 10 : 11;
+    var svg = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="' + W2 + '" height="' + H2 + '" style="width:100%;height:auto;display:block" role="img" aria-label="일자별 언급량 막대그래프">';
+    [0, Math.round(maxC/2), maxC].forEach(function(v){
+      var y = pT + ph * (1 - v/maxC);
+      svg += '<line x1="'+pL+'" y1="'+y.toFixed(1)+'" x2="'+(W2-pR)+'" y2="'+y.toFixed(1)+'" stroke="#EDF1F8" stroke-width="1"/>';
+      svg += '<text x="'+(pL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#8A94A6">'+v+'</text>';
+    });
+    daily.forEach(function(d, i){
+      var cx = pL + (pw * (i + 0.5) / daily.length);
+      var x = cx - bw/2;
+      var h = (d.count / maxC) * ph;
+      var y = pT + ph - h;
+      svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,1.5).toFixed(1)+'" rx="3" fill="#1442E6"><title>'+esc(d.date)+' · '+d.count+'건</title></rect>';
+      svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
+      var showLabel = !narrow || daily.length <= 8 || i % 2 === 0 || i === daily.length - 1;
+      if (showLabel){
+        svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-8)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#8A94A6" transform="rotate(-40 '+cx.toFixed(1)+' '+(H2-8)+')">'+esc(d.date.slice(5))+'</text>';
+      }
+    });
+    svg += '</svg>';
+    area.innerHTML = svg;
+  }
+  drawDaily();
+
+  var rzTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function(){ drawTrend(); drawDaily(); }, 160);
+  });
+
+  /* ── 03. 감성 ──────────────────────────── */
+  var rows = [
+    {k:"긍정", c:"pos", v:sent.positive || 0},
+    {k:"중립", c:"neu", v:sent.neutral || 0},
+    {k:"부정", c:"neg", v:sent.negative || 0}
+  ];
+  var sMax = Math.max.apply(null, rows.map(function(r){ return r.v; })) || 1;
+  $("#sentArea").innerHTML = rows.map(function(r){
+    var pct = sentTot ? Math.round(r.v / sentTot * 100) : 0;
+    return '<div class="srow '+r.c+'"><span class="k">'+r.k+'</span>' +
+      '<span class="bar"><i style="width:'+(r.v / sMax * 100).toFixed(1)+'%"></i></span>' +
+      '<span class="v">'+r.v+'건 ('+pct+'%)</span></div>';
+  }).join("");
+
+  /* ── 04. 워드클라우드 ──────────────────── */
+  var cloud = R.wordcloud || [];
+  if (!cloud.length){
+    $("#cloudArea").innerHTML = '<div class="emptybox" style="width:100%">표시할 연관어가 없습니다.</div>';
+  } else {
+    var maxW = Math.max.apply(null, cloud.map(function(w){ return w.count || 1; })) || 1;
+    $("#cloudArea").innerHTML = cloud.map(function(w){
+      var sz = 12 + Math.round(10 * Math.sqrt(w.count / maxW));
+      return '<span class="wtag '+esc(w.sentiment)+'" style="font-size:'+sz+'px">'+esc(w.word)+' <span style="opacity:.6;font-size:10.5px">'+w.count+'</span></span>';
+    }).join("");
+  }
+
+  /* ── 05. 검색 결과 ─────────────────────── */
+  var sMap = {positive:"긍정", neutral:"중립", negative:"부정"};
+  var srcLabel = {blog:"블로그", cafearticle:"카페·커뮤니티", news:"뉴스", webkr:"웹문서", youtube:"유튜브"};
+  var tabOrder = ["all","blog","news","webkr","youtube"];
+  var activeSrc = "all";
+  var qStr = "";
+  var PAGE = 20, shown = PAGE;
+
+  function counts(){
+    var c = {all: items.length};
+    items.forEach(function(it){ c[it.source] = (c[it.source] || 0) + 1; });
+    return c;
+  }
+  var cts = counts();
+  $("#srcTabs").innerHTML = tabOrder.map(function(k){
+    var label = k === "all" ? "전체" : (srcLabel[k] || k);
+    return '<button class="tab'+(k==="all"?" on":"")+'" type="button" data-src="'+k+'">'+label +
+      '<span class="n">'+(cts[k] || 0)+'</span></button>';
+  }).join("");
+
+  function filtered(){
+    var term = qStr.trim().toLowerCase();
+    return items.filter(function(it){
+      if (activeSrc !== "all" && it.source !== activeSrc) return false;
+      if (!term) return true;
+      return (String(it.title||"") + " " + String(it.snippet||"") + " " + String(it.author||"")).toLowerCase().indexOf(term) >= 0;
+    });
+  }
+
+  function drawItems(){
+    var list = filtered();
+    var area = $("#listArea");
+    $("#listCount").innerHTML = '표시 <b>' + num(Math.min(shown, list.length)) + '</b> / ' + num(list.length) + '건' +
+      (qStr.trim() ? ' · 검색어 “' + esc(qStr.trim()) + '”' : '');
+    if (!list.length){
+      area.innerHTML = '<div class="emptybox">조건에 맞는 검색 결과가 없습니다.</div>';
+      $("#moreRow").hidden = true;
+      return;
+    }
+    area.innerHTML = list.slice(0, shown).map(function(it){
+      return '<div class="item">' +
+        '<div class="item-top"><span class="tag-src">'+esc(it.source_label || srcLabel[it.source] || it.source)+'</span>' +
+        '<span>'+esc(it.date)+'</span>' +
+        (it.author ? '<span>· '+esc(it.author)+'</span>' : '') +
+        '<span class="tag-s '+esc(it.sentiment)+'">'+esc(sMap[it.sentiment] || "중립")+'</span></div>' +
+        '<a class="ttl" href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer">'+esc(it.title)+'</a>' +
+        (it.snippet ? '<p class="sn">'+esc(it.snippet)+'</p>' : '') +
+      '</div>';
+    }).join("");
+    $("#moreRow").hidden = list.length <= shown;
+    $("#btnMore").textContent = "더 보기 (" + num(list.length - shown) + "건)";
+  }
+
+  Array.prototype.forEach.call($("#srcTabs").children, function(t){
+    t.addEventListener("click", function(){
+      Array.prototype.forEach.call($("#srcTabs").children, function(x){ x.classList.remove("on"); });
+      t.classList.add("on");
+      activeSrc = t.getAttribute("data-src");
+      shown = PAGE;
+      drawItems();
+    });
+  });
+
+  var qInput = $("#q"), qWrap = $("#searchWrap");
+  qInput.addEventListener("input", function(){
+    qStr = qInput.value;
+    qWrap.classList.toggle("has", !!qStr);
+    shown = PAGE;
+    drawItems();
+  });
+  $("#qClear").addEventListener("click", function(){
+    qInput.value = ""; qStr = ""; qWrap.classList.remove("has"); shown = PAGE; drawItems(); qInput.focus();
+  });
+  $("#btnMore").addEventListener("click", function(){ shown += PAGE; drawItems(); });
+  drawItems();
+
+  /* CSV */
+  $("#btnCsv").addEventListener("click", function(){
+    var list = filtered();
+    if (!list.length) return;
+    var rows = [["출처","날짜","감성","작성자/채널","제목","요약","링크"]];
+    list.forEach(function(it){
+      rows.push([it.source_label || srcLabel[it.source] || it.source, it.date, sMap[it.sentiment] || "중립",
+        it.author || "", it.title, it.snippet || "", it.link]);
+    });
+    var csv = "\uFEFF" + rows.map(function(r){
+      return r.map(function(c){ return '"' + String(c == null ? "" : c).replace(/"/g,'""') + '"'; }).join(",");
+    }).join("\r\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "밀알문화예술센터_서치인사이트_" + ((R.query && R.query.end_date) || "2026-12-15") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* ── 06. 유튜브 ────────────────────────── */
+  var vids = R.videos || [];
+  if (!vids.length){
+    $("#videoArea").innerHTML = '<div class="emptybox">기간 내 검색된 유튜브 영상이 없습니다.</div>';
+  } else {
+    $("#videoArea").innerHTML = '<div class="vgrid">' + vids.map(function(v){
+      return '<div class="vcard">' +
+        (v.thumbnail ? '<a class="thumb" href="'+esc(v.link)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(v.thumbnail)+'" alt="'+esc(v.title)+'" loading="lazy"></a>' : '') +
+        '<div class="vb"><a class="vt" href="'+esc(v.link)+'" target="_blank" rel="noopener noreferrer">'+esc(v.title)+'</a>' +
+        '<div class="vm">'+esc(v.channel)+' · '+esc(v.date)+'</div></div></div>';
+    }).join("") + '</div>';
+  }
+})();
+</script>
+</body>
+</html>
