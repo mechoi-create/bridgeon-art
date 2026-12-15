@@ -31,8 +31,8 @@ var OFFLINE_CAP = 50;
 var DEDUPE_SECONDS = 90;
 
 var HEADERS = [
-  '접수시각', '접수번호', '신청자 구분', '이름', '연락처', '지역',
-  '참여 대상자 연령', '관심분야', '참석방법', '보호자 동반 여부',
+  '접수시각', '접수번호', '참석인원', '이름', '연락처', '지역',
+  '교육지원 대상자 연령', '관심분야', '참석방법', '총 참석인원(명)',
   '밀알 교육지원 참여경험', '유입경로'
 ];
 
@@ -58,6 +58,8 @@ function getSheet_() {
   } else if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   }
   // 연락처 열은 글자로 저장(앞자리 0이 사라지거나 숫자·날짜로 바뀌지 않게)
   sh.getRange('E:E').setNumberFormat('@');

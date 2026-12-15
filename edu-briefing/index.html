@@ -323,6 +323,13 @@
   input[aria-invalid=true]{border-color:#C24427;background:#FFF7F4}
 
   fieldset{border:0;margin:0;padding:0}
+  .attendees{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:600px){ .attendees{grid-template-columns:1fr} }
+  .att-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;border:1px solid #E2D8C9;background:#FCFAF6}
+  .att-box .lbl{font-size:15px;font-weight:700;color:#2E352D;white-space:nowrap}
+  .att-in{display:flex;align-items:center;gap:6px}
+  .att-in input{width:64px;min-height:40px;padding:6px 8px;text-align:center;border-radius:8px;border:1px solid #D5CAB9;background:#fff;font:inherit;font-size:16px;font-weight:700;color:var(--ink)}
+  .att-in .unit{font-size:14.5px;font-weight:600;color:var(--ink-soft)}
   .choices{display:grid;gap:10px}
   .choices.c3{grid-template-columns:repeat(3,1fr)}
   .choices.c2{grid-template-columns:repeat(2,1fr)}
@@ -740,20 +747,12 @@
             </div>
           </div>
 
-          <fieldset class="field" data-field="kind">
-            <legend class="lab">신청자 구분<span class="req">*</span></legend>
-            <div class="choices c3 c3-stack">
-              <label class="choice"><input type="radio" name="kind" value="보호자"><span class="box"><span class="dot" aria-hidden="true"></span>보호자</span></label>
-              <label class="choice"><input type="radio" name="kind" value="기관담당자"><span class="box"><span class="dot" aria-hidden="true"></span>기관담당자</span></label>
-              <label class="choice"><input type="radio" name="kind" value="장애인(본인)"><span class="box"><span class="dot" aria-hidden="true"></span>장애인(본인)</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="field" data-field="guardian">
-            <legend class="lab">보호자 동반 여부<span class="req">*</span></legend>
-            <div class="choices c2" style="max-width:320px">
-              <label class="choice"><input type="radio" name="guardian" value="예"><span class="box"><span class="dot" aria-hidden="true"></span>예</span></label>
-              <label class="choice"><input type="radio" name="guardian" value="아니오"><span class="box"><span class="dot" aria-hidden="true"></span>아니오</span></label>
+          <fieldset class="field" data-field="attendees">
+            <legend class="lab">참석인원<span class="req">*</span><span class="hint">해당 인원수를 입력해 주세요 (최소 1명)</span></legend>
+            <div class="attendees">
+              <label class="att-box"><span class="lbl">보호자</span><span class="att-in"><input type="number" id="f-cnt-guardian" min="0" max="20" inputmode="numeric" placeholder="0"><span class="unit">명</span></span></label>
+              <label class="att-box"><span class="lbl">기관담당자</span><span class="att-in"><input type="number" id="f-cnt-staff" min="0" max="20" inputmode="numeric" placeholder="0"><span class="unit">명</span></span></label>
+              <label class="att-box"><span class="lbl">장애인(본인)</span><span class="att-in"><input type="number" id="f-cnt-disabled" min="0" max="20" inputmode="numeric" placeholder="0"><span class="unit">명</span></span></label>
             </div>
           </fieldset>
 
@@ -789,7 +788,7 @@
             <dl>
               <div class="prow">
                 <dt>수집 항목</dt>
-                <dd>신청자 구분, 이름, 연락처, 지역, 교육지원 대상자 연령, 관심분야, 참석방법, 보호자 동반 여부, 밀알 교육지원 참여경험</dd>
+                <dd>참석인원(보호자·기관담당자·장애인(본인)), 이름, 연락처, 지역, 교육지원 대상자 연령, 관심분야, 참석방법, 밀알 교육지원 참여경험</dd>
               </div>
               <div class="prow">
                 <dt>이용 목적</dt>
@@ -1021,16 +1020,34 @@
     else                   this.value = d;
   });
 
+  function intVal(id){
+    var el = $(id);
+    var n = parseInt((el && el.value) || "0", 10);
+    return isNaN(n) || n < 0 ? 0 : n;
+  }
+  function formatAttendees(g, s, dis){
+    var parts = [];
+    if (g > 0) parts.push("보호자 " + g + "명");
+    if (s > 0) parts.push("기관담당자 " + s + "명");
+    if (dis > 0) parts.push("장애인(본인) " + dis + "명");
+    return parts.join(", ");
+  }
+
   function data(){
+    var g = intVal("#f-cnt-guardian");
+    var s = intVal("#f-cnt-staff");
+    var dis = intVal("#f-cnt-disabled");
+    var totalPeople = g + s + dis;
     return {
-      kind: $("input[name=\"kind\"]:checked") ? val("kind") : "",
+      kind: formatAttendees(g, s, dis),
       name: $("#f-name").value.trim(),
       phone: $("#f-phone").value.trim(),
       region: $("#f-region").value.trim(),
       age: $("#f-age").value.trim(),
       interest: val("interest"),
       attend: val("attend"),
-      guardian: val("guardian"),
+      guardian: String(totalPeople),
+      totalPeople: totalPeople,
       experience: val("experience")
     };
   }
@@ -1043,8 +1060,7 @@
     if (!d.phone || digits.length < 9) return fail("연락처를 정확히 입력해 주세요. (예: 010-0000-0000)", "phone"), false;
     if (!d.region) return fail("지역을 입력해 주세요. (예: 서울 강남구)", "region"), false;
     if (!d.age) return fail("교육지원 대상자 연령을 입력해 주세요. (예: 만 00세)", "age"), false;
-    if (!d.kind) return fail("신청자 구분을 선택해 주세요.", "kind"), false;
-    if (!d.guardian) return fail("보호자 동반 여부를 선택해 주세요.", "guardian"), false;
+    if (d.totalPeople < 1) return fail("참석인원을 1명 이상 입력해 주세요.", "attendees"), false;
     if (!d.interest) return fail("관심분야를 선택해 주세요.", "interest"), false;
     if (!d.attend) return fail("참석방법을 선택해 주세요. (오프라인 신청이 마감된 경우 온라인으로 신청해 주세요.)", "attend"), false;
     if (!d.experience) return fail("밀알 교육지원 참여경험을 선택해 주세요.", "experience"), false;
@@ -1135,12 +1151,11 @@
 
   function showDone(d, res){
     summary.innerHTML = "";
-    summary.appendChild(row("신청자 구분", d.kind));
+    summary.appendChild(row("참석인원", d.kind + " (총 " + d.totalPeople + "명)"));
     summary.appendChild(row("이름", d.name));
     summary.appendChild(row("연락처", d.phone));
     summary.appendChild(row("지역", d.region));
     summary.appendChild(row("교육지원 대상자 연령", d.age));
-    summary.appendChild(row("보호자 동반", d.guardian));
     summary.appendChild(row("관심분야", d.interest));
     summary.appendChild(row("참석방법", d.attend));
     summary.appendChild(row("참여경험", d.experience));
