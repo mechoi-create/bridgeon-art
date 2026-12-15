@@ -15,17 +15,21 @@
     while (y < ey || (y === ey && q <= eq)) { out.push(y + "-Q" + q); q++; if (q > 4) { q = 1; y++; } }
     return out;
   }
+  function endOfMonth(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
   function rangeOfKey(type, key) {
     var DS = SI.DATA_START(), DE = SI.DATA_END();
     if (type === "monthly") {
-      var s = key + "-01", e = key + "-31";
+      var y0 = +key.slice(0, 4), m0 = +key.slice(5);
+      var s = key + "-01", e = key + "-" + String(endOfMonth(y0, m0)).padStart(2, "0");
       if (e > DE) e = DE;
       return [s < DS ? DS : s, e];
     }
     if (type === "quarterly") {
-      var y = +key.slice(0, 4), q = +key.slice(6), m0 = (q - 1) * 3 + 1, m1 = m0 + 2;
-      var s2 = y + "-" + String(m0).padStart(2, "0") + "-01";
-      var e2 = y + "-" + String(m1).padStart(2, "0") + "-31";
+      var y = +key.slice(0, 4), q = +key.slice(6), m1 = (q - 1) * 3 + 1, m2 = m1 + 2;
+      var s2 = y + "-" + String(m1).padStart(2, "0") + "-01";
+      var e2 = y + "-" + String(m2).padStart(2, "0") + "-" + String(endOfMonth(y, m2)).padStart(2, "0");
       if (e2 > DE) e2 = DE;
       return [s2 < DS ? DS : s2, e2];
     }
@@ -97,7 +101,14 @@
     if (type === "monthly") {
       var y = +key.slice(0, 4), m = +key.slice(5) - 1;
       if (m < 1) { m = 12; y -= 1; }
-      return rangeOfKey("monthly", y + "-" + String(m).padStart(2, "0"));
+      var mKey = y + "-" + String(m).padStart(2, "0");
+      var endDay = +range[1].slice(8, 10);
+      var lastDay = Math.min(endDay, endOfMonth(y, m));
+      if (lastDay < endOfMonth(y, m)) {
+        /* 진행 중인 달은 지난달 같은 날짜까지만 비교한다 */
+        return [mKey + "-01", mKey + "-" + String(lastDay).padStart(2, "0")];
+      }
+      return rangeOfKey("monthly", mKey);
     }
     if (type === "quarterly") {
       var y2 = +key.slice(0, 4), q = +key.slice(6) - 1;
@@ -123,6 +134,9 @@
     if (!m.prev.n) return "미집계 (직전 기간 수집 문서 없음)";
     var r = ((m.dated.length - m.prev.n) / m.prev.n) * 100;
     var txt = (r > 0 ? "+" : "") + Math.round(r * 10) / 10 + "% (" + SI.ymd(m.prev.start) + "~" + SI.ymd(m.prev.end) + " " + SI.num(m.prev.n) + "건 대비)";
+    if (m.type === "monthly" && m.range[1].slice(8, 10) < String(endOfMonth(+m.range[0].slice(0, 4), +m.range[0].slice(5, 7))).padStart(2, "0")) {
+      txt += " · 진행 중인 달이라 같은 날짜까지 비교";
+    }
     if (SI.META.news_coverage_start && m.prev.start < SI.META.news_coverage_start) {
       return "비교 제한 (참고 " + txt + " · 직전 기간 뉴스 수집이 " + SI.ymd(SI.META.news_coverage_start) + "부터)";
     }
