@@ -44,6 +44,10 @@ search-insight/
 이미 저장된 문서의 태그는 자동으로 다시 계산되지 않으므로, 태그를 다시 붙이려면
 `data/items.json`을 기준으로 재분류 작업이 필요합니다(초기 빌드 스크립트 참고).
 
+### 화면(CSS·JS)을 고쳤을 때
+GitHub Pages는 파일을 약 10분 캐시합니다. `assets/app.css`·`app.js`·`report.js`를 고치면
+`index.html`의 `?v=3.1.1` 같은 버전 값을 올려 커밋하세요. 그래야 방문자에게 새 파일이 바로 보입니다.
+
 ### API 키(Secrets)
 저장소 **Settings → Secrets and variables → Actions**에 아래 3개를 등록합니다.
 
