@@ -623,7 +623,8 @@ window.INITIAL_REPORT = {"query":{"keyword":"밀알문화예술센터","start_da
       var h = (d.count / maxC) * ph;
       var y = pT + ph - h;
       svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,1.5).toFixed(1)+'" rx="3" fill="#1442E6"><title>'+esc(d.date)+' · '+d.count+'건</title></rect>';
-      svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
+      var showVal = !(narrow && daily.length > 20) || d.count >= Math.max(3, Math.round(maxC * 0.1));
+      if (showVal) svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
       var step = Math.max(1, Math.ceil(daily.length / (narrow ? 8 : 14)));
       var showLabel = (i % step === 0 || i === daily.length - 1);
       if (!showLabel) return;
