@@ -405,6 +405,7 @@ window.INITIAL_REPORT = {"query":{"keyword":"밀알문화예술센터","start_da
   var S = R.stats || {};
   var ext = items;   /* 페이지에는 외부 언급으로 집계된 문서만 담는다 */
   var OWN_CHANNELS = ["밀알문화예술센터", "밀알복지재단"];
+  function textOf(it){ return String(it.title || "") + " " + String(it.snippet || ""); }
 
   /* 날짜가 있는 외부 언급만으로 일자별 집계(날짜 없음은 제외) */
   var byDay = {};
