@@ -207,6 +207,7 @@
   .vch.own{background:var(--blue-soft);color:var(--blue)}
   .vch.ext{background:#F1F3F7;color:#6B7488}
   .stat .v b{font-weight:900}
+  .stat .v .nw{white-space:nowrap}
 
   /* ── misc ──────────────────────────────── */
   .emptybox{background:#F7F9FD;border:1px dashed #D3DDF0;color:var(--muted);border-radius:12px;
@@ -441,8 +442,9 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
   var issueList = issues.filter(function(x){ return x.name !== "기타"; });
   var issueCnt = issueList.length;
   var etcN = issueN["기타"] || 0;
-  $("#sumTotal").innerHTML = "<b>" + issueCnt + "</b>개 이슈 · <b>" + num(ext.length) + "</b>건 노출" +
-    (etcN ? ' <span style="color:#8A94A6;font-weight:700">· 기타 ' + etcN + '건</span>' : "");
+  $("#sumTotal").innerHTML = '<span class="nw"><b>' + issueCnt + '</b>개 이슈</span> · ' +
+    '<span class="nw"><b>' + num(ext.length) + '</b>건 노출</span>' +
+    (etcN ? ' <span class="nw" style="color:#8A94A6;font-weight:700">· 기타 ' + etcN + '건</span>' : "");
   $("#sumPeak").textContent = peak ? peak.date + " (" + peak.count + "건)" : "-";
   $("#sumIssue").textContent = issueList.length ? issueList[0].name + " (" + issueList[0].count + "건)" : "-";
   $("#sumEx").innerHTML = num(ownN + noneN) + "<small>건</small>";
