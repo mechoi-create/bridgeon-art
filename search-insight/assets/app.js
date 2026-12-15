@@ -61,7 +61,7 @@
       R = res[0];
       ITEMS = (res[1] && res[1].items) || [];
       META = R.meta || {};
-      DATA_START = (META.range || {}).start || "2026-09-01";
+      DATA_START = (META.range || {}).start || "2026-01-01";
       DATA_END = (META.range || {}).end || "2026-12-15";
       NEWS_FROM = META.news_coverage_start || "";
       TODAY = DATA_END;
@@ -117,7 +117,7 @@
     $("#topRange").textContent = ymd(state.start) + " ~ " + ymd(state.end);
     var note = "";
     var rawStart = (state.period === "7") ? dadd(DATA_END, -6) : (state.period === "30" ? dadd(DATA_END, -29) : (state.period === "90" ? dadd(DATA_END, -89) : (state.period === "180" ? dadd(DATA_END, -179) : "")));
-    if (rawStart && dnum(rawStart) < dnum(DATA_START)) note = "수집 시작(2026.09.01) 이전 기간은 데이터가 없어 09.01부터 표시";
+    if (rawStart && dnum(rawStart) < dnum(DATA_START)) note = "수집 시작(" + ymd(DATA_START) + ") 이전 기간은 데이터가 없어 " + md(DATA_START) + "부터 표시";
     $("#rangeNote").textContent = note;
     $("#noDateChk").closest("label").title = "켜면 아래 문서 목록에만 날짜 없는 문서(기간 미확인·참고)를 함께 보여 줍니다. 대표 숫자에는 들어가지 않습니다.";
   }
@@ -270,7 +270,7 @@
     if (state.period === "all") return { state: "na", reason: "전체 기간은 비교할 직전 기간이 없습니다" };
     var len = dnum(state.end) - dnum(state.start) + 1;
     var pEnd = dadd(state.start, -1), pStart = dadd(pEnd, -(len - 1));
-    if (dnum(pEnd) < dnum(DATA_START)) return { state: "na", reason: "직전 기간(" + ymd(pStart) + "~" + ymd(pEnd) + ")이 수집 시작(2026.09.01) 이전입니다" };
+    if (dnum(pEnd) < dnum(DATA_START)) return { state: "na", reason: "직전 기간(" + ymd(pStart) + "~" + ymd(pEnd) + ")이 수집 시작(" + ymd(DATA_START) + ") 이전입니다" };
     var cur = itemsIn(state.start, state.end, { own: 0 }).length;
     var prev = itemsIn(pStart, pEnd, { own: 0 }).length;
     if (!prev) return { state: "na", reason: "직전 기간(" + ymd(pStart) + "~" + ymd(pEnd) + ")에 수집된 날짜 있는 문서가 없습니다", cur: cur };
@@ -279,7 +279,7 @@
     return {
       state: partial ? "partial" : "ok", cur: cur, prev: prev, rate: r,
       curRange: [state.start, state.end], prevRange: [pStart, pEnd],
-      reason: partial ? "직전 기간 뉴스는 9~10월 기사가 일부만 수집되어 증가율이 실제보다 크게 보일 수 있습니다" : ""
+      reason: partial ? "직전 기간 뉴스는 1~10월 기사가 일부만 수집되어 증가율이 실제보다 크게 보일 수 있습니다" : ""
     };
   }
 
@@ -829,7 +829,7 @@
       '<li><b>외부 언급</b>: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단의 다른 사업·캠페인은 넣지 않았습니다.</li>' +
       '<li><b>자체 홍보</b>: 재단 홈페이지(miral.org)·공식 블로그·자체 유튜브·재단이 운영하는 카페. 비율의 분모는 ‘외부 언급 + 자체 홍보’입니다.</li>' +
       '<li><b>기간 미확인(참고)</b>: 웹문서·카페글은 네이버 API가 날짜를 주지 않아 날짜를 추정하지 않고 따로 표시합니다.</li>' +
-      '<li><b>수집 한계</b>: 검색어당 최대 1,000건까지만 받을 수 있어 이 숫자는 전체 언급량이 아니라 <b>수집된 표본</b>입니다. 뉴스는 9~10월 기사가 일부만 수집되었습니다.</li>' +
+      '<li><b>수집 한계</b>: 검색어당 최대 1,000건까지만 받을 수 있어 이 숫자는 전체 언급량이 아니라 <b>수집된 표본</b>입니다. 그래서 1~10월 기사는 일부만 들어 있습니다.</li>' +
       '</ul><p class="note">자세한 수집 이력과 누락 가능성은 <a href="#/data">데이터 관리</a>에서 확인할 수 있습니다.</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>밀알문화예술센터 사업</h2><span class="hint">센터 소개</span></div>' +
@@ -1175,7 +1175,7 @@
       '</div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span></div>' +
       '<div class="chart" id="cPress"></div>' +
-      '<p class="note warn">※ 뉴스는 9~10월 기사가 일부만 수집되었습니다(최근 기사 위주로 들어가 그 이전 보도는 빠져 있을 수 있습니다).</p></div>' +
+      '<p class="note warn">※ 뉴스는 검색어당 1,000건까지만 받을 수 있어 1~10월 기사가 일부만 들어 있습니다(최근 기사 위주이며, 그 이전 보도는 빠져 있을 수 있습니다).</p></div>' +
 
       '<div class="grid g2">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>매체 순위</h2><span class="hint">상위 10곳</span></div>' +

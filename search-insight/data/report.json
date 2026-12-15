@@ -2,14 +2,14 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.4.1",
+  "version": "v3.5.0",
   "range": {
-   "start": "2026-09-01",
+   "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 07:32",
-  "data_updated": "2026-12-16",
-  "collection_start": "2026-09-01",
+  "generated_at": "2026-12-16 08:48",
+  "data_updated": "2026-12-15",
+  "collection_start": "2026-01-01",
   "news_coverage_start": "2026-10-28",
   "keywords": [
    "밀알문화예술센터",
@@ -45,9 +45,9 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 2171,
-  "ext_total": 1698,
-  "own_total": 473,
+  "dataset_total": 3039,
+  "ext_total": 2475,
+  "own_total": 564,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
@@ -87,7 +87,7 @@
    "enabled": false,
    "status": "manual",
    "last_mode": "수동 수집",
-   "last_success": "2026-12-16",
+   "last_success": "2026-12-15",
    "collector": "search-insight/scripts/collect_update.py",
    "note": "자동 수집은 아직 켜지 않았습니다. 데이터는 수동 수집으로 갱신합니다."
   },
@@ -101,118 +101,328 @@
   "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다."
  },
  "collection": {
-  "collected_total": 9504,
-  "unique_all": 11653,
-  "out_of_range": 2149,
-  "ext_total": 1698,
-  "ext_dated": 331,
-  "ext_nodate": 795,
-  "own_relevant": 473,
-  "own_dated": 17,
-  "own_nodate": 456,
+  "collected_total": 47322,
+  "unique_all": 56171,
+  "out_of_range": 9019,
+  "ext_total": 2475,
+  "ext_dated": 711,
+  "ext_nodate": 1764,
+  "own_relevant": 564,
+  "own_dated": 32,
+  "own_nodate": 532,
   "own_all": 638,
   "own_from_ext": {
    "cafe.naver.com": 7
   },
-  "own_excluded": 415,
-  "regional": 144,
-  "none": 7763,
-  "videos_total": 65,
-  "videos_kept": 11,
-  "videos_dropped": 55,
+  "own_excluded": 1224,
+  "regional": 189,
+  "none": 42870,
+  "videos_total": 59,
+  "videos_kept": 23,
+  "videos_dropped": 21,
   "per_source": {
    "blog": {
     "label": "블로그",
-    "collected": 2167,
+    "collected": 14639,
     "newest": "2026-12-15",
-    "oldest": "2026-09-01",
-    "note": "'밀알문화예술센터'는 1,000건 한도로 12/14~15 이틀치만, '밀알복지재단'은 09-08까지, 나머지는 07∼08월 글에서 중단(20건 연속 규칙)"
+    "oldest": "2026-01-06",
+    "note": "23개 조회 조건이 1,000건 한도"
    },
    "news": {
     "label": "뉴스",
-    "collected": 1235,
+    "collected": 7599,
     "newest": "2026-12-15",
-    "oldest": "2026-09-01",
-    "note": "'밀알복지재단' 1,000건 한도로 10/28 이후만, '브릿지온' 계열은 날짜 정렬이 뒤섞혀 5∼7월에서 중단. 9∼11월 기사 일부 누락 가능"
+    "oldest": "2026-02-09",
+    "note": "7개 조회 조건이 1,000건 한도"
    },
    "webkr": {
     "label": "웹문서",
-    "collected": 2697,
+    "collected": 15375,
     "newest": "",
     "oldest": "",
-    "note": "전 검색어 1,000건 한도(start=1000). 날짜 필드 없음"
+    "note": "22개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)"
    },
    "cafearticle": {
     "label": "카페·커뮤니티",
-    "collected": 3340,
+    "collected": 9539,
     "newest": "",
     "oldest": "",
-    "note": "4개 검색어는 1,000건 한도, 2개는 결과 끝(815·893건). 날짜 필드 없음"
+    "note": "9개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)"
    },
    "youtube": {
     "label": "유튜브",
-    "collected": 65,
-    "newest": "2026-12-14",
-    "oldest": "2026-09-02",
-    "note": "검색어별 결과 끝(최대 300건 상한 안), 기간 내 4∼55건"
+    "collected": 44,
+    "newest": "2026-12-13",
+    "oldest": "2026-09-21",
+    "note": "검색어당 2페이지(최대 100건)까지 · 기간 내 영상만"
    }
   },
   "in_dataset": {
-   "blog": 64,
-   "news": 274,
+   "blog": 182,
+   "news": 551,
    "youtube": 10,
-   "webkr": 1606,
-   "cafearticle": 217
+   "webkr": 2075,
+   "cafearticle": 221
   },
   "coverage": [
    {
-    "keyword": "밀알문화예술센터",
+    "keyword": "IBK드림윙즈",
     "source": "blog",
     "sort": "date",
-    "raw": 1000,
-    "pages": 10,
-    "newest": "2026-12-15",
-    "oldest": "2026-12-14",
-    "stop": "API 한도(start=1000)"
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-12-01",
+    "oldest": "2024-04-22",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
-    "keyword": "밀알문화예술센터",
+    "keyword": "IBK드림윙즈",
     "source": "blog",
     "sort": "sim",
-    "raw": 500,
-    "pages": 5,
-    "newest": "2026-12-10",
-    "oldest": "2013-05-15",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "raw": 168,
+    "pages": 2,
+    "newest": "2026-12-01",
+    "oldest": "2011-11-22",
+    "stop": "결과 끝"
    },
    {
-    "keyword": "밀알문화예술센터",
+    "keyword": "IBK드림윙즈",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 34,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "IBK드림윙즈",
     "source": "news",
     "sort": "date",
     "raw": 200,
     "pages": 2,
-    "newest": "2026-12-15",
-    "oldest": "2026-06-18",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "newest": "2026-12-08",
+    "oldest": "2025-03-24",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
-    "keyword": "밀알문화예술센터",
+    "keyword": "IBK드림윙즈",
     "source": "news",
     "sort": "sim",
     "raw": 100,
     "pages": 1,
-    "newest": "2026-12-15",
-    "oldest": "2026-02-09",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "newest": "2026-11-21",
+    "oldest": "2025-03-17",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
-    "keyword": "밀알문화예술센터",
+    "keyword": "IBK드림윙즈",
     "source": "webkr",
     "sort": "sim",
     "raw": 1000,
     "pages": 10,
     "newest": "",
     "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "blog",
+    "sort": "date",
+    "raw": 26,
+    "pages": 1,
+    "newest": "2026-12-05",
+    "oldest": "2015-12-10",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 41,
+    "pages": 1,
+    "newest": "2026-12-05",
+    "oldest": "2015-07-13",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 8,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "news",
+    "sort": "date",
+    "raw": 10,
+    "pages": 1,
+    "newest": "2026-11-03",
+    "oldest": "2023-12-21",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "news",
+    "sort": "sim",
+    "raw": 10,
+    "pages": 1,
+    "newest": "2026-11-03",
+    "oldest": "2023-12-21",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KAC 아트라운지",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 959,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "blog",
+    "sort": "date",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-12-13",
+    "oldest": "2024-05-02",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-13",
+    "oldest": "2013-08-12",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 40,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "news",
+    "sort": "date",
+    "raw": 300,
+    "pages": 3,
+    "newest": "2026-12-14",
+    "oldest": "2025-09-04",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "news",
+    "sort": "sim",
+    "raw": 300,
+    "pages": 3,
+    "newest": "2026-12-14",
+    "oldest": "2023-10-05",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 봄 프로젝트 밀알",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "blog",
+    "sort": "date",
+    "raw": 30,
+    "pages": 1,
+    "newest": "2026-12-14",
+    "oldest": "2017-07-11",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 30,
+    "pages": 1,
+    "newest": "2026-12-14",
+    "oldest": "2017-07-11",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 2,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "news",
+    "sort": "date",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-11-20",
+    "oldest": "2025-11-12",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "news",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-11-20",
+    "oldest": "2025-02-20",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "KB 알레그로 밀알",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 347,
+    "pages": 4,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알문화예술센터",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-15",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알문화예술센터",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-14",
+    "oldest": "2005-04-27",
     "stop": "API 한도(start=1000)"
    },
    {
@@ -226,24 +436,64 @@
     "stop": "결과 끝"
    },
    {
+    "keyword": "밀알문화예술센터",
+    "source": "news",
+    "sort": "date",
+    "raw": 400,
+    "pages": 4,
+    "newest": "2026-12-15",
+    "oldest": "2025-09-14",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알문화예술센터",
+    "source": "news",
+    "sort": "sim",
+    "raw": 500,
+    "pages": 5,
+    "newest": "2026-12-15",
+    "oldest": "2024-02-02",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알문화예술센터",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
     "keyword": "밀알복지재단",
     "source": "blog",
     "sort": "date",
-    "raw": 900,
-    "pages": 9,
-    "newest": "2026-12-15",
-    "oldest": "2026-08-25",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-08-13",
+    "stop": "API 한도(start=1000)"
    },
    {
     "keyword": "밀알복지재단",
     "source": "blog",
     "sort": "sim",
-    "raw": 300,
-    "pages": 3,
-    "newest": "2026-09-25",
-    "oldest": "2025-08-24",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "raw": 500,
+    "pages": 5,
+    "newest": "2026-12-15",
+    "oldest": "1990-01-01",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
    },
    {
     "keyword": "밀알복지재단",
@@ -251,7 +501,7 @@
     "sort": "date",
     "raw": 1000,
     "pages": 10,
-    "newest": "2026-12-15",
+    "newest": "2026-12-16",
     "oldest": "2026-10-28",
     "stop": "API 한도(start=1000)"
    },
@@ -261,8 +511,8 @@
     "sort": "sim",
     "raw": 1000,
     "pages": 10,
-    "newest": "2026-12-14",
-    "oldest": "2022-09-27",
+    "newest": "2026-12-16",
+    "oldest": "2022-09-08",
     "stop": "API 한도(start=1000)"
    },
    {
@@ -276,8 +526,478 @@
     "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "밀알복지재단",
+    "keyword": "밀알복지재단 마음으로 그린 기적",
+    "source": "blog",
+    "sort": "date",
+    "raw": 500,
+    "pages": 5,
+    "newest": "2026-12-14",
+    "oldest": "2025-12-11",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 마음으로 그린 기적",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 107,
+    "pages": 2,
+    "newest": "2026-12-05",
+    "oldest": "2004-12-30",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 마음으로 그린 기적",
     "source": "cafearticle",
+    "sort": "sim",
+    "raw": 23,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 마음으로 그린 기적",
+    "source": "news",
+    "sort": "date",
+    "raw": 12,
+    "pages": 1,
+    "newest": "2026-10-14",
+    "oldest": "2012-08-29",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 마음으로 그린 기적",
+    "source": "news",
+    "sort": "sim",
+    "raw": 12,
+    "pages": 1,
+    "newest": "2026-10-14",
+    "oldest": "2012-08-29",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 마음으로 그린 기적",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-08-16",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-15",
+    "oldest": "2012-11-28",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 44,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "news",
+    "sort": "date",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-11-16",
+    "oldest": "2024-09-02",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "news",
+    "sort": "sim",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-09-18",
+    "oldest": "2013-04-17",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 말라위",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-08-13",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1,
+    "pages": 1,
+    "newest": "2025-06-13",
+    "oldest": "2025-06-13",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 0,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝(빈 응답)"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "news",
+    "sort": "date",
+    "raw": 9,
+    "pages": 1,
+    "newest": "2025-04-28",
+    "oldest": "2025-04-24",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "news",
+    "sort": "sim",
+    "raw": 9,
+    "pages": 1,
+    "newest": "2025-04-28",
+    "oldest": "2025-04-24",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 아슈리온",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 706,
+    "pages": 8,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-08",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "2008-07-21",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 445,
+    "pages": 5,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "news",
+    "sort": "date",
+    "raw": 0,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝(빈 응답)"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "news",
+    "sort": "sim",
+    "raw": 0,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝(빈 응답)"
+   },
+   {
+    "keyword": "밀알복지재단 열음",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "blog",
+    "sort": "date",
+    "raw": 500,
+    "pages": 5,
+    "newest": "2026-12-15",
+    "oldest": "2025-10-28",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 143,
+    "pages": 2,
+    "newest": "2026-12-04",
+    "oldest": "2013-12-12",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 24,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "news",
+    "sort": "date",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-11-20",
+    "oldest": "2025-09-09",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "news",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-11-20",
+    "oldest": "2019-01-22",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 점프 장애청소년",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-11-30",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 400,
+    "pages": 4,
+    "newest": "2026-12-14",
+    "oldest": "2006-10-25",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 109,
+    "pages": 2,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "news",
+    "sort": "date",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-14",
+    "oldest": "2025-01-22",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "news",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-14",
+    "oldest": "2013-01-22",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 하나카드",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "blog",
+    "sort": "date",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-13",
+    "oldest": "2025-10-11",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 62,
+    "pages": 1,
+    "newest": "2025-12-19",
+    "oldest": "2013-05-11",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 2,
+    "pages": 1,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "news",
+    "sort": "date",
+    "raw": 1,
+    "pages": 1,
+    "newest": "2023-11-13",
+    "oldest": "2023-11-13",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "news",
+    "sort": "sim",
+    "raw": 1,
+    "pages": 1,
+    "newest": "2023-11-13",
+    "oldest": "2023-11-13",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알복지재단 화남전자",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "blog",
+    "sort": "date",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-15",
+    "oldest": "2025-09-15",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-10-26",
+    "oldest": "2013-02-20",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 101,
+    "pages": 2,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "news",
+    "sort": "date",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-09-18",
+    "oldest": "2023-03-17",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "news",
+    "sort": "sim",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-09-18",
+    "oldest": "2013-04-19",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "밀알첼로앙상블 날개",
+    "source": "webkr",
     "sort": "sim",
     "raw": 1000,
     "pages": 10,
@@ -289,31 +1009,41 @@
     "keyword": "브릿지온 아르떼",
     "source": "blog",
     "sort": "date",
-    "raw": 200,
-    "pages": 2,
+    "raw": 300,
+    "pages": 3,
     "newest": "2026-12-15",
-    "oldest": "2026-04-21",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "oldest": "2025-10-01",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온 아르떼",
     "source": "blog",
     "sort": "sim",
-    "raw": 300,
-    "pages": 3,
-    "newest": "2026-12-14",
-    "oldest": "2026-08-13",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "raw": 800,
+    "pages": 8,
+    "newest": "2026-12-15",
+    "oldest": "2007-09-28",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온 아르떼",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
    },
    {
     "keyword": "브릿지온 아르떼",
     "source": "news",
     "sort": "date",
-    "raw": 100,
-    "pages": 1,
+    "raw": 200,
+    "pages": 2,
     "newest": "2026-12-15",
-    "oldest": "2026-05-07",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "oldest": "2025-09-25",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온 아르떼",
@@ -321,9 +1051,9 @@
     "sort": "sim",
     "raw": 100,
     "pages": 1,
-    "newest": "2026-12-14",
+    "newest": "2026-12-15",
     "oldest": "2022-04-26",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온 아르떼",
@@ -336,104 +1066,44 @@
     "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "브릿지온 아르떼",
-    "source": "cafearticle",
-    "sort": "sim",
-    "raw": 1000,
-    "pages": 10,
-    "newest": "",
-    "oldest": "",
-    "stop": "API 한도(start=1000)"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "blog",
-    "sort": "date",
-    "raw": 200,
-    "pages": 2,
-    "newest": "2026-12-15",
-    "oldest": "2026-04-21",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "blog",
-    "sort": "sim",
-    "raw": 300,
-    "pages": 3,
-    "newest": "2026-12-14",
-    "oldest": "2026-08-13",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "news",
-    "sort": "date",
-    "raw": 100,
-    "pages": 1,
-    "newest": "2026-12-15",
-    "oldest": "2026-05-07",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "news",
-    "sort": "sim",
-    "raw": 100,
-    "pages": 1,
-    "newest": "2026-12-14",
-    "oldest": "2022-04-26",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "webkr",
-    "sort": "sim",
-    "raw": 1000,
-    "pages": 10,
-    "newest": "",
-    "oldest": "",
-    "stop": "API 한도(start=1000)"
-   },
-   {
-    "keyword": "브릿지온아르떼",
-    "source": "cafearticle",
-    "sort": "sim",
-    "raw": 1000,
-    "pages": 10,
-    "newest": "",
-    "oldest": "",
-    "stop": "API 한도(start=1000)"
-   },
-   {
     "keyword": "브릿지온 앙상블",
     "source": "blog",
     "sort": "date",
-    "raw": 300,
-    "pages": 3,
-    "newest": "2026-12-15",
-    "oldest": "2026-07-08",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온 앙상블",
-    "source": "blog",
-    "sort": "sim",
     "raw": 600,
     "pages": 6,
     "newest": "2026-12-15",
-    "oldest": "2020-03-01",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "oldest": "2025-12-21",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온 앙상블",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "2006-01-07",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "브릿지온 앙상블",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 892,
+    "pages": 9,
+    "newest": "",
+    "oldest": "",
+    "stop": "결과 끝"
    },
    {
     "keyword": "브릿지온 앙상블",
     "source": "news",
     "sort": "date",
-    "raw": 100,
-    "pages": 1,
+    "raw": 200,
+    "pages": 2,
     "newest": "2026-12-15",
-    "oldest": "2026-07-20",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "oldest": "2025-11-10",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온 앙상블",
@@ -441,9 +1111,9 @@
     "sort": "sim",
     "raw": 200,
     "pages": 2,
-    "newest": "2026-12-14",
-    "oldest": "2025-09-08",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "newest": "2026-12-15",
+    "oldest": "2020-02-26",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온 앙상블",
@@ -456,10 +1126,90 @@
     "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "브릿지온 앙상블",
+    "keyword": "브릿지온아르떼",
+    "source": "blog",
+    "sort": "date",
+    "raw": 300,
+    "pages": 3,
+    "newest": "2026-12-15",
+    "oldest": "2025-10-01",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온아르떼",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 800,
+    "pages": 8,
+    "newest": "2026-12-15",
+    "oldest": "2007-09-28",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온아르떼",
     "source": "cafearticle",
     "sort": "sim",
-    "raw": 893,
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "브릿지온아르떼",
+    "source": "news",
+    "sort": "date",
+    "raw": 200,
+    "pages": 2,
+    "newest": "2026-12-15",
+    "oldest": "2025-09-25",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온아르떼",
+    "source": "news",
+    "sort": "sim",
+    "raw": 100,
+    "pages": 1,
+    "newest": "2026-12-15",
+    "oldest": "2022-04-26",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온아르떼",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "브릿지온앙상블",
+    "source": "blog",
+    "sort": "date",
+    "raw": 600,
+    "pages": 6,
+    "newest": "2026-12-15",
+    "oldest": "2025-12-21",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "브릿지온앙상블",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "2006-01-07",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "브릿지온앙상블",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 892,
     "pages": 9,
     "newest": "",
     "oldest": "",
@@ -467,33 +1217,13 @@
    },
    {
     "keyword": "브릿지온앙상블",
-    "source": "blog",
-    "sort": "date",
-    "raw": 300,
-    "pages": 3,
-    "newest": "2026-12-15",
-    "oldest": "2026-07-08",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온앙상블",
-    "source": "blog",
-    "sort": "sim",
-    "raw": 600,
-    "pages": 6,
-    "newest": "2026-12-15",
-    "oldest": "2020-03-01",
-    "stop": "2026-09-01 이전 글 20건 연속"
-   },
-   {
-    "keyword": "브릿지온앙상블",
     "source": "news",
     "sort": "date",
-    "raw": 100,
-    "pages": 1,
+    "raw": 200,
+    "pages": 2,
     "newest": "2026-12-15",
-    "oldest": "2026-07-20",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "oldest": "2025-11-10",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온앙상블",
@@ -501,9 +1231,9 @@
     "sort": "sim",
     "raw": 200,
     "pages": 2,
-    "newest": "2026-12-14",
-    "oldest": "2025-09-08",
-    "stop": "2026-09-01 이전 글 20건 연속"
+    "newest": "2026-12-15",
+    "oldest": "2020-02-26",
+    "stop": "2026-01-01 이전 글 20건 연속"
    },
    {
     "keyword": "브릿지온앙상블",
@@ -516,86 +1246,444 @@
     "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "브릿지온앙상블",
+    "keyword": "하나 아트 ON",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-04",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 아트 ON",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2005-12-02",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 아트 ON",
     "source": "cafearticle",
     "sort": "sim",
-    "raw": 893,
-    "pages": 9,
+    "raw": 1000,
+    "pages": 10,
     "newest": "",
     "oldest": "",
-    "stop": "결과 끝"
+    "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "밀알문화예술센터",
-    "source": "youtube",
+    "keyword": "하나 아트 ON",
+    "source": "news",
     "sort": "date",
-    "raw": 4,
-    "pages": 1,
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-04-22",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 아트 ON",
+    "source": "news",
+    "sort": "sim",
+    "raw": 700,
+    "pages": 7,
+    "newest": "2026-12-16",
+    "oldest": "2015-11-16",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나 아트 ON",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
     "newest": "",
     "oldest": "",
-    "stop": "결과 끝"
+    "stop": "API 한도(start=1000)"
    },
    {
-    "keyword": "밀알복지재단",
-    "source": "youtube",
+    "keyword": "하나 파워 ON",
+    "source": "blog",
     "sort": "date",
-    "raw": 55,
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-05",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 파워 ON",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "1990-01-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 파워 ON",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나 파워 ON",
+    "source": "news",
+    "sort": "date",
+    "raw": 800,
+    "pages": 8,
+    "newest": "2026-12-16",
+    "oldest": "2025-11-08",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나 파워 ON",
+    "source": "news",
+    "sort": "sim",
+    "raw": 300,
+    "pages": 3,
+    "newest": "2026-12-16",
+    "oldest": "2018-01-25",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나 파워 ON",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-15",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2006-11-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "news",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "news",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-01-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나아트온",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-10",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "1990-01-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "news",
+    "sort": "date",
+    "raw": 400,
+    "pages": 4,
+    "newest": "2026-12-15",
+    "oldest": "2025-06-18",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "news",
+    "sort": "sim",
+    "raw": 300,
+    "pages": 3,
+    "newest": "2026-12-15",
+    "oldest": "2023-08-04",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나카드 발달장애 미술",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-15",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2008-04-01",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "news",
+    "sort": "date",
+    "raw": 700,
+    "pages": 7,
+    "newest": "2026-12-16",
+    "oldest": "2025-12-10",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "news",
+    "sort": "sim",
+    "raw": 200,
     "pages": 2,
+    "newest": "2026-12-16",
+    "oldest": "2024-04-21",
+    "stop": "2026-01-01 이전 글 20건 연속"
+   },
+   {
+    "keyword": "하나카드 장애 체육",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
     "newest": "",
     "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-12-15",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-15",
+    "oldest": "2004-11-12",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "news",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-11-12",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "news",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2025-05-16",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "하나파워온",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "",
+    "oldest": "",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "blog",
+    "sort": "date",
+    "raw": 1000,
+    "pages": 10,
+    "newest": "2026-12-16",
+    "oldest": "2026-08-03",
+    "stop": "API 한도(start=1000)"
+   },
+   {
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "blog",
+    "sort": "sim",
+    "raw": 290,
+    "pages": 3,
+    "newest": "2026-12-07",
+    "oldest": "2007-08-31",
     "stop": "결과 끝"
    },
    {
-    "keyword": "브릿지온 아르떼",
-    "source": "youtube",
-    "sort": "date",
-    "raw": 5,
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "cafearticle",
+    "sort": "sim",
+    "raw": 50,
     "pages": 1,
     "newest": "",
     "oldest": "",
     "stop": "결과 끝"
    },
    {
-    "keyword": "브릿지온아르떼",
-    "source": "youtube",
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "news",
     "sort": "date",
-    "raw": 3,
+    "raw": 21,
     "pages": 1,
-    "newest": "",
-    "oldest": "",
+    "newest": "2026-09-18",
+    "oldest": "2014-12-23",
     "stop": "결과 끝"
    },
    {
-    "keyword": "브릿지온 앙상블",
-    "source": "youtube",
-    "sort": "date",
-    "raw": 5,
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "news",
+    "sort": "sim",
+    "raw": 21,
     "pages": 1,
-    "newest": "",
-    "oldest": "",
+    "newest": "2026-09-18",
+    "oldest": "2014-12-23",
     "stop": "결과 끝"
    },
    {
-    "keyword": "브릿지온앙상블",
-    "source": "youtube",
-    "sort": "date",
-    "raw": 5,
-    "pages": 1,
+    "keyword": "한국공항공사 밀알복지재단",
+    "source": "webkr",
+    "sort": "sim",
+    "raw": 1000,
+    "pages": 10,
     "newest": "",
     "oldest": "",
-    "stop": "결과 끝"
+    "stop": "API 한도(start=1000)"
    }
   ],
   "limits": [
-   "네이버 검색 API는 start가 최대 1000이라(display 100 × 10페이지), 결과가 1000건을 넘는 검색어는 1000건까지만 받을 수 있었다.",
-   "블로그 '밀알문화예술센터'는 결과가 121만 7,758건으로 잡혀(띄어쓰기·형태소 단위 느슨한 매칭) 날짜순 1000건이 2026-12-14~15 이틀치에 그쳤다. 보완하려 정확도순(sort=sim) 1000건을 함께 받아 합쳤다.",
-   "뉴스 '밀알복지재단'은 결과 4만 5,900건 중 날짜순 1000건이 2026-10-28~12-15까지만 덮어, 9~10월 기사는 일부만 수집됨(정확도순으로 걸린 기사만).",
-   "'브릿지온 아르떼'와 '브릿지온아르떼', '브릿지온 앙상블'과 '브릿지온앙상블'은 네이버가 같은 검색어로 처리해 결과가 동일했다(각 3,163건·3,578건). 그래서 6개 검색어 중 실제로는 4종만 수집된 셈이다.",
-   "웹문서·카페글은 API가 날짜를 주지 않는다. 그래서 날짜를 추측하지 않고 '날짜 없음'으로 두었고, 기간 안에 올라온 글인지 확인할 수 없다.",
-   "정확도순 보조 수집은 관련도 높은 순서라 기간 밖(2013~2025년) 문서도 섞여 들어온다. 기간 판정은 날짜가 있는 출처(블로그·뉴스·유튜브)로만 했다.",
-   "유튜브 검색 API는 검색어당 최대 6페이지(300건)까지 넘겨, 결과가 많은 검색어도 300건까지만 받았다. 실제로는 '밀알복지재단' 55건, '밀알문화예술센터' 4건만 기간 내로 잡혔다."
+   "네이버 검색 API는 검색어당 최대 1,000건까지만 준다(start 최대 1000 · 100건×10페이지). 그래서 결과가 1,000건을 넘는 검색어는 최근 것부터 1,000건만 받았고, 1~10월 기사·글이 일부만 들어 있습니다.",
+   "특히 '밀알복지재단'·'밀알문화예술센터'처럼 결과가 많은 검색어는 날짜순 1,000건이 최근 몇 달치만 덮습니다(예: '밀알복지재단' 블로그는 8월 중순 이후, 뉴스는 10월 말 이후). 1~7월은 세부 사업 전용 검색어(하나아트온·KB 알레그로·열음·아슈리온·KAC 아트라운지 등)로 채운 부분이 많습니다.",
+   "'브릿지온 아르떼'와 '브릿지온아르떼', '브릿지온 앙상블'과 '브릿지온앙상블'은 네이버가 같은 검색어로 처리해 결과가 같았습니다. 그래서 25개 검색어 가운데 실제로는 23종만 수집된 셈입니다.",
+   "웹문서·카페글은 네이버 API가 날짜를 주지 않습니다. 날짜를 추측하지 않고 '기간 미확인(참고)'으로 두었고, 1월~12월 중 언제 올라온 글인지 확인할 수 없습니다.",
+   "정확도순(sort=sim) 보조 수집은 관련도 순서라 기간 밖(1990~2025년) 문서도 섞여 들어옵니다. 기간 판정은 날짜가 있는 출처(블로그·뉴스·유튜브)로만 했습니다.",
+   "유튜브 검색 API는 검색어당 최대 2페이지(100건)까지 받았습니다(일일 할당량 보호). 조회수는 검색 API가 주지 않아 표시하지 않습니다.",
+   "센터 사업인지 확인되지 않은 문서(예: 하나카드 일반 사회공헌 기사, 'KAC'만 나오는 문서)는 '관련 없음'으로 세지 않고 뺐습니다."
   ],
   "runs": [
+   {
+    "at": "2026-12-16 08:48",
+    "mode": "수동 전체 재수집(2026년 1~12월)",
+    "added": 884,
+    "total": 3039,
+    "ok": true,
+    "note": "검색어 25개 · 2026-01-01~12-15 · 신규 문서 872건, 유튜브 12건 · 기존 유지 170건"
+   },
    {
     "at": "2026-12-16 07:32",
     "mode": "수동 수집(19개 검색어 추가)",
@@ -666,6 +1754,12 @@
   "nodate_ext": 1367,
   "new_collection": {
    "keywords": [
+    "밀알문화예술센터",
+    "밀알복지재단",
+    "브릿지온 아르떼",
+    "브릿지온아르떼",
+    "브릿지온 앙상블",
+    "브릿지온앙상블",
     "밀알첼로앙상블 날개",
     "KB 알레그로 밀알",
     "KB 봄 프로젝트 밀알",
@@ -687,20 +1781,20 @@
     "한국공항공사 밀알복지재단"
    ],
    "range": [
-    "2026-09-01",
+    "2026-01-01",
     "2026-12-15"
    ],
-   "added": 990,
-   "added_dated": 178,
-   "added_nodate": 812,
-   "added_own": 243,
-   "added_ext": 747,
-   "added_videos": 0,
+   "added": 872,
+   "added_dated": 395,
+   "added_nodate": 477,
+   "kept_prior": 170,
+   "reused_prior": 1997,
+   "added_videos": 12,
    "by_source": {
-    "blog": 31,
-    "cafearticle": 76,
-    "news": 147,
-    "webkr": 736
+    "news": 277,
+    "blog": 118,
+    "webkr": 473,
+    "cafearticle": 4
    }
   }
  },
@@ -723,13 +1817,13 @@
     "(?:미술|음악|예술)\\s*교육[^.]{0,15}(?:발달\\s*장애|장애인)"
    ],
    "searched": 0,
-   "count": 999,
-   "dated": 207,
-   "nodate": 792,
-   "ext_dated": 196,
-   "own_dated": 11,
-   "nodate_ext": 617,
-   "nodate_own": 175
+   "count": 1656,
+   "dated": 448,
+   "nodate": 1208,
+   "ext_dated": 431,
+   "own_dated": 17,
+   "nodate_ext": 1004,
+   "nodate_own": 204
   },
   {
    "id": "edu_music",
@@ -744,13 +1838,13 @@
    "desc": "음악 교육·연주 단 사업",
    "keywords": [],
    "searched": 0,
-   "count": 401,
-   "dated": 24,
-   "nodate": 377,
-   "ext_dated": 20,
+   "count": 604,
+   "dated": 41,
+   "nodate": 563,
+   "ext_dated": 37,
    "own_dated": 4,
-   "nodate_ext": 256,
-   "nodate_own": 121
+   "nodate_ext": 417,
+   "nodate_own": 146
   },
   {
    "id": "cello_wing",
@@ -772,13 +1866,13 @@
     "날개[^.]{0,12}첼로"
    ],
    "searched": 1,
-   "count": 242,
-   "dated": 3,
-   "nodate": 239,
-   "ext_dated": 3,
+   "count": 423,
+   "dated": 13,
+   "nodate": 410,
+   "ext_dated": 13,
    "own_dated": 0,
-   "nodate_ext": 146,
-   "nodate_own": 93
+   "nodate_ext": 292,
+   "nodate_own": 118
   },
   {
    "id": "kb_allegro",
@@ -798,12 +1892,12 @@
     "KB\\s*Allegro"
    ],
    "searched": 1,
-   "count": 161,
-   "dated": 23,
-   "nodate": 138,
-   "ext_dated": 19,
+   "count": 183,
+   "dated": 30,
+   "nodate": 153,
+   "ext_dated": 26,
    "own_dated": 4,
-   "nodate_ext": 110,
+   "nodate_ext": 125,
    "nodate_own": 28
   },
   {
@@ -819,13 +1913,13 @@
    "desc": "미술 교육·창작 지원 사업",
    "keywords": [],
    "searched": 0,
-   "count": 300,
-   "dated": 162,
-   "nodate": 138,
-   "ext_dated": 156,
-   "own_dated": 6,
-   "nodate_ext": 110,
-   "nodate_own": 28
+   "count": 435,
+   "dated": 235,
+   "nodate": 200,
+   "ext_dated": 226,
+   "own_dated": 9,
+   "nodate_ext": 169,
+   "nodate_own": 31
   },
   {
    "id": "kb_bom",
@@ -849,13 +1943,13 @@
     "제\\s*\\d+\\s*회\\s*봄"
    ],
    "searched": 1,
-   "count": 299,
-   "dated": 162,
-   "nodate": 137,
-   "ext_dated": 156,
-   "own_dated": 6,
-   "nodate_ext": 110,
-   "nodate_own": 27
+   "count": 434,
+   "dated": 235,
+   "nodate": 199,
+   "ext_dated": 226,
+   "own_dated": 9,
+   "nodate_ext": 169,
+   "nodate_own": 30
   },
   {
    "id": "yeoreum",
@@ -974,13 +2068,13 @@
    "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계",
    "keywords": [],
    "searched": 0,
-   "count": 301,
-   "dated": 18,
-   "nodate": 283,
-   "ext_dated": 17,
-   "own_dated": 1,
-   "nodate_ext": 260,
-   "nodate_own": 23
+   "count": 629,
+   "dated": 173,
+   "nodate": 456,
+   "ext_dated": 168,
+   "own_dated": 5,
+   "nodate_ext": 432,
+   "nodate_own": 24
   },
   {
    "id": "ibk_dreamwings",
@@ -1000,13 +2094,13 @@
     "dream\\s*wings"
    ],
    "searched": 1,
-   "count": 248,
-   "dated": 13,
-   "nodate": 235,
-   "ext_dated": 13,
-   "own_dated": 0,
-   "nodate_ext": 219,
-   "nodate_own": 16
+   "count": 564,
+   "dated": 163,
+   "nodate": 401,
+   "ext_dated": 160,
+   "own_dated": 3,
+   "nodate_ext": 384,
+   "nodate_own": 17
   },
   {
    "id": "hwanam_malawi",
@@ -1054,12 +2148,12 @@
     "KAC"
    ],
    "searched": 1,
-   "count": 53,
-   "dated": 5,
-   "nodate": 48,
-   "ext_dated": 4,
-   "own_dated": 1,
-   "nodate_ext": 41,
+   "count": 66,
+   "dated": 11,
+   "nodate": 55,
+   "ext_dated": 9,
+   "own_dated": 2,
+   "nodate_ext": 48,
    "nodate_own": 7
   },
   {
@@ -1074,13 +2168,13 @@
    "desc": "장애 청소년 체육 지원 사업을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
    "keywords": [],
    "searched": 0,
-   "count": 68,
-   "dated": 1,
-   "nodate": 67,
-   "ext_dated": 1,
+   "count": 77,
+   "dated": 6,
+   "nodate": 71,
+   "ext_dated": 6,
    "own_dated": 0,
-   "nodate_ext": 17,
-   "nodate_own": 50
+   "nodate_ext": 19,
+   "nodate_own": 52
   },
   {
    "id": "jump",
@@ -1102,13 +2196,13 @@
     "저소득\\s*장애\\s*청소년\\s*운동선수"
    ],
    "searched": 1,
-   "count": 68,
-   "dated": 1,
-   "nodate": 67,
-   "ext_dated": 1,
+   "count": 77,
+   "dated": 6,
+   "nodate": 71,
+   "ext_dated": 6,
    "own_dated": 0,
-   "nodate_ext": 17,
-   "nodate_own": 50
+   "nodate_ext": 19,
+   "nodate_own": 52
   },
   {
    "id": "hana_power_on",
@@ -1159,13 +2253,13 @@
     "브릿지온\\s*작가"
    ],
    "searched": 1,
-   "count": 593,
-   "dated": 70,
-   "nodate": 523,
-   "ext_dated": 67,
-   "own_dated": 3,
-   "nodate_ext": 452,
-   "nodate_own": 71
+   "count": 659,
+   "dated": 132,
+   "nodate": 527,
+   "ext_dated": 126,
+   "own_dated": 6,
+   "nodate_ext": 455,
+   "nodate_own": 72
   },
   {
    "id": "ensemble",
@@ -1187,13 +2281,13 @@
     "황가람"
    ],
    "searched": 1,
-   "count": 246,
-   "dated": 24,
-   "nodate": 222,
-   "ext_dated": 23,
-   "own_dated": 1,
-   "nodate_ext": 174,
-   "nodate_own": 48
+   "count": 269,
+   "dated": 43,
+   "nodate": 226,
+   "ext_dated": 39,
+   "own_dated": 4,
+   "nodate_ext": 177,
+   "nodate_own": 49
   },
   {
    "id": "awareness",
@@ -1216,13 +2310,13 @@
     "인식개선\\s*캠페인"
    ],
    "searched": 0,
-   "count": 202,
-   "dated": 14,
-   "nodate": 188,
-   "ext_dated": 14,
+   "count": 237,
+   "dated": 37,
+   "nodate": 200,
+   "ext_dated": 37,
    "own_dated": 0,
-   "nodate_ext": 156,
-   "nodate_own": 32
+   "nodate_ext": 164,
+   "nodate_own": 36
   },
   {
    "id": "awareness_work",
@@ -1243,13 +2337,13 @@
     "직장\\s*내\\s*장애인식"
    ],
    "searched": 0,
-   "count": 7,
+   "count": 10,
    "dated": 0,
-   "nodate": 7,
+   "nodate": 10,
    "ext_dated": 0,
    "own_dated": 0,
-   "nodate_ext": 6,
-   "nodate_own": 1
+   "nodate_ext": 8,
+   "nodate_own": 2
   },
   {
    "id": "employ",
@@ -1272,13 +2366,13 @@
     "파트너스"
    ],
    "searched": 0,
-   "count": 55,
-   "dated": 8,
-   "nodate": 47,
-   "ext_dated": 8,
-   "own_dated": 0,
-   "nodate_ext": 31,
-   "nodate_own": 16
+   "count": 90,
+   "dated": 33,
+   "nodate": 57,
+   "ext_dated": 32,
+   "own_dated": 1,
+   "nodate_ext": 40,
+   "nodate_own": 17
   },
   {
    "id": "exhibit",
@@ -1308,13 +2402,13 @@
     "展"
    ],
    "searched": 0,
-   "count": 1203,
-   "dated": 284,
-   "nodate": 919,
-   "ext_dated": 275,
-   "own_dated": 9,
-   "nodate_ext": 783,
-   "nodate_own": 136
+   "count": 1665,
+   "dated": 499,
+   "nodate": 1166,
+   "ext_dated": 483,
+   "own_dated": 16,
+   "nodate_ext": 996,
+   "nodate_own": 170
   },
   {
    "id": "other",
@@ -1328,13 +2422,13 @@
    "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
    "keywords": [],
    "searched": 0,
-   "count": 177,
-   "dated": 21,
-   "nodate": 156,
-   "ext_dated": 19,
-   "own_dated": 2,
-   "nodate_ext": 58,
-   "nodate_own": 98
+   "count": 220,
+   "dated": 40,
+   "nodate": 180,
+   "ext_dated": 37,
+   "own_dated": 3,
+   "nodate_ext": 59,
+   "nodate_own": 121
   }
  ],
  "issues": [
@@ -2011,6 +3105,10 @@
  ],
  "trend": {
   "ok": true,
+  "range": [
+   "2026-01-01",
+   "2026-12-15"
+  ],
   "results": [
    {
     "title": "밀알문화예술센터",
@@ -2019,44 +3117,256 @@
     ],
     "data": [
      {
+      "period": "2026-01-10",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-01-23",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-01-26",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-01-29",
+      "ratio": 0.83333
+     },
+     {
+      "period": "2026-02-05",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-02-06",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-02-09",
+      "ratio": 1.01851
+     },
+     {
+      "period": "2026-02-10",
+      "ratio": 1.2037
+     },
+     {
+      "period": "2026-02-11",
+      "ratio": 1.29629
+     },
+     {
+      "period": "2026-02-12",
+      "ratio": 1.85185
+     },
+     {
+      "period": "2026-02-14",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-02-19",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-02-20",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-02-21",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-02-23",
+      "ratio": 2.4074
+     },
+     {
+      "period": "2026-02-24",
+      "ratio": 1.48148
+     },
+     {
+      "period": "2026-02-25",
+      "ratio": 2.77777
+     },
+     {
+      "period": "2026-02-26",
+      "ratio": 3.33333
+     },
+     {
+      "period": "2026-02-27",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-02-28",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-03-02",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-03-03",
+      "ratio": 1.2037
+     },
+     {
+      "period": "2026-03-05",
+      "ratio": 1.2037
+     },
+     {
+      "period": "2026-03-06",
+      "ratio": 3.98148
+     },
+     {
+      "period": "2026-03-09",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-03-10",
+      "ratio": 1.38888
+     },
+     {
+      "period": "2026-03-11",
+      "ratio": 1.01851
+     },
+     {
+      "period": "2026-03-18",
+      "ratio": 1.48148
+     },
+     {
+      "period": "2026-03-19",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-03-20",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-03-22",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-03-23",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-03-30",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-04-01",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-04-03",
+      "ratio": 1.29629
+     },
+     {
+      "period": "2026-04-06",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-04-07",
+      "ratio": 1.2037
+     },
+     {
+      "period": "2026-04-10",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-04-13",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-04-15",
+      "ratio": 0.64814
+     },
+     {
+      "period": "2026-04-17",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-04-20",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-04-24",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-05-13",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-06-04",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-06-05",
+      "ratio": 1.01851
+     },
+     {
+      "period": "2026-06-10",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-07-01",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-07-10",
+      "ratio": 0.92592
+     },
+     {
+      "period": "2026-07-11",
+      "ratio": 0.83333
+     },
+     {
+      "period": "2026-08-10",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-08-28",
+      "ratio": 1.75925
+     },
+     {
+      "period": "2026-08-30",
+      "ratio": 0.46296
+     },
+     {
       "period": "2026-09-01",
-      "ratio": 1.2924
+      "ratio": 0.74074
      },
      {
       "period": "2026-09-04",
-      "ratio": 0.9693
+      "ratio": 0.55555
      },
      {
       "period": "2026-09-16",
-      "ratio": 0.9693
+      "ratio": 0.55555
      },
      {
       "period": "2026-10-21",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-10-28",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-10-30",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-11-04",
-      "ratio": 0.9693
+      "ratio": 0.55555
      },
      {
       "period": "2026-12-01",
-      "ratio": 1.2924
+      "ratio": 0.74074
      },
      {
       "period": "2026-12-02",
-      "ratio": 1.13085
+      "ratio": 0.64814
      },
      {
       "period": "2026-12-08",
-      "ratio": 0.80775
+      "ratio": 0.46296
      }
     ]
    },
@@ -2066,7 +3376,28 @@
      "브릿지온 아르떼",
      "브릿지온아르떼"
     ],
-    "data": []
+    "data": [
+     {
+      "period": "2026-03-12",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-03-17",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-04-20",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-05-28",
+      "ratio": 0.92592
+     },
+     {
+      "period": "2026-08-07",
+      "ratio": 0.55555
+     }
+    ]
    },
    {
     "title": "브릿지온 앙상블",
@@ -2076,20 +3407,40 @@
     ],
     "data": [
      {
+      "period": "2026-01-08",
+      "ratio": 0.55555
+     },
+     {
+      "period": "2026-01-09",
+      "ratio": 1.11111
+     },
+     {
+      "period": "2026-04-19",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-06-22",
+      "ratio": 0.46296
+     },
+     {
+      "period": "2026-08-26",
+      "ratio": 0.46296
+     },
+     {
       "period": "2026-10-07",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-10-08",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-10-25",
-      "ratio": 0.80775
+      "ratio": 0.46296
      },
      {
       "period": "2026-12-02",
-      "ratio": 0.9693
+      "ratio": 0.55555
      }
     ]
    },
@@ -2100,424 +3451,1400 @@
     ],
     "data": [
      {
-      "period": "2026-09-01",
-      "ratio": 82.06785
+      "period": "2026-01-01",
+      "ratio": 28.79629
      },
      {
-      "period": "2026-09-02",
-      "ratio": 79.96768
+      "period": "2026-01-02",
+      "ratio": 36.48148
      },
      {
-      "period": "2026-09-03",
-      "ratio": 61.87399
+      "period": "2026-01-03",
+      "ratio": 21.11111
      },
      {
-      "period": "2026-09-04",
-      "ratio": 79.64458
+      "period": "2026-01-04",
+      "ratio": 24.81481
      },
      {
-      "period": "2026-09-05",
-      "ratio": 37.1567
+      "period": "2026-01-05",
+      "ratio": 53.98148
      },
      {
-      "period": "2026-09-06",
-      "ratio": 31.01777
+      "period": "2026-01-06",
+      "ratio": 48.98148
      },
      {
-      "period": "2026-09-07",
-      "ratio": 73.50565
+      "period": "2026-01-07",
+      "ratio": 56.01851
      },
      {
-      "period": "2026-09-08",
-      "ratio": 74.63651
+      "period": "2026-01-08",
+      "ratio": 47.4074
      },
      {
-      "period": "2026-09-09",
-      "ratio": 61.55088
+      "period": "2026-01-09",
+      "ratio": 40.55555
      },
      {
-      "period": "2026-09-10",
-      "ratio": 61.22778
+      "period": "2026-01-10",
+      "ratio": 23.79629
      },
      {
-      "period": "2026-09-11",
-      "ratio": 70.75928
+      "period": "2026-01-11",
+      "ratio": 23.51851
      },
      {
-      "period": "2026-09-12",
-      "ratio": 28.2714
+      "period": "2026-01-12",
+      "ratio": 47.68518
      },
      {
-      "period": "2026-09-13",
-      "ratio": 28.2714
+      "period": "2026-01-13",
+      "ratio": 47.77777
      },
      {
-      "period": "2026-09-14",
-      "ratio": 61.38933
+      "period": "2026-01-14",
+      "ratio": 47.5
      },
      {
-      "period": "2026-09-15",
-      "ratio": 76.57512
-     },
-     {
-      "period": "2026-09-16",
-      "ratio": 59.28917
-     },
-     {
-      "period": "2026-09-17",
-      "ratio": 59.61227
-     },
-     {
-      "period": "2026-09-18",
-      "ratio": 63.48949
-     },
-     {
-      "period": "2026-09-19",
-      "ratio": 31.01777
-     },
-     {
-      "period": "2026-09-20",
-      "ratio": 25.52504
-     },
-     {
-      "period": "2026-09-21",
-      "ratio": 52.50403
-     },
-     {
-      "period": "2026-09-22",
-      "ratio": 64.1357
-     },
-     {
-      "period": "2026-09-23",
-      "ratio": 52.98869
-     },
-     {
-      "period": "2026-09-24",
-      "ratio": 26.97899
-     },
-     {
-      "period": "2026-09-25",
-      "ratio": 35.21809
-     },
-     {
-      "period": "2026-09-26",
-      "ratio": 24.55573
-     },
-     {
-      "period": "2026-09-27",
-      "ratio": 23.10177
-     },
-     {
-      "period": "2026-09-28",
-      "ratio": 70.11308
-     },
-     {
-      "period": "2026-09-29",
-      "ratio": 70.27463
-     },
-     {
-      "period": "2026-09-30",
+      "period": "2026-01-15",
       "ratio": 100
      },
      {
+      "period": "2026-01-16",
+      "ratio": 80.55555
+     },
+     {
+      "period": "2026-01-17",
+      "ratio": 28.7037
+     },
+     {
+      "period": "2026-01-18",
+      "ratio": 28.51851
+     },
+     {
+      "period": "2026-01-19",
+      "ratio": 94.44444
+     },
+     {
+      "period": "2026-01-20",
+      "ratio": 95.64814
+     },
+     {
+      "period": "2026-01-21",
+      "ratio": 91.01851
+     },
+     {
+      "period": "2026-01-22",
+      "ratio": 80.92592
+     },
+     {
+      "period": "2026-01-23",
+      "ratio": 65.83333
+     },
+     {
+      "period": "2026-01-24",
+      "ratio": 29.72222
+     },
+     {
+      "period": "2026-01-25",
+      "ratio": 28.05555
+     },
+     {
+      "period": "2026-01-26",
+      "ratio": 74.9074
+     },
+     {
+      "period": "2026-01-27",
+      "ratio": 73.42592
+     },
+     {
+      "period": "2026-01-28",
+      "ratio": 59.72222
+     },
+     {
+      "period": "2026-01-29",
+      "ratio": 57.96296
+     },
+     {
+      "period": "2026-01-30",
+      "ratio": 56.2037
+     },
+     {
+      "period": "2026-01-31",
+      "ratio": 21.48148
+     },
+     {
+      "period": "2026-02-01",
+      "ratio": 19.16666
+     },
+     {
+      "period": "2026-02-02",
+      "ratio": 52.12962
+     },
+     {
+      "period": "2026-02-03",
+      "ratio": 56.94444
+     },
+     {
+      "period": "2026-02-04",
+      "ratio": 46.85185
+     },
+     {
+      "period": "2026-02-05",
+      "ratio": 57.12962
+     },
+     {
+      "period": "2026-02-06",
+      "ratio": 46.38888
+     },
+     {
+      "period": "2026-02-07",
+      "ratio": 19.44444
+     },
+     {
+      "period": "2026-02-08",
+      "ratio": 25.83333
+     },
+     {
+      "period": "2026-02-09",
+      "ratio": 41.2037
+     },
+     {
+      "period": "2026-02-10",
+      "ratio": 48.7037
+     },
+     {
+      "period": "2026-02-11",
+      "ratio": 43.79629
+     },
+     {
+      "period": "2026-02-12",
+      "ratio": 39.9074
+     },
+     {
+      "period": "2026-02-13",
+      "ratio": 37.77777
+     },
+     {
+      "period": "2026-02-14",
+      "ratio": 14.9074
+     },
+     {
+      "period": "2026-02-15",
+      "ratio": 15.55555
+     },
+     {
+      "period": "2026-02-16",
+      "ratio": 11.48148
+     },
+     {
+      "period": "2026-02-17",
+      "ratio": 13.14814
+     },
+     {
+      "period": "2026-02-18",
+      "ratio": 16.85185
+     },
+     {
+      "period": "2026-02-19",
+      "ratio": 37.22222
+     },
+     {
+      "period": "2026-02-20",
+      "ratio": 37.5
+     },
+     {
+      "period": "2026-02-21",
+      "ratio": 15.83333
+     },
+     {
+      "period": "2026-02-22",
+      "ratio": 16.11111
+     },
+     {
+      "period": "2026-02-23",
+      "ratio": 36.01851
+     },
+     {
+      "period": "2026-02-24",
+      "ratio": 38.05555
+     },
+     {
+      "period": "2026-02-25",
+      "ratio": 39.35185
+     },
+     {
+      "period": "2026-02-26",
+      "ratio": 32.4074
+     },
+     {
+      "period": "2026-02-27",
+      "ratio": 30.27777
+     },
+     {
+      "period": "2026-02-28",
+      "ratio": 16.48148
+     },
+     {
+      "period": "2026-03-01",
+      "ratio": 14.9074
+     },
+     {
+      "period": "2026-03-02",
+      "ratio": 18.98148
+     },
+     {
+      "period": "2026-03-03",
+      "ratio": 46.57407
+     },
+     {
+      "period": "2026-03-04",
+      "ratio": 38.61111
+     },
+     {
+      "period": "2026-03-05",
+      "ratio": 45.18518
+     },
+     {
+      "period": "2026-03-06",
+      "ratio": 63.88888
+     },
+     {
+      "period": "2026-03-07",
+      "ratio": 21.75925
+     },
+     {
+      "period": "2026-03-08",
+      "ratio": 15.83333
+     },
+     {
+      "period": "2026-03-09",
+      "ratio": 44.9074
+     },
+     {
+      "period": "2026-03-10",
+      "ratio": 43.88888
+     },
+     {
+      "period": "2026-03-11",
+      "ratio": 41.29629
+     },
+     {
+      "period": "2026-03-12",
+      "ratio": 36.29629
+     },
+     {
+      "period": "2026-03-13",
+      "ratio": 39.07407
+     },
+     {
+      "period": "2026-03-14",
+      "ratio": 18.14814
+     },
+     {
+      "period": "2026-03-15",
+      "ratio": 18.88888
+     },
+     {
+      "period": "2026-03-16",
+      "ratio": 46.2037
+     },
+     {
+      "period": "2026-03-17",
+      "ratio": 48.88888
+     },
+     {
+      "period": "2026-03-18",
+      "ratio": 51.57407
+     },
+     {
+      "period": "2026-03-19",
+      "ratio": 43.7037
+     },
+     {
+      "period": "2026-03-20",
+      "ratio": 45.83333
+     },
+     {
+      "period": "2026-03-21",
+      "ratio": 19.35185
+     },
+     {
+      "period": "2026-03-22",
+      "ratio": 22.31481
+     },
+     {
+      "period": "2026-03-23",
+      "ratio": 55.83333
+     },
+     {
+      "period": "2026-03-24",
+      "ratio": 54.44444
+     },
+     {
+      "period": "2026-03-25",
+      "ratio": 56.85185
+     },
+     {
+      "period": "2026-03-26",
+      "ratio": 55
+     },
+     {
+      "period": "2026-03-27",
+      "ratio": 47.22222
+     },
+     {
+      "period": "2026-03-28",
+      "ratio": 23.51851
+     },
+     {
+      "period": "2026-03-29",
+      "ratio": 24.72222
+     },
+     {
+      "period": "2026-03-30",
+      "ratio": 51.85185
+     },
+     {
+      "period": "2026-03-31",
+      "ratio": 47.96296
+     },
+     {
+      "period": "2026-04-01",
+      "ratio": 49.07407
+     },
+     {
+      "period": "2026-04-02",
+      "ratio": 49.62962
+     },
+     {
+      "period": "2026-04-03",
+      "ratio": 44.81481
+     },
+     {
+      "period": "2026-04-04",
+      "ratio": 22.12962
+     },
+     {
+      "period": "2026-04-05",
+      "ratio": 21.11111
+     },
+     {
+      "period": "2026-04-06",
+      "ratio": 51.75925
+     },
+     {
+      "period": "2026-04-07",
+      "ratio": 47.87037
+     },
+     {
+      "period": "2026-04-08",
+      "ratio": 43.61111
+     },
+     {
+      "period": "2026-04-09",
+      "ratio": 39.9074
+     },
+     {
+      "period": "2026-04-10",
+      "ratio": 42.96296
+     },
+     {
+      "period": "2026-04-11",
+      "ratio": 21.66666
+     },
+     {
+      "period": "2026-04-12",
+      "ratio": 21.85185
+     },
+     {
+      "period": "2026-04-13",
+      "ratio": 45.09259
+     },
+     {
+      "period": "2026-04-14",
+      "ratio": 43.33333
+     },
+     {
+      "period": "2026-04-15",
+      "ratio": 44.72222
+     },
+     {
+      "period": "2026-04-16",
+      "ratio": 45.46296
+     },
+     {
+      "period": "2026-04-17",
+      "ratio": 65.92592
+     },
+     {
+      "period": "2026-04-18",
+      "ratio": 25.64814
+     },
+     {
+      "period": "2026-04-19",
+      "ratio": 23.61111
+     },
+     {
+      "period": "2026-04-20",
+      "ratio": 53.88888
+     },
+     {
+      "period": "2026-04-21",
+      "ratio": 48.33333
+     },
+     {
+      "period": "2026-04-22",
+      "ratio": 56.38888
+     },
+     {
+      "period": "2026-04-23",
+      "ratio": 47.5
+     },
+     {
+      "period": "2026-04-24",
+      "ratio": 52.96296
+     },
+     {
+      "period": "2026-04-25",
+      "ratio": 22.5
+     },
+     {
+      "period": "2026-04-26",
+      "ratio": 22.22222
+     },
+     {
+      "period": "2026-04-27",
+      "ratio": 55.83333
+     },
+     {
+      "period": "2026-04-28",
+      "ratio": 50.55555
+     },
+     {
+      "period": "2026-04-29",
+      "ratio": 42.96296
+     },
+     {
+      "period": "2026-04-30",
+      "ratio": 42.22222
+     },
+     {
+      "period": "2026-05-01",
+      "ratio": 23.88888
+     },
+     {
+      "period": "2026-05-02",
+      "ratio": 19.72222
+     },
+     {
+      "period": "2026-05-03",
+      "ratio": 17.59259
+     },
+     {
+      "period": "2026-05-04",
+      "ratio": 40.64814
+     },
+     {
+      "period": "2026-05-05",
+      "ratio": 23.33333
+     },
+     {
+      "period": "2026-05-06",
+      "ratio": 50
+     },
+     {
+      "period": "2026-05-07",
+      "ratio": 46.38888
+     },
+     {
+      "period": "2026-05-08",
+      "ratio": 41.66666
+     },
+     {
+      "period": "2026-05-09",
+      "ratio": 18.51851
+     },
+     {
+      "period": "2026-05-10",
+      "ratio": 22.5
+     },
+     {
+      "period": "2026-05-11",
+      "ratio": 54.72222
+     },
+     {
+      "period": "2026-05-12",
+      "ratio": 48.33333
+     },
+     {
+      "period": "2026-05-13",
+      "ratio": 43.61111
+     },
+     {
+      "period": "2026-05-14",
+      "ratio": 43.61111
+     },
+     {
+      "period": "2026-05-15",
+      "ratio": 41.66666
+     },
+     {
+      "period": "2026-05-16",
+      "ratio": 20.74074
+     },
+     {
+      "period": "2026-05-17",
+      "ratio": 16.75925
+     },
+     {
+      "period": "2026-05-18",
+      "ratio": 40.55555
+     },
+     {
+      "period": "2026-05-19",
+      "ratio": 40.09259
+     },
+     {
+      "period": "2026-05-20",
+      "ratio": 47.12962
+     },
+     {
+      "period": "2026-05-21",
+      "ratio": 49.44444
+     },
+     {
+      "period": "2026-05-22",
+      "ratio": 36.57407
+     },
+     {
+      "period": "2026-05-23",
+      "ratio": 18.05555
+     },
+     {
+      "period": "2026-05-24",
+      "ratio": 15.83333
+     },
+     {
+      "period": "2026-05-25",
+      "ratio": 25.92592
+     },
+     {
+      "period": "2026-05-26",
+      "ratio": 47.68518
+     },
+     {
+      "period": "2026-05-27",
+      "ratio": 42.12962
+     },
+     {
+      "period": "2026-05-28",
+      "ratio": 39.16666
+     },
+     {
+      "period": "2026-05-29",
+      "ratio": 40.09259
+     },
+     {
+      "period": "2026-05-30",
+      "ratio": 19.35185
+     },
+     {
+      "period": "2026-05-31",
+      "ratio": 16.11111
+     },
+     {
+      "period": "2026-06-01",
+      "ratio": 42.77777
+     },
+     {
+      "period": "2026-06-02",
+      "ratio": 37.12962
+     },
+     {
+      "period": "2026-06-03",
+      "ratio": 18.79629
+     },
+     {
+      "period": "2026-06-04",
+      "ratio": 39.81481
+     },
+     {
+      "period": "2026-06-05",
+      "ratio": 44.62962
+     },
+     {
+      "period": "2026-06-06",
+      "ratio": 22.22222
+     },
+     {
+      "period": "2026-06-07",
+      "ratio": 17.03703
+     },
+     {
+      "period": "2026-06-08",
+      "ratio": 38.7037
+     },
+     {
+      "period": "2026-06-09",
+      "ratio": 45.18518
+     },
+     {
+      "period": "2026-06-10",
+      "ratio": 52.31481
+     },
+     {
+      "period": "2026-06-11",
+      "ratio": 45.64814
+     },
+     {
+      "period": "2026-06-12",
+      "ratio": 44.16666
+     },
+     {
+      "period": "2026-06-13",
+      "ratio": 20.37037
+     },
+     {
+      "period": "2026-06-14",
+      "ratio": 19.44444
+     },
+     {
+      "period": "2026-06-15",
+      "ratio": 47.96296
+     },
+     {
+      "period": "2026-06-16",
+      "ratio": 43.7037
+     },
+     {
+      "period": "2026-06-17",
+      "ratio": 43.24074
+     },
+     {
+      "period": "2026-06-18",
+      "ratio": 42.31481
+     },
+     {
+      "period": "2026-06-19",
+      "ratio": 35.83333
+     },
+     {
+      "period": "2026-06-20",
+      "ratio": 17.22222
+     },
+     {
+      "period": "2026-06-21",
+      "ratio": 17.87037
+     },
+     {
+      "period": "2026-06-22",
+      "ratio": 42.4074
+     },
+     {
+      "period": "2026-06-23",
+      "ratio": 45.64814
+     },
+     {
+      "period": "2026-06-24",
+      "ratio": 42.5
+     },
+     {
+      "period": "2026-06-25",
+      "ratio": 55
+     },
+     {
+      "period": "2026-06-26",
+      "ratio": 43.79629
+     },
+     {
+      "period": "2026-06-27",
+      "ratio": 21.85185
+     },
+     {
+      "period": "2026-06-28",
+      "ratio": 21.01851
+     },
+     {
+      "period": "2026-06-29",
+      "ratio": 38.42592
+     },
+     {
+      "period": "2026-06-30",
+      "ratio": 46.01851
+     },
+     {
+      "period": "2026-07-01",
+      "ratio": 41.38888
+     },
+     {
+      "period": "2026-07-02",
+      "ratio": 41.85185
+     },
+     {
+      "period": "2026-07-03",
+      "ratio": 41.38888
+     },
+     {
+      "period": "2026-07-04",
+      "ratio": 22.31481
+     },
+     {
+      "period": "2026-07-05",
+      "ratio": 38.42592
+     },
+     {
+      "period": "2026-07-06",
+      "ratio": 44.9074
+     },
+     {
+      "period": "2026-07-07",
+      "ratio": 40.92592
+     },
+     {
+      "period": "2026-07-08",
+      "ratio": 40.92592
+     },
+     {
+      "period": "2026-07-09",
+      "ratio": 38.14814
+     },
+     {
+      "period": "2026-07-10",
+      "ratio": 42.03703
+     },
+     {
+      "period": "2026-07-11",
+      "ratio": 17.22222
+     },
+     {
+      "period": "2026-07-12",
+      "ratio": 16.75925
+     },
+     {
+      "period": "2026-07-13",
+      "ratio": 39.25925
+     },
+     {
+      "period": "2026-07-14",
+      "ratio": 37.77777
+     },
+     {
+      "period": "2026-07-15",
+      "ratio": 43.24074
+     },
+     {
+      "period": "2026-07-16",
+      "ratio": 37.68518
+     },
+     {
+      "period": "2026-07-17",
+      "ratio": 17.59259
+     },
+     {
+      "period": "2026-07-18",
+      "ratio": 15.92592
+     },
+     {
+      "period": "2026-07-19",
+      "ratio": 18.61111
+     },
+     {
+      "period": "2026-07-20",
+      "ratio": 34.72222
+     },
+     {
+      "period": "2026-07-21",
+      "ratio": 36.66666
+     },
+     {
+      "period": "2026-07-22",
+      "ratio": 33.61111
+     },
+     {
+      "period": "2026-07-23",
+      "ratio": 34.16666
+     },
+     {
+      "period": "2026-07-24",
+      "ratio": 37.03703
+     },
+     {
+      "period": "2026-07-25",
+      "ratio": 16.57407
+     },
+     {
+      "period": "2026-07-26",
+      "ratio": 17.5
+     },
+     {
+      "period": "2026-07-27",
+      "ratio": 34.72222
+     },
+     {
+      "period": "2026-07-28",
+      "ratio": 37.31481
+     },
+     {
+      "period": "2026-07-29",
+      "ratio": 33.05555
+     },
+     {
+      "period": "2026-07-30",
+      "ratio": 31.11111
+     },
+     {
+      "period": "2026-07-31",
+      "ratio": 31.85185
+     },
+     {
+      "period": "2026-08-01",
+      "ratio": 17.96296
+     },
+     {
+      "period": "2026-08-02",
+      "ratio": 17.31481
+     },
+     {
+      "period": "2026-08-03",
+      "ratio": 81.29629
+     },
+     {
+      "period": "2026-08-04",
+      "ratio": 49.25925
+     },
+     {
+      "period": "2026-08-05",
+      "ratio": 51.29629
+     },
+     {
+      "period": "2026-08-06",
+      "ratio": 40.46296
+     },
+     {
+      "period": "2026-08-07",
+      "ratio": 41.38888
+     },
+     {
+      "period": "2026-08-08",
+      "ratio": 21.57407
+     },
+     {
+      "period": "2026-08-09",
+      "ratio": 17.4074
+     },
+     {
+      "period": "2026-08-10",
+      "ratio": 32.96296
+     },
+     {
+      "period": "2026-08-11",
+      "ratio": 39.72222
+     },
+     {
+      "period": "2026-08-12",
+      "ratio": 39.9074
+     },
+     {
+      "period": "2026-08-13",
+      "ratio": 46.94444
+     },
+     {
+      "period": "2026-08-14",
+      "ratio": 38.7037
+     },
+     {
+      "period": "2026-08-15",
+      "ratio": 19.25925
+     },
+     {
+      "period": "2026-08-16",
+      "ratio": 24.72222
+     },
+     {
+      "period": "2026-08-17",
+      "ratio": 18.14814
+     },
+     {
+      "period": "2026-08-18",
+      "ratio": 43.88888
+     },
+     {
+      "period": "2026-08-19",
+      "ratio": 44.35185
+     },
+     {
+      "period": "2026-08-20",
+      "ratio": 45.92592
+     },
+     {
+      "period": "2026-08-21",
+      "ratio": 40.92592
+     },
+     {
+      "period": "2026-08-22",
+      "ratio": 20.83333
+     },
+     {
+      "period": "2026-08-23",
+      "ratio": 20.74074
+     },
+     {
+      "period": "2026-08-24",
+      "ratio": 34.62962
+     },
+     {
+      "period": "2026-08-25",
+      "ratio": 54.81481
+     },
+     {
+      "period": "2026-08-26",
+      "ratio": 50.55555
+     },
+     {
+      "period": "2026-08-27",
+      "ratio": 48.88888
+     },
+     {
+      "period": "2026-08-28",
+      "ratio": 54.53703
+     },
+     {
+      "period": "2026-08-29",
+      "ratio": 26.85185
+     },
+     {
+      "period": "2026-08-30",
+      "ratio": 20.09259
+     },
+     {
+      "period": "2026-08-31",
+      "ratio": 35.83333
+     },
+     {
+      "period": "2026-09-01",
+      "ratio": 47.03703
+     },
+     {
+      "period": "2026-09-02",
+      "ratio": 45.83333
+     },
+     {
+      "period": "2026-09-03",
+      "ratio": 35.46296
+     },
+     {
+      "period": "2026-09-04",
+      "ratio": 45.64814
+     },
+     {
+      "period": "2026-09-05",
+      "ratio": 21.29629
+     },
+     {
+      "period": "2026-09-06",
+      "ratio": 17.77777
+     },
+     {
+      "period": "2026-09-07",
+      "ratio": 42.12962
+     },
+     {
+      "period": "2026-09-08",
+      "ratio": 42.77777
+     },
+     {
+      "period": "2026-09-09",
+      "ratio": 35.27777
+     },
+     {
+      "period": "2026-09-10",
+      "ratio": 35.09259
+     },
+     {
+      "period": "2026-09-11",
+      "ratio": 40.55555
+     },
+     {
+      "period": "2026-09-12",
+      "ratio": 16.2037
+     },
+     {
+      "period": "2026-09-13",
+      "ratio": 16.2037
+     },
+     {
+      "period": "2026-09-14",
+      "ratio": 35.18518
+     },
+     {
+      "period": "2026-09-15",
+      "ratio": 43.88888
+     },
+     {
+      "period": "2026-09-16",
+      "ratio": 33.98148
+     },
+     {
+      "period": "2026-09-17",
+      "ratio": 34.16666
+     },
+     {
+      "period": "2026-09-18",
+      "ratio": 36.38888
+     },
+     {
+      "period": "2026-09-19",
+      "ratio": 17.77777
+     },
+     {
+      "period": "2026-09-20",
+      "ratio": 14.62962
+     },
+     {
+      "period": "2026-09-21",
+      "ratio": 30.09259
+     },
+     {
+      "period": "2026-09-22",
+      "ratio": 36.75925
+     },
+     {
+      "period": "2026-09-23",
+      "ratio": 30.37037
+     },
+     {
+      "period": "2026-09-24",
+      "ratio": 15.46296
+     },
+     {
+      "period": "2026-09-25",
+      "ratio": 20.18518
+     },
+     {
+      "period": "2026-09-26",
+      "ratio": 14.07407
+     },
+     {
+      "period": "2026-09-27",
+      "ratio": 13.24074
+     },
+     {
+      "period": "2026-09-28",
+      "ratio": 40.18518
+     },
+     {
+      "period": "2026-09-29",
+      "ratio": 40.27777
+     },
+     {
+      "period": "2026-09-30",
+      "ratio": 57.31481
+     },
+     {
       "period": "2026-10-01",
-      "ratio": 65.91276
+      "ratio": 37.77777
      },
      {
       "period": "2026-10-02",
-      "ratio": 47.33441
+      "ratio": 27.12962
      },
      {
       "period": "2026-10-03",
-      "ratio": 33.11793
+      "ratio": 18.98148
      },
      {
       "period": "2026-10-04",
-      "ratio": 27.9483
+      "ratio": 16.01851
      },
      {
       "period": "2026-10-05",
-      "ratio": 31.82552
+      "ratio": 18.24074
      },
      {
       "period": "2026-10-06",
-      "ratio": 63.32794
+      "ratio": 36.29629
      },
      {
       "period": "2026-10-07",
-      "ratio": 58.15831
+      "ratio": 33.33333
      },
      {
       "period": "2026-10-08",
-      "ratio": 52.66558
+      "ratio": 30.18518
      },
      {
       "period": "2026-10-09",
-      "ratio": 30.37156
+      "ratio": 17.4074
      },
      {
       "period": "2026-10-10",
-      "ratio": 27.78675
+      "ratio": 15.92592
      },
      {
       "period": "2026-10-11",
-      "ratio": 24.07108
+      "ratio": 13.79629
      },
      {
       "period": "2026-10-12",
-      "ratio": 61.06623
+      "ratio": 35
      },
      {
       "period": "2026-10-13",
-      "ratio": 57.83521
+      "ratio": 33.14814
      },
      {
       "period": "2026-10-14",
-      "ratio": 59.61227
+      "ratio": 34.16666
      },
      {
       "period": "2026-10-15",
-      "ratio": 59.77382
+      "ratio": 34.25925
      },
      {
       "period": "2026-10-16",
-      "ratio": 71.08239
+      "ratio": 40.74074
      },
      {
       "period": "2026-10-17",
-      "ratio": 24.23263
+      "ratio": 13.88888
      },
      {
       "period": "2026-10-18",
-      "ratio": 22.45557
+      "ratio": 12.87037
      },
      {
       "period": "2026-10-19",
-      "ratio": 54.28109
+      "ratio": 31.11111
      },
      {
       "period": "2026-10-20",
-      "ratio": 64.7819
+      "ratio": 37.12962
      },
      {
       "period": "2026-10-21",
-      "ratio": 61.06623
+      "ratio": 35
      },
      {
       "period": "2026-10-22",
-      "ratio": 54.28109
+      "ratio": 31.11111
      },
      {
       "period": "2026-10-23",
-      "ratio": 61.38933
+      "ratio": 35.18518
      },
      {
       "period": "2026-10-24",
-      "ratio": 34.89499
+      "ratio": 20
      },
      {
       "period": "2026-10-25",
-      "ratio": 27.46365
+      "ratio": 15.74074
      },
      {
       "period": "2026-10-26",
-      "ratio": 60.58158
+      "ratio": 34.72222
      },
      {
       "period": "2026-10-27",
-      "ratio": 73.6672
+      "ratio": 42.22222
      },
      {
       "period": "2026-10-28",
-      "ratio": 71.56704
+      "ratio": 41.01851
      },
      {
       "period": "2026-10-29",
-      "ratio": 67.04361
+      "ratio": 38.42592
      },
      {
       "period": "2026-10-30",
-      "ratio": 68.65912
+      "ratio": 39.35185
      },
      {
       "period": "2026-10-31",
-      "ratio": 31.01777
+      "ratio": 17.77777
      },
      {
       "period": "2026-11-01",
-      "ratio": 28.75605
+      "ratio": 16.48148
      },
      {
       "period": "2026-11-02",
-      "ratio": 73.021
+      "ratio": 41.85185
      },
      {
       "period": "2026-11-03",
-      "ratio": 67.04361
+      "ratio": 38.42592
      },
      {
       "period": "2026-11-04",
-      "ratio": 61.71243
+      "ratio": 35.37037
      },
      {
       "period": "2026-11-05",
-      "ratio": 62.19709
+      "ratio": 35.64814
      },
      {
       "period": "2026-11-06",
-      "ratio": 66.55896
+      "ratio": 38.14814
      },
      {
       "period": "2026-11-07",
-      "ratio": 28.2714
+      "ratio": 16.2037
      },
      {
       "period": "2026-11-08",
-      "ratio": 32.31017
+      "ratio": 18.51851
      },
      {
       "period": "2026-11-09",
-      "ratio": 55.8966
+      "ratio": 32.03703
      },
      {
       "period": "2026-11-10",
-      "ratio": 66.72051
+      "ratio": 38.24074
      },
      {
       "period": "2026-11-11",
-      "ratio": 61.22778
+      "ratio": 35.09259
      },
      {
       "period": "2026-11-12",
-      "ratio": 59.93537
+      "ratio": 34.35185
      },
      {
       "period": "2026-11-13",
-      "ratio": 61.71243
+      "ratio": 35.37037
      },
      {
       "period": "2026-11-14",
-      "ratio": 30.21001
+      "ratio": 17.31481
      },
      {
       "period": "2026-11-15",
-      "ratio": 22.29402
+      "ratio": 12.77777
      },
      {
       "period": "2026-11-16",
-      "ratio": 65.105
+      "ratio": 37.31481
      },
      {
       "period": "2026-11-17",
-      "ratio": 62.84329
+      "ratio": 36.01851
      },
      {
       "period": "2026-11-18",
-      "ratio": 59.28917
+      "ratio": 33.98148
      },
      {
       "period": "2026-11-19",
-      "ratio": 52.50403
+      "ratio": 30.09259
      },
      {
       "period": "2026-11-20",
-      "ratio": 56.86591
+      "ratio": 32.59259
      },
      {
       "period": "2026-11-21",
-      "ratio": 27.9483
+      "ratio": 16.01851
      },
      {
       "period": "2026-11-22",
-      "ratio": 27.3021
+      "ratio": 15.64814
      },
      {
       "period": "2026-11-23",
-      "ratio": 72.05169
+      "ratio": 41.29629
      },
      {
       "period": "2026-11-24",
-      "ratio": 79.64458
+      "ratio": 45.64814
      },
      {
       "period": "2026-11-25",
-      "ratio": 88.04523
+      "ratio": 50.46296
      },
      {
       "period": "2026-11-26",
-      "ratio": 86.91437
+      "ratio": 49.81481
      },
      {
       "period": "2026-11-27",
-      "ratio": 63.00484
+      "ratio": 36.11111
      },
      {
       "period": "2026-11-28",
-      "ratio": 37.4798
+      "ratio": 21.48148
      },
      {
       "period": "2026-11-29",
-      "ratio": 30.21001
+      "ratio": 17.31481
      },
      {
       "period": "2026-11-30",
-      "ratio": 61.22778
+      "ratio": 35.09259
      },
      {
       "period": "2026-12-01",
-      "ratio": 78.67528
+      "ratio": 45.09259
      },
      {
       "period": "2026-12-02",
-      "ratio": 68.65912
+      "ratio": 39.35185
      },
      {
       "period": "2026-12-03",
-      "ratio": 62.84329
+      "ratio": 36.01851
      },
      {
       "period": "2026-12-04",
-      "ratio": 55.73505
+      "ratio": 31.94444
      },
      {
       "period": "2026-12-05",
-      "ratio": 29.40226
+      "ratio": 16.85185
      },
      {
       "period": "2026-12-06",
-      "ratio": 30.53311
+      "ratio": 17.5
      },
      {
       "period": "2026-12-07",
-      "ratio": 62.84329
+      "ratio": 36.01851
      },
      {
       "period": "2026-12-08",
-      "ratio": 71.24394
+      "ratio": 40.83333
      },
      {
       "period": "2026-12-09",
-      "ratio": 64.7819
+      "ratio": 37.12962
      },
      {
       "period": "2026-12-10",
-      "ratio": 69.78998
+      "ratio": 40
      },
      {
       "period": "2026-12-11",
-      "ratio": 57.35056
+      "ratio": 32.87037
      },
      {
       "period": "2026-12-12",
-      "ratio": 32.79483
+      "ratio": 18.79629
      },
      {
       "period": "2026-12-13",
-      "ratio": 27.6252
+      "ratio": 15.83333
      },
      {
       "period": "2026-12-14",
-      "ratio": 56.2197
+      "ratio": 32.22222
+     },
+     {
+      "period": "2026-12-15",
+      "ratio": 38.61111
      }
     ]
    },
@@ -2528,424 +4855,1400 @@
     ],
     "data": [
      {
+      "period": "2026-01-01",
+      "ratio": 1.57407
+     },
+     {
+      "period": "2026-01-02",
+      "ratio": 10.09259
+     },
+     {
+      "period": "2026-01-03",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-01-04",
+      "ratio": 2.77777
+     },
+     {
+      "period": "2026-01-05",
+      "ratio": 14.16666
+     },
+     {
+      "period": "2026-01-06",
+      "ratio": 11.38888
+     },
+     {
+      "period": "2026-01-07",
+      "ratio": 15
+     },
+     {
+      "period": "2026-01-08",
+      "ratio": 15.27777
+     },
+     {
+      "period": "2026-01-09",
+      "ratio": 11.29629
+     },
+     {
+      "period": "2026-01-10",
+      "ratio": 2.4074
+     },
+     {
+      "period": "2026-01-11",
+      "ratio": 3.14814
+     },
+     {
+      "period": "2026-01-12",
+      "ratio": 11.29629
+     },
+     {
+      "period": "2026-01-13",
+      "ratio": 10.83333
+     },
+     {
+      "period": "2026-01-14",
+      "ratio": 9.81481
+     },
+     {
+      "period": "2026-01-15",
+      "ratio": 8.51851
+     },
+     {
+      "period": "2026-01-16",
+      "ratio": 9.9074
+     },
+     {
+      "period": "2026-01-17",
+      "ratio": 2.22222
+     },
+     {
+      "period": "2026-01-18",
+      "ratio": 2.22222
+     },
+     {
+      "period": "2026-01-19",
+      "ratio": 10.64814
+     },
+     {
+      "period": "2026-01-20",
+      "ratio": 11.48148
+     },
+     {
+      "period": "2026-01-21",
+      "ratio": 9.16666
+     },
+     {
+      "period": "2026-01-22",
+      "ratio": 8.79629
+     },
+     {
+      "period": "2026-01-23",
+      "ratio": 7.31481
+     },
+     {
+      "period": "2026-01-24",
+      "ratio": 2.96296
+     },
+     {
+      "period": "2026-01-25",
+      "ratio": 1.66666
+     },
+     {
+      "period": "2026-01-26",
+      "ratio": 11.57407
+     },
+     {
+      "period": "2026-01-27",
+      "ratio": 12.31481
+     },
+     {
+      "period": "2026-01-28",
+      "ratio": 12.77777
+     },
+     {
+      "period": "2026-01-29",
+      "ratio": 9.53703
+     },
+     {
+      "period": "2026-01-30",
+      "ratio": 9.81481
+     },
+     {
+      "period": "2026-01-31",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-02-01",
+      "ratio": 2.87037
+     },
+     {
+      "period": "2026-02-02",
+      "ratio": 13.42592
+     },
+     {
+      "period": "2026-02-03",
+      "ratio": 14.07407
+     },
+     {
+      "period": "2026-02-04",
+      "ratio": 12.68518
+     },
+     {
+      "period": "2026-02-05",
+      "ratio": 13.61111
+     },
+     {
+      "period": "2026-02-06",
+      "ratio": 10.27777
+     },
+     {
+      "period": "2026-02-07",
+      "ratio": 4.07407
+     },
+     {
+      "period": "2026-02-08",
+      "ratio": 4.35185
+     },
+     {
+      "period": "2026-02-09",
+      "ratio": 13.05555
+     },
+     {
+      "period": "2026-02-10",
+      "ratio": 13.33333
+     },
+     {
+      "period": "2026-02-11",
+      "ratio": 12.96296
+     },
+     {
+      "period": "2026-02-12",
+      "ratio": 10.92592
+     },
+     {
+      "period": "2026-02-13",
+      "ratio": 9.81481
+     },
+     {
+      "period": "2026-02-14",
+      "ratio": 3.24074
+     },
+     {
+      "period": "2026-02-15",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-02-16",
+      "ratio": 1.85185
+     },
+     {
+      "period": "2026-02-17",
+      "ratio": 3.05555
+     },
+     {
+      "period": "2026-02-18",
+      "ratio": 3.51851
+     },
+     {
+      "period": "2026-02-19",
+      "ratio": 18.61111
+     },
+     {
+      "period": "2026-02-20",
+      "ratio": 16.01851
+     },
+     {
+      "period": "2026-02-21",
+      "ratio": 4.9074
+     },
+     {
+      "period": "2026-02-22",
+      "ratio": 6.57407
+     },
+     {
+      "period": "2026-02-23",
+      "ratio": 36.38888
+     },
+     {
+      "period": "2026-02-24",
+      "ratio": 34.9074
+     },
+     {
+      "period": "2026-02-25",
+      "ratio": 33.98148
+     },
+     {
+      "period": "2026-02-26",
+      "ratio": 34.16666
+     },
+     {
+      "period": "2026-02-27",
+      "ratio": 35.27777
+     },
+     {
+      "period": "2026-02-28",
+      "ratio": 14.9074
+     },
+     {
+      "period": "2026-03-01",
+      "ratio": 5.27777
+     },
+     {
+      "period": "2026-03-02",
+      "ratio": 5.83333
+     },
+     {
+      "period": "2026-03-03",
+      "ratio": 12.87037
+     },
+     {
+      "period": "2026-03-04",
+      "ratio": 17.96296
+     },
+     {
+      "period": "2026-03-05",
+      "ratio": 17.96296
+     },
+     {
+      "period": "2026-03-06",
+      "ratio": 14.72222
+     },
+     {
+      "period": "2026-03-07",
+      "ratio": 7.68518
+     },
+     {
+      "period": "2026-03-08",
+      "ratio": 7.5
+     },
+     {
+      "period": "2026-03-09",
+      "ratio": 18.7037
+     },
+     {
+      "period": "2026-03-10",
+      "ratio": 19.25925
+     },
+     {
+      "period": "2026-03-11",
+      "ratio": 21.48148
+     },
+     {
+      "period": "2026-03-12",
+      "ratio": 23.98148
+     },
+     {
+      "period": "2026-03-13",
+      "ratio": 18.33333
+     },
+     {
+      "period": "2026-03-14",
+      "ratio": 6.75925
+     },
+     {
+      "period": "2026-03-15",
+      "ratio": 8.14814
+     },
+     {
+      "period": "2026-03-16",
+      "ratio": 20.64814
+     },
+     {
+      "period": "2026-03-17",
+      "ratio": 17.03703
+     },
+     {
+      "period": "2026-03-18",
+      "ratio": 18.24074
+     },
+     {
+      "period": "2026-03-19",
+      "ratio": 15.55555
+     },
+     {
+      "period": "2026-03-20",
+      "ratio": 13.33333
+     },
+     {
+      "period": "2026-03-21",
+      "ratio": 4.53703
+     },
+     {
+      "period": "2026-03-22",
+      "ratio": 5.74074
+     },
+     {
+      "period": "2026-03-23",
+      "ratio": 15.46296
+     },
+     {
+      "period": "2026-03-24",
+      "ratio": 15.83333
+     },
+     {
+      "period": "2026-03-25",
+      "ratio": 14.62962
+     },
+     {
+      "period": "2026-03-26",
+      "ratio": 15.46296
+     },
+     {
+      "period": "2026-03-27",
+      "ratio": 13.79629
+     },
+     {
+      "period": "2026-03-28",
+      "ratio": 3.79629
+     },
+     {
+      "period": "2026-03-29",
+      "ratio": 4.72222
+     },
+     {
+      "period": "2026-03-30",
+      "ratio": 17.22222
+     },
+     {
+      "period": "2026-03-31",
+      "ratio": 16.48148
+     },
+     {
+      "period": "2026-04-01",
+      "ratio": 15.37037
+     },
+     {
+      "period": "2026-04-02",
+      "ratio": 13.51851
+     },
+     {
+      "period": "2026-04-03",
+      "ratio": 14.81481
+     },
+     {
+      "period": "2026-04-04",
+      "ratio": 4.07407
+     },
+     {
+      "period": "2026-04-05",
+      "ratio": 3.88888
+     },
+     {
+      "period": "2026-04-06",
+      "ratio": 15.46296
+     },
+     {
+      "period": "2026-04-07",
+      "ratio": 16.01851
+     },
+     {
+      "period": "2026-04-08",
+      "ratio": 16.01851
+     },
+     {
+      "period": "2026-04-09",
+      "ratio": 22.59259
+     },
+     {
+      "period": "2026-04-10",
+      "ratio": 25.92592
+     },
+     {
+      "period": "2026-04-11",
+      "ratio": 4.53703
+     },
+     {
+      "period": "2026-04-12",
+      "ratio": 5.37037
+     },
+     {
+      "period": "2026-04-13",
+      "ratio": 22.87037
+     },
+     {
+      "period": "2026-04-14",
+      "ratio": 22.77777
+     },
+     {
+      "period": "2026-04-15",
+      "ratio": 21.75925
+     },
+     {
+      "period": "2026-04-16",
+      "ratio": 19.16666
+     },
+     {
+      "period": "2026-04-17",
+      "ratio": 16.94444
+     },
+     {
+      "period": "2026-04-18",
+      "ratio": 4.16666
+     },
+     {
+      "period": "2026-04-19",
+      "ratio": 7.5
+     },
+     {
+      "period": "2026-04-20",
+      "ratio": 26.57407
+     },
+     {
+      "period": "2026-04-21",
+      "ratio": 17.03703
+     },
+     {
+      "period": "2026-04-22",
+      "ratio": 15
+     },
+     {
+      "period": "2026-04-23",
+      "ratio": 14.25925
+     },
+     {
+      "period": "2026-04-24",
+      "ratio": 14.72222
+     },
+     {
+      "period": "2026-04-25",
+      "ratio": 2.59259
+     },
+     {
+      "period": "2026-04-26",
+      "ratio": 4.25925
+     },
+     {
+      "period": "2026-04-27",
+      "ratio": 14.81481
+     },
+     {
+      "period": "2026-04-28",
+      "ratio": 10.74074
+     },
+     {
+      "period": "2026-04-29",
+      "ratio": 12.96296
+     },
+     {
+      "period": "2026-04-30",
+      "ratio": 8.7037
+     },
+     {
+      "period": "2026-05-01",
+      "ratio": 2.12962
+     },
+     {
+      "period": "2026-05-02",
+      "ratio": 2.12962
+     },
+     {
+      "period": "2026-05-03",
+      "ratio": 2.12962
+     },
+     {
+      "period": "2026-05-04",
+      "ratio": 6.94444
+     },
+     {
+      "period": "2026-05-05",
+      "ratio": 2.87037
+     },
+     {
+      "period": "2026-05-06",
+      "ratio": 10.83333
+     },
+     {
+      "period": "2026-05-07",
+      "ratio": 8.88888
+     },
+     {
+      "period": "2026-05-08",
+      "ratio": 8.24074
+     },
+     {
+      "period": "2026-05-09",
+      "ratio": 2.59259
+     },
+     {
+      "period": "2026-05-10",
+      "ratio": 3.24074
+     },
+     {
+      "period": "2026-05-11",
+      "ratio": 9.35185
+     },
+     {
+      "period": "2026-05-12",
+      "ratio": 8.98148
+     },
+     {
+      "period": "2026-05-13",
+      "ratio": 9.44444
+     },
+     {
+      "period": "2026-05-14",
+      "ratio": 8.61111
+     },
+     {
+      "period": "2026-05-15",
+      "ratio": 6.2037
+     },
+     {
+      "period": "2026-05-16",
+      "ratio": 3.42592
+     },
+     {
+      "period": "2026-05-17",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-05-18",
+      "ratio": 8.05555
+     },
+     {
+      "period": "2026-05-19",
+      "ratio": 10.74074
+     },
+     {
+      "period": "2026-05-20",
+      "ratio": 7.87037
+     },
+     {
+      "period": "2026-05-21",
+      "ratio": 10.74074
+     },
+     {
+      "period": "2026-05-22",
+      "ratio": 6.2037
+     },
+     {
+      "period": "2026-05-23",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-05-24",
+      "ratio": 1.11111
+     },
+     {
+      "period": "2026-05-25",
+      "ratio": 3.14814
+     },
+     {
+      "period": "2026-05-26",
+      "ratio": 10.46296
+     },
+     {
+      "period": "2026-05-27",
+      "ratio": 9.72222
+     },
+     {
+      "period": "2026-05-28",
+      "ratio": 8.05555
+     },
+     {
+      "period": "2026-05-29",
+      "ratio": 6.66666
+     },
+     {
+      "period": "2026-05-30",
+      "ratio": 1.38888
+     },
+     {
+      "period": "2026-05-31",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-06-01",
+      "ratio": 8.61111
+     },
+     {
+      "period": "2026-06-02",
+      "ratio": 7.68518
+     },
+     {
+      "period": "2026-06-03",
+      "ratio": 3.33333
+     },
+     {
+      "period": "2026-06-04",
+      "ratio": 9.07407
+     },
+     {
+      "period": "2026-06-05",
+      "ratio": 7.4074
+     },
+     {
+      "period": "2026-06-06",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-06-07",
+      "ratio": 1.75925
+     },
+     {
+      "period": "2026-06-08",
+      "ratio": 8.24074
+     },
+     {
+      "period": "2026-06-09",
+      "ratio": 9.16666
+     },
+     {
+      "period": "2026-06-10",
+      "ratio": 8.98148
+     },
+     {
+      "period": "2026-06-11",
+      "ratio": 7.4074
+     },
+     {
+      "period": "2026-06-12",
+      "ratio": 6.85185
+     },
+     {
+      "period": "2026-06-13",
+      "ratio": 1.75925
+     },
+     {
+      "period": "2026-06-14",
+      "ratio": 0.92592
+     },
+     {
+      "period": "2026-06-15",
+      "ratio": 8.51851
+     },
+     {
+      "period": "2026-06-16",
+      "ratio": 9.07407
+     },
+     {
+      "period": "2026-06-17",
+      "ratio": 7.31481
+     },
+     {
+      "period": "2026-06-18",
+      "ratio": 6.66666
+     },
+     {
+      "period": "2026-06-19",
+      "ratio": 5.74074
+     },
+     {
+      "period": "2026-06-20",
+      "ratio": 1.2037
+     },
+     {
+      "period": "2026-06-21",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-06-22",
+      "ratio": 6.94444
+     },
+     {
+      "period": "2026-06-23",
+      "ratio": 6.94444
+     },
+     {
+      "period": "2026-06-24",
+      "ratio": 8.88888
+     },
+     {
+      "period": "2026-06-25",
+      "ratio": 8.05555
+     },
+     {
+      "period": "2026-06-26",
+      "ratio": 6.38888
+     },
+     {
+      "period": "2026-06-27",
+      "ratio": 2.4074
+     },
+     {
+      "period": "2026-06-28",
+      "ratio": 2.59259
+     },
+     {
+      "period": "2026-06-29",
+      "ratio": 8.7037
+     },
+     {
+      "period": "2026-06-30",
+      "ratio": 7.31481
+     },
+     {
+      "period": "2026-07-01",
+      "ratio": 8.24074
+     },
+     {
+      "period": "2026-07-02",
+      "ratio": 7.77777
+     },
+     {
+      "period": "2026-07-03",
+      "ratio": 6.48148
+     },
+     {
+      "period": "2026-07-04",
+      "ratio": 1.85185
+     },
+     {
+      "period": "2026-07-05",
+      "ratio": 2.31481
+     },
+     {
+      "period": "2026-07-06",
+      "ratio": 8.42592
+     },
+     {
+      "period": "2026-07-07",
+      "ratio": 10.18518
+     },
+     {
+      "period": "2026-07-08",
+      "ratio": 7.96296
+     },
+     {
+      "period": "2026-07-09",
+      "ratio": 7.96296
+     },
+     {
+      "period": "2026-07-10",
+      "ratio": 6.29629
+     },
+     {
+      "period": "2026-07-11",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-07-12",
+      "ratio": 2.59259
+     },
+     {
+      "period": "2026-07-13",
+      "ratio": 8.51851
+     },
+     {
+      "period": "2026-07-14",
+      "ratio": 10.92592
+     },
+     {
+      "period": "2026-07-15",
+      "ratio": 10.92592
+     },
+     {
+      "period": "2026-07-16",
+      "ratio": 6.75925
+     },
+     {
+      "period": "2026-07-17",
+      "ratio": 1.57407
+     },
+     {
+      "period": "2026-07-18",
+      "ratio": 1.29629
+     },
+     {
+      "period": "2026-07-19",
+      "ratio": 3.24074
+     },
+     {
+      "period": "2026-07-20",
+      "ratio": 8.61111
+     },
+     {
+      "period": "2026-07-21",
+      "ratio": 8.61111
+     },
+     {
+      "period": "2026-07-22",
+      "ratio": 5.64814
+     },
+     {
+      "period": "2026-07-23",
+      "ratio": 8.88888
+     },
+     {
+      "period": "2026-07-24",
+      "ratio": 7.31481
+     },
+     {
+      "period": "2026-07-25",
+      "ratio": 1.57407
+     },
+     {
+      "period": "2026-07-26",
+      "ratio": 1.75925
+     },
+     {
+      "period": "2026-07-27",
+      "ratio": 6.75925
+     },
+     {
+      "period": "2026-07-28",
+      "ratio": 7.77777
+     },
+     {
+      "period": "2026-07-29",
+      "ratio": 6.38888
+     },
+     {
+      "period": "2026-07-30",
+      "ratio": 5.74074
+     },
+     {
+      "period": "2026-07-31",
+      "ratio": 5.83333
+     },
+     {
+      "period": "2026-08-01",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-08-02",
+      "ratio": 0.83333
+     },
+     {
+      "period": "2026-08-03",
+      "ratio": 6.2037
+     },
+     {
+      "period": "2026-08-04",
+      "ratio": 7.31481
+     },
+     {
+      "period": "2026-08-05",
+      "ratio": 6.38888
+     },
+     {
+      "period": "2026-08-06",
+      "ratio": 10.55555
+     },
+     {
+      "period": "2026-08-07",
+      "ratio": 6.94444
+     },
+     {
+      "period": "2026-08-08",
+      "ratio": 2.03703
+     },
+     {
+      "period": "2026-08-09",
+      "ratio": 1.66666
+     },
+     {
+      "period": "2026-08-10",
+      "ratio": 9.9074
+     },
+     {
+      "period": "2026-08-11",
+      "ratio": 7.96296
+     },
+     {
+      "period": "2026-08-12",
+      "ratio": 7.59259
+     },
+     {
+      "period": "2026-08-13",
+      "ratio": 7.5
+     },
+     {
+      "period": "2026-08-14",
+      "ratio": 5.55555
+     },
+     {
+      "period": "2026-08-15",
+      "ratio": 0.74074
+     },
+     {
+      "period": "2026-08-16",
+      "ratio": 2.5
+     },
+     {
+      "period": "2026-08-17",
+      "ratio": 2.59259
+     },
+     {
+      "period": "2026-08-18",
+      "ratio": 9.25925
+     },
+     {
+      "period": "2026-08-19",
+      "ratio": 8.51851
+     },
+     {
+      "period": "2026-08-20",
+      "ratio": 9.72222
+     },
+     {
+      "period": "2026-08-21",
+      "ratio": 7.68518
+     },
+     {
+      "period": "2026-08-22",
+      "ratio": 1.75925
+     },
+     {
+      "period": "2026-08-23",
+      "ratio": 3.05555
+     },
+     {
+      "period": "2026-08-24",
+      "ratio": 9.35185
+     },
+     {
+      "period": "2026-08-25",
+      "ratio": 9.35185
+     },
+     {
+      "period": "2026-08-26",
+      "ratio": 6.94444
+     },
+     {
+      "period": "2026-08-27",
+      "ratio": 7.59259
+     },
+     {
+      "period": "2026-08-28",
+      "ratio": 8.05555
+     },
+     {
+      "period": "2026-08-29",
+      "ratio": 2.96296
+     },
+     {
+      "period": "2026-08-30",
+      "ratio": 3.42592
+     },
+     {
+      "period": "2026-08-31",
+      "ratio": 11.94444
+     },
+     {
       "period": "2026-09-01",
-      "ratio": 20.84006
+      "ratio": 11.94444
      },
      {
       "period": "2026-09-02",
-      "ratio": 19.87075
+      "ratio": 11.38888
      },
      {
       "period": "2026-09-03",
-      "ratio": 19.3861
+      "ratio": 11.11111
      },
      {
       "period": "2026-09-04",
-      "ratio": 18.4168
+      "ratio": 10.55555
      },
      {
       "period": "2026-09-05",
-      "ratio": 6.13893
+      "ratio": 3.51851
      },
      {
       "period": "2026-09-06",
-      "ratio": 3.71567
+      "ratio": 2.12962
      },
      {
       "period": "2026-09-07",
-      "ratio": 28.43295
+      "ratio": 16.29629
      },
      {
       "period": "2026-09-08",
-      "ratio": 33.44103
+      "ratio": 19.16666
      },
      {
       "period": "2026-09-09",
-      "ratio": 26.33279
+      "ratio": 15.09259
      },
      {
       "period": "2026-09-10",
-      "ratio": 26.17124
+      "ratio": 15
      },
      {
       "period": "2026-09-11",
-      "ratio": 20.19386
+      "ratio": 11.57407
      },
      {
       "period": "2026-09-12",
-      "ratio": 3.55411
+      "ratio": 2.03703
      },
      {
       "period": "2026-09-13",
-      "ratio": 4.36187
+      "ratio": 2.5
      },
      {
       "period": "2026-09-14",
-      "ratio": 29.40226
+      "ratio": 16.85185
      },
      {
       "period": "2026-09-15",
-      "ratio": 24.23263
+      "ratio": 13.88888
      },
      {
       "period": "2026-09-16",
-      "ratio": 22.29402
+      "ratio": 12.77777
      },
      {
       "period": "2026-09-17",
-      "ratio": 17.93214
+      "ratio": 10.27777
      },
      {
       "period": "2026-09-18",
-      "ratio": 13.89337
+      "ratio": 7.96296
      },
      {
       "period": "2026-09-19",
-      "ratio": 5.16962
+      "ratio": 2.96296
      },
      {
       "period": "2026-09-20",
-      "ratio": 5.33117
+      "ratio": 3.05555
      },
      {
       "period": "2026-09-21",
-      "ratio": 20.03231
+      "ratio": 11.48148
      },
      {
       "period": "2026-09-22",
-      "ratio": 21.80936
+      "ratio": 12.5
      },
      {
       "period": "2026-09-23",
-      "ratio": 11.79321
+      "ratio": 6.75925
      },
      {
       "period": "2026-09-24",
-      "ratio": 1.2924
+      "ratio": 0.74074
      },
      {
       "period": "2026-09-25",
-      "ratio": 1.6155
+      "ratio": 0.92592
      },
      {
       "period": "2026-09-26",
-      "ratio": 1.2924
+      "ratio": 0.74074
      },
      {
       "period": "2026-09-27",
-      "ratio": 3.39256
+      "ratio": 1.94444
      },
      {
       "period": "2026-09-28",
-      "ratio": 23.10177
+      "ratio": 13.24074
      },
      {
       "period": "2026-09-29",
-      "ratio": 27.6252
+      "ratio": 15.83333
      },
      {
       "period": "2026-09-30",
-      "ratio": 24.55573
+      "ratio": 14.07407
      },
      {
       "period": "2026-10-01",
-      "ratio": 20.67851
+      "ratio": 11.85185
      },
      {
       "period": "2026-10-02",
-      "ratio": 22.77867
+      "ratio": 13.05555
      },
      {
       "period": "2026-10-03",
-      "ratio": 6.78513
+      "ratio": 3.88888
      },
      {
       "period": "2026-10-04",
-      "ratio": 4.20032
+      "ratio": 2.4074
      },
      {
       "period": "2026-10-05",
-      "ratio": 4.03877
+      "ratio": 2.31481
      },
      {
       "period": "2026-10-06",
-      "ratio": 23.10177
+      "ratio": 13.24074
      },
      {
       "period": "2026-10-07",
-      "ratio": 22.77867
+      "ratio": 13.05555
      },
      {
       "period": "2026-10-08",
-      "ratio": 19.22455
+      "ratio": 11.01851
      },
      {
       "period": "2026-10-09",
-      "ratio": 4.68497
+      "ratio": 2.68518
      },
      {
       "period": "2026-10-10",
-      "ratio": 5.00807
+      "ratio": 2.87037
      },
      {
       "period": "2026-10-11",
-      "ratio": 4.03877
+      "ratio": 2.31481
      },
      {
       "period": "2026-10-12",
-      "ratio": 27.6252
+      "ratio": 15.83333
      },
      {
       "period": "2026-10-13",
-      "ratio": 26.49434
+      "ratio": 15.18518
      },
      {
       "period": "2026-10-14",
-      "ratio": 27.6252
+      "ratio": 15.83333
      },
      {
       "period": "2026-10-15",
-      "ratio": 24.71728
+      "ratio": 14.16666
      },
      {
       "period": "2026-10-16",
-      "ratio": 18.4168
+      "ratio": 10.55555
      },
      {
       "period": "2026-10-17",
-      "ratio": 1.45395
+      "ratio": 0.83333
      },
      {
       "period": "2026-10-18",
-      "ratio": 4.52342
+      "ratio": 2.59259
      },
      {
       "period": "2026-10-19",
-      "ratio": 24.23263
+      "ratio": 13.88888
      },
      {
       "period": "2026-10-20",
-      "ratio": 22.13247
+      "ratio": 12.68518
      },
      {
       "period": "2026-10-21",
-      "ratio": 23.42487
+      "ratio": 13.42592
      },
      {
       "period": "2026-10-22",
-      "ratio": 21.48626
+      "ratio": 12.31481
      },
      {
       "period": "2026-10-23",
-      "ratio": 21.16316
+      "ratio": 12.12962
      },
      {
       "period": "2026-10-24",
-      "ratio": 10.01615
+      "ratio": 5.74074
      },
      {
       "period": "2026-10-25",
-      "ratio": 8.56219
+      "ratio": 4.9074
      },
      {
       "period": "2026-10-26",
-      "ratio": 33.11793
+      "ratio": 18.98148
      },
      {
       "period": "2026-10-27",
-      "ratio": 30.53311
+      "ratio": 17.5
      },
      {
       "period": "2026-10-28",
-      "ratio": 26.65589
+      "ratio": 15.27777
      },
      {
       "period": "2026-10-29",
-      "ratio": 20.19386
+      "ratio": 11.57407
      },
      {
       "period": "2026-10-30",
-      "ratio": 21.48626
+      "ratio": 12.31481
      },
      {
       "period": "2026-10-31",
-      "ratio": 4.68497
+      "ratio": 2.68518
      },
      {
       "period": "2026-11-01",
-      "ratio": 5.81583
+      "ratio": 3.33333
      },
      {
       "period": "2026-11-02",
-      "ratio": 28.43295
+      "ratio": 16.29629
      },
      {
       "period": "2026-11-03",
-      "ratio": 26.33279
+      "ratio": 15.09259
      },
      {
       "period": "2026-11-04",
-      "ratio": 24.07108
+      "ratio": 13.79629
      },
      {
       "period": "2026-11-05",
-      "ratio": 23.42487
+      "ratio": 13.42592
      },
      {
       "period": "2026-11-06",
-      "ratio": 21.16316
+      "ratio": 12.12962
      },
      {
       "period": "2026-11-07",
-      "ratio": 4.52342
+      "ratio": 2.59259
      },
      {
       "period": "2026-11-08",
-      "ratio": 4.03877
+      "ratio": 2.31481
      },
      {
       "period": "2026-11-09",
-      "ratio": 29.72536
+      "ratio": 17.03703
      },
      {
       "period": "2026-11-10",
-      "ratio": 23.10177
+      "ratio": 13.24074
      },
      {
       "period": "2026-11-11",
-      "ratio": 18.4168
+      "ratio": 10.55555
      },
      {
       "period": "2026-11-12",
-      "ratio": 22.77867
+      "ratio": 13.05555
      },
      {
       "period": "2026-11-13",
-      "ratio": 18.57835
+      "ratio": 10.64814
      },
      {
       "period": "2026-11-14",
-      "ratio": 5.97738
+      "ratio": 3.42592
      },
      {
       "period": "2026-11-15",
-      "ratio": 6.78513
+      "ratio": 3.88888
      },
      {
       "period": "2026-11-16",
-      "ratio": 23.74798
+      "ratio": 13.61111
      },
      {
       "period": "2026-11-17",
-      "ratio": 30.04846
+      "ratio": 17.22222
      },
      {
       "period": "2026-11-18",
-      "ratio": 30.21001
+      "ratio": 17.31481
      },
      {
       "period": "2026-11-19",
-      "ratio": 26.81744
+      "ratio": 15.37037
      },
      {
       "period": "2026-11-20",
-      "ratio": 29.40226
+      "ratio": 16.85185
      },
      {
       "period": "2026-11-21",
-      "ratio": 5.81583
+      "ratio": 3.33333
      },
      {
       "period": "2026-11-22",
-      "ratio": 5.97738
+      "ratio": 3.42592
      },
      {
       "period": "2026-11-23",
-      "ratio": 29.56381
+      "ratio": 16.94444
      },
      {
       "period": "2026-11-24",
-      "ratio": 22.13247
+      "ratio": 12.68518
      },
      {
       "period": "2026-11-25",
-      "ratio": 20.35541
+      "ratio": 11.66666
      },
      {
       "period": "2026-11-26",
-      "ratio": 22.29402
+      "ratio": 12.77777
      },
      {
       "period": "2026-11-27",
-      "ratio": 17.60904
+      "ratio": 10.09259
      },
      {
       "period": "2026-11-28",
-      "ratio": 4.84652
+      "ratio": 2.77777
      },
      {
       "period": "2026-11-29",
-      "ratio": 4.84652
+      "ratio": 2.77777
      },
      {
       "period": "2026-11-30",
-      "ratio": 21.00161
+      "ratio": 12.03703
      },
      {
       "period": "2026-12-01",
-      "ratio": 23.74798
+      "ratio": 13.61111
      },
      {
       "period": "2026-12-02",
-      "ratio": 25.52504
+      "ratio": 14.62962
      },
      {
       "period": "2026-12-03",
-      "ratio": 25.36348
+      "ratio": 14.53703
      },
      {
       "period": "2026-12-04",
-      "ratio": 19.7092
+      "ratio": 11.29629
      },
      {
       "period": "2026-12-05",
-      "ratio": 4.20032
+      "ratio": 2.4074
      },
      {
       "period": "2026-12-06",
-      "ratio": 3.87722
+      "ratio": 2.22222
      },
      {
       "period": "2026-12-07",
-      "ratio": 25.36348
+      "ratio": 14.53703
      },
      {
       "period": "2026-12-08",
-      "ratio": 30.04846
+      "ratio": 17.22222
      },
      {
       "period": "2026-12-09",
-      "ratio": 31.34087
+      "ratio": 17.96296
      },
      {
       "period": "2026-12-10",
-      "ratio": 31.01777
+      "ratio": 17.77777
      },
      {
       "period": "2026-12-11",
-      "ratio": 26.81744
+      "ratio": 15.37037
      },
      {
       "period": "2026-12-12",
-      "ratio": 5.49273
+      "ratio": 3.14814
      },
      {
       "period": "2026-12-13",
-      "ratio": 4.68497
+      "ratio": 2.68518
      },
      {
       "period": "2026-12-14",
-      "ratio": 30.37156
+      "ratio": 17.4074
+     },
+     {
+      "period": "2026-12-15",
+      "ratio": 14.35185
      }
     ]
    }
@@ -2978,6 +6281,15 @@
    "th": "https://i.ytimg.com/vi/ssfrl2HbICM/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=ssfrl2HbICM",
    "own": 1
+  },
+  {
+   "id": "ymN1iIdgpWA",
+   "t": "아가페교회 새생명축제_2026.11.8",
+   "ch": "아가페교회",
+   "d": "2026-11-08",
+   "th": "https://i.ytimg.com/vi/ymN1iIdgpWA/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=ymN1iIdgpWA",
+   "own": 0
   },
   {
    "id": "1b-TbfBd4HE",
@@ -3025,6 +6337,15 @@
    "own": 1
   },
   {
+   "id": "obuTeDCR66c",
+   "t": "예술가의 여행지도 l 모카가든 MOKA GARDEN",
+   "ch": "현대어린이책미술관MOKA",
+   "d": "2026-10-24",
+   "th": "https://i.ytimg.com/vi/obuTeDCR66c/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=obuTeDCR66c",
+   "own": 0
+  },
+  {
    "id": "xzn1BeANxD0",
    "t": "점프 2026 스토리 | KB국민카드와 함께하는 저소득 장애청소년 운동선수 지원 기록",
    "ch": "밀알복지재단",
@@ -3050,6 +6371,96 @@
    "th": "https://i.ytimg.com/vi/SV_AY23pmOQ/mqdefault.jpg",
    "l": "https://www.youtube.com/watch?v=SV_AY23pmOQ",
    "own": 1
+  },
+  {
+   "id": "RjT2_suaKmM",
+   "t": "제1회 여주시 장애인 문화예술축제 #출연진 #공개 #장애인 #예술 #관현맹인전통예술단 #청춘랩소디 #김남재 #브릿지온앙상블 #자유투 #여주 #출렁다리 #세종 #효종 #쌀",
+   "ch": "낭만선비",
+   "d": "2026-05-24",
+   "th": "https://i.ytimg.com/vi/RjT2_suaKmM/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=RjT2_suaKmM",
+   "own": 0
+  },
+  {
+   "id": "SpQZ07sxu2o",
+   "t": "제1회 여주시 장애인 문화예술 축제 출연진 노출 #여주 #관현맹인전통예술단 #브릿지온앙상블 #청춘랩소디 #자유투",
+   "ch": "낭만선비",
+   "d": "2026-05-23",
+   "th": "https://i.ytimg.com/vi/SpQZ07sxu2o/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=SpQZ07sxu2o",
+   "own": 0
+  },
+  {
+   "id": "wMSRS-pLYM4",
+   "t": "IBK드림윙즈2026 발달장애 작가 선발 🎨｜밀알복지재단",
+   "ch": "밀알복지재단",
+   "d": "2026-03-25",
+   "th": "https://i.ytimg.com/vi/wMSRS-pLYM4/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=wMSRS-pLYM4",
+   "own": 1
+  },
+  {
+   "id": "irgjFQCil9k",
+   "t": "밀알첼로앙상블 정기연주회 ",
+   "ch": "갈천고등학교",
+   "d": "2026-03-23",
+   "th": "https://i.ytimg.com/vi/irgjFQCil9k/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=irgjFQCil9k",
+   "own": 0
+  },
+  {
+   "id": "U_4xdHmjes0",
+   "t": "브릿지온앙상블 소개영상 | 스튜디오우주",
+   "ch": "스튜디오우주",
+   "d": "2026-03-05",
+   "th": "https://i.ytimg.com/vi/U_4xdHmjes0/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=U_4xdHmjes0",
+   "own": 0
+  },
+  {
+   "id": "zlgCnqROPgs",
+   "t": "정영주 X 브릿지온앙상블 &#39;거위의 꿈&#39; 라이브클립 | 스튜디오우주",
+   "ch": "스튜디오우주",
+   "d": "2026-03-05",
+   "th": "https://i.ytimg.com/vi/zlgCnqROPgs/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=zlgCnqROPgs",
+   "own": 0
+  },
+  {
+   "id": "6dw47vZKExk",
+   "t": "브릿지온앙상블 X 알리 &#39;네잎클로버&#39; 라이브클립 | 스튜디오우주",
+   "ch": "스튜디오우주",
+   "d": "2026-03-05",
+   "th": "https://i.ytimg.com/vi/6dw47vZKExk/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=6dw47vZKExk",
+   "own": 0
+  },
+  {
+   "id": "ZGiAypRC0bE",
+   "t": "브릿지온 앙상블 홍보영상 | 스튜디오우주",
+   "ch": "스튜디오우주",
+   "d": "2026-03-05",
+   "th": "https://i.ytimg.com/vi/ZGiAypRC0bE/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=ZGiAypRC0bE",
+   "own": 0
+  },
+  {
+   "id": "g1P_8fEHmNE",
+   "t": "점프 2025 스토리 | KB국민카드와 함께하는 저소득 장애청소년 운동선수 지원 기록📝| 밀알복지재단",
+   "ch": "밀알복지재단",
+   "d": "2026-01-23",
+   "th": "https://i.ytimg.com/vi/g1P_8fEHmNE/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=g1P_8fEHmNE",
+   "own": 1
+  },
+  {
+   "id": "nTu_UQNEVic",
+   "t": "알레그로 2025 스토리 | KB국민카드와 함께하는 음악교육 지원사업 기록 📝| 밀알복지재단",
+   "ch": "밀알복지재단",
+   "d": "2026-01-07",
+   "th": "https://i.ytimg.com/vi/nTu_UQNEVic/mqdefault.jpg",
+   "l": "https://www.youtube.com/watch?v=nTu_UQNEVic",
+   "own": 1
   }
  ],
  "rules": {
@@ -3063,7 +6474,7 @@
   "video_basis": "유튜브는 외부 언급 또는 센터 관련 자체 홍보로 분류된 영상만 표시. 센터와 무관한 영상은 제외.",
   "view_basis": "유튜브 조회수는 검색 API가 제공하지 않아 표시하지 않음(미제공).",
   "coop_basis": "업무협약·후원·공동개최·위촉·초청 같은 표현은 '협력 후보'를 찾는 참고 근거로만 씁니다. 표현이 있다는 사실만으로 협력기관으로 확정하지 않습니다.",
-  "news_basis": "뉴스는 9~10월 기사가 일부만 수집됨(최근 기사 위주).",
+  "news_basis": "뉴스는 네이버 뉴스 검색으로 수집된 기사와 언론사 도메인 웹문서입니다. 검색어당 1,000건 한도 때문에 1~10월 기사가 일부만 들어 있을 수 있습니다.",
   "issue_basis": "이슈는 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 '미분류'로 셉니다.",
   "program_basis": "사업은 상위 분류 → 영역 → 세부 사업 계층입니다. 문서에는 세부 사업 태그만 붙고, 상위·영역 숫자는 하위 세부 사업 문서의 합집합(고유 문서)이라 두 번 세지 않습니다.",
   "include_basis": "'밀알'과 사업명 또는 후원기업명이 함께 나오면 포함. '하나아트온'·'하나파워온'은 '하나 아트 ON'·'하나 파워 ON'·영문 표기(Hana Art ON·Hana Power ON)도 같은 사업으로 묶습니다. 'KAC 아트라운지'는 한국공항공사 발달장애인 미술작가 양성사업으로 센터가 수행하므로 '밀알' 표기가 없어도 포함합니다.",
