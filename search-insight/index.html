@@ -28,7 +28,6 @@
     --neu-bg:#EFF2F7;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
     line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
@@ -89,7 +88,7 @@
   .stat{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:#FCFDFE}
   .stat .k{font-size:11.5px;font-weight:700;color:var(--muted)}
   .stat .v{font-size:21px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:1px}
-  .stat .v small{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .stat .v small{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:1px}
   .find{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
   .find li{position:relative;padding-left:20px;font-size:13px;color:#2C3546}
   .find li:before{content:"";position:absolute;left:6px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--yellow);border:1px solid #E5B900}
@@ -125,11 +124,11 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
   @media(max-width:880px){.grid2{grid-template-columns:1fr}}
   .sent{display:grid;gap:8px}
-  .srow{display:grid;grid-template-columns:54px 1fr 64px;gap:9px;align-items:center}
+  .srow{display:grid;grid-template-columns:52px 1fr 84px;gap:9px;align-items:center}
   .srow .k{font-size:12.5px;font-weight:800}
   .srow .bar{height:12px;border-radius:999px;background:#F0F3F9;overflow:hidden}
   .srow .bar i{display:block;height:100%;border-radius:999px}
-  .srow .v{font-size:12.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .srow .v{font-size:12px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
   .srow.pos .k{color:var(--pos)} .srow.pos .bar i{background:var(--pos)}
   .srow.neu .k{color:var(--neu)} .srow.neu .bar i{background:#98A3B4}
   .srow.neg .k{color:var(--neg)} .srow.neg .bar i{background:var(--neg)}
@@ -465,7 +464,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
       s += '<text x="'+(padL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="'+fs+'" fill="#8A94A6">'+v+'</text>';
     });
     var months = {};
-    allDates.forEach(function(d){ months[d.slice(0,7)] = d; });
+    allDates.forEach(function(d){ var k = d.slice(0,7); if (!months[k]) months[k] = d; });
     Object.keys(months).sort().forEach(function(mo){
       var x = xAt(months[mo]);
       s += '<line x1="'+x.toFixed(1)+'" y1="'+padT+'" x2="'+x.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#F2F5FA" stroke-width="1"/>';
@@ -530,8 +529,8 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
       return;
     }
     var maxC = Math.max.apply(null, daily.map(function(d){ return d.count; })) || 1;
-    var W2 = innerW(area), narrow = W2 < 560, H2 = narrow ? 190 : 200;
-    var pL = narrow ? 30 : 38, pR = 12, pT = 16, pB = narrow ? 42 : 32;
+    var W2 = innerW(area), narrow = W2 < 600, H2 = narrow ? 190 : 180;
+    var pL = narrow ? 30 : 38, pR = 12, pT = 16, pB = narrow ? 44 : 28;
     var pw = W2 - pL - pR, ph = H2 - pT - pB;
     var bw = Math.max(5, Math.min(30, (pw / daily.length) * 0.6));
     var fs = narrow ? 10 : 11;
@@ -548,9 +547,12 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
       var y = pT + ph - h;
       svg += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,1.5).toFixed(1)+'" rx="3" fill="#1442E6"><title>'+esc(d.date)+' · '+d.count+'건</title></rect>';
       svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
-      var showLabel = !narrow || daily.length <= 8 || i % 2 === 0 || i === daily.length - 1;
-      if (showLabel){
-        svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-8)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#8A94A6" transform="rotate(-40 '+cx.toFixed(1)+' '+(H2-8)+')">'+esc(d.date.slice(5))+'</text>';
+      if (narrow){
+        if (i % 2 === 0 || i === daily.length - 1){
+          svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-10)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#8A94A6" transform="rotate(-42 '+cx.toFixed(1)+' '+(H2-10)+')">'+esc(d.date.slice(5))+'</text>';
+        }
+      } else {
+        svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-8)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#8A94A6">'+esc(d.date.slice(5))+'</text>';
       }
     });
     svg += '</svg>';
