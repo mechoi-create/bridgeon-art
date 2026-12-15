@@ -163,6 +163,8 @@
     .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
     .tabs::-webkit-scrollbar{display:none}
     .search input{width:100%;min-width:0}
+    .tab{padding:5px 9px;font-size:12px}
+    .tab .n{font-size:10.5px}
   }
   .list{display:grid;gap:8px}
   .item{border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:#fff}
@@ -551,7 +553,7 @@ window.INITIAL_REPORT = {"query":{"compare_keywords":["밀알문화예술센터"
       svg += '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#3C465A" font-weight="700">'+d.count+'</text>';
       if (narrow){
         if (i % 2 === 0 || i === daily.length - 1){
-          svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-10)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#8A94A6" transform="rotate(-42 '+cx.toFixed(1)+' '+(H2-10)+')">'+esc(d.date.slice(5))+'</text>';
+          svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-10)+'" text-anchor="end" font-size="'+(fs-0.5)+'" fill="#6B7488" transform="rotate(-42 '+cx.toFixed(1)+' '+(H2-10)+')">'+esc(d.date.slice(5))+'</text>';
         }
       } else {
         svg += '<text x="'+cx.toFixed(1)+'" y="'+(H2-8)+'" text-anchor="middle" font-size="'+(fs-0.5)+'" fill="#8A94A6">'+esc(d.date.slice(5))+'</text>';
