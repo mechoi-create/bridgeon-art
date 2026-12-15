@@ -187,7 +187,7 @@ function doPost(e) {
       seq,
       str_(body.kind),
       name,
-      "'" + phone,          // 작은따옴표: 시트가 연락처를 숫자로 바꾸지 않게 함(화면에는 안 보임)
+      phone,                // 연락처 열(E)은 getSheet_에서 '글자' 서식으로 고정됨
       str_(body.region),
       str_(body.age),
       str_(body.interest),
