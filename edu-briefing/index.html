@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>밀알복지재단 교육지원사업 설명회 참가 신청</title>
+<meta name="description" content="음악·미술·체육 교육을 통해 장애예술인의 가능성을 키우는 밀알복지재단 교육지원사업 설명회. 2027. 1. 27.(수) 11:00, 밀알학교(밀알아트센터). 온라인 참가 신청도 받습니다.">
+<meta name="theme-color" content="#1B5E20">
+<meta property="og:type" content="website">
+<meta property="og:title" content="밀알복지재단 교육지원사업 설명회">
+<meta property="og:description" content="2027. 1. 27.(수) 11:00 · 밀알학교(밀알아트센터) · 참가 신청">
+<meta property="og:url" content="https://mechoi-create.github.io/edu-briefing/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FCF3EA;
+    --cream-deep:#F6E8D9;
+    --paper:#FFFFFF;
+    --green-900:#0E3C21;
+    --green-800:#154A28;
+    --green-700:#1B5E20;
+    --green-600:#2E7D32;
+    --green-500:#4A8F4E;
+    --green-200:#CBE5C1;
+    --green-100:#E4F2DC;
+    --ink:#1E241D;
+    --muted:#6C7268;
+    --line:#E3D8C9;
+    --radius:20px;
+    --shadow:0 18px 40px -24px rgba(20,60,28,.45);
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.65;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block}
+  a{color:var(--green-700);text-decoration:none}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:12px;top:12px;background:#fff;padding:10px 14px;border-radius:10px;z-index:100}
+
+  /* ---------- header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(252,243,234,.86);
+    backdrop-filter:saturate(1.2) blur(10px);
+    border-bottom:1px solid rgba(227,216,201,.7);
+  }
+  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+  .site .logo img{height:26px;width:auto}
+  .site .nav{display:flex;align-items:center;gap:22px}
+  .site .nav a.link{font-size:14.5px;font-weight:500;color:#41473E}
+  .site .nav a.link:hover{color:var(--green-700)}
+  .btn-top{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--green-700);color:#fff;border-radius:999px;
+    padding:9px 18px;font-size:14px;font-weight:700;letter-spacing:-.02em;
+    border:0;cursor:pointer;transition:transform .15s ease, background .2s ease;
+  }
+  .btn-top:hover{background:var(--green-800);transform:translateY(-1px)}
+  @media (max-width:720px){ .site .nav a.link{display:none} .site .bar{height:58px} .site .logo img{height:23px} }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:56px 0 72px}
+  .hero .water{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .hero .water svg{position:absolute;bottom:-2px;left:0;width:100%;height:auto}
+  .hero .glow{
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(85% 65% at 88% 12%, rgba(107,170,94,.20), transparent 62%),
+      radial-gradient(70% 55% at 4% 78%, rgba(46,125,50,.13), transparent 66%);
+    filter:blur(2px);
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:34px} }
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:14px;font-weight:500;color:var(--green-800);
+    letter-spacing:.02em;
+  }
+  .eyebrow::after{content:"";display:block;width:74px;height:1px;background:var(--green-600);opacity:.55}
+  h1.title{
+    margin:18px 0 0;
+    font-size:clamp(38px,6.1vw,66px);
+    line-height:1.08;
+    font-weight:900;
+    letter-spacing:-.045em;
+    color:var(--green-700);
+    word-break:keep-all;
+  }
+  h1.title .sub{display:block}
+  .lead{
+    margin:22px 0 0;max-width:34em;
+    font-size:clamp(15px,1.6vw,17px);
+    color:#3E463C;line-height:1.8;word-break:keep-all;
+  }
+  .lead strong{font-weight:700;color:var(--green-800)}
+
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:14px;padding:15px 26px;font-size:16px;font-weight:700;
+    letter-spacing:-.02em;border:1px solid transparent;cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+  }
+  .btn-primary{background:var(--green-700);color:#fff;box-shadow:0 14px 28px -16px rgba(27,94,32,.85)}
+  .btn-primary:hover{background:var(--green-800);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--green-800);border-color:var(--green-200)}
+  .btn-ghost:hover{background:rgba(27,94,32,.06)}
+
+  /* date card */
+  .datecard{
+    position:relative;background:var(--paper);border:1px solid #EDE2D3;
+    border-radius:26px;padding:30px 30px 26px;box-shadow:var(--shadow);
+  }
+  .datecard::before{
+    content:"";position:absolute;inset:12px;border:1px solid rgba(27,94,32,.14);
+    border-radius:18px;pointer-events:none;
+  }
+  .datecard .kicker{font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--green-600);text-transform:uppercase}
+  .datecard .day{margin-top:12px;display:flex;align-items:baseline;gap:10px;color:var(--green-800)}
+  .datecard .day .n{font-size:clamp(46px,7vw,58px);font-weight:900;line-height:1;letter-spacing:-.05em}
+  .datecard .day .u{font-size:17px;font-weight:700}
+  .datecard .when{margin-top:6px;font-size:15px;font-weight:500;color:#4B5348}
+  .datecard .rule{height:1px;background:var(--line);margin:20px 0}
+  .datecard .where{display:flex;gap:10px;font-size:14.5px;color:#41483E}
+  .datecard .where b{font-weight:700;color:var(--green-800)}
+  .datecard .users{margin-top:18px;display:inline-flex;align-items:center;gap:8px;background:var(--green-100);color:var(--green-800);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+
+  /* ---------- sections ---------- */
+  section{padding:78px 0}
+  .sec-head{margin-bottom:34px}
+  .sec-head .tag{
+    display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+    color:var(--green-600);text-transform:uppercase;margin-bottom:10px;
+  }
+  h2{
+    margin:0;font-size:clamp(25px,3.3vw,33px);font-weight:900;
+    letter-spacing:-.035em;color:var(--green-900);word-break:keep-all;
+  }
+  h2 .en{display:block;font-size:13px;font-weight:500;letter-spacing:.18em;color:#9AA094;margin-top:8px;text-transform:uppercase}
+
+  /* info cards */
+  .infoband{padding-top:0}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:760px){ .info-grid{grid-template-columns:1fr} }
+  .info{
+    display:flex;gap:18px;align-items:flex-start;background:var(--paper);
+    border:1px solid #EDE2D3;border-radius:var(--radius);padding:26px 26px;
+    box-shadow:0 12px 26px -22px rgba(20,60,28,.5);
+  }
+  .info .ic{
+    flex:0 0 46px;width:46px;height:46px;border-radius:14px;
+    background:var(--green-100);display:grid;place-items:center;color:var(--green-700);
+  }
+  .info .ic svg{width:22px;height:22px}
+  .info h3{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--green-600)}
+  .info p{margin:0;font-size:clamp(17px,2vw,19px);font-weight:700;letter-spacing:-.02em;color:#232A22}
+  .info p span{display:block;margin-top:4px;font-size:14px;font-weight:400;color:var(--muted)}
+
+  /* schedule */
+  .schedule{background:var(--cream-deep)}
+  .table{
+    background:var(--paper);border:1px solid #EDE2D3;border-radius:var(--radius);
+    overflow:hidden;box-shadow:var(--shadow);
+  }
+  .trow{
+    display:grid;grid-template-columns:206px 1fr;align-items:center;gap:0;
+    padding:0 8px 0 0;border-bottom:1px solid #F0E7DA;
+  }
+  .trow:last-child{border-bottom:0}
+  .trow .t{
+    padding:17px 14px 17px 26px;font-size:15.5px;font-weight:700;color:var(--green-700);
+    font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  }
+  .trow .c{padding:17px 26px 17px 22px;font-size:16px;color:#2A312A;border-left:1px solid #F0E7DA}
+  .trow.thead{background:var(--green-100);border-bottom:0}
+  .trow.thead .t,.trow.thead .c{
+    font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--green-800);
+    padding-top:12px;padding-bottom:12px;border-left-color:rgba(27,94,32,.12);
+  }
+  @media (max-width:600px){
+    .trow{grid-template-columns:1fr;padding:14px 20px;gap:2px}
+    .trow .t{padding:0;font-size:13.5px;font-weight:700;letter-spacing:.04em}
+    .trow .c{padding:0;border-left:0;font-size:16.5px;font-weight:500}
+    .trow.thead{display:none}
+    .trow:first-of-type{padding-top:18px}
+  }
+
+  /* notices */
+  .notes{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .notes li{
+    position:relative;padding:18px 22px 18px 56px;background:var(--paper);
+    border:1px solid #EDE2D3;border-radius:16px;font-size:15.5px;color:#333A32;
+    word-break:keep-all;line-height:1.7;
+  }
+  .notes li::before{
+    counter-increment:n;content:counter(n);
+    position:absolute;left:18px;top:18px;width:24px;height:24px;border-radius:50%;
+    background:var(--green-600);color:#fff;font-size:12px;font-weight:700;
+    display:grid;place-items:center;
+  }
+  .notes{counter-reset:n}
+  .notes li.hl{
+    background:linear-gradient(180deg,#F1F8EC,#E7F4DF);
+    border-color:var(--green-200);
+  }
+  .notes li.hl::before{background:var(--green-800)}
+
+  /* form */
+  .apply{background:var(--green-900);color:#fff;position:relative;overflow:hidden}
+  .apply::after{
+    content:"";position:absolute;inset:auto 0 -30% 0;height:60%;pointer-events:none;
+    background:radial-gradient(60% 100% at 80% 100%, rgba(107,170,94,.35), transparent 70%);
+  }
+  .apply .wrap{position:relative;z-index:1}
+  .apply h2{color:#fff}
+  .apply .sec-head .tag{color:var(--green-200)}
+  .apply .sec-head p{margin:14px 0 0;color:rgba(255,255,255,.78);font-size:15.5px;max-width:44em;word-break:keep-all}
+  .card-form{
+    background:var(--paper);color:var(--ink);border-radius:26px;padding:clamp(24px,4vw,44px);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.55);
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:680px){ .grid2{grid-template-columns:1fr;gap:18px} }
+  .field{margin:0 0 24px}
+  .field:last-child{margin-bottom:0}
+  .field > label,.field > .lab{
+    display:block;font-size:14.5px;font-weight:700;color:#25412C;margin-bottom:9px;letter-spacing:-.01em;
+  }
+  .req{color:#C24427;font-weight:700;margin-left:3px}
+  .hint{font-size:12.5px;font-weight:400;color:#8A9187;margin-left:6px}
+  input[type=text],input[type=tel]{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:#FCFAF6;border:1px solid #E2D8C9;border-radius:12px;
+    padding:14px 16px;transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  input::placeholder{color:#AFB4A9}
+  input[type=text]:focus,input[type=tel]:focus{
+    outline:0;background:#fff;border-color:var(--green-600);
+    box-shadow:0 0 0 4px rgba(46,125,50,.13);
+  }
+  input[aria-invalid=true]{border-color:#C24427;background:#FFF7F4}
+
+  fieldset{border:0;margin:0;padding:0}
+  .choices{display:grid;gap:10px}
+  .choices.c3{grid-template-columns:repeat(3,1fr)}
+  .choices.c2{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:560px){ .choices.c3{grid-template-columns:1fr 1fr} .choices.c2{grid-template-columns:1fr} }
+  .choice{position:relative;display:block;cursor:pointer}
+  .choice input{position:absolute;opacity:0;width:1px;height:1px}
+  .choice .box{
+    display:flex;align-items:center;gap:10px;text-align:left;
+    border:1px solid #E2D8C9;background:#FCFAF6;border-radius:12px;
+    padding:13px 15px;font-size:15.5px;color:#333A32;
+    transition:border-color .16s ease, background .16s ease, box-shadow .16s ease, color .16s ease;
+    min-height:52px;
+  }
+  .choice .box .dot{
+    flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1.5px solid #C6CBBD;
+    display:grid;place-items:center;transition:border-color .16s ease;
+  }
+  .choice .box .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:transparent;transition:background .16s ease}
+  .choice input:checked + .box{
+    border-color:var(--green-600);background:var(--green-100);color:var(--green-900);
+    font-weight:700;box-shadow:0 0 0 3px rgba(46,125,50,.10);
+  }
+  .choice input:checked + .box .dot{border-color:var(--green-600)}
+  .choice input:checked + .box .dot::after{background:var(--green-600)}
+  .choice input:focus-visible + .box{outline:2px solid var(--green-700);outline-offset:3px}
+  .choice .box .sub{display:block;font-size:12.5px;font-weight:400;color:#7C8378;margin-top:2px}
+  .choice input:checked + .box .sub{color:var(--green-700)}
+  .choice.wide .box{align-items:flex-start}
+  .choice.wide .box .txt{line-height:1.5}
+
+  .agree{
+    display:flex;gap:10px;align-items:flex-start;margin:26px 0 0;
+    font-size:13.5px;color:#6C7268;line-height:1.6;
+  }
+  .agree input{margin-top:3px;width:16px;height:16px;accent-color:var(--green-700)}
+  .submit-row{margin-top:22px}
+  button.submit{
+    width:100%;border:0;border-radius:14px;background:var(--green-700);color:#fff;
+    font:inherit;font-size:17px;font-weight:700;letter-spacing:-.02em;
+    padding:18px 20px;cursor:pointer;transition:background .2s ease, transform .15s ease;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  }
+  button.submit:hover:not(:disabled){background:var(--green-800);transform:translateY(-1px)}
+  button.submit:disabled{opacity:.62;cursor:progress;transform:none}
+  .formnote{margin:14px 0 0;font-size:12.5px;color:#9AA094;text-align:center;line-height:1.6}
+  .err{
+    display:none;margin:0 0 18px;padding:12px 16px;border-radius:12px;
+    background:#FDF1EC;border:1px solid #F0C9BC;color:#A6371B;font-size:14px;
+  }
+  .err.on{display:block}
+  .field.invalid .lab{color:#A6371B}
+
+  /* success */
+  .done{display:none}
+  .done.on{display:block}
+  .card-form.off{display:none}
+  .done .tick{
+    width:64px;height:64px;border-radius:50%;background:var(--green-100);
+    display:grid;place-items:center;margin:0 auto 20px;color:var(--green-700);
+  }
+  .done h3{margin:0;text-align:center;font-size:clamp(21px,2.8vw,26px);font-weight:900;letter-spacing:-.03em;color:var(--green-900)}
+  .done p.sub{margin:10px 0 0;text-align:center;color:#5F665C;font-size:14.5px}
+  .summary{
+    margin:26px 0 0;border:1px solid #E9DECF;border-radius:16px;overflow:hidden;background:#FCFAF6;
+  }
+  .srow{display:grid;grid-template-columns:112px 1fr;border-bottom:1px solid #EFE6D9}
+  .srow:last-child{border-bottom:0}
+  .srow .k{background:#F7F1E6;padding:12px 16px;font-size:13px;font-weight:700;color:#5F665C}
+  .srow .v{padding:12px 16px;font-size:15px;color:#232A22;font-weight:500;word-break:break-all}
+  .done .event{
+    margin:20px 0 0;padding:18px 20px;border-radius:16px;background:var(--green-100);
+    color:var(--green-900);font-size:14.5px;line-height:1.7;
+  }
+  .done .event b{display:block;font-size:15.5px;margin-bottom:2px}
+  .done .acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .done .acts .btn{flex:1 1 160px;padding:14px 20px;font-size:15px}
+
+  /* sticky mobile cta */
+  .sticky-cta{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(252,243,234,.94);backdrop-filter:blur(12px);
+    border-top:1px solid rgba(227,216,201,.9);
+    display:none;transform:translateY(110%);transition:transform .28s ease;
+  }
+  .sticky-cta.show{transform:translateY(0)}
+  .sticky-cta a{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--green-700);color:#fff;border-radius:14px;padding:15px;
+    font-weight:700;font-size:16px;letter-spacing:-.02em;
+  }
+  @media (max-width:720px){ .sticky-cta{display:block} body{padding-bottom:0} }
+
+  /* footer */
+  footer{background:#0B2E1A;color:rgba(255,255,255,.72);padding:46px 0 54px;font-size:13.5px}
+  footer .frow{display:flex;gap:26px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+  footer img{height:24px;width:auto;filter:brightness(0) invert(1);opacity:.92}
+  footer .meta{margin-top:14px;line-height:1.9}
+  footer .meta b{color:#fff;font-weight:700}
+  footer .r{text-align:right;opacity:.72}
+  @media (max-width:600px){ footer .r{text-align:left} }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#apply">참가 신청서로 바로 가기</a>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="밀알복지재단">
+      <img src="assets/miral-logo.png" srcset="assets/miral-logo.png 1x, assets/miral-logo@2x.png 2x" alt="밀알복지재단">
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a class="link" href="#schedule">세부 일정</a>
+      <a class="link" href="#notes">유의사항</a>
+      <a class="btn-top" href="#apply">참가 신청</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="water" aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none" style="height:230px">
+        <path d="M0,240 C220,180 380,268 600,236 C820,204 980,262 1200,214 C1310,190 1400,206 1440,196 L1440,320 L0,320 Z" fill="#CDE8C2" opacity=".55"/>
+        <path d="M0,272 C180,238 400,300 640,268 C880,236 1080,296 1300,254 C1370,240 1420,246 1440,242 L1440,320 L0,320 Z" fill="#8FC57F" opacity=".40"/>
+        <path d="M0,300 C260,276 520,318 780,300 C1040,282 1240,312 1440,292 L1440,320 L0,320 Z" fill="#2E7D32" opacity=".22"/>
+      </svg>
+    </div>
+
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">기업의 나눔으로 함께하는</span>
+          <h1 class="title">교육지원사업<span class="sub">설명회</span></h1>
+          <p class="lead">
+            음악·미술·체육 교육을 통해 장애예술인의 잠재된 가능성을 키우고,
+            더 큰 성장으로 이어가는 <strong>교육지원사업</strong>을 소개합니다.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#apply">참가 신청하기
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#schedule">세부 일정 보기</a>
+          </div>
+        </div>
+
+        <aside class="datecard" aria-label="설명회 개요">
+          <div class="kicker">2027 · Briefing</div>
+          <div class="day"><span class="n">1. 27</span><span class="u">(수)</span></div>
+          <div class="when">오전 11:00 – 12:00</div>
+          <div class="rule"></div>
+          <div class="where">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 18px;color:var(--green-600);margin-top:2px" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <span>밀알학교 <b>(밀알아트센터)</b></span>
+          </div>
+          <div class="users">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            오프라인 50명 선착순
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="infoband" aria-label="행사 정보">
+    <div class="wrap">
+      <div class="info-grid">
+        <div class="info">
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 3v3M16 3v3M3 10h18"/></svg>
+          </span>
+          <div>
+            <h3>일시</h3>
+            <p>2027. 1. 27.(수) 11:00
+              <span>11:00 ~ 12:00 · 총 60분</span>
+            </p>
+          </div>
+        </div>
+        <div class="info">
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          </span>
+          <div>
+            <h3>장소</h3>
+            <p>밀알학교(밀알아트센터)
+              <span>온라인 참가는 유튜브 링크로 함께합니다</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule" class="schedule">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Program</span>
+        <h2>설명회 세부 일정<span class="en">11:00 – 12:00</span></h2>
+      </div>
+      <div class="table" role="table" aria-label="설명회 세부 일정">
+        <div class="trow thead" role="row">
+          <div class="t" role="columnheader">시간</div>
+          <div class="c" role="columnheader">내용</div>
+        </div>
+        <div class="trow" role="row"><div class="t" role="cell">11:00 – 11:10</div><div class="c" role="cell">인사말</div></div>
+        <div class="trow" role="row"><div class="t" role="cell">11:10 – 11:15</div><div class="c" role="cell">체육지원사업 소개</div></div>
+        <div class="trow" role="row"><div class="t" role="cell">11:15 – 11:30</div><div class="c" role="cell">음악지원사업 소개</div></div>
+        <div class="trow" role="row"><div class="t" role="cell">11:30 – 11:55</div><div class="c" role="cell">미술지원사업 소개</div></div>
+        <div class="trow" role="row"><div class="t" role="cell">11:55 – 12:00</div><div class="c" role="cell">질의응답(Q&amp;A)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Notice</span>
+        <h2>참가 전 확인해 주세요</h2>
+      </div>
+      <ul class="notes">
+        <li>오프라인 참석은 원활한 설명회 운영을 위해 50명으로 제한됩니다.</li>
+        <li>오프라인 참석자에게는 소정의 기념품을 증정하며, 음악·미술 분야 전문 강사와의 상담 기회도 제공됩니다.</li>
+        <li class="hl">온라인 참가 신청 시 유튜브 링크가 전송됩니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="apply" class="apply">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag">Registration</span>
+        <h2>참가 신청서</h2>
+        <p>아래 내용을 작성해 주시면 신청이 완료됩니다. 모든 항목은 필수입니다.</p>
+      </div>
+
+      <div class="card-form" id="formCard">
+        <div class="err" id="errBox" role="alert"></div>
+        <form id="applyForm" novalidate autocomplete="on">
+          <div class="grid2">
+            <div class="field" data-field="name">
+              <label for="f-name">이름<span class="req">*</span></label>
+              <input type="text" id="f-name" name="name" placeholder="홍길동" autocomplete="name" required>
+            </div>
+            <div class="field" data-field="phone">
+              <label for="f-phone">연락처<span class="req">*</span><span class="hint">안내 및 유튜브 링크 발송용</span></label>
+              <input type="tel" id="f-phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel" required>
+            </div>
+            <div class="field" data-field="region">
+              <label for="f-region">지역<span class="req">*</span></label>
+              <input type="text" id="f-region" name="region" placeholder="예: 서울 강남구" required>
+            </div>
+            <div class="field" data-field="age">
+              <label for="f-age">연령 (만 나이)<span class="req">*</span></label>
+              <input type="text" id="f-age" name="age" placeholder="예: 만 00세" inputmode="numeric" required>
+            </div>
+          </div>
+
+          <fieldset class="field" data-field="interest">
+            <legend class="lab">관심분야<span class="req">*</span></legend>
+            <div class="choices c3">
+              <label class="choice"><input type="radio" name="interest" value="미술"><span class="box"><span class="dot" aria-hidden="true"></span>미술</span></label>
+              <label class="choice"><input type="radio" name="interest" value="음악"><span class="box"><span class="dot" aria-hidden="true"></span>음악</span></label>
+              <label class="choice"><input type="radio" name="interest" value="체육"><span class="box"><span class="dot" aria-hidden="true"></span>체육</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" data-field="attend">
+            <legend class="lab">참석방법<span class="req">*</span></legend>
+            <div class="choices c2">
+              <label class="choice wide"><input type="radio" name="attend" value="오프라인 (밀알학교 밀알아트센터)"><span class="box"><span class="dot" aria-hidden="true"></span><span class="txt">오프라인 (밀알학교 밀알아트센터)<span class="sub">선착순 50명 · 기념품 및 전문강사 상담</span></span></span></label>
+              <label class="choice wide"><input type="radio" name="attend" value="온라인 (유튜브 링크 전송)"><span class="box"><span class="dot" aria-hidden="true"></span><span class="txt">온라인 (유튜브 링크 전송)<span class="sub">신청 시 유튜브 링크를 보내드립니다</span></span></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" data-field="experience">
+            <legend class="lab">밀알 교육지원 참여경험<span class="req">*</span></legend>
+            <div class="choices c2" style="max-width:320px">
+              <label class="choice"><input type="radio" name="experience" value="유"><span class="box"><span class="dot" aria-hidden="true"></span>유</span></label>
+              <label class="choice"><input type="radio" name="experience" value="무"><span class="box"><span class="dot" aria-hidden="true"></span>무</span></label>
+            </div>
+          </fieldset>
+
+          <label class="agree">
+            <input type="checkbox" id="agreePrivacy">
+            <span>참가 신청 및 안내(설명회 일정, 유튜브 링크 발송)를 위해 이름·연락처·지역·연령 정보를 수집·이용하는 데 동의합니다.</span>
+          </label>
+
+          <div class="submit-row">
+            <button class="submit" type="submit" id="submitBtn">
+              <span id="submitLabel">참가 신청하기</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p class="formnote">제출하신 정보는 이 설명회 참가 안내 목적으로만 사용됩니다.</p>
+        </form>
+
+        <div class="done" id="doneView" aria-live="polite">
+          <div class="tick" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>참가 신청이 완료되었습니다</h3>
+          <p class="sub">작성하신 연락처로 안내드리겠습니다. 감사합니다.</p>
+
+          <div class="summary" id="summaryList"></div>
+
+          <div class="event">
+            <b>2027. 1. 27.(수) 11:00 · 밀알학교(밀알아트센터)</b>
+            <span id="doneNote"></span>
+          </div>
+
+          <div class="acts">
+            <a class="btn btn-ghost" href="#top">처음으로</a>
+            <button class="btn btn-primary" type="button" id="againBtn">다른 참가자 신청하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div>
+      <img src="assets/miral-logo.png" srcset="assets/miral-logo.png 1x, assets/miral-logo@2x.png 2x" alt="밀알복지재단">
+      <div class="meta">
+        <b>밀알복지재단 교육지원사업 설명회</b><br>
+        2027. 1. 27.(수) 11:00 · 밀알학교(밀알아트센터)
+      </div>
+    </div>
+    <div class="r">
+      음악 · 미술 · 체육 교육지원사업<br>
+      기업의 나눔으로 함께합니다
+    </div>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta">
+  <a href="#apply">참가 신청하기
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+  </a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeUu-NTU3T4QYjypiwpTSKQwxb-c7s5v4pWbSOlEKVfjdv5dQ/formResponse";
+  var ENTRY = {
+    name:  "entry.1441123369",
+    phone: "entry.1340383837",
+    region:"entry.2034571062",
+    age:   "entry.824487452",
+    interest:"entry.449922148",
+    attend: "entry.2011881214",
+    experience:"entry.1866196624"
+  };
+
+  var form = document.getElementById("applyForm");
+  var card = document.getElementById("formCard");
+  var errBox = document.getElementById("errBox");
+  var btn = document.getElementById("submitBtn");
+  var label = document.getElementById("submitLabel");
+  var done = document.getElementById("doneView");
+  var agree = document.getElementById("agreePrivacy");
+  var summary = document.getElementById("summaryList");
+  var doneNote = document.getElementById("doneNote");
+
+  function $(sel){ return document.querySelector(sel); }
+  function val(n){
+    var el = form.querySelector('input[name="' + n + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function clearErrors(){
+    errBox.classList.remove("on");
+    errBox.textContent = "";
+    Array.prototype.forEach.call(form.querySelectorAll(".field"), function(f){
+      f.classList.remove("invalid");
+      var inp = f.querySelector("input[type=text],input[type=tel]");
+      if (inp) inp.removeAttribute("aria-invalid");
+    });
+  }
+  function fail(msg, field){
+    errBox.textContent = msg;
+    errBox.classList.add("on");
+    if (field){
+      var f = form.querySelector('[data-field="' + field + '"]');
+      if (f){
+        f.classList.add("invalid");
+        var inp = f.querySelector("input[type=text],input[type=tel]");
+        if (inp){ inp.setAttribute("aria-invalid","true"); inp.focus(); }
+      }
+    }
+    errBox.scrollIntoView({block:"center", behavior:"smooth"});
+  }
+
+  // phone: keep digits and one hyphen grouping, accept 01012345678 or 010-1234-5678
+  var phoneInput = document.getElementById("f-phone");
+  phoneInput.addEventListener("input", function(){
+    var d = this.value.replace(/[^0-9]/g, "").slice(0, 11);
+    if (d.length > 7)      this.value = d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7);
+    else if (d.length > 3) this.value = d.slice(0,3) + "-" + d.slice(3);
+    else                   this.value = d;
+  });
+
+  function data(){
+    return {
+      name: $("#f-name").value.trim(),
+      phone: $("#f-phone").value.trim(),
+      region: $("#f-region").value.trim(),
+      age: $("#f-age").value.trim(),
+      interest: val("interest"),
+      attend: val("attend"),
+      experience: val("experience")
+    };
+  }
+
+  function validate(){
+    clearErrors();
+    var d = data();
+    if (!d.name) return fail("이름을 입력해 주세요.", "name"), false;
+    var digits = d.phone.replace(/[^0-9]/g, "");
+    if (!d.phone || digits.length < 9) return fail("연락처를 정확히 입력해 주세요. (예: 010-0000-0000)", "phone"), false;
+    if (!d.region) return fail("지역을 입력해 주세요. (예: 서울 강남구)", "region"), false;
+    if (!d.age) return fail("연령(만 나이)을 입력해 주세요. (예: 만 40세)", "age"), false;
+    if (!d.interest) return fail("관심분야를 선택해 주세요.", "interest"), false;
+    if (!d.attend) return fail("참석방법을 선택해 주세요.", "attend"), false;
+    if (!d.experience) return fail("밀알 교육지원 참여경험을 선택해 주세요.", "experience"), false;
+    if (agree && !agree.checked) return fail("개인정보 수집·이용에 동의해 주세요.", null), false;
+    return d;
+  }
+
+  function send(d){
+    var params = new URLSearchParams();
+    params.append(ENTRY.name, d.name);
+    params.append(ENTRY.phone, d.phone);
+    params.append(ENTRY.region, d.region);
+    params.append(ENTRY.age, d.age);
+    params.append(ENTRY.interest, d.interest);
+    params.append(ENTRY.attend, d.attend);
+    params.append(ENTRY.experience, d.experience);
+    params.append("fvv", "1");
+    var body = params.toString();
+
+    // Fire-and-forget POST to Google Forms. no-cors gives an opaque response,
+    // so success is assumed once the request is dispatched.
+    return fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body
+    }).catch(function(){
+      // fallback: classic hidden-iframe form post
+      return new Promise(function(resolve, reject){
+        var iframe = document.createElement("iframe");
+        iframe.name = "gf_sink_" + Date.now();
+        iframe.style.display = "none";
+        document.body.appendChild(iframe);
+        var f = document.createElement("form");
+        f.method = "POST";
+        f.action = FORM_URL;
+        f.target = iframe.name;
+        f.style.display = "none";
+        Object.keys(ENTRY).forEach(function(k){
+          var i = document.createElement("input");
+          i.type = "hidden"; i.name = ENTRY[k]; i.value = d[k];
+          f.appendChild(i);
+        });
+        document.body.appendChild(f);
+        f.submit();
+        setTimeout(function(){ resolve(); }, 900);
+      });
+    });
+  }
+
+  function row(k, v){
+    var d = document.createElement("div");
+    d.className = "srow";
+    var kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+    var vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
+    d.appendChild(kk); d.appendChild(vv);
+    return d;
+  }
+
+  function showDone(d){
+    summary.innerHTML = "";
+    summary.appendChild(row("이름", d.name));
+    summary.appendChild(row("연락처", d.phone));
+    summary.appendChild(row("지역", d.region));
+    summary.appendChild(row("연령", d.age));
+    summary.appendChild(row("관심분야", d.interest));
+    summary.appendChild(row("참석방법", d.attend));
+    summary.appendChild(row("참여경험", d.experience));
+
+    doneNote.textContent = d.attend.indexOf("온라인") === 0
+      ? "온라인 참가로 신청해 주셨습니다. 설명회 전날까지 유튜브 링크를 문자로 보내드립니다."
+      : "오프라인 참석으로 신청해 주셨습니다. 소정의 기념품과 음악·미술 분야 전문 강사 상담이 준비되어 있습니다.";
+
+    card.classList.add("off");
+    done.classList.add("on");
+    done.scrollIntoView({block:"start", behavior:"smooth"});
+    try { done.querySelector("h3").setAttribute("tabindex","-1"); done.querySelector("h3").focus({preventScroll:true}); } catch(e){}
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var d = validate();
+    if (!d) return;
+    btn.disabled = true;
+    label.textContent = "신청서를 보내는 중…";
+    send(d).then(function(){
+      showDone(d);
+    }).catch(function(){
+      btn.disabled = false;
+      label.textContent = "참가 신청하기";
+      fail("신청서 전송에 실패했습니다. 잠시 후 다시 시도해 주시거나, 인터넷 연결을 확인해 주세요.", null);
+    });
+  });
+
+  document.getElementById("againBtn").addEventListener("click", function(){
+    form.reset();
+    clearErrors();
+    btn.disabled = false;
+    label.textContent = "참가 신청하기";
+    done.classList.remove("on");
+    card.classList.remove("off");
+    card.scrollIntoView({block:"start", behavior:"smooth"});
+  });
+
+  // sticky CTA: show on mobile after hero, hide over the form section
+  var cta = document.getElementById("stickyCta");
+  var applySec = document.getElementById("apply");
+  function onScroll(){
+    var y = window.scrollY || window.pageYOffset;
+    var r = applySec.getBoundingClientRect();
+    var formVisible = r.top < window.innerHeight * 0.75 && r.bottom > 120;
+    if (y > 380 && !formVisible) cta.classList.add("show");
+    else cta.classList.remove("show");
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>
