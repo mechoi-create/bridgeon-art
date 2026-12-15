@@ -638,7 +638,16 @@
       '<li><b>자체 홍보</b>: 재단 홈페이지(miral.org)·공식 블로그·자체 유튜브·재단이 운영하는 카페.</li>' +
       '<li><b>날짜 없음</b>: 웹문서·카페글은 네이버 API가 날짜를 주지 않아 날짜를 추정하지 않고 따로 표시합니다.</li>' +
       '<li><b>수집 한계</b>: 검색어당 최대 1,000건까지만 받을 수 있어 이 숫자는 전체 언급량이 아니라 <b>수집된 표본</b>입니다. 뉴스는 ' + ymd(NEWS_FROM) + ' 이후 기사만 들어 있습니다.</li>' +
-      '</ul><p class="note">자세한 수집 이력과 누락 가능성은 <a href="#/data">데이터 관리</a>에서 확인할 수 있습니다.</p></div>';
+      '</ul><p class="note">자세한 수집 이력과 누락 가능성은 <a href="#/data">데이터 관리</a>에서 확인할 수 있습니다.</p></div>' +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>밀알문화예술센터 사업</h2><span class="hint">센터 소개</span></div>' +
+      '<div class="grid g2">' +
+      '<div><b style="font-size:13px">문화예술 기획</b><p class="note" style="margin-top:2px">장애인과 비장애인을 연결하는 문화예술 사업과 행사를 기획합니다.</p></div>' +
+      '<div><b style="font-size:13px">브릿지온 아르떼</b><p class="note" style="margin-top:2px">발달장애 예술인의 미술 작업을 기반으로 전시·체험·아트상품·토크콘서트를 진행합니다.</p></div>' +
+      '<div><b style="font-size:13px">브릿지온 앙상블</b><p class="note" style="margin-top:2px">성인 발달장애 연주자로 구성된 예술단으로, 연주와 강의를 결합한 공연·인식개선 교육을 합니다.</p></div>' +
+      '<div><b style="font-size:13px">장애인식개선교육</b><p class="note" style="margin-top:2px">음악·미술로 진행하는 문화·예술 체험형 법정의무교육입니다.</p></div>' +
+      '</div>' +
+      '<p class="note">서울특별시 강남구 밤고개로 1길 34(수서동) · 02-6411-3649 · art@miral.org</p></div>';
 
     drawBars($("#cMonthly"), catRows, { aria: "기간별 외부 언급·자체 홍보 막대그래프", height: 260 });
   }
@@ -1112,7 +1121,8 @@
           '<div style="padding:11px 13px"><div class="top">' + (v.own ? '<span class="tag green">자체 채널</span>' : '<span class="tag gray">외부 채널</span>') + '<span>' + esc(v.ch) + '</span><span>' + esc(ymd(v.d)) + '</span></div>' +
           '<a class="ttl" href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + '</a>' +
           '<div class="meta"><span>조회수 미제공</span></div></div></article>';
-      }).join("") + '</div>' : empty("조건에 맞는 영상이 없습니다.")) + '</div>';
+      }).join("") + '</div>' : empty("조건에 맞는 영상이 없습니다.")) +
+      '<p class="note">※ YouTube 검색어로 수집한 영상 중 제목에 ‘브릿지온·아르떼·앙상블·알레그로·봄 프로젝트·밀알문화예술센터’ 등이 들어간 것만 담았습니다. 다른 지역 ‘밀알’ 채널 영상이 섞일 수 있어 채널명을 함께 표시합니다. 조회수는 검색 API가 제공하지 않아 표시하지 않습니다.</p></div>';
 
     drawBars($("#cVid"), catRows, { aria: "월별 유튜브 영상 수", height: 230 });
     var qi = $("#q");
