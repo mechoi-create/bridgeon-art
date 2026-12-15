@@ -5,10 +5,10 @@
  *
  *  하는 일
  *   1) doGet  ?action=count  → 지금까지 오프라인 접수 건수(팀 수)를 돌려줍니다.
- *                              페이지는 이 값이 60 이상이면 오프라인 선택지를 자동으로 닫습니다.
+ *                              페이지는 이 값이 50 이상이면 오프라인 선택지를 자동으로 닫습니다.
  *   2) doPost (JSON, text/plain) → 신청 1건을 시트에 저장합니다.
- *                              저장 직전에 잠금(LockService)을 걸어 60팀을 넘기지 않습니다.
- *                              이미 60팀이면 { ok:false, code:"OFFLINE_FULL" } 을 돌려줍니다.
+ *                              저장 직전에 잠금(LockService)을 걸어 50팀을 넘기지 않습니다.
+ *                              이미 50팀이면 { ok:false, code:"OFFLINE_FULL" } 을 돌려줍니다.
  *
  *  준비물: 구글 스프레드시트 1개 + 이 스크립트(시트에서 [확장 프로그램] > [Apps Script]로 열면 연결됨)
  *  배포  : [배포] > [새 배포] > 유형 '웹 앱'
@@ -25,7 +25,7 @@ var SHEET_NAME = '신청접수';
 var SPREADSHEET_ID = '';
 
 /** 오프라인 정원(팀). 당사자·보호자 구분 없이 1건 = 1팀 */
-var OFFLINE_CAP = 60;
+var OFFLINE_CAP = 50;
 
 /** 같은 신청이 두 번 들어왔을 때 중복으로 볼 시간(초) */
 var DEDUPE_SECONDS = 90;
