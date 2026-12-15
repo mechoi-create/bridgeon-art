@@ -735,7 +735,7 @@
               <input type="text" id="f-region" name="region" placeholder="예: 서울 강남구" required>
             </div>
             <div class="field" data-field="age">
-              <label for="f-age">참여 대상자 연령<span class="req">*</span><span class="hint">만 나이</span></label>
+              <label for="f-age">교육지원 대상자 연령<span class="req">*</span><span class="hint">만 나이</span></label>
               <input type="text" id="f-age" name="age" placeholder="예: 만 00세" inputmode="numeric" required>
             </div>
           </div>
@@ -789,7 +789,7 @@
             <dl>
               <div class="prow">
                 <dt>수집 항목</dt>
-                <dd>신청자 구분, 이름, 연락처, 지역, 참여 대상자 연령, 관심분야, 참석방법, 보호자 동반 여부, 밀알 교육지원 참여경험</dd>
+                <dd>신청자 구분, 이름, 연락처, 지역, 교육지원 대상자 연령, 관심분야, 참석방법, 보호자 동반 여부, 밀알 교육지원 참여경험</dd>
               </div>
               <div class="prow">
                 <dt>이용 목적</dt>
@@ -1042,7 +1042,7 @@
     var digits = d.phone.replace(/[^0-9]/g, "");
     if (!d.phone || digits.length < 9) return fail("연락처를 정확히 입력해 주세요. (예: 010-0000-0000)", "phone"), false;
     if (!d.region) return fail("지역을 입력해 주세요. (예: 서울 강남구)", "region"), false;
-    if (!d.age) return fail("참여 대상자 연령을 입력해 주세요. (예: 만 00세)", "age"), false;
+    if (!d.age) return fail("교육지원 대상자 연령을 입력해 주세요. (예: 만 00세)", "age"), false;
     if (!d.kind) return fail("신청자 구분을 선택해 주세요.", "kind"), false;
     if (!d.guardian) return fail("보호자 동반 여부를 선택해 주세요.", "guardian"), false;
     if (!d.interest) return fail("관심분야를 선택해 주세요.", "interest"), false;
@@ -1139,7 +1139,7 @@
     summary.appendChild(row("이름", d.name));
     summary.appendChild(row("연락처", d.phone));
     summary.appendChild(row("지역", d.region));
-    summary.appendChild(row("참여 대상자 연령", d.age));
+    summary.appendChild(row("교육지원 대상자 연령", d.age));
     summary.appendChild(row("보호자 동반", d.guardian));
     summary.appendChild(row("관심분야", d.interest));
     summary.appendChild(row("참석방법", d.attend));
