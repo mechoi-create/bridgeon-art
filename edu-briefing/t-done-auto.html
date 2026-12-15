@@ -196,6 +196,7 @@
   .info h3{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--green-600)}
   .info p{margin:0;font-size:clamp(17px,2vw,19px);font-weight:700;letter-spacing:-.02em;color:#232A22}
   .info p span{display:block;margin-top:4px;font-size:14px;font-weight:400;color:var(--muted)}
+  .info p span.lbl{display:inline;margin:0;font-size:inherit;color:inherit}
   .info p a{color:var(--green-700);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(27,94,32,.35)}
   .info p a:hover{text-decoration-color:var(--green-700)}
   .info .todo{
@@ -1226,7 +1227,6 @@
 </script>
 
 <script>
-/* 검증용: 완료 화면을 캡처하려고 폼을 채우고 제출합니다 (배포본에는 없음) */
 setTimeout(function(){
   function setv(id,v){ document.getElementById(id).value=v; }
   setv('f-name','홍길동'); setv('f-phone','010-1234-5678');
