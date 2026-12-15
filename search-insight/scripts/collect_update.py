@@ -243,7 +243,8 @@ def main():
         col["ext_nodate"] = ext - ext_dated
         col["own_relevant"] = own
         col["in_dataset"] = {k: src_count.get(k, 0) for k in (col.get("in_dataset") or src_count)}
-        col["collected_total"] = len(items) + int(col.get("none") or 0) + int(col.get("regional") or 0)
+        col["collected_total"] = (len(items) + int(col.get("none") or 0) + int(col.get("regional") or 0)
+                                 + int(col.get("own_excluded") or 0) + int(col.get("personal_excluded") or 0))
         if trend.get("ok"):
             report["trend"] = trend
         col.setdefault("runs", [])
