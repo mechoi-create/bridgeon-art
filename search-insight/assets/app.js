@@ -536,10 +536,14 @@
       rateB = esc(rt.reason) + (state.period !== "all" ? "" : " · 기간을 ‘최근 30일’로 바꾸면 비교값이 나옵니다");
     } else {
       var ar = Math.abs(rt.rate);
-      rateV = (rt.rate > 0 ? "▲ " : rt.rate < 0 ? "▼ " : "") + (ar < 10 ? (Math.round(ar * 10) / 10) : Math.round(ar)) + "%";
-      rateB = ymd(rt.prevRange[0]) + "~" + ymd(rt.prevRange[1]) + " " + num(rt.prev) + "건 → " + ymd(rt.curRange[0]) + "~" + ymd(rt.curRange[1]) + " " + num(rt.cur) + "건" +
-        (rt.state === "partial" ? "<br><b>부분 비교</b>: " + esc(rt.reason) : "");
-      if (rt.state === "partial") rateCls = "warn";
+      var rateTxt = (rt.rate > 0 ? "▲ " : rt.rate < 0 ? "▼ " : "") + (ar < 10 ? (Math.round(ar * 10) / 10) : Math.round(ar)) + "%";
+      var winTxt = ymd(rt.prevRange[0]) + "~" + ymd(rt.prevRange[1]) + " " + num(rt.prev) + "건 → " + ymd(rt.curRange[0]) + "~" + ymd(rt.curRange[1]) + " " + num(rt.cur) + "건";
+      if (rt.state === "partial") {
+        rateV = "비교 제한"; rateCls = "warn";
+        rateB = "참고 계산 " + rateTxt + " · " + esc(rt.reason);
+      } else {
+        rateV = rateTxt; rateB = winTxt;
+      }
     }
 
     var kpis =
@@ -601,7 +605,7 @@
       '<div class="grid g2">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 언급량</h2><span class="hint">고유 문서 기준 · 복수 태그</span></div>' +
       (progRows.length ? hbars(progRows) : empty("기간 내 사업 태그가 붙은 문서가 없습니다.")) +
-      '<p class="note">※ 한 문서가 여러 사업에 해당할 수 있어 합계는 전체 문서 수보다 큽니다.</p></div>' +
+      '<p class="note">※ 한 문서가 여러 사업에 해당할 수 있어 합계는 전체 문서 수보다 큽니다. 옅은 청록 막대는 포괄 분류(전시 및 문화예술 행사)입니다.</p></div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>출처 비중</h2><span class="hint">외부 언급 ' + num(ext.length) + '건</span></div>' +
       (srcRows.length ? hbars(srcRows) : empty("출처별 문서가 없습니다.")) +
       '<div class="subhead">자체 홍보 vs 외부 언급</div>' +

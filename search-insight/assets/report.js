@@ -122,7 +122,11 @@
     if (!m.prev) return "미집계 (직전 동일 기간이 수집 시작 이전)";
     if (!m.prev.n) return "미집계 (직전 기간 수집 문서 없음)";
     var r = ((m.dated.length - m.prev.n) / m.prev.n) * 100;
-    return (r > 0 ? "+" : "") + Math.round(r * 10) / 10 + "% (" + SI.ymd(m.prev.start) + "~" + SI.ymd(m.prev.end) + " " + SI.num(m.prev.n) + "건 대비)";
+    var txt = (r > 0 ? "+" : "") + Math.round(r * 10) / 10 + "% (" + SI.ymd(m.prev.start) + "~" + SI.ymd(m.prev.end) + " " + SI.num(m.prev.n) + "건 대비)";
+    if (SI.META.news_coverage_start && m.prev.start < SI.META.news_coverage_start) {
+      return "비교 제한 (참고 " + txt + " · 직전 기간 뉴스 수집이 " + SI.ymd(SI.META.news_coverage_start) + "부터)";
+    }
+    return txt;
   }
 
   function reportHTML(m) {
