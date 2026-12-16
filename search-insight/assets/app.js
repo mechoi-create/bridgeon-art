@@ -2559,7 +2559,7 @@
     renderOrgTable(m);
 
     /* 유형 칩 */
-    $$("[data-ot]").forEach(function (b) { b.addEventListener("click", function () { state.orgType = b.getAttribute("data-ot"); state.orgAll = false; viewOrgs(); }); });
+    $$("[data-ot]").forEach(function (b) { b.addEventListener("click", function () { state.orgType = b.getAttribute("data-ot"); viewOrgs(); }); });
     /* 구분 칩 — 요약 카드와 같은 상태를 쓴다 */
     $$("[data-ok]").forEach(function (b) { b.addEventListener("click", function () { setOrgKind(b.getAttribute("data-ok")); }); });
     /* 요약 카드 클릭 필터 */
@@ -2586,7 +2586,7 @@
       });
     }
     var sortEl = $("#orgSort");
-    if (sortEl) sortEl.addEventListener("change", function () { state.orgSort = sortEl.value; state.orgAll = false; renderOrgTable(); });
+    if (sortEl) sortEl.addEventListener("change", function () { state.orgSort = sortEl.value; renderOrgTable(); });
     var cb = $("#csvOrgs");
     if (cb) cb.addEventListener("click", function () {
       var m2 = orgModel();
