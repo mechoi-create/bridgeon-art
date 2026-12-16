@@ -1655,7 +1655,7 @@
     }).join("");
 
     viewRoot.innerHTML =
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격별 분류</h2><span class="hint">7개 분류 · 카드를 누르면 아래 목록이 바뀝니다</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격별 분류</h2><span class="hint">' + chs.length + '개 분류 · 카드를 누르면 아래 목록이 바뀝니다</span></div>' +
       '<div class="grid g4">' + cards + '</div>' +
       '<p class="note">※ 분류는 출처·도메인·작성자·본문 표현에 따른 <b>규칙 기반</b>입니다. 같은 기사라도 재게시 위치에 따라 다르게 분류될 수 있습니다. ' +
       '기간 내 날짜 확인 문서 합계 <b>' + num(base.length) + '건</b> = 외부 언급 ' + num(ext.length) + ' + 자체 홍보 ' + num(s.own.length) + '. ' +

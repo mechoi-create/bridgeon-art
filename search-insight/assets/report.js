@@ -474,7 +474,7 @@
       }).join("") + '</tbody></table></div>' +
       '<p class="note">' + SI.esc(rules.program_multi || "") + ' ' + SI.esc(rules.count_basis || "") + '</p></div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격 분류 규칙</h2><span class="hint">7개 분류</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격 분류 규칙</h2><span class="hint">' + chOrder.length + '개 분류</span></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th></tr></thead><tbody>' +
       chOrder.map(function (k) { return '<tr><td><b>' + SI.esc(chLabels[k] || k) + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(chRules[k] || "") + '</td></tr>'; }).join("") +
       '</tbody></table></div></div>' +
