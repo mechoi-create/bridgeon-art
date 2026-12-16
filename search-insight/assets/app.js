@@ -2111,7 +2111,7 @@
           '<td class="t hide-narrow"><a href="' + esc(unPress[0].l) + '" target="_blank" rel="noopener noreferrer">' + esc(unPress[0].t) + '</a></td></tr>' : "") +
         '</tbody></table></div>' +
         '<p class="note">※ 한 행이 이슈 1개입니다. 같은 행사가 여러 매체에 보도되면 <b>문서 수는 여러 건</b>이지만 <b>이슈는 1개</b>로 셉니다. ' +
-        '합계 문서 ' + num(press.length) + '건 · 이슈 ' + num(is.length) + '개' + (unPress.length ? ' · 미분류 ' + num(unPress.length) + '건' : '') + '.</p>' : empty("이슈로 묶인 보도가 없습니다.")) +
+        '합계 문서 ' + num(press.length) + '건 · 이슈 ' + num(is.length) + '개' + (unPress.length ? ' · 언론보도 미분류 ' + num(unPress.length) + '건' : '') + '.</p>' : empty("이슈로 묶인 보도가 없습니다.")) +
       (unPress.length ? '<p class="note"><b>언론보도 미분류 ' + num(unPress.length) + '건</b> — 어느 이슈에도 묶이지 않은 기사입니다. 아래 기사 목록에서 이슈 선택을 ‘미분류’로 바꾸면 전체 목록을 볼 수 있습니다.</p>' : "") + '</div>' +
       '</div>' +
 
