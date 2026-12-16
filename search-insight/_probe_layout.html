@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>layout probe (임시)</title>
+<style>
+  body{margin:0;font:13px/1.5 system-ui,sans-serif}
+  iframe{display:block;border:1px solid #ccc;margin:8px 0}
+  pre{white-space:pre-wrap;font-size:12px}
+</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<div id="frames"></div>
+<script>
+(function () {
+  var VIEWS = ["dashboard", "trend", "programs", "press", "reaction", "orgs", "youtube", "report", "data"];
+  var WIDTHS = [1280, 390];
+  var out = [];
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function show() { document.getElementById("out").textContent = JSON.stringify(out, null, 1); }
+  async function run() {
+    for (var wi = 0; wi < WIDTHS.length; wi++) {
+      var w = WIDTHS[wi];
+      var f = document.createElement("iframe");
+      f.width = w; f.height = 900;
+      f.src = "index.html?v=4.2.3&probe=1#/dashboard";
+      document.getElementById("frames").appendChild(f);
+      await new Promise(function (r) { f.onload = r; });
+      var win = f.contentWindow, doc = f.contentDocument, errs = [];
+      win.addEventListener("error", function (e) { errs.push("error: " + e.message); });
+      win.addEventListener("unhandledrejection", function (e) { errs.push("rejection: " + (e.reason && e.reason.message || e.reason)); });
+      var oe = win.console.error;
+      win.console.error = function () { errs.push("console.error: " + Array.prototype.slice.call(arguments).join(" ")); oe.apply(win.console, arguments); };
+      for (var i = 0; i < 120; i++) {
+        if (win.SI && win.SI.ITEMS && win.SI.ITEMS.length) break;
+        await sleep(200);
+      }
+      out.push({ width: w, items: win.SI && win.SI.ITEMS ? win.SI.ITEMS.length : 0, hasClean: !!(win.SI && win.SI.cleanExcerpt) });
+      for (var vi = 0; vi < VIEWS.length; vi++) {
+        win.location.hash = "#/" + VIEWS[vi];
+        await sleep(800);
+        var de = doc.documentElement;
+        var wide = [];
+        Array.prototype.forEach.call(doc.querySelectorAll("main *"), function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.width && (r.right > de.clientWidth + 2 || r.left < -2) && el.children.length === 0 && wide.length < 6)
+            wide.push((el.className || el.tagName) + " " + Math.round(r.left) + "~" + Math.round(r.right));
+        });
+        out.push({
+          width: w, view: VIEWS[vi],
+          scrollWidth: de.scrollWidth, clientWidth: de.clientWidth,
+          overflow: de.scrollWidth > de.clientWidth + 1,
+          errbox: !!doc.querySelector(".errbox"),
+          offscreen: wide
+        });
+      }
+      out.push({ width: w, errors: errs });
+      f.remove();
+    }
+    out.push({ done: true });
+    show();
+  }
+  run().catch(function (e) { out.push({ fatal: String(e && e.message || e) }); show(); });
+})();
+</script>
+</body>
+</html>
