@@ -807,7 +807,7 @@
     { v: ["reaction"], k: ["반응 목록"], t: ["dated", "allp", "nodate"], n: "목록에만 기간 미확인 문서 포함 가능" },
     /* 기업·기관 */
     { v: ["orgs"], k: ["기관 순위"], t: ["dated", "allp", "unique"], n: "기관 사전에 등록된 이름이 같은 문서에 나온 수" },
-    { v: ["orgs"], k: ["협력 인사이트"], t: ["dated", "allp", "unique"], n: "‘협력 확인’은 사용자가 확인한 기관만(기간 무관 5곳)" },
+    { v: ["orgs"], k: ["협력 인사이트"], t: ["dated", "allp", "unique"], n: function () { return "‘협력 확인’은 사용자가 확인한 기관만(기간 무관 " + confirmedTotal() + "곳)"; } },
     { v: ["orgs"], k: ["새로 등장"], t: ["dated", "allp", "unique"], n: "날짜 있는 문서 기준 · 날짜 없는 문서에는 없음" },
     /* 유튜브 */
     { v: ["youtube"], k: ["월별 영상 수"], t: ["yt", "dated", "unique"], n: "센터 관련 영상만 · 업로드일 기준" },
@@ -866,7 +866,7 @@
       var r = basisRuleFor(v, h);
       var hd = card.querySelector(".card-hd");
       if (!hd) return;
-      hd.insertAdjacentHTML("afterend", basisHTML(r ? r.t : (BASIS_DEFAULT[v] || ["dated"]), r ? r.n : ""));
+      hd.insertAdjacentHTML("afterend", basisHTML(r ? r.t : (BASIS_DEFAULT[v] || ["dated"]), r ? (typeof r.n === "function" ? r.n() : r.n) : ""));
     });
     applyCardTables();
     /* 좁은 화면에서 표가 화면보다 넓으면 좌우로 넘겨 보라는 안내를 붙인다. */
