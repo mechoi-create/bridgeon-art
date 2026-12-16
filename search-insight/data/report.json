@@ -2,15 +2,15 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.6.0",
+  "version": "v4.0.1",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 14:58",
+  "generated_at": "2026-12-16 19:52",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
-  "news_coverage_start": "2026-10-28",
+  "news_coverage_start": "2026-01-08",
   "keywords": [
    "밀알문화예술센터",
    "밀알복지재단",
@@ -45,9 +45,9 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 3070,
-  "ext_total": 2471,
-  "own_total": 599,
+  "dataset_total": 2371,
+  "ext_total": 1873,
+  "own_total": 498,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
@@ -90,10 +90,12 @@
   "auto_update": {
    "enabled": false,
    "status": "manual",
-   "last_mode": "수동 수집",
-   "last_success": "2026-12-15",
+   "last_mode": "수동 전체 재구성(1순위 반영)",
+   "last_success": "2026-12-16 19:52",
+   "last_added": 360,
    "collector": "search-insight/scripts/collect_update.py",
-   "note": "자동 수집은 아직 켜지 않았습니다. 데이터는 수동 수집으로 갱신합니다."
+   "workflow": ".github/workflows/update-search-insight.yml",
+   "note": "자동 수집 워크플로우 파일은 저장소에 넣어 두었지만, GitHub Actions에서 Secrets를 등록하고 한 번 실행하기 전까지는 '수동'으로 표시합니다."
   },
   "confirmed_partners": [
    "우리은행",
@@ -102,18 +104,28 @@
    "코이카",
    "하나카드"
   ],
-  "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다."
+  "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다.",
+  "channels": {
+   "press": "언론보도",
+   "inst": "외부 기관 게시물",
+   "corp": "협력기업 게시물",
+   "blog": "일반인 블로그 및 후기",
+   "visitor": "관람객 반응",
+   "own": "재단 자체 홍보",
+   "ig": "자체 홍보(인스타그램)",
+   "yt": "유튜브 영상"
+  }
  },
  "collection": {
-  "collected_total": 47358,
+  "collected_total": 47447,
   "unique_all": 56171,
   "out_of_range": 9019,
-  "ext_total": 2471,
-  "ext_dated": 707,
-  "ext_nodate": 1764,
-  "own_relevant": 599,
-  "own_dated": 67,
-  "own_nodate": 532,
+  "ext_total": 1873,
+  "ext_dated": 1042,
+  "ext_nodate": 831,
+  "own_relevant": 498,
+  "own_dated": 92,
+  "own_nodate": 406,
   "own_all": 638,
   "own_from_ext": {
    "cafe.naver.com": 7
@@ -130,51 +142,57 @@
     "collected": 14639,
     "newest": "2026-12-15",
     "oldest": "2026-01-06",
-    "note": "23개 조회 조건이 1,000건 한도"
+    "note": "23개 조회 조건이 1,000건 한도",
+    "in_dataset": 180
    },
    "news": {
     "label": "뉴스",
     "collected": 7599,
     "newest": "2026-12-15",
-    "oldest": "2026-02-09",
-    "note": "7개 조회 조건이 1,000건 한도"
+    "oldest": "2026-01-08",
+    "note": "7개 조회 조건이 1,000건 한도",
+    "in_dataset": 637
    },
    "webkr": {
     "label": "웹문서",
     "collected": 15375,
     "newest": "",
     "oldest": "",
-    "note": "22개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)"
+    "note": "22개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)",
+    "in_dataset": 1309
    },
    "cafearticle": {
     "label": "카페·커뮤니티",
     "collected": 9539,
     "newest": "",
     "oldest": "",
-    "note": "9개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)"
+    "note": "9개 조회 조건이 1,000건 한도 · 날짜 필드 없음(기간 미확인)",
+    "in_dataset": 199
    },
    "youtube": {
     "label": "유튜브",
     "collected": 44,
     "newest": "2026-12-13",
     "oldest": "2026-09-21",
-    "note": "검색어당 2페이지(최대 100건)까지 · 기간 내 영상만"
+    "note": "검색어당 2페이지(최대 100건)까지 · 기간 내 영상만",
+    "in_dataset": 10
    },
    "instagram": {
     "label": "인스타그램(@miral_official_)",
     "collected": 185,
     "newest": "2026-12-15",
     "oldest": "2026-01-26",
-    "note": "2026-01-01~12-15 기간 공식 계정 게시물 185건 전체 확인 · 센터·브릿지온 관련 36건 반영"
+    "note": "2026-01-01~12-15 기간 공식 계정 게시물 185건 전체 확인 · 센터·브릿지온 관련 36건 반영",
+    "in_dataset": 36
    }
   },
   "in_dataset": {
    "blog": 180,
    "instagram": 36,
-   "news": 548,
+   "news": 637,
+   "webkr": 1309,
    "youtube": 10,
-   "webkr": 2075,
-   "cafearticle": 221
+   "cafearticle": 199
   },
   "coverage": [
    {
@@ -1813,7 +1831,682 @@
    }
   },
   "one_artbus_excluded": 5,
-  "one_artbus_excluded_note": "'하나 아트버스'(하나아트버스)는 하나금융그룹의 발달장애인 미술공모전으로 센터 사업이 아닙니다. 제목·요약에 이 이름이 나오는 문서 5건은 빼고 다시 집계했습니다."
+  "one_artbus_excluded_note": "'하나 아트버스'(하나아트버스)는 하나금융그룹의 발달장애인 미술공모전으로 센터 사업이 아닙니다. 제목·요약에 이 이름이 나오는 문서 5건은 빼고 다시 집계했습니다.",
+  "api_collected_total": 47358,
+  "news_web_collected": 5119,
+  "news_web_added": 89,
+  "removed_out_of_range": 788,
+  "monthly_ext": {
+   "2026-01": 9,
+   "2026-02": 15,
+   "2026-03": 260,
+   "2026-04": 95,
+   "2026-05": 112,
+   "2026-06": 59,
+   "2026-07": 39,
+   "2026-08": 23,
+   "2026-09": 30,
+   "2026-10": 143,
+   "2026-11": 201,
+   "2026-12": 56
+  },
+  "monthly_press": {
+   "2026-01": 2,
+   "2026-02": 12,
+   "2026-03": 229,
+   "2026-04": 72,
+   "2026-05": 63,
+   "2026-06": 29,
+   "2026-07": 21,
+   "2026-08": 14,
+   "2026-09": 22,
+   "2026-10": 109,
+   "2026-11": 173,
+   "2026-12": 46
+  },
+  "date_extraction": {
+   "target": 2296,
+   "success": 1059,
+   "rate": 46.1,
+   "in_range_added": 271,
+   "out_of_range": 788,
+   "still_unknown": 1237,
+   "by_evidence": {
+    "text": 38,
+    "meta": 214,
+    "label": 19,
+    "month": 0
+   },
+   "fail_reason": {
+    "페이지에 날짜 표기 없음": 863,
+    "목록·검색 페이지": 100,
+    "접속 실패·삭제된 페이지": 274
+   },
+   "pages_requested": 2296,
+   "samples": [
+    {
+     "d": "2026-11-20",
+     "t": "KB국민카드, 발달장애 청소년 현악단 후원…두 번째 정기연주회",
+     "l": "https://www.joongangenews.com/news/articleView.html?idxno=565326",
+     "src": "webkr"
+    },
+    {
+     "d": "2026-11-20",
+     "t": "KB국민카드, 발달장애 아동·청소년 음악회 'KB 알레그로' 성료",
+     "l": "https://www.newswhoplus.com/news/articleView.html?idxno=74952",
+     "src": "webkr"
+    },
+    {
+     "d": "2026-11-20",
+     "t": "KB국민카드 후원 ‘KB 알레그로’, 발달장애 아동·청소년 정기연주회 성료",
+     "l": "https://www.iworldtoday.com/news/articleView.html?idxno=425788",
+     "src": "webkr"
+    },
+    {
+     "d": "2026-12-14",
+     "t": "‘나는 반딧불’ 황가람, 밀알복지재단 캠페인 참여",
+     "l": "https://www.newsen.com/news_view.php?uid=202612141533430410",
+     "src": "webkr"
+    },
+    {
+     "d": "2026-11-03",
+     "t": "브릿지온 콘서트: 경계를 넘어, 음악으로 잇다 [대구] | 11.3 대구어린이회관 꾀....",
+     "l": "https://obri.co.kr/events/114439",
+     "src": "webkr"
+    }
+   ],
+   "note": "기간 미확인 문서의 제목·요약에서 날짜 표기를 찾고, 없으면 실제 페이지의 메타데이터(article:published_time·datePublished·<time>)와 본문 날짜 표기를 확인했습니다. 2026-01-01~12-15 밖으로 확인된 문서는 기간 외로 분류해 뺐습니다."
+  },
+  "news_coverage": {
+   "months": [
+    {
+     "month": "2026-01",
+     "collected": 481,
+     "added": 0,
+     "in_dataset": 2,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-02",
+     "collected": 483,
+     "added": 3,
+     "in_dataset": 12,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-03",
+     "collected": 618,
+     "added": 46,
+     "in_dataset": 229,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-04",
+     "collected": 511,
+     "added": 29,
+     "in_dataset": 72,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-05",
+     "collected": 522,
+     "added": 2,
+     "in_dataset": 63,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-06",
+     "collected": 517,
+     "added": 2,
+     "in_dataset": 29,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-07",
+     "collected": 520,
+     "added": 0,
+     "in_dataset": 21,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-08",
+     "collected": 509,
+     "added": 1,
+     "in_dataset": 14,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-09",
+     "collected": 507,
+     "added": 1,
+     "in_dataset": 22,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-10",
+     "collected": 540,
+     "added": 5,
+     "in_dataset": 109,
+     "note": "월별 키워드 검색으로 보완"
+    },
+    {
+     "month": "2026-11",
+     "collected": 0,
+     "added": 0,
+     "in_dataset": 173,
+     "note": "네이버 뉴스 API(최근 1,000건) 범위"
+    },
+    {
+     "month": "2026-12",
+     "collected": 0,
+     "added": 0,
+     "in_dataset": 46,
+     "note": "네이버 뉴스 API(최근 1,000건) 범위"
+    }
+   ],
+   "method": "네이버 검색 API(news.json)는 검색어당 1,000건까지만 주고 날짜 범위를 지원하지 않습니다(start=1001 요청 시 오류 확인). 그래서 결과가 많은 검색어는 최근 1~2개월치만 받습니다. 이를 보완하려고 네이버 뉴스검색 웹의 기간 필터(pd=3·ds·de)로 2026년 1~10월을 월별로 나눠 검색어 25개를 다시 검색했습니다(11~12월은 API 수집 범위와 겹쳐 월별 검색을 하지 않았습니다).",
+   "api_limit": "검색어당 1,000건(100건×10페이지), 날짜 범위 파라미터 없음 — 2026-12-16 확인",
+   "range_start": "2026-01-08",
+   "range_end": "2026-12-15",
+   "months_partial": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
+   ],
+   "note": "월별 웹검색은 검색어 하나당 한 달 최대 150건(15페이지)까지만 받았습니다. 그 달 기사가 더 많으면 일부만 들어 있습니다. 또 '밀알첼로앙상블 날개'처럼 여러 단어를 붙인 검색어는 뉴스검색 웹에서 결과가 0건으로 나와, 그 구간은 API 수집분만 있습니다."
+  },
+  "program_audit": [
+   {
+    "id": "cello_wing",
+    "name": "밀알첼로앙상블 날개",
+    "keywords": [
+     "첼로\\s*앙상블",
+     "첼로앙상블",
+     "밀알\\s*첼로",
+     "첼로[^.]{0,12}날개",
+     "날개[^.]{0,12}첼로"
+    ],
+    "count": 233,
+    "dated": 13,
+    "nodate": 220,
+    "latest": {
+     "t": "전석 2만 원으로 만나는 클래식 공연! 2026 경기리베라오케스트라 피....",
+     "d": "2026-10-15",
+     "l": "https://blog.naver.com/djeon0011/224442970078",
+     "src": "blog"
+    },
+    "note": ""
+   },
+   {
+    "id": "kb_allegro",
+    "name": "KB 알레그로",
+    "keywords": [
+     "알레그로",
+     "KB\\s*알레그로",
+     "KB\\s*Allegro"
+    ],
+    "count": 119,
+    "dated": 49,
+    "nodate": 70,
+    "latest": {
+     "t": "발달장애 청소년 현악 오케스트라 KB알레그로, 제2회 정기연주회ㅣ ....",
+     "d": "2026-12-14",
+     "l": "https://blog.naver.com/miralorg/224515524907",
+     "src": "blog"
+    },
+    "note": ""
+   },
+   {
+    "id": "kb_bom",
+    "name": "KB 봄",
+    "keywords": [
+     "KB\\s*봄",
+     "봄\\s*프로젝트",
+     "봄프로젝트",
+     "언제나\\s*,?\\s*봄",
+     "봄\\s*\\(?\\s*Seeing",
+     "Seeing\\s*&?\\s*Spring",
+     "제\\s*\\d+\\s*회\\s*봄"
+    ],
+    "count": 363,
+    "dated": 278,
+    "nodate": 85,
+    "latest": {
+     "t": "KB 봄 2026 ∣김재우, 강완서와 함께한 특별한 도슨트 [두남자와 봄]",
+     "d": "2026-11-30",
+     "l": "https://www.youtube.com/watch?v=ZZRLgn1-NwU",
+     "src": "youtube"
+    },
+    "note": ""
+   },
+   {
+    "id": "yeoreum",
+    "name": "열음",
+    "keywords": [
+     "열음(?!악|식|료)",
+     "‘\\s*열음\\s*’",
+     "\\\"\\s*열음\\s*\\\"",
+     "《\\s*열음\\s*》"
+    ],
+    "count": 0,
+    "dated": 0,
+    "nodate": 0,
+    "latest": null,
+    "note": "검색어 '밀알복지재단 열음' 수집 결과에 사업 언급이 없습니다. 검색된 '열음'은 모두 피아니스트 손열음 등 동명이인 글이었습니다."
+   },
+   {
+    "id": "ashurion",
+    "name": "아슈리온",
+    "keywords": [
+     "아슈리온"
+    ],
+    "count": 1,
+    "dated": 1,
+    "nodate": 0,
+    "latest": {
+     "t": "아슈리온코리아, 예술로 잇는 나눔 발달장애 아동청소년 지원 성과 공유 및 인....",
+     "d": "2026-04-01",
+     "l": "https://www.miral.org/donate/corpStory.do?mode=view&postIdx=202617",
+     "src": "webkr"
+    },
+    "note": "검색 결과가 아슈리온코리아의 협약·사회공헌 기사뿐이고, 2026년 기간 안 문서는 1건입니다(2025년 협약 기사는 기간 외)."
+   },
+   {
+    "id": "maeum_miracle",
+    "name": "마음으로그린기적",
+    "keywords": [
+     "마음으로\\s*그린\\s*기적",
+     "마음으로그린기적"
+    ],
+    "count": 0,
+    "dated": 0,
+    "nodate": 0,
+    "latest": null,
+    "note": "검색어 '밀알복지재단 마음으로 그린 기적'의 수집 결과가 0건입니다(네이버에 해당 사업명 문서가 없음)."
+   },
+   {
+    "id": "hana_art_on",
+    "name": "하나아트온",
+    "keywords": [
+     "하나\\s*아트\\s*온",
+     "하나아트온",
+     "하나\\s*art\\s*on",
+     "hana\\s*art\\s*on",
+     "하나\\s*아트\\s*ON"
+    ],
+    "count": 0,
+    "dated": 0,
+    "nodate": 0,
+    "latest": null,
+    "note": "'하나아트온'·'하나 아트 ON' 검색 결과가 0건입니다. 네이버 뉴스검색 웹에서도 사업명이 나온 기사가 없었습니다."
+   },
+   {
+    "id": "ibk_dreamwings",
+    "name": "IBK드림윙즈",
+    "keywords": [
+     "드림윙즈",
+     "IBK\\s*드림\\s*윙즈",
+     "dream\\s*wings"
+    ],
+    "count": 415,
+    "dated": 244,
+    "nodate": 171,
+    "latest": {
+     "t": "#IBK드림윙즈 - 시사캐스트",
+     "d": "2026-11-25",
+     "l": "http://www.sisacast.kr/news/articleList.html?sc_word=IBK%EB%93%9C%EB%A6%BC%EC%9C%99%EC%A6%88",
+     "src": "webkr"
+    },
+    "note": ""
+   },
+   {
+    "id": "hwanam_malawi",
+    "name": "화남전자 말라위",
+    "keywords": [
+     "화남전자",
+     "말라위[^.]{0,30}(?:장애\\s*)?(?:예술|미술|작가|공예|음악|미술인)",
+     "(?:예술|미술|작가|공예|음악)[^.]{0,30}말라위"
+    ],
+    "count": 0,
+    "dated": 0,
+    "nodate": 0,
+    "latest": null,
+    "note": "화남전자·말라위가 나온 문서는 재단의 일반 해외구호 기사이고, 화남전자 미술교육 사업 언급은 2026년에 0건입니다(2024년 드림윙즈 전시 소식 5건은 기간 외)."
+   },
+   {
+    "id": "kac",
+    "name": "KAC 아트라운지",
+    "keywords": [
+     "KAC\\s*아트\\s*라운지",
+     "아트\\s*라운지",
+     "아트라운지",
+     "KAC\\s*[Aa]rt\\s*[Ll]ounge",
+     "KAC"
+    ],
+    "count": 69,
+    "dated": 40,
+    "nodate": 29,
+    "latest": {
+     "t": "일상에서 예술로 떠나는 비행! 김포공항 <2026 KAC 아트라운지> 전시",
+     "d": "2026-11-13",
+     "l": "https://blog.naver.com/ohhajeju/224475936233",
+     "src": "blog"
+    },
+    "note": ""
+   },
+   {
+    "id": "jump",
+    "name": "점프",
+    "keywords": [
+     "점프\\s*프로젝트",
+     "점프\\s*스포츠",
+     "점프\\s*교실",
+     "점프[^.]{0,20}(?:장애\\s*청소년|운동선수|체육|스포츠)",
+     "(?:장애\\s*청소년|운동선수|체육)[^.]{0,20}점프",
+     "저소득\\s*장애\\s*청소년\\s*운동선수"
+    ],
+    "count": 58,
+    "dated": 12,
+    "nodate": 46,
+    "latest": {
+     "t": "[모집·공고_단체팀]2026 저소득 장애청소년 운동선수 지원 사업 “점프(JUMP)” ....",
+     "d": "2026-02-26",
+     "l": "https://xn--z92b9nw3kb0a79ij6aj63cymj.kr/centernews/?idx=170175658&bmode=view",
+     "src": "webkr"
+    },
+    "note": ""
+   },
+   {
+    "id": "hana_power_on",
+    "name": "하나파워온",
+    "keywords": [
+     "하나\\s*파워\\s*온",
+     "하나파워온",
+     "하나\\s*power\\s*on",
+     "hana\\s*power\\s*on"
+    ],
+    "count": 0,
+    "dated": 0,
+    "nodate": 0,
+    "latest": null,
+    "note": "검색어가 '하나 파워 ON'으로 풀려 하나금융그룹 일반 기사만 수집됩니다. 센터 체육 사업 '하나파워온' 언급은 0건입니다."
+   },
+   {
+    "id": "awareness_work",
+    "name": "직장 내 장애인식개선교육",
+    "keywords": [
+     "직장\\s*내\\s*장애인?\\s*식?\\s*개선",
+     "직장\\s*내\\s*교육",
+     "사업주\\s*교육",
+     "직장인\\s*인식\\s*개선",
+     "직장\\s*내\\s*장애인식"
+    ],
+    "count": 3,
+    "dated": 0,
+    "nodate": 3,
+    "latest": null,
+    "note": ""
+   }
+  ],
+  "classification": {
+   "reviewed": 140,
+   "unclassified_before": 140,
+   "unclassified_rule_only": 47,
+   "unclassified_after": 73,
+   "press_unclassified_before": 84,
+   "press_unclassified_after": 46,
+   "new_issues": [
+    {
+     "name": "브릿지온 아르떼 정기전 《경계의 미학》",
+     "rule": "경계의 미학"
+    },
+    {
+     "name": "KS한국고용정보 《저마다의 자리에서》 전시",
+     "rule": "저마다의 자리에서"
+    },
+    {
+     "name": "LG유플러스 장애인의 날 인식개선 콘서트",
+     "rule": "LG유플러스 · LG U+ · Inclusive Day"
+    },
+    {
+     "name": "브릿지온 아르떼 파리 국제 전시",
+     "rule": "한불 수교 · 김성찬 · 김수광 · 윤인성"
+    },
+    {
+     "name": "세계 자폐인의 날 오프닝 공연",
+     "rule": "세계 자폐인의 날"
+    },
+    {
+     "name": "브릿지온 아르떼 찾아가는 전시(대구 물빛서원)",
+     "rule": "찾아가는 전시 · 물빛서원"
+    },
+    {
+     "name": "롯데컬처웍스 배리어프리 영화 상영회",
+     "rule": "롯데컬처웍스 · 배리어프리 영화"
+    },
+    {
+     "name": "KAC 아트라운지 사업",
+     "rule": "KAC 아트라운지"
+    },
+    {
+     "name": "점프 대상자 모집·장애청소년 선수 지원",
+     "rule": "점프(JUMP) · 점프 대상자"
+    },
+    {
+     "name": "시집 《그 바닷가에는 꽃들이 피어난다》 출간 펀딩",
+     "rule": "그 바닷가에는 · 해피빈 펀딩"
+    },
+    {
+     "name": "오티즘 엑스포 참가",
+     "rule": "오티즘 엑스포"
+    },
+    {
+     "name": "마스턴투자운용 인식개선교육",
+     "rule": "마스턴"
+    }
+   ],
+   "issue_doc_counts": {
+    "KB 봄 프로젝트 작품전": 264,
+    "IBK 드림윙즈 작가 육성": 215,
+    "우리은행 WON 아르떼 갤러리": 103,
+    "LG유플러스 장애인의 날 인식개선 콘서트": 45,
+    "KB알레그로 제2회 정기연주회": 34,
+    "브릿지온 아르떼 정기전 《경계의 미학》": 33,
+    "SC제일은행 전시·행사": 29,
+    "기업·지자체 장애인식개선교육": 28,
+    "KAC 아트라운지 사업": 28,
+    "브릿지온 콘서트": 20,
+    "코이카 업무협약": 16,
+    "장애문화예술 임팩트 컨퍼런스": 15,
+    "브릿지온 아르떼 《예술가의 여행지도》": 13,
+    "최석원 작가 개인전 《서로의 곁》": 12,
+    "황가람 · 브릿지온 앙상블 협연": 11,
+    "대한민국민화아트페어 참가": 11,
+    "세계 자폐인의 날 오프닝 공연": 11,
+    "밀알첼로앙상블 날개 연주": 10,
+    "우리은행 사회공헌": 8,
+    "마스턴투자운용 인식개선교육": 8,
+    "주간활동서비스 모집": 7,
+    "디자인아트페어 참가": 7,
+    "롯데컬처웍스 배리어프리 영화 상영회": 7,
+    "KS한국고용정보 《저마다의 자리에서》 전시": 6,
+    "점프 대상자 모집·장애청소년 선수 지원": 6,
+    "브릿지온 아르떼 파리 국제 전시": 5,
+    "강남구 별별마켓": 4,
+    "오티즘 엑스포 참가": 4,
+    "시집 《그 바닷가에는 꽃들이 피어난다》 출간 펀딩": 4,
+    "브릿지온 아르떼 찾아가는 전시(대구 물빛서원)": 3,
+    "브릿지온 파트너스 위촉": 2
+   },
+   "unclassified_samples": [
+    {
+     "t": "[장애인뉴스] 한국장애인개발원 부산센터, 활동지원사 183명 대상 발달장...",
+     "d": "2026-12-08",
+     "ch": "press"
+    },
+    {
+     "t": "[은행] 신한은행, 청년 모바일신분증 발급 이벤트·통영 해양쓰레기 수...",
+     "d": "2026-11-20",
+     "ch": "press"
+    },
+    {
+     "t": "[13일 인천 서해구] 마을공동체 서구FM, 인천시 마을공동체 우수사례 우...",
+     "d": "2026-11-13",
+     "ch": "press"
+    },
+    {
+     "t": "#171회찾연주 #라움예술단 #브릿지온_밀알복지재단 #10월의어느_멋진날에",
+     "d": "2026-11-06",
+     "ch": "yt"
+    },
+    {
+     "t": "#171회찾연주 #라움예술단 #밀알복지재단 #브릿지온 #플라잉",
+     "d": "2026-11-04",
+     "ch": "yt"
+    },
+    {
+     "t": "밀알복지재단, 김재우·조유리 부부 홍보대사 위촉",
+     "d": "2026-10-23",
+     "ch": "press"
+    },
+    {
+     "t": "밀알복지재단, 김재우·조유리 부부 홍보대사 위촉‥\"장애인 권익 확산...",
+     "d": "2026-10-23",
+     "ch": "press"
+    },
+    {
+     "t": "[밀알복지재단 대학생 기자단 7기/4차 및 5차(해단식) 정기모임 후기]....",
+     "d": "2026-10-09",
+     "ch": "visitor"
+    }
+   ]
+  },
+  "press_summary": {
+   "documents": 792,
+   "issues": 28,
+   "undated": 160,
+   "by_issue": [
+    {
+     "name": "KB 봄 프로젝트 작품전",
+     "docs": 231
+    },
+    {
+     "name": "IBK 드림윙즈 작가 육성",
+     "docs": 158
+    },
+    {
+     "name": "우리은행 WON 아르떼 갤러리",
+     "docs": 94
+    },
+    {
+     "name": "LG유플러스 장애인의 날 인식개선 콘서트",
+     "docs": 44
+    },
+    {
+     "name": "SC제일은행 전시·행사",
+     "docs": 27
+    },
+    {
+     "name": "기업·지자체 장애인식개선교육",
+     "docs": 22
+    },
+    {
+     "name": "KB알레그로 제2회 정기연주회",
+     "docs": 20
+    },
+    {
+     "name": "장애문화예술 임팩트 컨퍼런스",
+     "docs": 15
+    },
+    {
+     "name": "코이카 업무협약",
+     "docs": 14
+    },
+    {
+     "name": "브릿지온 아르떼 정기전 《경계의 미학》",
+     "docs": 12
+    },
+    {
+     "name": "브릿지온 콘서트",
+     "docs": 11
+    },
+    {
+     "name": "황가람 · 브릿지온 앙상블 협연",
+     "docs": 10
+    },
+    {
+     "name": "KAC 아트라운지 사업",
+     "docs": 10
+    },
+    {
+     "name": "대한민국민화아트페어 참가",
+     "docs": 9
+    },
+    {
+     "name": "우리은행 사회공헌",
+     "docs": 8
+    },
+    {
+     "name": "최석원 작가 개인전 《서로의 곁》",
+     "docs": 8
+    },
+    {
+     "name": "브릿지온 아르떼 《예술가의 여행지도》",
+     "docs": 8
+    },
+    {
+     "name": "세계 자폐인의 날 오프닝 공연",
+     "docs": 8
+    },
+    {
+     "name": "마스턴투자운용 인식개선교육",
+     "docs": 7
+    },
+    {
+     "name": "주간활동서비스 모집",
+     "docs": 5
+    },
+    {
+     "name": "점프 대상자 모집·장애청소년 선수 지원",
+     "docs": 5
+    },
+    {
+     "name": "강남구 별별마켓",
+     "docs": 4
+    },
+    {
+     "name": "브릿지온 아르떼 파리 국제 전시",
+     "docs": 4
+    },
+    {
+     "name": "오티즘 엑스포 참가",
+     "docs": 3
+    },
+    {
+     "name": "롯데컬처웍스 배리어프리 영화 상영회",
+     "docs": 3
+    },
+    {
+     "name": "시집 《그 바닷가에는 꽃들이 피어난다》 출간 펀딩",
+     "docs": 3
+    },
+    {
+     "name": "브릿지온 파트너스 위촉",
+     "docs": 2
+    },
+    {
+     "name": "KS한국고용정보 《저마다의 자리에서》 전시",
+     "docs": 1
+    }
+   ]
+  }
  },
  "programs": [
   {
@@ -1833,14 +2526,19 @@
     "발달\\s*장애[^.]{0,20}(?:미술|음악|예술)\\s*교육",
     "(?:미술|음악|예술)\\s*교육[^.]{0,15}(?:발달\\s*장애|장애인)"
    ],
-   "searched": 0,
-   "count": 1665,
-   "dated": 457,
-   "nodate": 1208,
-   "ext_dated": 427,
-   "own_dated": 30,
-   "nodate_ext": 1004,
-   "nodate_own": 204
+   "count": 1199,
+   "dated": 622,
+   "nodate": 577,
+   "ext_dated": 583,
+   "own_dated": 39,
+   "nodate_ext": 424,
+   "nodate_own": 153,
+   "latest": {
+    "t": "밀알복지재단, 미술·음악 특화 주간활동 참여 성인 발달장애인 모....",
+    "d": "2026-12-10",
+    "l": "https://blog.naver.com/acero_kr/224511394796",
+    "src": "blog"
+   }
   },
   {
    "id": "edu_music",
@@ -1854,14 +2552,19 @@
    "group": "발달장애 예술인 교육지원",
    "desc": "음악 교육·연주 단 사업",
    "keywords": [],
-   "searched": 0,
-   "count": 607,
-   "dated": 44,
-   "nodate": 563,
-   "ext_dated": 37,
-   "own_dated": 7,
-   "nodate_ext": 417,
-   "nodate_own": 146
+   "count": 350,
+   "dated": 60,
+   "nodate": 290,
+   "ext_dated": 50,
+   "own_dated": 10,
+   "nodate_ext": 179,
+   "nodate_own": 111,
+   "latest": {
+    "t": "발달장애 청소년 현악 오케스트라 KB알레그로, 제2회 정기연주회ㅣ ....",
+    "d": "2026-12-14",
+    "l": "https://blog.naver.com/miralorg/224515524907",
+    "src": "blog"
+   }
   },
   {
    "id": "cello_wing",
@@ -1882,14 +2585,19 @@
     "첼로[^.]{0,12}날개",
     "날개[^.]{0,12}첼로"
    ],
-   "searched": 1,
-   "count": 423,
+   "count": 233,
    "dated": 13,
-   "nodate": 410,
+   "nodate": 220,
    "ext_dated": 13,
    "own_dated": 0,
-   "nodate_ext": 292,
-   "nodate_own": 118
+   "nodate_ext": 129,
+   "nodate_own": 91,
+   "latest": {
+    "t": "전석 2만 원으로 만나는 클래식 공연! 2026 경기리베라오케스트라 피....",
+    "d": "2026-10-15",
+    "l": "https://blog.naver.com/djeon0011/224442970078",
+    "src": "blog"
+   }
   },
   {
    "id": "kb_allegro",
@@ -1908,14 +2616,19 @@
     "KB\\s*알레그로",
     "KB\\s*Allegro"
    ],
-   "searched": 1,
-   "count": 186,
-   "dated": 33,
-   "nodate": 153,
-   "ext_dated": 26,
-   "own_dated": 7,
-   "nodate_ext": 125,
-   "nodate_own": 28
+   "count": 119,
+   "dated": 49,
+   "nodate": 70,
+   "ext_dated": 39,
+   "own_dated": 10,
+   "nodate_ext": 50,
+   "nodate_own": 20,
+   "latest": {
+    "t": "발달장애 청소년 현악 오케스트라 KB알레그로, 제2회 정기연주회ㅣ ....",
+    "d": "2026-12-14",
+    "l": "https://blog.naver.com/miralorg/224515524907",
+    "src": "blog"
+   }
   },
   {
    "id": "edu_art",
@@ -1929,14 +2642,19 @@
    "group": "발달장애 예술인 교육지원",
    "desc": "미술 교육·창작 지원 사업",
    "keywords": [],
-   "searched": 0,
-   "count": 435,
-   "dated": 235,
-   "nodate": 200,
-   "ext_dated": 224,
-   "own_dated": 11,
-   "nodate_ext": 169,
-   "nodate_own": 31
+   "count": 364,
+   "dated": 279,
+   "nodate": 85,
+   "ext_dated": 265,
+   "own_dated": 14,
+   "nodate_ext": 64,
+   "nodate_own": 21,
+   "latest": {
+    "t": "[송하빈 섭외] 일상과 웃음을 잇는 코미디, 기업 행사·대학 축제·지....",
+    "d": "2026-12-06",
+    "l": "https://blog.naver.com/mih_agency/224505044990",
+    "src": "blog"
+   }
   },
   {
    "id": "kb_bom",
@@ -1959,14 +2677,19 @@
     "Seeing\\s*&?\\s*Spring",
     "제\\s*\\d+\\s*회\\s*봄"
    ],
-   "searched": 1,
-   "count": 434,
-   "dated": 235,
-   "nodate": 199,
-   "ext_dated": 224,
-   "own_dated": 11,
-   "nodate_ext": 169,
-   "nodate_own": 30
+   "count": 363,
+   "dated": 278,
+   "nodate": 85,
+   "ext_dated": 265,
+   "own_dated": 13,
+   "nodate_ext": 64,
+   "nodate_own": 21,
+   "latest": {
+    "t": "KB 봄 2026 ∣김재우, 강완서와 함께한 특별한 도슨트 [두남자와 봄]",
+    "d": "2026-11-30",
+    "l": "https://www.youtube.com/watch?v=ZZRLgn1-NwU",
+    "src": "youtube"
+   }
   },
   {
    "id": "yeoreum",
@@ -1986,14 +2709,14 @@
     "\\\"\\s*열음\\s*\\\"",
     "《\\s*열음\\s*》"
    ],
-   "searched": 1,
    "count": 0,
    "dated": 0,
    "nodate": 0,
    "ext_dated": 0,
    "own_dated": 0,
    "nodate_ext": 0,
-   "nodate_own": 0
+   "nodate_own": 0,
+   "latest": null
   },
   {
    "id": "ashurion",
@@ -2010,14 +2733,19 @@
    "keywords": [
     "아슈리온"
    ],
-   "searched": 1,
    "count": 1,
-   "dated": 0,
-   "nodate": 1,
+   "dated": 1,
+   "nodate": 0,
    "ext_dated": 0,
-   "own_dated": 0,
+   "own_dated": 1,
    "nodate_ext": 0,
-   "nodate_own": 1
+   "nodate_own": 0,
+   "latest": {
+    "t": "아슈리온코리아, 예술로 잇는 나눔 발달장애 아동청소년 지원 성과 공유 및 인....",
+    "d": "2026-04-01",
+    "l": "https://www.miral.org/donate/corpStory.do?mode=view&postIdx=202617",
+    "src": "webkr"
+   }
   },
   {
    "id": "maeum_miracle",
@@ -2035,14 +2763,14 @@
     "마음으로\\s*그린\\s*기적",
     "마음으로그린기적"
    ],
-   "searched": 1,
    "count": 0,
    "dated": 0,
    "nodate": 0,
    "ext_dated": 0,
    "own_dated": 0,
    "nodate_ext": 0,
-   "nodate_own": 0
+   "nodate_own": 0,
+   "latest": null
   },
   {
    "id": "hana_art_on",
@@ -2063,14 +2791,14 @@
     "hana\\s*art\\s*on",
     "하나\\s*아트\\s*ON"
    ],
-   "searched": 1,
    "count": 0,
    "dated": 0,
    "nodate": 0,
    "ext_dated": 0,
    "own_dated": 0,
    "nodate_ext": 0,
-   "nodate_own": 0
+   "nodate_own": 0,
+   "latest": null
   },
   {
    "id": "edu_adult",
@@ -2084,14 +2812,19 @@
    "group": "발달장애 예술인 교육지원",
    "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계",
    "keywords": [],
-   "searched": 0,
-   "count": 635,
-   "dated": 179,
-   "nodate": 456,
-   "ext_dated": 166,
-   "own_dated": 13,
-   "nodate_ext": 432,
-   "nodate_own": 24
+   "count": 483,
+   "dated": 283,
+   "nodate": 200,
+   "ext_dated": 266,
+   "own_dated": 17,
+   "nodate_ext": 181,
+   "nodate_own": 19,
+   "latest": {
+    "t": "자폐성장애 강원진 작가 개인전 '금지된 자화상', 16~21일까지 개최",
+    "d": "2026-12-08",
+    "l": "https://www.ablenews.co.kr/news/articleView.html?idxno=235171",
+    "src": "news"
+   }
   },
   {
    "id": "ibk_dreamwings",
@@ -2110,14 +2843,19 @@
     "IBK\\s*드림\\s*윙즈",
     "dream\\s*wings"
    ],
-   "searched": 1,
-   "count": 567,
-   "dated": 166,
-   "nodate": 401,
-   "ext_dated": 158,
-   "own_dated": 8,
-   "nodate_ext": 384,
-   "nodate_own": 17
+   "count": 415,
+   "dated": 244,
+   "nodate": 171,
+   "ext_dated": 235,
+   "own_dated": 9,
+   "nodate_ext": 156,
+   "nodate_own": 15,
+   "latest": {
+    "t": "#IBK드림윙즈 - 시사캐스트",
+    "d": "2026-11-25",
+    "l": "http://www.sisacast.kr/news/articleList.html?sc_word=IBK%EB%93%9C%EB%A6%BC%EC%9C%99%EC%A6%88",
+    "src": "webkr"
+   }
   },
   {
    "id": "hwanam_malawi",
@@ -2136,14 +2874,14 @@
     "말라위[^.]{0,30}(?:장애\\s*)?(?:예술|미술|작가|공예|음악|미술인)",
     "(?:예술|미술|작가|공예|음악)[^.]{0,30}말라위"
    ],
-   "searched": 1,
    "count": 0,
    "dated": 0,
    "nodate": 0,
    "ext_dated": 0,
    "own_dated": 0,
    "nodate_ext": 0,
-   "nodate_own": 0
+   "nodate_own": 0,
+   "latest": null
   },
   {
    "id": "kac",
@@ -2164,14 +2902,19 @@
     "KAC\\s*[Aa]rt\\s*[Ll]ounge",
     "KAC"
    ],
-   "searched": 1,
    "count": 69,
-   "dated": 14,
-   "nodate": 55,
-   "ext_dated": 9,
-   "own_dated": 5,
-   "nodate_ext": 48,
-   "nodate_own": 7
+   "dated": 40,
+   "nodate": 29,
+   "ext_dated": 32,
+   "own_dated": 8,
+   "nodate_ext": 25,
+   "nodate_own": 4,
+   "latest": {
+    "t": "일상에서 예술로 떠나는 비행! 김포공항 <2026 KAC 아트라운지> 전시",
+    "d": "2026-11-13",
+    "l": "https://blog.naver.com/ohhajeju/224475936233",
+    "src": "blog"
+   }
   },
   {
    "id": "sports",
@@ -2184,14 +2927,19 @@
    "group": "체육",
    "desc": "장애 청소년 체육 지원 사업을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
    "keywords": [],
-   "searched": 0,
-   "count": 78,
-   "dated": 7,
-   "nodate": 71,
-   "ext_dated": 6,
-   "own_dated": 1,
-   "nodate_ext": 19,
-   "nodate_own": 52
+   "count": 58,
+   "dated": 12,
+   "nodate": 46,
+   "ext_dated": 8,
+   "own_dated": 4,
+   "nodate_ext": 7,
+   "nodate_own": 39,
+   "latest": {
+    "t": "[금융권 이모저모]한국투자신탁운용, '돈 버는 AI' ETF 세미나 25일 개최...",
+    "d": "2026-11-20",
+    "l": "https://www.businessplus.kr/news/articleView.html?idxno=120197",
+    "src": "news"
+   }
   },
   {
    "id": "jump",
@@ -2212,14 +2960,19 @@
     "(?:장애\\s*청소년|운동선수|체육)[^.]{0,20}점프",
     "저소득\\s*장애\\s*청소년\\s*운동선수"
    ],
-   "searched": 1,
-   "count": 78,
-   "dated": 7,
-   "nodate": 71,
-   "ext_dated": 6,
-   "own_dated": 1,
-   "nodate_ext": 19,
-   "nodate_own": 52
+   "count": 58,
+   "dated": 12,
+   "nodate": 46,
+   "ext_dated": 8,
+   "own_dated": 4,
+   "nodate_ext": 7,
+   "nodate_own": 39,
+   "latest": {
+    "t": "[모집·공고_단체팀]2026 저소득 장애청소년 운동선수 지원 사업 “점프(JUMP)” ....",
+    "d": "2026-02-26",
+    "l": "https://xn--z92b9nw3kb0a79ij6aj63cymj.kr/centernews/?idx=170175658&bmode=view",
+    "src": "webkr"
+   }
   },
   {
    "id": "hana_power_on",
@@ -2238,14 +2991,14 @@
     "하나\\s*power\\s*on",
     "hana\\s*power\\s*on"
    ],
-   "searched": 1,
    "count": 0,
    "dated": 0,
    "nodate": 0,
    "ext_dated": 0,
    "own_dated": 0,
    "nodate_ext": 0,
-   "nodate_own": 0
+   "nodate_own": 0,
+   "latest": null
   },
   {
    "id": "arte",
@@ -2269,14 +3022,19 @@
     "아르떼\\s*소속",
     "브릿지온\\s*작가"
    ],
-   "searched": 1,
-   "count": 669,
-   "dated": 142,
-   "nodate": 527,
-   "ext_dated": 126,
-   "own_dated": 16,
-   "nodate_ext": 455,
-   "nodate_own": 72
+   "count": 543,
+   "dated": 251,
+   "nodate": 292,
+   "ext_dated": 231,
+   "own_dated": 20,
+   "nodate_ext": 236,
+   "nodate_own": 56,
+   "latest": {
+    "t": "밀알복지재단 브릿지온 아르떼, 최석원 작가 개인전 《서로의 곁》....",
+    "d": "2026-12-14",
+    "l": "https://blog.naver.com/bbb3810/224514454772",
+    "src": "blog"
+   }
   },
   {
    "id": "ensemble",
@@ -2297,14 +3055,19 @@
     "브릿지온\\s*오케스트라",
     "황가람"
    ],
-   "searched": 1,
-   "count": 276,
-   "dated": 50,
-   "nodate": 226,
-   "ext_dated": 39,
-   "own_dated": 11,
-   "nodate_ext": 177,
-   "nodate_own": 49
+   "count": 259,
+   "dated": 109,
+   "nodate": 150,
+   "ext_dated": 89,
+   "own_dated": 20,
+   "nodate_ext": 114,
+   "nodate_own": 36,
+   "latest": {
+    "t": "KOICA 인턴 × 브릿지온 앙상블 협연",
+    "d": "2026-12-15",
+    "l": "https://www.instagram.com/p/Dg9cUbyzgXY/",
+    "src": "instagram"
+   }
   },
   {
    "id": "awareness",
@@ -2326,14 +3089,19 @@
     "인권\\s*교육",
     "인식개선\\s*캠페인"
    ],
-   "searched": 0,
-   "count": 240,
-   "dated": 40,
-   "nodate": 200,
-   "ext_dated": 37,
-   "own_dated": 3,
-   "nodate_ext": 164,
-   "nodate_own": 36
+   "count": 177,
+   "dated": 59,
+   "nodate": 118,
+   "ext_dated": 51,
+   "own_dated": 8,
+   "nodate_ext": 94,
+   "nodate_own": 24,
+   "latest": {
+    "t": "황가람, 밀알복지재단 ‘아이 엠 어 뮤지션’ 캠페인 참여",
+    "d": "2026-12-14",
+    "l": "https://www.anewsa.com/detail.php?number=3227803",
+    "src": "webkr"
+   }
   },
   {
    "id": "awareness_work",
@@ -2353,14 +3121,14 @@
     "직장인\\s*인식\\s*개선",
     "직장\\s*내\\s*장애인식"
    ],
-   "searched": 0,
-   "count": 10,
+   "count": 3,
    "dated": 0,
-   "nodate": 10,
+   "nodate": 3,
    "ext_dated": 0,
    "own_dated": 0,
-   "nodate_ext": 8,
-   "nodate_own": 2
+   "nodate_ext": 2,
+   "nodate_own": 1,
+   "latest": null
   },
   {
    "id": "employ",
@@ -2382,14 +3150,19 @@
     "고용\\s*협약",
     "파트너스"
    ],
-   "searched": 0,
-   "count": 91,
-   "dated": 34,
-   "nodate": 57,
-   "ext_dated": 32,
-   "own_dated": 2,
-   "nodate_ext": 40,
-   "nodate_own": 17
+   "count": 74,
+   "dated": 51,
+   "nodate": 23,
+   "ext_dated": 40,
+   "own_dated": 11,
+   "nodate_ext": 19,
+   "nodate_own": 4,
+   "latest": {
+    "t": "밀알복지재단·코이카, 발달장애 예술인 취업 지원",
+    "d": "2026-11-27",
+    "l": "https://www.fnnews.com/news/202611271445061769",
+    "src": "news"
+   }
   },
   {
    "id": "exhibit",
@@ -2418,14 +3191,19 @@
     "갤러리",
     "展"
    ],
-   "searched": 0,
-   "count": 1678,
-   "dated": 512,
-   "nodate": 1166,
-   "ext_dated": 482,
-   "own_dated": 30,
-   "nodate_ext": 996,
-   "nodate_own": 170
+   "count": 1331,
+   "dated": 757,
+   "nodate": 574,
+   "ext_dated": 722,
+   "own_dated": 35,
+   "nodate_ext": 446,
+   "nodate_own": 128,
+   "latest": {
+    "t": "밀알복지재단, 세계 장애인의 날 맞아 SC제일은행서 장애예술인 문화예술 행사 ....",
+    "d": "2026-12-14",
+    "l": "http://www.newspower.co.kr/65234",
+    "src": "webkr"
+   }
   },
   {
    "id": "other",
@@ -2438,14 +3216,19 @@
    "group": "기타 문화예술센터 사업",
    "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
    "keywords": [],
-   "searched": 0,
-   "count": 224,
-   "dated": 44,
-   "nodate": 180,
-   "ext_dated": 37,
-   "own_dated": 7,
-   "nodate_ext": 59,
-   "nodate_own": 121
+   "count": 183,
+   "dated": 55,
+   "nodate": 128,
+   "ext_dated": 46,
+   "own_dated": 9,
+   "nodate_ext": 28,
+   "nodate_own": 100,
+   "latest": {
+    "t": "케냐 니얀도 지역개발사업, 주민들과 함께 만드는 학교와 마을의 변....",
+    "d": "2026-12-15",
+    "l": "https://blog.naver.com/miralorg/224515537581",
+    "src": "blog"
+   }
   }
  ],
  "issues": [
@@ -2483,6 +3266,12 @@
    "name": "브릿지온 콘서트"
   },
   {
+   "name": "LG유플러스 장애인의 날 인식개선 콘서트"
+  },
+  {
+   "name": "마스턴투자운용 인식개선교육"
+  },
+  {
    "name": "기업·지자체 장애인식개선교육"
   },
   {
@@ -2514,6 +3303,36 @@
   },
   {
    "name": "밀알첼로앙상블 날개 연주"
+  },
+  {
+   "name": "브릿지온 아르떼 정기전 《경계의 미학》"
+  },
+  {
+   "name": "KS한국고용정보 《저마다의 자리에서》 전시"
+  },
+  {
+   "name": "브릿지온 아르떼 파리 국제 전시"
+  },
+  {
+   "name": "세계 자폐인의 날 오프닝 공연"
+  },
+  {
+   "name": "브릿지온 아르떼 찾아가는 전시(대구 물빛서원)"
+  },
+  {
+   "name": "롯데컬처웍스 배리어프리 영화 상영회"
+  },
+  {
+   "name": "KAC 아트라운지 사업"
+  },
+  {
+   "name": "점프 대상자 모집·장애청소년 선수 지원"
+  },
+  {
+   "name": "시집 《그 바닷가에는 꽃들이 피어난다》 출간 펀딩"
+  },
+  {
+   "name": "오티즘 엑스포 참가"
   },
   {
    "name": "열음 미술교육"
@@ -6478,12 +7297,12 @@
   "dedupe_basis": "원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 문서는 각각 세되, 이슈 수는 행사 단위로 묶음.",
   "program_multi": "한 문서가 여러 세부 사업에 해당하면 복수 태그. 세부 사업 합계의 합은 고유 문서 수보다 클 수 있지만, 상위 분류·전체 합계는 고유 문서 기준으로 중복 계산하지 않습니다.",
   "org_basis": "기관·기업 사전 매칭. 사전에 없는 기관은 집계되지 않음. 같은 문서에 이름이 나오면 '함께 언급'으로 세고, '협력 확인'은 사용자가 직접 확인한 기관(meta.confirmed_partners)만 표시.",
-  "date_basis": "웹문서·카페글은 네이버 API가 날짜를 주지 않아 '기간 미확인(참고)'으로 분리. 대표 숫자에는 넣지 않음.",
+  "date_basis": "대표 숫자는 조회 기간 안의 날짜가 확인된 문서만 셉니다. 웹문서·카페글은 네이버 API가 날짜를 주지 않아 제목·요약의 날짜 표기와 실제 페이지의 메타데이터(article:published_time·datePublished·<time datetime>)로 날짜를 확인했습니다(1,059건 중 271건이 2026년 기간 안). 끝내 확인되지 않은 1,237건은 '기간 미확인(참고)'로 따로 표시하고 합계에 넣지 않습니다.",
   "video_basis": "유튜브는 외부 언급 또는 센터 관련 자체 홍보로 분류된 영상만 표시. 센터와 무관한 영상은 제외.",
   "view_basis": "유튜브 조회수는 검색 API가 제공하지 않아 표시하지 않음(미제공).",
   "coop_basis": "업무협약·후원·공동개최·위촉·초청 같은 표현은 '협력 후보'를 찾는 참고 근거로만 씁니다. 표현이 있다는 사실만으로 협력기관으로 확정하지 않습니다.",
-  "news_basis": "뉴스는 네이버 뉴스 검색으로 수집된 기사와 언론사 도메인 웹문서입니다. 검색어당 1,000건 한도 때문에 1~10월 기사가 일부만 들어 있을 수 있습니다.",
-  "issue_basis": "이슈는 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 '미분류'로 셉니다.",
+  "news_basis": "뉴스는 네이버 뉴스 검색 API와 네이버 뉴스검색 웹(기간 필터)으로 수집했습니다. API는 검색어당 1,000건 한도이고 날짜 범위를 지원하지 않아, 2026년 1~10월은 월별 기간 검색으로 보완했습니다. 월별 검색도 한 달 150건까지만 받았으므로, 이 화면의 기사 수는 전체 보도량이 아니라 수집된 표본입니다.",
+  "issue_basis": "이슈는 제목·요약의 행사·사업 이름으로 묶습니다. 같은 행사가 여러 매체에 보도되면 문서는 여러 건이지만 이슈는 하나로 셉니다(화면에 문서 수와 이슈 수를 함께 표시).",
   "program_basis": "사업은 상위 분류 → 영역 → 세부 사업 계층입니다. 문서에는 세부 사업 태그만 붙고, 상위·영역 숫자는 하위 세부 사업 문서의 합집합(고유 문서)이라 두 번 세지 않습니다.",
   "include_basis": "'밀알'과 사업명 또는 후원기업명이 함께 나오면 포함. '하나아트온'·'하나파워온'은 '하나 아트 ON'·'하나 파워 ON'·영문 표기(Hana Art ON·Hana Power ON)도 같은 사업으로 묶습니다. 'KAC 아트라운지'는 한국공항공사 발달장애인 미술작가 양성사업으로 센터가 수행하므로 '밀알' 표기가 없어도 포함합니다.",
   "hana_basis": "'하나카드'는 기관 사전에서 '하나금융그룹'과 따로 집계하고, '협력 확인'에는 하나카드만 넣습니다(하나은행·하나금융그룹 제외).",

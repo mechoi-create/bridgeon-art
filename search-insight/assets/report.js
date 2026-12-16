@@ -405,6 +405,93 @@
     var ps = C.per_source || {};
     var cov = (C.coverage || []).slice();
     var limits = C.limits || [];
+    var ci = SI.collectInfo ? SI.collectInfo() : {};
+    var de = C.date_extraction || {};
+    var nc = C.news_coverage || {};
+    var audit = C.program_audit || [];
+    var cls = C.classification || {};
+    var ps = C.press_summary || {};
+
+    /* 날짜 확인 성과 카드 */
+    function dateCard() {
+      if (!de.target) return '';
+      var ev = de.by_evidence || {};
+      var fr = de.fail_reason || {};
+      return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기간 미확인 문서 날짜 확인 <span class="tag green">1순위</span></h2>' +
+        '<span class="hint">제목·요약 → 실제 페이지 메타데이터 순서로 확인</span></div>' +
+        '<div class="grid g4" style="margin-bottom:12px">' +
+        SI.kpiCard({ k: "날짜 확인 성공률", v: SI.num(de.rate) + "<small>%</small>", b: "대상 " + SI.num(de.target) + "건 중 " + SI.num(de.success) + "건", go: "" }) +
+        SI.kpiCard({ k: "2026년 기간에 편입", v: SI.num(de.in_range_added) + "<small>건</small>", b: "대표 숫자에 새로 들어간 문서", go: "" }) +
+        SI.kpiCard({ k: "기간 외로 분류", v: SI.num(de.out_of_range) + "<small>건</small>", b: "과거 연도(2012~2025) 문서를 데이터에서 뺌", go: "" }) +
+        SI.kpiCard({ k: "남은 기간 미확인(참고)", v: SI.num(de.still_unknown) + "<small>건</small>", b: "대표 숫자에 넣지 않음", go: "" }) +
+        '</div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th class="num">건수</th><th>설명</th></tr></thead><tbody>' +
+        '<tr><td>확인 대상(기간 미확인 문서)</td><td class="num">' + SI.num(de.target) + '</td><td class="mini">웹문서·카페글 등 날짜 필드가 없는 문서</td></tr>' +
+        '<tr><td>제목·요약의 날짜 표기로 확인</td><td class="num">' + SI.num(ev.text || 0) + '</td><td class="mini">2026.03.27 · 2026-03-27 · 2026년 3월 27일 형식</td></tr>' +
+        '<tr><td>페이지 메타데이터로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">article:published_time · datePublished · &lt;time datetime&gt;</td></tr>' +
+        '<tr><td>본문 날짜 표기로 확인</td><td class="num">' + SI.num(ev.label || 0) + '</td><td class="mini">‘입력·등록·작성 2026.03.27’ 같은 표기</td></tr>' +
+        '<tr><td>연·월만 확인(기간 판정용)</td><td class="num">' + SI.num(ev.month || 0) + '</td><td class="mini">예: ‘2017년 8월 주요 일정’ → 2026년 아님을 확인해 기간 외로 분류</td></tr>' +
+        '<tr><td>끝내 확인하지 못함</td><td class="num">' + SI.num(de.still_unknown) + '</td><td class="mini">' +
+        Object.keys(fr).map(function (k) { return SI.esc(k) + ' ' + SI.num(fr[k]) + '건'; }).join(' · ') + '</td></tr>' +
+        '</tbody></table></div>' +
+        '<p class="note">※ ' + SI.esc(de.note || '') + ' 확인에 쓴 페이지는 ' + SI.num(de.pages_requested) + '개입니다. ' +
+        '날짜를 찾지 못한 문서는 대표 수치에서 빼고 화면마다 ‘기간 미확인(참고)’로 따로 표시합니다.</p>' +
+        ((de.samples || []).length ? '<div class="subhead">확인된 문서 예시</div><ul class="find">' +
+          de.samples.map(function (x) { return '<li><b>' + SI.esc(SI.ymd(x.d)) + '</b> ' + SI.esc(x.t) + ' <a href="' + SI.esc(x.l) + '" target="_blank" rel="noopener noreferrer">원문</a></li>'; }).join('') +
+          '</ul>' : '') + '</div>';
+    }
+
+    /* 뉴스 수집 범위 카드 */
+    function newsCard() {
+      var ms = nc.months || [];
+      if (!ms.length) return '';
+      return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>뉴스 수집 범위 <span class="tag green">1순위</span></h2>' +
+        '<span class="hint">월별 검색 보완 결과 · 사실대로 표시</span></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">월별 검색으로 받은 기사</th><th class="num">새로 넣은 문서</th><th class="num">기간 내 보도(문서)</th><th>비고</th></tr></thead><tbody>' +
+        ms.map(function (m) {
+          return '<tr><td><b>' + m.month.slice(0, 4) + '.' + m.month.slice(5) + '</b></td><td class="num">' + SI.num(m.collected) + '</td>' +
+            '<td class="num">' + SI.num(m.added) + '</td><td class="num">' + SI.num(m.in_dataset) + '</td><td class="mini">' + SI.esc(m.note) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="note warn">※ ' + SI.esc(nc.method || '') + '</p>' +
+        '<p class="note">※ ' + SI.esc(nc.note || '') + ' (확인: ' + SI.esc(nc.api_limit || '') + ')</p></div>';
+    }
+
+    /* 사업별 검색 키워드·매칭 카드 */
+    function auditCard() {
+      if (!audit.length) return '';
+      return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 검색 키워드·매칭 점검 <span class="tag green">1순위</span></h2>' +
+        '<span class="hint">0건 사업이 실제 0건인지 확인</span></div>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>사업</th><th>검색·분류 키워드(정규식)</th><th class="num">매칭 문서</th><th>최근 매칭 문서 예시</th><th>진단</th></tr></thead><tbody>' +
+        audit.map(function (a) {
+          var kw = (a.keywords || []).slice(0, 4).join(' | ') + ((a.keywords || []).length > 4 ? ' 외 ' + (a.keywords.length - 4) : '');
+          return '<tr><td><b>' + SI.esc(a.name) + '</b><div class="mini">' + SI.num(a.dated) + '건 날짜 확인 · ' + SI.num(a.nodate) + '건 기간 미확인</div></td>' +
+            '<td style="font-size:11px;color:var(--muted)"><code>' + SI.esc(kw) + '</code></td>' +
+            '<td class="num">' + SI.num(a.count) + '</td>' +
+            '<td class="t">' + (a.latest ? '<a href="' + SI.esc(a.latest.l) + '" target="_blank" rel="noopener noreferrer">' + SI.esc(a.latest.t) + '</a><div class="mini">' + SI.esc(SI.ymd(a.latest.d)) + '</div>' : '<span class="mini">없음</span>') + '</td>' +
+            '<td class="mini">' + (a.note ? SI.esc(a.note) : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="note">※ 키워드는 제목·요약에서 찾는 정규식입니다. 0건인 사업은 키워드가 아니라 <b>수집된 문서 자체가 없거나(검색 결과 0) 기간 밖 문서</b>여서 0건입니다. ' +
+        '검색어를 바꾸면 다음 수집부터 적용됩니다(<code>scripts/config.json</code>).</p></div>';
+    }
+
+    /* 분류 개선 전후 카드 */
+    function clsCard() {
+      if (!cls.reviewed) return '';
+      return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>미분류 문서 정리 (개선 전후) <span class="tag green">1순위</span></h2>' +
+        '<span class="hint">기간 내 외부 언급 문서 기준</span></div>' +
+        '<div class="grid g3" style="margin-bottom:10px">' +
+        SI.kpiCard({ k: "개선 전 미분류", v: SI.num(cls.unclassified_before) + "<small>건</small>", b: "전수 검토(제목·요약)", go: "" }) +
+        SI.kpiCard({ k: "규칙 개선 후", v: SI.num(cls.unclassified_rule_only) + "<small>건</small>", b: "이슈 규칙 12개 추가 적용(같은 문서 기준)", go: "" }) +
+        SI.kpiCard({ k: "현재 미분류", v: SI.num(cls.unclassified_after) + "<small>건</small>", b: "날짜 확인·뉴스 보완으로 문서가 늘어난 뒤 기준", go: "" }) +
+        '</div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>새로 만든 이슈</th><th>분류 규칙</th><th class="num">현재 문서</th></tr></thead><tbody>' +
+        (cls.new_issues || []).map(function (x) {
+          return '<tr><td><b>' + SI.esc(x.name) + '</b></td><td style="font-size:11px;color:var(--muted)"><code>' + SI.esc(x.rule) + '</code></td>' +
+            '<td class="num">' + SI.num((cls.issue_doc_counts || {})[x.name] || 0) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="note">※ 언론보도 미분류는 ' + SI.num(cls.press_unclassified_before) + '건 → ' + SI.num(cls.press_unclassified_after) + '건으로 줄었습니다. ' +
+        '남은 미분류는 사업과 무관한 일반 기사(재단 다른 사업·타 기관 행사)이거나 어느 행사인지 제목만으로 정할 수 없는 문서입니다.</p></div>';
+    }
 
     /* 문서 분류 점검 검색: 결과 영역만 갈아 끼운다(입력창은 다시 그리지 않아 한글 조합이 끊기지 않는다). */
     function dataResultsHTML() {
@@ -430,20 +517,24 @@
       SI.kpiCard({ k: "수집 원본", v: SI.num(C.collected_total) + "<small>건</small>", b: "네이버 검색·유튜브 API 수집(중복 제거 후)", go: "" }) +
       SI.kpiCard({ k: "플랫폼 데이터", v: SI.num(C.ext_total + C.own_relevant) + "<small>건</small>", b: "외부 언급 " + SI.num(C.ext_total) + " + 자체 홍보 " + SI.num(C.own_relevant) + " · 기간 내 날짜 확인 " + SI.num((C.ext_dated || 0) + (C.own_dated || 0)) + " / " + ("기간 미확인 " + SI.num((C.ext_nodate || 0) + (C.own_nodate || 0))), go: "" }) +
       SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional + (C.own_excluded || 0) + (C.personal_excluded || 0)) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional) + " · 센터 무관 자체 채널 " + SI.num(C.own_excluded || 0) + " · 개인 일상·생일 글 " + SI.num(C.personal_excluded || 0), go: "" }) +
-      SI.kpiCard({ k: "최근 수집일", v: SI.ymd(SI.META.data_updated), small: true, b: "생성 " + SI.esc(SI.META.generated_at) + " · 수집 방식 수동", go: "" }) +
+      SI.kpiCard({ k: "마지막 수집", v: SI.esc((ci.at || "").slice(5, 16) || SI.ymd(SI.META.data_updated)), small: true,
+        b: "상태 " + (ci.statusText || "-") + " · 방식 " + (ci.modeText || "-") + " · 신규 " + SI.num(ci.added || 0) + "건", go: "" }) +
       '</div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수집 방식·업데이트 상태</h2><span class="hint">현재 수동 수집</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수집 방식·업데이트 상태</h2><span class="hint">' + SI.esc(ci.modeText || "수동") + ' 수집 · ' + SI.esc(ci.statusText || "-") + '</span></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>' +
-      '<tr><td>수집 방식</td><td><b>수동 수집</b> — 자동 수집은 아직 실행하지 않았습니다(성공 전까지 ‘매일 자동’ 문구를 쓰지 않습니다).</td></tr>' +
-      '<tr><td>수집 스크립트</td><td><code>' + SI.esc(auto.collector || "search-insight/scripts/collect_update.py") + '</code></td></tr>' +
-      '<tr><td>현재 데이터</td><td><b>수동 수집</b> · ' + SI.ymd(auto.last_success || SI.META.data_updated) + ' 기준</td></tr>' +
-      '<tr><td>자동 수집 켜기</td><td>저장소에 워크플로우 파일을 한 번 등록하고 Secrets 3개를 넣어야 동작합니다. 등록 전에는 수집이 수동입니다.</td></tr>' +
+      '<tr><td>마지막 수집 시각</td><td><b>' + SI.esc(ci.at || auto.last_success || "-") + '</b> · 상태 <b>' + SI.esc(ci.statusText || "-") + '</b> · 방식 <b>' + SI.esc(ci.modeText || "수동") + '</b>' + (ci.error ? ' · 오류 ' + SI.esc(ci.error) : '') + '</td></tr>' +
+      '<tr><td>신규 수집 건수</td><td><b>' + SI.num(ci.added || 0) + '건</b>' + ((ci.addedDates || ci.addedNews) ? ' (날짜 확인 ' + SI.num(ci.addedDates) + ' · 뉴스 보완 ' + SI.num(ci.addedNews) + ')' : '') + '</td></tr>' +
+      '<tr><td>수집 방식</td><td><b>' + SI.esc(ci.auto ? "자동(GitHub Actions)" : "수동 수집") + '</b> — ' + SI.esc(ci.mode || "") + '. ' + SI.esc(ci.note || "") + '</td></tr>' +
+      '<tr><td>수집 스크립트</td><td><code>' + SI.esc(auto.collector || "search-insight/scripts/collect_update.py") + '</code> · 워크플로우 <code>' + SI.esc(auto.workflow || ".github/workflows/update-search-insight.yml") + '</code></td></tr>' +
+      '<tr><td>자동 수집 켜기</td><td>저장소 Actions에 Secrets 3개를 넣고 워크플로우를 한 번 실행하면 그때부터 매일 자동으로 돌아갑니다. 등록 전에는 수집이 수동입니다(설치 안내서: <code>work/search-insight-v4-stage1/github-actions-setup/</code>).</td></tr>' +
       '<tr><td>마지막 실행 결과</td><td id="runStatus">확인 중…</td></tr>' +
       '<tr><td>실행 이력 · 실패 처리</td><td>저장소 <b>Actions</b> 탭에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 <code>data/update_status.json</code>에 기록합니다.</td></tr>' +
       '<tr><td>필요한 Secrets</td><td><code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</td></tr>' +
       '</tbody></table></div>' +
       '<p class="note">※ API 키는 이 사이트의 HTML·JS·JSON 어디에도 들어 있지 않습니다. 수집을 자동화할 때는 GitHub Actions에서 Secrets를 환경변수로 받아 실행합니다.</p></div>' +
+
+      dateCard() + newsCard() + auditCard() + clsCard() +
 
       '<div class="grid g2">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>검색 키워드</h2><span class="hint">수집 기준</span></div>' +
@@ -520,7 +611,7 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수정 절차 (관리자용)</h2><span class="hint">정적 사이트 · 별도 인증 필요</span></div>' +
       '<ol style="font-size:12.5px;line-height:1.85;padding-left:20px;margin:4px 0">' +
       '<li>검색 키워드·제외어·사업 분류·기관 사전은 <code>search-insight/scripts/config.json</code>과 <code>scripts/classify.py</code>에서 관리합니다.</li>' +
-      '<li>규칙을 고친 뒤 다시 수집하면 새 규칙으로 다시 계산합니다(현재는 수동 수집). 화면의 ‘데이터 관리’는 읽기 전용입니다.</li>' +
+      '<li>규칙을 고친 뒤 다시 수집하면 새 규칙으로 다시 계산합니다. 수집은 <code>search-insight/scripts/collect_update.py</code>를 직접 실행하거나, Actions의 <code>Search Insight 자동 수집</code> 워크플로우를 돌리면 됩니다. 화면의 ‘데이터 관리’는 읽기 전용입니다.</li>' +
       '<li>API 키는 GitHub 저장소 <b>Settings → Secrets and variables → Actions</b>에만 저장합니다. HTML·JS·JSON에는 절대 넣지 않습니다.</li>' +
       '<li>실제 관리자 인증과 화면에서의 직접 수정이 필요하면 별도 백엔드(인증 포함)를 붙여야 합니다. 이 정적 사이트에는 수정 API가 없습니다.</li>' +
       '</ol></div>';
@@ -531,8 +622,9 @@
     }).then(function (st) {
       var el = $("#runStatus");
       if (!el) return;
+      var modeTxt = st.mode ? (' · ' + SI.esc(st.mode)) : '';
       el.innerHTML = st.ok
-        ? '<span class="tag green">성공</span> ' + SI.esc(st.at || "") + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
+        ? '<span class="tag green">성공</span> ' + SI.esc(st.at || "") + modeTxt + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
         : '<span class="tag red">실패</span> ' + SI.esc(st.at || "") + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
     }).catch(function () {
       var el = $("#runStatus");

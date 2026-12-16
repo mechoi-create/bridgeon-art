@@ -5,6 +5,7 @@
   "use strict";
 
   var R = null, ITEMS = [], META = {}, DATA_START = "", DATA_END = "", NEWS_FROM = "", TODAY = "";
+  var STATUS = null;   /* data/update_status.json — 마지막 수집 결과(자동/수동·성공/실패·신규 건수) */
   var viewRoot = null, tipEl = null;
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -56,10 +57,14 @@
       fetch(base + "items.json", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("items.json HTTP " + r.status);
         return r.json();
-      })
+      }),
+      fetch(base + "update_status.json", { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).catch(function () { return null; })
     ]).then(function (res) {
       R = res[0];
       ITEMS = (res[1] && res[1].items) || [];
+      STATUS = res[2] || null;
       META = R.meta || {};
       DATA_START = (META.range || {}).start || "2026-01-01";
       DATA_END = (META.range || {}).end || "2026-12-15";
@@ -713,6 +718,7 @@
     var conf = orgs.filter(function (o) { return o.confirmed; });
     var vids = (R.videos || []).filter(function (v) { return v.d >= state.start && v.d <= state.end; });
     var rt = rateInfo();
+    var ci = collectInfo();
 
     var rateV, rateCls = "", rateB;
     if (rt.state === "na") {
@@ -757,7 +763,8 @@
         b: "센터 관련 영상만 · 조회수 미제공" }) +
       kpiCard({ k: "데이터 최종 업데이트", v: ymd(META.data_updated), small: true, go: "#/data",
         sub: [{ l: "수집 시작", h: ymd(DATA_START) }, { l: "수집 원본", h: num((R.collection || {}).collected_total) + "건" }],
-        b: "수동 수집 · 생성 " + esc(META.generated_at || "-") });
+        sub2: null,
+        b: "수집 " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건 (생성 " + esc(META.generated_at || "-") + ")" });
 
     /* 월별(집계 단위) 추이 */
     var buckets = bucketSeries(s, "all");
@@ -784,6 +791,16 @@
     var topIssues = is.slice(0, 6);
 
     viewRoot.innerHTML =
+      '<div class="card" id="collectStrip" style="margin-bottom:12px;padding:10px 14px">' +
+      '<div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px">' +
+      '<span class="tag ' + (ci.ok ? "green" : "red") + '">수집 ' + ci.statusText + '</span>' +
+      '<span><b>마지막 수집</b> ' + esc(ci.at || "-") + '</span>' +
+      '<span><b>방식</b> ' + ci.modeText + (ci.auto ? " (GitHub Actions)" : " 수집") + '</span>' +
+      '<span><b>신규</b> ' + num(ci.added) + '건' +
+      ((ci.addedDates || ci.addedNews) ? ' <span class="mini">(날짜 확인 ' + num(ci.addedDates) + ' · 뉴스 보완 ' + num(ci.addedNews) + ')</span>' : '') + '</span>' +
+      '<span class="mini">' + esc(ci.mode) + '</span>' +
+      '<span class="spacer"></span><a class="mini" href="#/data">데이터 관리에서 자세히 →</a>' +
+      '</div></div>' +
       '<div class="row" style="margin-bottom:12px">' +
       '<div class="statline"><span>조회 기간 <b>' + ymd(state.start) + " ~ " + ymd(state.end) + '</b></span>' +
       '<span>날짜 확인 문서 <b>' + num(s.all.length) + '</b>건 (외부 ' + num(ext.length) + ' · 자체 ' + num(s.own.length) + ')</span>' +
@@ -1550,6 +1567,23 @@
   }
 
   /* ───────────── ④ 언론보도 ───────────── */
+  /* 언론보도 수집 범위 문구 — 실제 수집 결과(news_coverage)로만 적는다. */
+  function pressCoverageText() {
+    var nc = (R.collection || {}).news_coverage || {};
+    var months = nc.months || [];
+    if (!months.length) return "";
+    var withData = months.filter(function (m) { return m.collected > 0; });
+    var full = months.filter(function (m) { return m.collected >= 120; }).map(function (m) { return (+m.month.slice(5)) + "월"; });
+    var none = months.filter(function (m) { return m.collected === 0; }).map(function (m) { return (+m.month.slice(5)) + "월"; });
+    var t = "수집 범위: " + ymd(nc.range_start || "") + " ~ " + ymd(nc.range_end || "") +
+      " · 월별 검색으로 보완한 달 " + withData.length + "개월";
+    if (none.length) t += " (" + none.join("·") + "은 월별 검색을 하지 않음 — API 수집 범위와 겹침)";
+    t += ". 네이버 API는 검색어당 1,000건까지만 주고 날짜 범위를 지원하지 않아, 결과가 많은 검색어는 최근 1~2개월치만 들어옵니다. " +
+      (full.length ? full.join("·") + "은 한 달 150건까지만 받아 일부만 들어 있습니다. " : "") +
+      "그래서 이 화면의 기사 수는 전체 보도량이 아니라 수집된 표본입니다.";
+    return t;
+  }
+
   function viewPress() {
     var s = scope();
     var press = s.ext.filter(function (i) { return i.ch === "press"; });
@@ -1582,24 +1616,24 @@
 
     viewRoot.innerHTML =
       '<div class="grid g4" style="margin-bottom:16px">' +
-      kpiCard({ k: "언론보도", v: num(press.length) + "<small>건</small>", b: "뉴스 검색 + 언론사 도메인", go: "" }) +
+      kpiCard({ k: "언론보도 문서", v: num(press.length) + "<small>건</small>", b: "기사 1건 = 문서 1건 · 같은 행사 여러 매체도 각각 셈", go: "" }) +
       kpiCard({ k: "보도 매체", v: num(hostRows.length) + "<small>곳</small>", b: "도메인 기준", go: "" }) +
-      kpiCard({ k: "보도된 이슈", v: num(is.length) + "<small>개</small>", b: "행사·사안 단위", go: "" }) +
+      kpiCard({ k: "보도된 이슈", v: num(is.length) + "<small>개</small>", b: "행사·사안 단위 · 여러 매체 보도는 1개로 묶음", go: "" }) +
       kpiCard({ k: "기간 미확인(참고)", v: num(pressNoDate) + "<small>건</small>", small: true, b: "날짜 없어 기간 판정 불가 · 대표 숫자에 미포함", go: "" }) +
       '</div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span></div>' +
       '<div class="chart" id="cPress"></div>' +
-      '<p class="note warn">※ 뉴스는 검색어당 1,000건까지만 받을 수 있어 1~10월 기사가 일부만 들어 있습니다(최근 기사 위주이며, 그 이전 보도는 빠져 있을 수 있습니다).</p></div>' +
+      '<p class="note warn">※ ' + esc(pressCoverageText()) + '</p></div>' +
 
-      '<div class="grid g2">' +
+      '<div class="grid">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>매체 순위</h2><span class="hint">상위 10곳</span></div>' +
       (hostRows.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>매체 도메인</th><th class="num">건수</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
         hostRows.slice(0, 10).map(function (r) {
           var rep = r.items[0];
           return '<tr><td><b>' + esc(r.h) + '</b></td><td class="num">' + num(r.n) + '</td><td class="t hide-narrow"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(rep.t) + '</a></td></tr>';
         }).join("") + '</tbody></table></div>' : empty("기간 내 언론보도가 없습니다.")) + '</div>' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>이슈별 보도</h2></div>' +
-      (is.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>이슈</th><th class="num">문서</th><th>월별 변화(기간 내)</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>이슈별 보도</h2><span class="hint">문서 ' + num(press.length) + '건 · 이슈 ' + num(is.length) + '개(같은 행사 여러 매체는 1개)</span></div>' +
+      (is.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>이슈</th><th class="num">문서 수</th><th>월별 변화(기간 내)</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
         is.map(function (x) {
           var rep = x.items.filter(hasDate)[0] || x.items[0];
           return '<tr><td><b>' + esc(x.name) + '</b></td><td class="num">' + num(x.count) + '</td><td class="nowrap" style="font-size:11px">' + issueMonths(x.items) + '</td>' +
@@ -1607,7 +1641,9 @@
         }).join("") +
         (unPress.length ? '<tr><td><b>미분류</b><div class="mini">이슈가 확정되지 않은 기사</div></td><td class="num">' + num(unPress.length) + '</td><td class="nowrap" style="font-size:11px">' + issueMonths(unPress) + '</td>' +
           '<td class="t hide-narrow"><a href="' + esc(unPress[0].l) + '" target="_blank" rel="noopener noreferrer">' + esc(unPress[0].t) + '</a></td></tr>' : "") +
-        '</tbody></table></div>' : empty("이슈로 묶인 보도가 없습니다.")) +
+        '</tbody></table></div>' +
+        '<p class="note">※ 한 행이 이슈 1개입니다. 같은 행사가 여러 매체에 보도되면 <b>문서 수는 여러 건</b>이지만 <b>이슈는 1개</b>로 셉니다. ' +
+        '합계 문서 ' + num(press.length) + '건 · 이슈 ' + num(is.length) + '개' + (unPress.length ? ' · 미분류 ' + num(unPress.length) + '건' : '') + '.</p>' : empty("이슈로 묶인 보도가 없습니다.")) +
       (unPress.length ? '<p class="note"><b>미분류 ' + num(unPress.length) + '건</b> — 어느 이슈에도 묶이지 않은 기사입니다. 아래 기사 목록에서 이슈 선택을 ‘미분류’로 바꾸면 전체 목록을 볼 수 있습니다.</p>' : "") + '</div>' +
       '</div>' +
 
@@ -1868,6 +1904,7 @@
   /* 나머지 뷰(보고서·데이터 관리)는 report.js에서 붙인다 */
   window.SI = {
     get R() { return R; }, get META() { return META; }, get ITEMS() { return ITEMS; },
+    get STATUS() { return STATUS; }, collectInfo: collectInfo,
     state: state, scope: scope, itemsIn: itemsIn, setPeriod: setPeriod, render: render,
     programStats: programStats, issueStats: issueStats, channelStats: channelStats,
     orgStats: orgStats, insights: insights, rateInfo: rateInfo, bucketSeries: bucketSeries,
@@ -1900,6 +1937,25 @@
     return VIEW_META[h] ? h : "dashboard";
   }
 
+  /* 수집 상태 표기: data/update_status.json이 있으면 그 값을, 없으면 meta.auto_update를 쓴다. */
+  function collectInfo() {
+    var au = META.auto_update || {};
+    var st = STATUS || {};
+    var ok = (typeof st.ok === "boolean") ? st.ok : (au.status !== "fail");
+    var auto = (typeof st.auto === "boolean") ? st.auto : !!au.enabled;
+    var at = st.at || au.last_success || META.generated_at || "";
+    var added = (typeof st.added === "number") ? st.added : (au.last_added || 0);
+    var mode = st.mode || au.last_mode || (auto ? "자동 수집" : "수동 수집");
+    return {
+      ok: ok, auto: auto, at: at, added: added, mode: mode,
+      statusText: ok ? "성공" : "실패",
+      modeText: auto ? "자동" : "수동",
+      addedDates: st.added_dates || 0, addedNews: st.added_news || 0,
+      note: st.note || au.note || "",
+      error: st.error || ""
+    };
+  }
+
   var lastView = "";
   function render() {
     if (!R) return;
@@ -1917,7 +1973,10 @@
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     $("#sbUpdated").textContent = "데이터 " + ymd(META.data_updated) + " · " + num((R.collection || {}).collected_total) + "건 수집";
-    $("#topUpdated").textContent = "업데이트 " + ymd(META.data_updated);
+    var ci = collectInfo();
+    $("#topUpdated").textContent = "수집 " + md(ci.at.slice(0, 10) || META.data_updated) + " · " + ci.statusText + " · " + ci.modeText;
+    $("#topUpdated").className = "pill" + (ci.ok ? "" : " warn");
+    $("#topUpdated").title = "마지막 수집 " + (ci.at || "-") + " · " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건";
     state.page = Math.max(20, state.page);
     if (state.view === "dashboard") viewDashboard();
     else if (state.view === "trend") viewTrend();

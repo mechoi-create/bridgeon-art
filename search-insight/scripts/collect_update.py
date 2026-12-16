@@ -71,13 +71,28 @@ def norm_date(s):
     return ""
 
 
+# 2026-12-16: 키는 네이버 API Hub(NCP)에서 발급한 것을 쓴다. 기존 네이버 개발자센터 키는
+# openapi.naver.com 에서만 동작하므로 NAVER_API_MODE=developers 로 바꿀 수 있게 남겨 둔다.
+NAVER_API_MODE = os.environ.get("NAVER_API_MODE", "apihub")   # apihub | developers
+NAVER_BASE = {
+    "apihub": "https://naverapihub.apigw.ntruss.com/search/v1/",
+    "developers": "https://openapi.naver.com/v1/search/",
+}
+
+
+def naver_headers():
+    if NAVER_API_MODE == "developers":
+        return {"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
+                "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]}
+    return {"X-NCP-APIGW-API-KEY-ID": os.environ["NAVER_CLIENT_ID"],
+            "X-NCP-APIGW-API-KEY": os.environ["NAVER_CLIENT_SECRET"]}
+
+
 def naver_search(keyword, source, start, sort="date"):
     q = urllib.parse.urlencode({"query": keyword, "display": DISPLAY, "start": start, "sort": sort})
-    url = f"https://openapi.naver.com/v1/search/{source}.json?{q}"
-    return http_json(url, headers={
-        "X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
-        "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"],
-    })
+    suffix = ".json" if NAVER_API_MODE == "developers" else ""
+    url = f"{NAVER_BASE[NAVER_API_MODE]}{source}{suffix}?{q}"
+    return http_json(url, headers=naver_headers())
 
 
 def collect_naver(existing_links, cutoff):
@@ -164,15 +179,48 @@ def collect_youtube(existing_ids, after):
     return out, errors
 
 
+def collect_news_web_months(months, existing, log=print):
+    """네이버 뉴스검색 웹으로 월별 과거 기사를 보완 수집한다(1,000건 한도 우회)."""
+    try:
+        import importlib.util
+        spec2 = importlib.util.spec_from_file_location("cnw", HERE / "collect_news_web.py")
+        cnw = importlib.util.module_from_spec(spec2)
+        spec2.loader.exec_module(cnw)
+    except Exception as e:  # noqa: BLE001
+        log(f"뉴스 웹 보완 수집 건너뜀: {e}")
+        return [], []
+    rows = cnw.collect_months(months, CONFIG["naver"]["keywords"], log=log)
+    added, errs = [], []
+    for r in rows:
+        link = r.get("link") or ""
+        key = link.split("#")[0]
+        if not key or key in existing:
+            continue
+        d = r.get("date") or ""
+        if not d:
+            continue
+        raw = {"source": "news", "title": r.get("title") or "", "snippet": r.get("snippet") or "",
+               "date": d, "link": link, "author": r.get("press") or ""}
+        if C.relevance(raw) not in ("ext", "own"):
+            continue
+        if C.excluded_reason(raw):
+            continue
+        rec = C.to_item(raw)
+        if not rec:
+            continue
+        existing.add(key)
+        added.append(rec)
+    return added, errs
+
+
 def fetch_trend(start, end):
     body = json.dumps({
         "startDate": start, "endDate": end, "timeUnit": "date",
         "keywordGroups": CONFIG["naver"]["trend_groups"],
     }, ensure_ascii=False).encode("utf-8")
-    res = http_json("https://openapi.naver.com/v1/datalab/search", data=body, method="POST", headers={
-        "X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
-        "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"],
-    })
+    res = http_json("https://openapi.naver.com/v1/datalab/search", data=body, method="POST",
+                    headers={"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
+                             "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]})
     results = []
     for g in res.get("results") or []:
         results.append({
@@ -185,6 +233,12 @@ def fetch_trend(start, end):
 
 def main():
     started = now_kst()
+    args = sys.argv[1:]
+    backfill = 0
+    if "--backfill" in args:
+        i = args.index("--backfill")
+        backfill = int(args[i + 1]) if (i + 1 < len(args) and args[i + 1].isdigit()) else 3
+    do_dates = "--dates" in args
     status_path = DATA / "update_status.json"
     try:
         for k in ("NAVER_CLIENT_ID", "NAVER_CLIENT_SECRET"):
@@ -198,6 +252,19 @@ def main():
         today = started.strftime("%Y-%m-%d")
         cutoff = (started - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
         new_items, err_n, calls = collect_naver(existing, cutoff)
+
+        # 월별 뉴스 보완(1,000건 한도 우회): 끝난 달만, 최근 N개월
+        back_items, back_err = [], []
+        if backfill:
+            months = []
+            cur = (started.replace(day=1) - timedelta(days=1)).replace(day=1)
+            for _ in range(backfill):
+                months.append(cur.strftime("%Y-%m"))
+                cur = (cur - timedelta(days=1)).replace(day=1)
+            months = [m for m in months if m >= report["meta"]["range"]["start"][:7]]
+            new_items2, back_err = collect_news_web_months(sorted(months), existing)
+            new_items.extend(new_items2)
+            back_items = new_items2
 
         vid_ids = set(v["id"] for v in report.get("videos") or [])
         new_vids, err_y = collect_youtube(vid_ids, cutoff)
@@ -258,9 +325,22 @@ def main():
         }] + col["runs"])[:60]
 
         (DATA / "items.json").write_text(json.dumps({"items": items}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        dates_added = 0
+        if do_dates:
+            try:
+                import subprocess
+                r = subprocess.run([sys.executable, str(HERE / "fill_dates.py"), "400"],
+                                   capture_output=True, text=True, timeout=1500)
+                print(r.stdout[-400:])
+                mm = re.search(r"새로 날짜를 넣은 문서 (\d+)건", r.stdout or "")
+                dates_added = int(mm.group(1)) if mm else 0
+            except Exception as e:  # noqa: BLE001
+                print("fill_dates 실패:", e)
         (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
         status = {"ok": True, "at": started.strftime("%Y-%m-%d %H:%M"), "added": len(new_items),
-                  "added_videos": len(new_vids), "total": len(items), "warnings": errs}
+                  "added_dates": dates_added, "added_news": len(back_items), "added_videos": len(new_vids),
+                  "total": len(items), "mode": "자동 수집" + (" + 월별 뉴스 보완" if backfill else ""),
+                  "auto": True, "warnings": errs}
         status_path.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps(status, ensure_ascii=False))
         return 0
