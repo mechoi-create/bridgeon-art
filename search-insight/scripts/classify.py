@@ -544,8 +544,15 @@ def excluded_reason(it, ignore_one_artbus=False):
     return None
 
 
+# 같은 후원사(KB국민카드)의 세 사업은 기사 본문에 늘 나란히 소개된다.
+# 제목이 그중 한 사업만 가리키면, 나머지는 본문의 사업 소개 문구로만 나온 것이므로 붙이지 않는다.
+# (2026-12-17: ‘KB 알레그로’ 기사에 ‘KB 봄’·‘점프’가 함께 붙던 과잉 태그 보완)
+KB_SIBLINGS = ("kb_bom", "kb_allegro", "jump")
+
+
 def programs_of(it):
     t = text_of(it)
+    title = it.get("title") or it.get("t") or ""
     hits = []
     for p in PROGRAMS:
         if p.get("fallback"):
@@ -558,6 +565,10 @@ def programs_of(it):
             if req and not any(re.search(x, t) for x in req):
                 continue
             hits.append(p["id"])
+    title_kb = [h for h in hits if h in KB_SIBLINGS
+                and any(r.search(title) for r in (PROG_RE.get(h) or []))]
+    if len(title_kb) == 1:
+        hits = [h for h in hits if h not in KB_SIBLINGS or h == title_kb[0]]
     return hits or ["other"]
 
 
