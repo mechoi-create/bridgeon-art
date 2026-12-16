@@ -88,7 +88,7 @@
   var state = {
     view: "dashboard", period: "all", start: "", end: "", gran: "month",
     trendGran: "auto", trendOff: {},
-    includeNoDate: false, prog: "", ch: "all", q: "", page: 20,
+    includeNoDate: false, prog: "", ch: "all", q: "", page: 20, tone: "all", yoyGroup: "",
     orgType: "all", orgKind: "all", reportType: "monthly", reportKey: "", pressIssue: "", dataQ: ""
   };
 
@@ -242,6 +242,39 @@
   function unclassified(list) { return list.filter(function (i) { return !i.iss; }); }
 
   function text(it) { return (it.t || "") + " " + (it.n || ""); }
+  /* v4.1.0 2순위: 논조·매체 가중치·블로그 반응 표시 도우미 */
+  function toneLabel(t) { return { pos: "긍정", neu: "중립", neg: "부정" }[t] || "중립"; }
+  function toneTag(t) {
+    var cls = t === "pos" ? "green" : (t === "neg" ? "red" : "gray");
+    return '<span class="tag ' + cls + '">논조 ' + toneLabel(t) + '</span>';
+  }
+  function toneParts(list) {
+    var c = { pos: 0, neu: 0, neg: 0 };
+    list.forEach(function (i) { c[i.tone === "pos" ? "pos" : (i.tone === "neg" ? "neg" : "neu")]++; });
+    return c;
+  }
+  function mediaInfo() {
+    var mw = ((R.reactions || {}).media_weights || {});
+    var arr = mw.types || [];
+    var by = {}; arr.forEach(function (t) { by[t.id] = t; });
+    return { mw: mw, arr: arr, by: by };
+  }
+  function outletInfo(it) {
+    var mm = mediaInfo(), mw = mm.mw, map = mw.outlet_map || {};
+    var h = hostOf(it.l || "");
+    var rec = map[h] || map[h.replace(/^m\./, "")];
+    if (rec && mm.by[rec.type]) {
+      var t = mm.by[rec.type];
+      return { name: rec.name, type: rec.type, typeName: t.name, weight: t.weight, mapped: true };
+    }
+    var d = mm.by[mw.default_type || "local"] || { id: "local", name: "지역·기타 언론", weight: 0.8 };
+    return { name: h || "(도메인 없음)", type: d.id, typeName: d.name, weight: d.weight, mapped: false };
+  }
+  function topKeywords(list, k) {
+    var m = {};
+    list.forEach(function (i) { (i.tkw || []).forEach(function (w) { m[w] = (m[w] || 0) + 1; }); });
+    return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).slice(0, k || 3);
+  }
   function chName(k) { return (META.channel_labels || {})[k] || k; }
   function srcName(k) { return (META.source_labels || {})[k] || k; }
   function progName(id) {
@@ -551,14 +584,20 @@
 
   function itemCard(it, opt) {
     opt = opt || {};
+    var oi = (it.ch === "press" && it.l) ? outletInfo(it) : null;
+    var ev = (it.tkw && it.tkw.length) ? '논조 근거: ' + it.tkw.join(', ') : '논조 근거: 해당 논조 키워드 없음(' + toneLabel(it.tone) + ')';
     return '<article class="item">' +
-      '<div class="top">' + tagChannel(it.ch) + (it.prog || []).slice(0, 2).map(function (p) { return '<span class="tag outline">' + esc(progName(p)) + '</span>'; }).join("") +
+      '<div class="top">' + tagChannel(it.ch) + toneTag(it.tone) + (it.prog || []).slice(0, 2).map(function (p) { return '<span class="tag outline">' + esc(progName(p)) + '</span>'; }).join("") +
       '<span class="m2">' + esc(srcName(it.src)) + '</span><span class="m2">' + (hasDate(it) ? esc(ymd(it.d)) : "기간 미확인") + '</span>' +
-      (it.a ? '<span class="m2">' + esc(it.a) + '</span>' : '') + '</div>' +
+      (it.a ? '<span class="m2">' + esc(it.a) + '</span>' : '') +
+      (oi ? '<span class="m2">' + esc(oi.name) + ' · ' + esc(oi.typeName) + ' ×' + oi.weight + '</span>' : '') + '</div>' +
       '<a class="ttl" href="' + esc(it.l) + '" target="_blank" rel="noopener noreferrer">' + esc(it.t || "(제목 없음)") + '</a>' +
       (it.n ? '<p class="sn">' + esc(it.n) + '</p>' : '') +
       '<div class="meta">' +
-      (it.iss ? '<span>이슈: ' + esc(it.iss) + '</span>' : "") + '</div>' +
+      (it.iss ? '<span>이슈: ' + esc(it.iss) + '</span>' : "") +
+      '<span>' + esc(ev) + '</span>' +
+      (it.like != null ? '<span>공감 ' + num(it.like) + ' · 댓글 ' + (it.cmt != null ? num(it.cmt) : '미확인') + '</span>' : '') +
+      '</div>' +
       '</article>';
   }
 
@@ -740,6 +779,9 @@
 
     var pressNoDate = s.nodateExt.filter(function (i) { return i.ch === "press"; }).length;
     var vOwn = vids.filter(function (v) { return v.own; }).length;
+    var vViews = sum(vids, function (v) { return v.views || 0; });
+    var vLikes = sum(vids, function (v) { return v.likes || 0; });
+    var vComments = sum(vids, function (v) { return v.comments || 0; });
     var kpis =
       kpiCard({ k: "전체 외부 언급", v: num(ext.length) + "<small>건</small>", go: "#/reaction",
         sub: [{ l: "기간 미확인 외부", h: num(s.nodateExt.length) }],
@@ -759,8 +801,8 @@
         sub: orgs[0] ? [{ l: "함께 언급", h: num(orgs[0].count) + "건" }, { l: "협력 확인", h: num(conf.length) + "곳" }] : [],
         b: orgs[0] ? "협력 확인은 사용자가 확인한 기관만" : "기관 사전 매칭 결과 없음" }) +
       kpiCard({ k: "유튜브 관련 영상", v: num(vids.length) + "<small>편</small>", go: "#/youtube",
-        sub: [{ l: "자체", h: num(vOwn) + "편" }, { l: "외부", h: num(vids.length - vOwn) + "편" }],
-        b: "센터 관련 영상만 · 조회수 미제공" }) +
+        sub: [{ l: "조회수", h: num(vViews) + "회" }, { l: "좋아요", h: num(vLikes) }, { l: "댓글", h: num(vComments) }],
+        b: "센터 관련 영상만 · YouTube Data API 통계(2026-12-16 조회)" }) +
       kpiCard({ k: "데이터 최종 업데이트", v: ymd(META.data_updated), small: true, go: "#/data",
         sub: [{ l: "수집 시작", h: ymd(DATA_START) }, { l: "수집 원본", h: num((R.collection || {}).collected_total) + "건" }],
         sub2: null,
@@ -1256,6 +1298,64 @@
       return { name: g.name, avg: avg, maxP: maxP, curAvg: curAvg, prevAvg: prevAvg, chg: chg, n: vals.length };
     });
 
+    /* ── 7. 전년 동월 대비(YoY) ── */
+    var yoy = ((R.comparisons || {}).trend_yoy || {});
+    var yoyGroups = yoy.groups || [];
+    var yoyHtml = "";
+    if (yoy.ok && yoyGroups.length) {
+      var yg = yoyGroups.filter(function (g) { return g.title === state.yoyGroup; })[0] || yoyGroups[0];
+      state.yoyGroup = yg.title;
+      function pavg(pts) { var v = (pts || []).map(function (p) { return p.ratio; }); return v.length ? { v: sum(v) / v.length, n: v.length } : null; }
+      function mavg(pts, mm) { var v = (pts || []).filter(function (p) { return p.period.slice(5, 7) === mm; }).map(function (p) { return p.ratio; }); return v.length ? { v: sum(v) / v.length, n: v.length } : null; }
+      var yp = pavg(yg.prev), yc = pavg(yg.cur);
+      var yTotChg = (yp && yc && yp.v > 0) ? ((yc.v - yp.v) / yp.v * 100) : null;
+      var yRows = [];
+      for (var mi = 1; mi <= 12; mi++) {
+        var mm = (mi < 10 ? "0" : "") + mi;
+        var pp = mavg(yg.prev, mm), cc = mavg(yg.cur, mm);
+        var ch = (pp && cc && pp.v > 0) ? ((cc.v - pp.v) / pp.v * 100) : null;
+        yRows.push('<tr><td><b>' + mi + '월</b>' + (mm === yoy.partial_month ? ' <span class="tag amber">부분 집계</span>' : '') + '</td>' +
+          '<td class="num">' + (pp ? pp.v.toFixed(2) + ' <span class="mini">(' + pp.n + '일)</span>' : '<span class="tag gray">미집계</span>') + '</td>' +
+          '<td class="num">' + (cc ? cc.v.toFixed(2) + ' <span class="mini">(' + cc.n + '일)</span>' : '<span class="tag gray">미집계</span>') + '</td>' +
+          '<td class="num">' + (ch == null ? '<span class="tag gray">비교 불가</span>' : (ch > 0 ? '▲ ' : ch < 0 ? '▼ ' : '') + Math.abs(Math.round(ch)) + '%') + '</td></tr>');
+      }
+      yoyHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>전년 동월 대비 (2025 vs 2026) <span class="tag green">2순위</span></h2>' +
+        '<span class="hint">2025-01-01~12-15 · 데이터랩 실제 조회 · 2026년 차트 기준으로 환산</span></div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
+        yoyGroups.map(function (g) { return '<button class="chip' + (g.title === yg.title ? ' on' : '') + '" type="button" data-yoy="' + esc(g.title) + '">' + esc(g.title) + '</button>'; }).join('') + '</div>' +
+        '<div class="statline" style="margin-bottom:10px"><span>검색어 <b>' + esc(yg.title) + '</b></span>' +
+        '<span>2025 동기 평균 <b>' + (yp ? yp.v.toFixed(2) + ' (' + yp.n + '일)' : '미집계') + '</b></span>' +
+        '<span>2026 평균 <b>' + (yc ? yc.v.toFixed(2) + ' (' + yc.n + '일)' : '미집계') + '</b></span>' +
+        '<span>증감 <b>' + (yTotChg == null ? '비교 불가' : (yTotChg > 0 ? '▲ ' : yTotChg < 0 ? '▼ ' : '') + Math.abs(yTotChg).toFixed(1) + '%') + '</b></span></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월(1/1~12/15)</th><th class="num">2025 월 평균 (환산)</th><th class="num">2026 월 평균</th><th class="num">전년 동월 대비</th></tr></thead><tbody>' + yRows.join('') + '</tbody></table></div>' +
+        '<p class="note">※ 산식: 월 평균 = 그 달에 데이터랩이 값을 준 날의 상대지수 평균(값이 없는 날 제외) · 증감률 = (2026 − 2025) ÷ 2025 × 100. ' + esc(yoy.method || '') + '</p>' +
+        '<p class="note warn">※ ' + esc(yoy.limit || '') + '</p></div>';
+    } else if (yoy && yoy.ok === false) {
+      yoyHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>전년 동월 대비</h2></div>' + empty('전년 데이터를 조회하지 못했습니다: ' + (yoy.error || '알 수 없는 오류')) + '</div>';
+    }
+
+    /* ── 7. 행사 전후 30일 변화 비교 ── */
+    var evw = ((R.comparisons || {}).event_windows || {});
+    var evList = evw.events || [];
+    var evHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>행사 전후 30일 변화 비교 <span class="tag green">2순위</span></h2>' +
+      '<span class="hint">이슈 최다 보도일 기준 · 전 30일 vs 후 30일 · 2026 전체 수집 데이터</span></div>' +
+      (evList.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>이슈(행사)</th><th>기준일</th><th class="num">외부 언급<br>전→후(30일)</th><th class="num">언론보도<br>전→후</th><th class="num">검색 관심도<br>전→후</th><th class="hide-narrow">비고</th></tr></thead><tbody>' +
+        evList.map(function (e) {
+          var dd = e.after.docs - e.before.docs;
+          var rd = e.after.press - e.before.press;
+          function tval(x) { return x == null ? '미집계' : (Math.round(x * 100) / 100).toFixed(2); }
+          var tr = (e.before.trend != null && e.after.trend != null && e.before.trend > 0) ? ((e.after.trend - e.before.trend) / e.before.trend * 100) : null;
+          return '<tr><td><b>' + esc(e.name) + '</b><div class="mini">이슈 문서 ' + num(e.docs_in_issue) + '건 · 최다일 ' + num(e.peak_docs) + '건</div></td>' +
+            '<td class="nowrap">' + esc(ymd(e.date)) + '<div class="mini">최다 보도일</div></td>' +
+            '<td class="num">' + num(e.before.docs) + ' → ' + num(e.after.docs) + '<div class="mini">' + (dd >= 0 ? '+' : '') + num(dd) + '건</div></td>' +
+            '<td class="num">' + num(e.before.press) + ' → ' + num(e.after.press) + '<div class="mini">' + (rd >= 0 ? '+' : '') + num(rd) + '건</div></td>' +
+            '<td class="num">' + tval(e.before.trend) + ' → ' + tval(e.after.trend) + '<div class="mini">' + (tr == null ? '비교 불가' : (tr > 0 ? '+' : '') + Math.round(tr) + '%') + '</div></td>' +
+            '<td class="hide-narrow">' + (e.partial_after ? '<span class="tag amber">후 30일 부분(' + num(e.after.days) + '일)</span>' : '<span class="tag gray">30일 완료</span>') +
+            '<div class="mini">검색 지수 ' + num(e.before.trend_days) + '일/' + num(e.after.trend_days) + '일 값</div></td></tr>';
+        }).join('') + '</tbody></table></div>' : empty('행사 전후 비교를 표시할 이슈가 없습니다.')) +
+      '<p class="note">※ ' + esc(evw.basis || '') + '</p>' +
+      '<p class="note">※ 데이터 출처: ' + esc(evw.source || '') + '. ' + esc(evw.note || '') + '</p></div>';
+
     viewRoot.innerHTML =
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>네이버 데이터랩 검색어 관심도</h2>' +
       '<span class="hint">상대지수 0~100 · 실제 검색 횟수가 아님</span></div>' +
@@ -1294,11 +1394,16 @@
       }).join("") + '</tbody></table></div>' +
       '<p class="note">※ 데이터랩이 해당 월에 값을 주지 않은 검색어는 ‘미집계’로 표시했습니다. 값이 0인 것과 값이 없는 것은 다릅니다.</p></div>' +
 
+      yoyHtml + evHtml +
+
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수집 키워드</h2></div>' +
       '<div class="row" style="gap:6px">' + (META.keywords || []).map(function (k) { return '<span class="tag green">' + esc(k) + '</span>'; }).join("") + '</div>' +
       '<p class="note">※ ‘브릿지온 아르떼/브릿지온아르떼’, ‘브릿지온 앙상블/브릿지온앙상블’은 네이버가 같은 검색어로 처리해 결과가 동일했습니다.</p></div>';
 
     /* ── 보기 단위 · 키워드 표시 상태 ── */
+    $$('[data-yoy]').forEach(function (b) {
+      b.addEventListener('click', function () { state.yoyGroup = b.getAttribute('data-yoy'); viewTrend(); });
+    });
     if (!state.trendOff) state.trendOff = {};
     var gran = state.trendGran;
     if (gran !== "week" && gran !== "month" && gran !== "day") {
@@ -1614,6 +1719,69 @@
     var list = pressListItems();
     var pressNoDate = s.nodateExt.filter(function (i) { return i.ch === "press"; }).length;
 
+    /* ── 7. 월별 보도량 비교(전월·전년·피크 사유·부분 집계) ── */
+    var pmMeta = ((R.comparisons || {}).press_monthly || {});
+    var allPressDated = ITEMS.filter(function (i) { return hasDate(i) && i.ch === "press"; });
+    var monthTotals = {};
+    allPressDated.forEach(function (i) { var k = i.d.slice(0, 7); monthTotals[k] = (monthTotals[k] || 0) + 1; });
+    var showMonths = uniq(press.filter(hasDate).map(function (i) { return i.d.slice(0, 7); })).sort();
+    function prevMonthKey(k) { var y = +k.slice(0, 4), m = +k.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + "-" + (m < 10 ? "0" : "") + m; }
+    function isPartialMonth(k) {
+      if (k !== DATA_END.slice(0, 7)) return false;
+      var y = +k.slice(0, 4), m = +k.slice(5, 7);
+      var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return (+DATA_END.slice(8, 10)) < last;
+    }
+    var monthlyRows = showMonths.map(function (k) {
+      var arr = allPressDated.filter(function (i) { return i.d.slice(0, 7) === k; });
+      var n = arr.length, pk = prevMonthKey(k), pn = monthTotals[pk] != null ? monthTotals[pk] : null;
+      var partial = isPartialMonth(k);
+      var diff = pn != null ? n - pn : null;
+      var rate = (pn && pn > 0) ? diff / pn * 100 : null;
+      var issCount = {};
+      arr.forEach(function (i) { if (i.iss) issCount[i.iss] = (issCount[i.iss] || 0) + 1; });
+      var topIss = Object.keys(issCount).sort(function (a, b) { return issCount[b] - issCount[a]; })[0];
+      var unIss = arr.filter(function (i) { return !i.iss; }).length;
+      var reason = topIss ? '<b>' + esc(topIss) + '</b> <span class="mini">' + num(issCount[topIss]) + '건</span>' : (unIss ? '<span class="mini">미분류 ' + num(unIss) + '건</span>' : '<span class="mini">이슈 없음</span>');
+      return '<tr><td class="nowrap"><b>' + k.slice(2).replace("-", ".") + '</b>' + (partial ? ' <span class="tag amber">부분 집계</span>' : '') + '</td>' +
+        '<td class="num"><b>' + num(n) + '</b></td>' +
+        '<td class="num">' + (diff == null ? '<span class="tag gray">비교 불가</span>' : (diff >= 0 ? '+' : '') + num(diff) + ' <span class="mini">(' + (rate > 0 ? '+' : '') + Math.round(rate) + '%)</span>' + (partial ? '<div class="mini">참고 — ' + DATA_END.slice(5) + '까지만 집계</div>' : '')) + '</td>' +
+        '<td class="num"><span class="tag gray">전년 데이터 미수집</span></td>' +
+        '<td>' + reason + '</td></tr>';
+    }).join("");
+    var partialHere = showMonths.filter(isPartialMonth).length > 0;
+    var monthlyHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 보도량 비교 <span class="tag green">2순위</span></h2><span class="hint">전월 대비 · 전년 동월 대비 · 피크 사유</span></div>' +
+      (monthlyRows ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">보도 문서</th><th class="num">전월 대비</th><th class="num">전년 동월 대비</th><th>피크 사유 (그 달 최다 이슈)</th></tr></thead><tbody>' + monthlyRows + '</tbody></table></div>' : empty('기간 내 월별 보도가 없습니다.')) +
+      '<p class="note">※ ' + esc(pmMeta.basis || '') + ' ' + esc(pmMeta.yoy_note || '전년 데이터 미수집') + ' — 2025년 보도는 수집하지 않았습니다.</p>' +
+      '<p class="note warn">※ <b>' + esc(DATA_END.slice(0, 7)) + '</b>는 ' + esc(DATA_END.slice(5)) + '까지만 수집된 <b>부분 집계</b>입니다. 12월 전월 대비 수치는 참고값이며 월 전체와 단순 비교하면 안 됩니다. 피크 사유는 그 달 보도 문서가 가장 많은 이슈입니다.</p></div>';
+
+    /* ── 5. 매체 영향력 가중치 · 가중 보도량 ── */
+    var mm = mediaInfo();
+    var wBy = {};
+    (mm.arr || []).forEach(function (t) { wBy[t.id] = { id: t.id, name: t.name, weight: t.weight, desc: t.desc, outlets: t.outlets || 0, docs: 0, w: 0 }; });
+    var wDefault = wBy[mm.mw.default_type || "local"] || null;
+    var wMapped = 0;
+    press.forEach(function (i) { var o = outletInfo(i); wMapped += o.mapped ? 1 : 0; var r = wBy[o.type] || wDefault; if (r) { r.docs++; r.w += o.weight; } });
+    var wRows = (mm.arr || []).map(function (t) { return wBy[t.id]; });
+    var wTot = sum(wRows, function (r) { return r.w; });
+    var hostW = {};
+    press.forEach(function (i) { var h = hostOf(i.l) || "(도메인 없음)"; if (!hostW[h]) hostW[h] = { h: h, docs: 0, w: 0, o: outletInfo(i) }; hostW[h].docs++; hostW[h].w += hostW[h].o.weight; });
+    var hostWTop = Object.keys(hostW).map(function (k) { return hostW[k]; }).sort(function (a, b) { return b.w - a.w || b.docs - a.docs; }).slice(0, 12);
+    var weightHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>매체 영향력 가중치 · 가중 보도량 <span class="tag green">2순위</span></h2><span class="hint">매체 유형별 참고 가중치 · 공식 영향력 지표 아님</span></div>' +
+      '<div class="grid g4" style="margin-bottom:12px">' +
+      kpiCard({ k: "가중 보도량 합계", v: (Math.round(wTot * 10) / 10) + '<small>점</small>', b: "Σ(기사 1건 × 매체 유형 가중치) · 이 화면 기간 기준", go: "" }) +
+      kpiCard({ k: "기사 수", v: num(press.length) + '<small>건</small>', b: "날짜 확인 언론보도 문서", go: "" }) +
+      kpiCard({ k: "기사당 평균 가중치", v: press.length ? (Math.round(wTot / press.length * 100) / 100).toFixed(2) : "-", b: "가중 보도량 ÷ 기사 수", go: "" }) +
+      kpiCard({ k: "매체 유형 사전 적용", v: pct(wMapped, press.length), b: "도메인 사전에 유형이 지정된 기사 " + num(wMapped) + "건 · 나머지는 지역·기타(0.8)", go: "" }) +
+      '</div>' +
+      (!wRows.length ? empty('매체 가중치 정보가 없습니다.') : '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>매체 유형</th><th class="num">가중치</th><th>기준</th><th class="num">등록 매체</th><th class="num">기사 수</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
+        wRows.map(function (r) { return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num"><b>×' + r.weight + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + esc(r.desc) + '</td><td class="num">' + num(r.outlets) + '</td><td class="num">' + num(r.docs) + '</td><td class="num"><b>' + num(Math.round(r.w * 10) / 10) + '</b></td></tr>'; }).join("") +
+        '</tbody></table></div>') +
+      '<p class="note">※ 산식: <b>가중 보도량 = Σ(기사 1건 × 그 매체 유형의 가중치)</b>. ' + esc((mm.mw || {}).basis || '') + '</p>' +
+      '<p class="note">※ 데이터 출처: ' + esc((mm.mw || {}).source || '') + '. ' + esc((mm.mw || {}).note || '') + '</p>' +
+      (hostWTop.length ? '<div class="subhead">이 화면 기간 상위 매체 — 유형·가중치 적용 예시</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>매체</th><th>도메인</th><th>유형</th><th class="num">가중치</th><th class="num">기사</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
+        hostWTop.map(function (r) { return '<tr><td><b>' + esc(r.o.name) + '</b>' + (r.o.mapped ? '' : ' <span class="mini">(미등록)</span>') + '</td><td class="mini">' + esc(r.h) + '</td><td>' + esc(r.o.typeName) + '</td><td class="num">×' + r.o.weight + '</td><td class="num">' + num(r.docs) + '</td><td class="num">' + num(Math.round(r.w * 10) / 10) + '</td></tr>'; }).join("") + '</tbody></table></div>' : '') + '</div>';
+
     viewRoot.innerHTML =
       '<div class="grid g4" style="margin-bottom:16px">' +
       kpiCard({ k: "언론보도 문서", v: num(press.length) + "<small>건</small>", b: "기사 1건 = 문서 1건 · 같은 행사 여러 매체도 각각 셈", go: "" }) +
@@ -1621,9 +1789,11 @@
       kpiCard({ k: "보도된 이슈", v: num(is.length) + "<small>개</small>", b: "행사·사안 단위 · 여러 매체 보도는 1개로 묶음", go: "" }) +
       kpiCard({ k: "기간 미확인(참고)", v: num(pressNoDate) + "<small>건</small>", small: true, b: "날짜 없어 기간 판정 불가 · 대표 숫자에 미포함", go: "" }) +
       '</div>' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span></div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span>' + (partialHere ? ' <span class="tag amber">' + esc(DATA_END.slice(0, 7).replace("-", ".")) + ' 부분 집계 (' + esc(DATA_END.slice(5)) + '까지)</span>' : '') + '</div>' +
       '<div class="chart" id="cPress"></div>' +
       '<p class="note warn">※ ' + esc(pressCoverageText()) + '</p></div>' +
+
+      monthlyHtml +
 
       '<div class="grid">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>매체 순위</h2><span class="hint">상위 10곳</span></div>' +
@@ -1647,7 +1817,9 @@
       (unPress.length ? '<p class="note"><b>미분류 ' + num(unPress.length) + '건</b> — 어느 이슈에도 묶이지 않은 기사입니다. 아래 기사 목록에서 이슈 선택을 ‘미분류’로 바꾸면 전체 목록을 볼 수 있습니다.</p>' : "") + '</div>' +
       '</div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기사 목록</h2><span class="hint">사업명·제목·출처·게시일·주요 내용·태그·원문</span></div>' +
+      weightHtml +
+
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기사 목록</h2><span class="hint">사업명·제목·출처·게시일·논조·매체 유형·원문</span></div>' +
       '<div class="toolbar">' +
       '<div class="search' + (state.q ? " has" : "") + '" id="searchWrap"><span class="ic">⌕</span><input type="text" id="q" value="' + esc(state.q) + '" placeholder="기사 검색" aria-label="기사 검색"><button class="clr" type="button" id="qClear" aria-label="지우기">✕</button></div>' +
       '<select id="issueSel" class="btn" aria-label="이슈 선택" style="padding:7px 10px"><option value="">전체 이슈</option>' +
@@ -1681,8 +1853,150 @@
     var list = pool.filter(function (i) {
       if (state.ch !== "all" && i.ch !== state.ch) return false;
       if (state.prog && i.prog.indexOf(state.prog) < 0) return false;
+      if (state.tone && state.tone !== "all" && i.tone !== state.tone) return false;
       return true;
     }).slice().sort(function (a, b) { return (b.d || "").localeCompare(a.d || ""); });
+
+    /* ── 6. 논조 분석(긍정·중립·부정) ── */
+    var toneAll = ext;
+    var tc = toneParts(toneAll);
+    var toneByProg = (R.programs || []).filter(isMatchable).map(function (p) {
+      var arr = toneAll.filter(function (i) { return progHas(i, p.id); });
+      if (!arr.length) return null;
+      var c = toneParts(arr);
+      return { name: p.name, n: arr.length, pos: c.pos, neu: c.neu, neg: c.neg, kw: topKeywords(arr.filter(function (i) { return i.tone === "pos"; }), 3) };
+    }).filter(Boolean).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
+    var toneMonths = uniq(toneAll.map(function (i) { return i.d.slice(0, 7); })).sort();
+    var toneByMonth = toneMonths.map(function (k) {
+      var arr = toneAll.filter(function (i) { return i.d.slice(0, 7) === k; });
+      var c = toneParts(arr);
+      return { k: k, n: arr.length, pos: c.pos, neu: c.neu, neg: c.neg, kw: topKeywords(arr.filter(function (i) { return i.tone === "pos"; }), 3) };
+    });
+    var TCOL = { pos: "#166534", neu: "#9AA8A1", neg: "#B23B3B" };
+    function toneRatioBar(c) {
+      return '<div style="min-width:84px">' + stackBar([{ name: "긍정", v: c.pos, color: TCOL.pos }, { name: "중립", v: c.neu, color: TCOL.neu }, { name: "부정", v: c.neg, color: TCOL.neg }], c.n) +
+        '<div class="mini">긍정 ' + pct(c.pos, c.n) + ' · 부정 ' + pct(c.neg, c.n) + '</div></div>';
+    }
+    var toneLex = (R.tone || {}).lexicon || {};
+    var toneHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>논조 분석 (긍정·중립·부정) <span class="tag green">2순위</span></h2>' +
+      '<span class="hint">제목·요약 규칙 기반 · 기간 내 날짜 확인 외부 언급 ' + num(toneAll.length) + '건</span></div>' +
+      '<div class="grid g4" style="margin-bottom:12px">' +
+      kpiCard({ k: "분석 문서", v: num(toneAll.length) + "<small>건</small>", b: "기간 내 외부 언급(날짜 확인) · 자체 홍보 제외", go: "" }) +
+      kpiCard({ k: "긍정", v: num(tc.pos) + "<small>건</small>", b: pct(tc.pos, toneAll.length) + " · 긍정 논조 키워드 있음", go: "" }) +
+      kpiCard({ k: "중립", v: num(tc.neu) + "<small>건</small>", b: pct(tc.neu, toneAll.length) + " · 논조 키워드 없음", go: "" }) +
+      kpiCard({ k: "부정", v: num(tc.neg) + "<small>건</small>", b: pct(tc.neg, toneAll.length) + " · 부정 논조 키워드 있음", go: "" }) +
+      '</div>' +
+      '<div class="legend" style="margin:0 0 8px"><span class="lg"><span class="sw" style="background:" + TCOL.pos + ""></span>긍정</span>' +
+      '<span class="lg"><span class="sw" style="background:" + TCOL.neu + ""></span>중립</span>' +
+      '<span class="lg"><span class="sw" style="background:" + TCOL.neg + ""></span>부정</span></div>' +
+      '<div class="grid">' +
+      '<div><div class="subhead">사업별 논조 비율 (상위 ' + toneByProg.length + '개 사업)</div>' +
+      (toneByProg.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
+        toneByProg.map(function (r) {
+          return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
+        }).join("") + '</tbody></table></div>' : empty("기간 내 사업 태그가 붙은 외부 언급 문서가 없습니다.")) + '</div>' +
+      '<div><div class="subhead">월별 논조 비율</div>' +
+      (toneByMonth.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
+        toneByMonth.map(function (r) {
+          return '<tr><td><b>' + esc(r.k.slice(2).replace("-", ".")) + '</b>' + (r.k === DATA_END.slice(0, 7) && (+DATA_END.slice(8, 10)) < 31 ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
+        }).join("") + '</tbody></table></div>' : empty("기간 내 문서가 없습니다.")) + '</div>' +
+      '</div>' +
+      '<p class="note">※ 산식: 비율 = 해당 논조 문서 수 ÷ 사업·월 문서 수 × 100(소수 첫째 자리 반올림). 한 문서가 여러 사업에 해당하면 각 사업에 함께 셉니다. ' + esc((R.tone || {}).method || "") + '</p>' +
+      '<p class="note">※ <b>제외어 ' + num(((R.tone || {}).exclude_terms || []).length) + '개</b>(장애 유형·기관명·사업명 — 예: ' + esc(((R.tone || {}).exclude_terms || []).slice(0, 8).join(", ")) + ' …)를 먼저 지운 뒤 판정해 ‘지적장애’의 ‘지적’ 같은 오탐을 막았습니다. 문맥 제외구: ' + esc(((R.tone || {}).context_masks || []).slice(0, 8).join(" · ")) + ' …</p>' +
+      '<p class="note">※ 부정 논조 키워드: ' + esc((toneLex.negative || []).join(", ")) + '. 긍정 논조 키워드: ' + esc((toneLex.positive || []).join(", ")) + '.</p>' +
+      '<p class="note">※ ' + esc((R.tone || {}).note || "") + (tc.neg === 0 ? ' 이 기간에는 기간 미확인 문서에 부정 논조 문서 ' + num(((R.tone || {}).negative_docs || []).length) + '건이 따로 있습니다(대표 숫자 제외).' : '') + ' 근거 키워드는 아래 목록의 문서 카드에도 표시됩니다.</p></div>';
+
+    /* ── 5. 블로그 공감·댓글 ── */
+    var blogMeta = (R.reactions || {}).blog || {};
+    var blogList = base.filter(function (i) { return i.src === "blog" && i.like != null; }).slice().sort(function (a, b) { return ((b.like || 0) + (b.cmt || 0)) - ((a.like || 0) + (a.cmt || 0)); });
+    var bLike = sum(blogList, function (i) { return i.like || 0; });
+    var bCmt = sum(blogList, function (i) { return i.cmt || 0; });
+    var bCmtN = blogList.filter(function (i) { return i.cmt != null; }).length;
+    function f1(x) { return x == null ? "-" : (Math.round(x * 10) / 10).toFixed(1); }
+    var blogHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>블로그 공감·댓글 <span class="tag green">2순위</span></h2><span class="hint">네이버 블로그 실제 수집 · 기간 내 ' + num(blogList.length) + '건</span></div>' +
+      '<div class="grid g4" style="margin-bottom:12px">' +
+      kpiCard({ k: "수집 게시물", v: num(blogList.length) + "<small>건</small>", b: "기간 내 날짜 확인 블로그 중 공감 수집분", go: "" }) +
+      kpiCard({ k: "공감 합계", v: num(bLike) + "<small>개</small>", b: blogList.length ? "평균 " + f1(bLike / blogList.length) + "개" : "-", go: "" }) +
+      kpiCard({ k: "댓글 합계", v: num(bCmt) + "<small>개</small>", b: bCmtN ? "댓글 수 확인 " + num(bCmtN) + "건 평균 " + f1(bCmt / bCmtN) + "개" : "댓글 수 미확인", go: "" }) +
+      kpiCard({ k: "전체 수집 범위", v: num(blogMeta.collected) + "<small>건</small>", b: "네이버 블로그 " + num(blogMeta.naver_blog) + "건 중 · 티스토리 " + num((blogMeta.unsupported || []).length) + "건 미수집", go: "" }) +
+      '</div>' +
+      (blogList.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>게시일</th><th>분류</th><th>게시물</th><th class="num">공감</th><th class="num">댓글</th></tr></thead><tbody>' +
+        blogList.slice(0, 10).map(function (i) {
+          return '<tr><td class="nowrap">' + esc(ymd(i.d)) + '</td><td>' + tagChannel(i.ch) + '</td><td class="t"><a href="' + esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + esc(i.t) + '</a>' + (i.a ? '<div class="sm">' + esc(i.a) + '</div>' : '') + '</td><td class="num"><b>' + num(i.like) + '</b></td><td class="num">' + (i.cmt != null ? num(i.cmt) : '<span class="tag gray">미확인</span>') + '</td></tr>';
+        }).join("") + '</tbody></table></div>' : empty("이 기간에 수집된 블로그 게시물이 없습니다.")) +
+      '<p class="note">※ 산식: 공감 = 네이버 블로그 공감(like) 반응 수 합계 · 댓글 = 게시물 페이지 댓글 수 합계 · 평균 = 합계 ÷ 수집 게시물 수. 데이터 출처: ' + esc(blogMeta.source || "") + '</p>' +
+      '<p class="note">※ ' + esc(blogMeta.note || "") + ' (전체 수집 ' + num(blogMeta.collected) + '건: 공감 ' + num((blogMeta.like || {}).sum) + '개 · 댓글 ' + num((blogMeta.comments || {}).sum) + '개, ' + esc(blogMeta.fetched_at || "") + ' 조회)</p></div>';
+
+    /* ── 8. 자체 홍보 전환 지표(상관·참고) ── */
+    var promoMeta = R.promo || {};
+    var promoAll = ITEMS.filter(function (i) {
+      if (!i.own || !hasDate(i)) return false;
+      if (i.ch === "ig") return true;
+      if (i.ch === "own" && (i.src === "blog" || i.src === "youtube")) return true;
+      if (i.ch === "own" && i.src === "webkr" && (i.l.indexOf("bmode=view") >= 0 || i.l.indexOf("mode=view") >= 0)) return true;
+      return false;
+    });
+    var promoPosts = promoAll.filter(function (i) { return i.d >= state.start && i.d <= state.end; });
+    var extAllD = ITEMS.filter(function (i) { return !i.own && hasDate(i); });
+    var pressAllD = extAllD.filter(function (i) { return i.ch === "press"; });
+    var trPts = ((R.trend || {}).results || [])[0] ? ((R.trend.results[0].data) || []) : [];
+    function tAvg(a, b) { var v = trPts.filter(function (p) { return p.period >= a && p.period <= b; }).map(function (p) { return Number(p.ratio); }); return v.length ? sum(v) / v.length : null; }
+    function cntIn(arr, a, b) { var n = 0; arr.forEach(function (i) { if (i.d >= a && i.d <= b) n++; }); return n; }
+    function promoKind(i) { return i.src === "instagram" ? "인스타그램" : i.src === "blog" ? "공식 블로그" : i.src === "youtube" ? "유튜브" : "공식 홈페이지"; }
+    var promoRows = promoPosts.map(function (p) {
+      var D = p.d, a0 = dadd(D, -7), a1 = dadd(D, -1), b0 = dadd(D, 1), b1 = dadd(D, 7), c0 = dadd(D, 8), c1 = dadd(D, 14);
+      return { p: p, k: promoKind(p), d: D, pre: cntIn(extAllD, a0, a1), w7: cntIn(extAllD, b0, b1), w14: cntIn(extAllD, c0, c1),
+        prpre: cntIn(pressAllD, a0, a1), pr7: cntIn(pressAllD, b0, b1), pr14: cntIn(pressAllD, c0, c1),
+        tpre: tAvg(a0, a1), t7: tAvg(b0, b1), t14: tAvg(c0, c1), partial: c1 > DATA_END };
+    });
+    function avgOf(rows, f) { return rows.length ? sum(rows, f) / rows.length : null; }
+    function chgStr(a, b) { if (a == null || b == null) return "-"; if (a === 0) return b > 0 ? "신규" : "0%"; var r = (b - a) / a * 100; return (r > 0 ? "+" : "") + Math.round(r) + "%"; }
+    var preAvg = avgOf(promoRows, function (r) { return r.pre; }), w7Avg = avgOf(promoRows, function (r) { return r.w7; }), w14Avg = avgOf(promoRows, function (r) { return r.w14; });
+    var prPreAvg = avgOf(promoRows, function (r) { return r.prpre; }), pr7Avg = avgOf(promoRows, function (r) { return r.pr7; }), pr14Avg = avgOf(promoRows, function (r) { return r.pr14; });
+    var tRowsPre = promoRows.filter(function (r) { return r.tpre != null; }), tRows7 = promoRows.filter(function (r) { return r.t7 != null; }), tRows14 = promoRows.filter(function (r) { return r.t14 != null; });
+    var tpAvg = avgOf(tRowsPre, function (r) { return r.tpre; }), t7Avg = avgOf(tRows7, function (r) { return r.t7; }), t14Avg = avgOf(tRows14, function (r) { return r.t14; });
+    var kindNames = ["인스타그램", "공식 블로그", "유튜브", "공식 홈페이지"];
+    var promoKindRows = kindNames.map(function (kn) {
+      var rows = promoRows.filter(function (r) { return r.k === kn; });
+      if (!rows.length) return null;
+      var rp = rows.filter(function (r) { return r.tpre != null; }), r7 = rows.filter(function (r) { return r.t7 != null; });
+      return { k: kn, n: rows.length, pre: avgOf(rows, function (r) { return r.pre; }), w7: avgOf(rows, function (r) { return r.w7; }), w14: avgOf(rows, function (r) { return r.w14; }),
+        prpre: avgOf(rows, function (r) { return r.prpre; }), pr7: avgOf(rows, function (r) { return r.pr7; }),
+        tp: avgOf(rp, function (r) { return r.tpre; }), t7: avgOf(r7, function (r) { return r.t7; }) };
+    }).filter(Boolean);
+    var promoChartRows = promoRows.length ? [
+      { label: "이전 7일", v: sum(promoRows, function (r) { return r.pre; }) },
+      { label: "+7일 (D+1~7)", v: sum(promoRows, function (r) { return r.w7; }) },
+      { label: "+8~14일", v: sum(promoRows, function (r) { return r.w14; }) }
+    ] : [];
+    var promoRecent = promoRows.slice().sort(function (a, b) { return b.d.localeCompare(a.d); }).slice(0, 12);
+    var promoHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>자체 홍보 전환 지표 <span class="tag green">2순위</span> <span class="tag amber">상관·참고</span></h2>' +
+      '<span class="hint">게시일 전 7일 → +7일 → +8~14일 · 인과관계 아님</span></div>' +
+      (promoRows.length ?
+        '<div class="grid g4" style="margin-bottom:12px">' +
+        kpiCard({ k: "자체 홍보 게시물", v: num(promoRows.length) + "<small>건</small>", b: "기간 내 날짜 확인 · 인스타 " + num(promoRows.filter(function (r) { return r.k === "인스타그램"; }).length) + "·블로그 " + num(promoRows.filter(function (r) { return r.k === "공식 블로그"; }).length) + "·유튜브 " + num(promoRows.filter(function (r) { return r.k === "유튜브"; }).length) + "·홈페이지 " + num(promoRows.filter(function (r) { return r.k === "공식 홈페이지"; }).length), go: "" }) +
+        kpiCard({ k: "외부 언급 +7일", v: chgStr(preAvg, w7Avg), small: true, b: "게시물당 평균 " + f1(preAvg) + " → " + f1(w7Avg) + "건 (7일 창)", go: "" }) +
+        kpiCard({ k: "언론보도 +7일", v: chgStr(prPreAvg, pr7Avg), small: true, b: "게시물당 평균 " + f1(prPreAvg) + " → " + f1(pr7Avg) + "건 (7일 창)", go: "" }) +
+        kpiCard({ k: "검색 관심도 +7일", v: chgStr(tpAvg, t7Avg), small: true, b: "데이터랩 ‘밀알문화예술센터’ 일별 지수 평균 " + f1(tpAvg) + " → " + f1(t7Avg), go: "" }) +
+        '</div>' +
+        '<div class="grid">' +
+        '<div><div class="subhead">전후 외부 언급 — 게시물-창 합계 (중복 기간 포함)</div>' +
+        hbars(promoChartRows, { unit: "건", denom: sum(promoChartRows, function (r) { return r.v; }) }) +
+        '<p class="note">※ 막대는 게시물 78건 각각의 7일 창 안 외부 언급 문서 수를 모두 더한 값입니다(여러 게시물의 창이 겹치면 같은 문서가 여러 번 셀 수 있어 참고용).</p></div>' +
+        '<div><div class="subhead">채널별 전환 (게시물당 평균 7일 창 건수)</div>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>채널</th><th class="num">게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num">+7일 변화</th><th class="num hide-narrow">보도 +7일</th><th class="num hide-narrow">검색 +7일</th></tr></thead><tbody>' +
+        promoKindRows.map(function (r) {
+          return '<tr><td class="nowrap"><b>' + esc(r.k) + '</b></td><td class="num">' + num(r.n) + '</td><td class="num">' + f1(r.pre) + '</td><td class="num">' + f1(r.w7) + '</td><td class="num">' + f1(r.w14) + '</td><td class="num"><b>' + chgStr(r.pre, r.w7) + '</b></td><td class="num hide-narrow">' + f1(r.prpre) + '→' + f1(r.pr7) + '</td><td class="num hide-narrow">' + f1(r.tp) + '→' + f1(r.t7) + '</td></tr>';
+        }).join("") + '</tbody></table></div></div></div>' +
+        '<div class="subhead">최근 자체 홍보 게시물 12건 — 게시일 전후 외부 언급 (7일 창 건수)</div>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>게시일</th><th>채널</th><th>게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num hide-narrow">+7일 보도</th><th class="num hide-narrow">+7일 검색지수</th></tr></thead><tbody>' +
+        promoRecent.map(function (r) {
+          return '<tr><td class="nowrap">' + esc(ymd(r.d)) + (r.partial ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="nowrap">' + esc(r.k) + '</td><td class="t"><a href="' + esc(r.p.l) + '" target="_blank" rel="noopener noreferrer">' + esc(r.p.t) + '</a></td>' +
+            '<td class="num">' + num(r.pre) + '</td><td class="num"><b>' + num(r.w7) + '</b></td><td class="num">' + num(r.w14) + '</td><td class="num hide-narrow">' + num(r.pr7) + '</td><td class="num hide-narrow">' + (r.t7 == null ? '<span class="tag gray">미집계</span>' : r.t7.toFixed(2)) + '</td></tr>';
+        }).join("") + '</tbody></table></div>' :
+        empty("이 기간에 날짜 확인된 자체 홍보 게시물이 없습니다.")) +
+      '<p class="note">※ 산식: ' + esc(promoMeta.formula || "") + '. 기준: ' + esc(promoMeta.basis || "") + '</p>' +
+      '<p class="note warn">※ ' + esc(promoMeta.note || "") + ' 제외: ' + esc(promoMeta.excluded || "") + ' 데이터 출처: ' + esc(promoMeta.source || "") + ', ' + esc(promoMeta.trend_source || "") + '</p></div>';
 
     var cards = chs.map(function (c) {
       return '<button class="pcard' + (state.ch === c.id ? " on" : "") + '" type="button" data-ch="' + c.id + '">' +
@@ -1704,15 +2018,21 @@
       '<p class="note">※ ‘관람객 반응’은 후기·관람·방문 표현이 있는 카페·블로그 게시물입니다. 기관 카페가 보도자료를 그대로 옮긴 글은 ‘외부 기관 게시물’ 또는 ‘일반인 블로그 및 후기’로 분류됩니다. ' +
       '‘자체 홍보(인스타그램)’는 공식 계정 <b>@miral_official_</b>의 <b>2026-01-01~12-15 전체 게시물 185건</b>을 프로필 그리드 끝까지 확인해, 그중 센터·브릿지온 관련 <b>36건</b>만 넣은 값입니다(재단 공통 캠페인·사연·이벤트·수어톡톡 등은 제외). 게시일은 게시물 작성 시각을 한국 시간(KST)으로 환산한 날짜입니다.</p></div>' +
 
+      toneHtml + blogHtml + promoHtml +
+
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>반응 목록</h2><span class="hint">' + num(list.length) + '건' + (s.includeNoDate ? ' (기간 미확인 포함)' : '') + '</span></div>' +
       '<div class="toolbar">' +
       '<button class="chip' + (state.ch === "all" ? " on" : "") + '" type="button" data-fch="all">전체</button>' +
       chs.filter(function (c) { return c.count; }).map(function (c) { return '<button class="chip' + (state.ch === c.id ? " on" : "") + '" type="button" data-fch="' + c.id + '">' + esc(c.name) + '<span class="n">' + c.count + '</span></button>'; }).join("") +
+      '<span class="fb-sep"></span>' +
+      '<button class="chip' + (state.tone === "all" ? " on" : "") + '" type="button" data-tone="all">논조 전체</button>' +
+      ['pos', 'neu', 'neg'].map(function (t) { return '<button class="chip' + (state.tone === t ? " on" : "") + '" type="button" data-tone="' + t + '">' + toneLabel(t) + '<span class="n">' + (t === 'pos' ? tc.pos : t === 'neu' ? tc.neu : tc.neg) + '</span></button>'; }).join("") +
       '<span class="spacer"></span><button class="btn sm" type="button" id="csvReact">CSV</button></div>' +
       '<div id="reactList">' + listBlock(list, { render: viewReaction }) + '</div></div>';
 
     $$('[data-ch]').forEach(function (b) { b.addEventListener("click", function () { state.ch = b.getAttribute("data-ch"); state.page = 20; viewReaction(); }); });
     $$('[data-fch]').forEach(function (b) { b.addEventListener("click", function () { state.ch = b.getAttribute("data-fch"); state.page = 20; viewReaction(); }); });
+    $$('[data-tone]').forEach(function (b) { b.addEventListener("click", function () { state.tone = b.getAttribute("data-tone"); state.page = 20; viewReaction(); }); });
     bindMore(list, { render: viewReaction });
     var cb = $("#csvReact"); if (cb) cb.addEventListener("click", function () { exportItemsCSV(list, "외부반응"); });
   }
@@ -1811,6 +2131,12 @@
     var vids = (R.videos || []).filter(function (v) { return v.d >= state.start && v.d <= state.end; });
     var own = vids.filter(function (v) { return v.own; });
     var ext = vids.filter(function (v) { return !v.own; });
+    var vtViews = sum(vids, function (v) { return v.views || 0; });
+    var vtLikes = sum(vids, function (v) { return v.likes || 0; });
+    var vtCmts = sum(vids, function (v) { return v.comments || 0; });
+    var vtFilled = vids.filter(function (v) { return v.views != null; }).length;
+    var vtEng = vtViews ? ((vtLikes + vtCmts) / vtViews * 100) : null;
+    var ytMeta = ((R.reactions || {}).youtube || {});
     var chs = groupBy(vids, function (v) { return v.ch || "(채널 없음)"; });
     var chRows = Object.keys(chs).map(function (k) { return { k: k, n: chs[k].length, own: chs[k][0].own }; }).sort(function (a, b) { return b.n - a.n; });
     var months = uniq(vids.map(function (v) { return (v.d || "").slice(0, 7); })).filter(Boolean).sort();
@@ -1832,17 +2158,17 @@
           (v.th ? '<a href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(v.th) + '" alt="' + esc(v.t) + '" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></a>' : "") +
           '<div style="padding:11px 13px"><div class="top">' + (v.own ? '<span class="tag green">자체 채널</span>' : '<span class="tag gray">외부 채널</span>') + '<span>' + esc(v.ch) + '</span><span>' + esc(ymd(v.d)) + '</span></div>' +
           '<a class="ttl" href="' + esc(v.l) + '" target="_blank" rel="noopener noreferrer">' + esc(v.t) + '</a>' +
-          '<div class="meta"><span>조회수 미제공</span></div></div></article>';
+          '<div class="meta">' + (v.views != null ? '<span>조회수 <b>' + num(v.views) + '</b></span><span>좋아요 ' + num(v.likes) + '</span><span>댓글 ' + (v.comments != null ? num(v.comments) : '미제공') + '</span>' : '<span>조회수·좋아요·댓글 미제공</span>') + '</div></div></article>';
       }).join("") + '</div>';
     }
     var list = videoList();
 
     viewRoot.innerHTML =
       '<div class="grid g4" style="margin-bottom:16px">' +
-      kpiCard({ k: "관련 영상", v: num(vids.length) + "<small>편</small>", b: "외부 언급·센터 관련 자체 홍보 영상만", go: "" }) +
-      kpiCard({ k: "자체 채널", v: num(own.length) + "<small>편</small>", b: "밀알문화예술센터·밀알복지재단", go: "" }) +
-      kpiCard({ k: "외부 채널", v: num(ext.length) + "<small>편</small>", b: "그 외 채널", go: "" }) +
-      kpiCard({ k: "최근 업로드", v: vids[0] ? ymd(vids[0].d) : "없음", small: true, b: "조회수는 검색 API가 제공하지 않아 표시하지 않습니다", go: "" }) +
+      kpiCard({ k: "관련 영상", v: num(vids.length) + "<small>편</small>", b: "자체 " + num(own.length) + "편 · 외부 " + num(ext.length) + "편 · 센터 관련 영상만", go: "" }) +
+      kpiCard({ k: "총 조회수", v: num(vtViews) + "<small>회</small>", small: true, b: "YouTube Data API v3 · " + esc((ytMeta.fetched_at || "2026-12-16").slice(0, 10)) + " 조회 기준", go: "" }) +
+      kpiCard({ k: "좋아요·댓글", v: num(vtLikes) + " / " + num(vtCmts), small: true, b: "참여율 (좋아요+댓글)÷조회수 = " + (vtEng == null ? "-" : (Math.round(vtEng * 100) / 100) + "%"), go: "" }) +
+      kpiCard({ k: "통계 수집 영상", v: num(vtFilled) + "<small> / " + num(vids.length) + "편</small>", b: "조회수·좋아요·댓글수 실제 조회 · 비공개 설정은 미제공", go: "" }) +
       '</div>' +
       '<div class="grid g2">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 영상 수</h2><span class="hint">자체·외부 채널 구분</span></div><div class="chart" id="cVid"></div>' +
@@ -1856,7 +2182,9 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>영상 목록</h2>' +
       '<div class="search' + (state.q ? " has" : "") + '" id="searchWrap" style="margin-left:auto;max-width:260px"><span class="ic">⌕</span><input type="text" id="q" value="' + esc(state.q) + '" placeholder="영상 검색" aria-label="영상 검색"><button class="clr" type="button" id="qClear">✕</button></div></div>' +
       '<div id="videoList">' + videoCards(list) + '</div>' +
-      '<p class="note">※ YouTube로 수집한 영상 중 <b>외부 언급(제목에 ‘밀알문화예술센터·밀알복지재단 문화예술센터·브릿지온’) 또는 센터 관련 자체 채널 영상</b>만 담았습니다. 센터와 무관한 영상(다른 지역 ‘밀알’ 채널·일반 앙상블 연주 등)은 숫자와 목록에서 뺐습니다. 첫 화면 KPI·성과보고서의 유튜브 숫자도 같은 목록에서 셉니다. 조회수는 검색 API가 제공하지 않아 표시하지 않습니다.</p></div>';
+      '<p class="note">※ YouTube로 수집한 영상 중 <b>외부 언급(제목에 ‘밀알문화예술센터·밀알복지재단 문화예술센터·브릿지온’) 또는 센터 관련 자체 채널 영상</b>만 담았습니다. 센터와 무관한 영상(다른 지역 ‘밀알’ 채널·일반 앙상블 연주 등)은 숫자와 목록에서 뺐습니다. 첫 화면 KPI·성과보고서의 유튜브 숫자도 같은 목록에서 셉니다.</p>' +
+      '<p class="note">※ <b>지표 산식</b>: 영상별 조회수·좋아요·댓글수 = YouTube Data API v3 <code>videos.list(part=statistics)</code> 값(수집 시점 누적) · 참여율 = (좋아요+댓글) ÷ 조회수 × 100 · 영상 수 = 센터 관련 영상만. <b>데이터 출처</b>: YouTube Data API v3 videos.list, 2026-12-16 조회.</p>' +
+      '<p class="note">※ ' + esc(ytMeta.note || "") + '</p></div>';
 
     drawBars($("#cVid"), catRows, { aria: "월별 유튜브 영상 수", height: 230 });
     var qi = $("#q");

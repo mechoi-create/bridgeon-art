@@ -509,6 +509,29 @@
         }).join("") + '</tbody></table></div>';
     }
 
+    /* 2순위 지표 설계: 산식·데이터 출처 카드 */
+    function metricsCard() {
+      var rc = SI.R.reactions || {}, tn = SI.R.tone || {}, cp = SI.R.comparisons || {}, pr = SI.R.promo || {};
+      var yt = rc.youtube || {}, bl = rc.blog || {}, mw = rc.media_weights || {};
+      var ty = cp.trend_yoy || {}, ew = cp.event_windows || {}, pmon = cp.press_monthly || {};
+      function row(no, name, formula, source, coverage) {
+        return '<tr><td><b>' + no + '</b><div class="mini">' + SI.esc(name) + '</div></td><td style="font-size:11.5px">' + formula + '</td><td style="font-size:11.5px;color:var(--muted)">' + source + '</td><td style="font-size:11.5px">' + coverage + '</td></tr>';
+      }
+      return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>2순위 지표 설계 — 산식·데이터 출처 <span class="tag green">2순위</span></h2>' +
+        '<span class="hint">v4.1.0 · 지표마다 산식과 출처를 화면에 함께 표시</span></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표</th><th>산식</th><th>데이터 출처</th><th>수집 범위·한계</th></tr></thead><tbody>' +
+        row('5-1', '유튜브 조회수·좋아요·댓글', SI.esc(yt.formula || ''), SI.esc(yt.source || ''), '영상 ' + SI.num(yt.collected) + ' / ' + SI.num(yt.total) + '편 · 누적값(' + SI.esc(yt.fetched_at || '-') + ' 조회)') +
+        row('5-2', '블로그 공감·댓글', SI.esc(bl.formula || ''), SI.esc(bl.source || ''), '네이버 블로그 ' + SI.num(bl.collected) + ' / ' + SI.num(bl.total) + '건(공감 ' + SI.num((bl.like || {}).sum) + '·댓글 ' + SI.num((bl.comments || {}).sum) + ') · 티스토리 ' + SI.num((bl.unsupported || []).length) + '건 미수집 · 댓글 ' + SI.num(bl.collected - ((bl.comments || {}).n || 0)) + '건 미확인') +
+        row('5-3', '매체 영향력 가중치', SI.esc(mw.formula || ''), SI.esc(mw.source || ''), (mw.types || []).map(function (t) { return SI.esc(t.name) + ' ×' + t.weight; }).join(' · ') + ' · 기본 ' + (mw.unmapped_docs != null ? SI.num(mw.unmapped_docs) + '건' : '') + ' · 공식 지표 아님') +
+        row('6', '논조 분석(긍정·중립·부정)', SI.esc(tn.method || ''), SI.esc(tn.source || ''), '전체 ' + SI.num((tn.counts || {}).total) + '건(긍정 ' + SI.num((tn.counts || {}).pos) + '·중립 ' + SI.num((tn.counts || {}).neu) + '·부정 ' + SI.num((tn.counts || {}).neg) + ') · 날짜 확인 ' + SI.num((tn.dated_counts || {}).total) + '건 중 부정 ' + SI.num((tn.dated_counts || {}).neg) + '건 · 제외어 ' + SI.num((tn.exclude_terms || []).length) + '개') +
+        row('7-1', '검색 트렌드 전년 동월 대비', SI.esc(ty.ok ? (ty.method || '') : ('조회 실패: ' + (ty.error || ''))), SI.esc(ty.source || ''), SI.esc(ty.ok ? ('2025-01-01~2025-12-15 · ' + (ty.groups || []).length + '개 검색어 · 배율 ×' + ty.scale) : '한계 명시') + '<div class="mini">' + SI.esc(ty.limit || '') + '</div>') +
+        row('7-2', '행사 전후 30일 비교', SI.esc(ew.basis || ''), SI.esc(ew.source || ''), SI.num((ew.events || []).length) + '개 이슈 · 후 30일이 수집 종료일을 넘으면 부분 표시') +
+        row('7-3', '월별 보도량 비교', SI.esc(pmon.basis || ''), 'data/items.json 언론보도 문서', SI.esc(pmon.yoy_note || '') + ' · ' + SI.esc(pmon.partial_month || '') + '은 ' + SI.esc(pmon.partial_until || '') + '까지 부분 집계 배지') +
+        row('8', '자체 홍보 전환 지표', SI.esc(pr.formula || ''), SI.esc(pr.source || ''), '기준: ' + SI.esc(pr.basis || '') + '<div class="mini">' + SI.esc(pr.note || '') + '</div>') +
+        '</tbody></table></div>' +
+        '<p class="note">※ 모든 지표는 수집값에 규칙을 적용한 참고 지표입니다. 원문을 사람이 읽고 판정하거나 공식 기관 통계와 대조한 값이 아닙니다.</p></div>';
+    }
+
     root.innerHTML =
       '<div class="note info" style="margin-bottom:14px"><b>이 화면은 읽기 전용입니다.</b> 검색 키워드·사업 분류·제외 기준을 실제로 바꾸려면 저장소의 규칙 파일을 고쳐 다시 수집해야 합니다(아래 ‘수정 절차’ 참고). ' +
       '화면에 비밀번호 입력창만 두는 방식의 가짜 보안은 쓰지 않습니다.</div>' +
@@ -534,7 +557,7 @@
       '</tbody></table></div>' +
       '<p class="note">※ API 키는 이 사이트의 HTML·JS·JSON 어디에도 들어 있지 않습니다. 수집을 자동화할 때는 GitHub Actions에서 Secrets를 환경변수로 받아 실행합니다.</p></div>' +
 
-      dateCard() + newsCard() + auditCard() + clsCard() +
+      dateCard() + newsCard() + auditCard() + clsCard() + metricsCard() +
 
       '<div class="grid g2">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>검색 키워드</h2><span class="hint">수집 기준</span></div>' +
