@@ -5,7 +5,7 @@
   · 외부 언급/자체 채널/제외 판정 (센터 명칭은 '밀알문화예술센터'·'밀알복지재단 문화예술센터'·'브릿지온')
   · 사업 분류 — 상위(top) → 영역(mid) → 세부 사업(leaf) 3단 계층. 문서에는 leaf 태그만 붙이고,
     상위·영역 숫자는 하위 leaf의 합집합(고유 문서)으로 센다. 그래서 전체 합계가 두 번 세지지 않는다.
-  · 채널·성격 7분류
+  · 채널·성격 8분류
   · 기관·기업 사전 매칭 ('하나카드'는 '하나금융그룹'과 따로 센다)
   · 이슈(행사·사안) 묶음
   · 유튜브 영상 필터(외부 언급·센터 관련 자체 홍보만)
@@ -226,9 +226,11 @@ CHANNEL_LABELS = {
     "blog": "일반인 블로그 및 후기",
     "visitor": "관람객 반응",
     "own": "재단 자체 홍보",
+    # 2026-12-16: 공식 인스타그램(@miral_official_) 게시물을 자체 홍보와 구분해 따로 센다.
+    "ig": "자체 홍보(인스타그램)",
     "yt": "유튜브 영상",
 }
-CHANNEL_ORDER = ["press", "inst", "corp", "blog", "visitor", "own", "yt"]
+CHANNEL_ORDER = ["press", "inst", "corp", "blog", "visitor", "own", "ig", "yt"]
 CHANNEL_RULE = {
     "press": "네이버 뉴스 검색으로 수집된 기사, 또는 언론사 도메인의 웹문서",
     "inst": "공공·복지·문화예술 기관 도메인(.or.kr·.go.kr·.ac.kr 등) 또는 기관 명의 게시물",
@@ -236,6 +238,7 @@ CHANNEL_RULE = {
     "blog": "개인 블로그·웹문서 등 개인 작성 게시물",
     "visitor": "후기·관람·방문 표현이 있는 카페·블로그 게시물",
     "own": "재단 홈페이지·공식 블로그·자체 유튜브 채널·재단 운영 카페",
+    "ig": "재단 공식 인스타그램(@miral_official_) 게시물",
     "yt": "유튜브 검색으로 수집된 외부 채널 영상",
 }
 
@@ -358,6 +361,8 @@ def is_own(it):
     h = host_of(it.get("link") or it.get("l") or "")
     if h.endswith(OWN_HOSTS):
         return True
+    if h.endswith("instagram.com") and (it.get("source") or it.get("src")) == "instagram":
+        return True          # 공식 인스타그램(@miral_official_) 수집분
     if h.endswith("blog.naver.com") and blog_id(it.get("link") or "") == OWN_BLOG_ID:
         return True
     if (it.get("source") or it.get("src")) == "youtube" and (it.get("author") or it.get("a")) in OWN_CHANNELS:
@@ -494,9 +499,11 @@ def programs_of(it):
 
 
 def channel_of(it, own):
+    src = it.get("source") or it.get("src")
+    if src == "instagram":          # 공식 인스타그램 수집분은 자체 홍보 중에서도 따로 센다
+        return "ig"
     if own:
         return "own"
-    src = it.get("source") or it.get("src")
     h = host_of(it.get("link") or it.get("l") or "")
     a = it.get("author") or it.get("a") or ""
     if src == "news":

@@ -540,7 +540,7 @@
 
   function tagForProgram(id) { return '<span class="tag green">' + esc(progName(id)) + '</span>'; }
   function tagChannel(k) {
-    var cls = { press: "blue", inst: "outline", corp: "amber", blog: "gray", visitor: "amber", own: "green", yt: "red" }[k] || "gray";
+    var cls = { press: "blue", inst: "outline", corp: "amber", blog: "gray", visitor: "amber", own: "green", ig: "ig", yt: "red" }[k] || "gray";
     return '<span class="tag ' + cls + '">' + esc(chName(k)) + '</span>';
   }
 
@@ -1665,7 +1665,8 @@
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th><th class="num">건수</th></tr></thead><tbody>' +
       chs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + esc((META.channel_rules || {})[c.id] || "") + '</td><td class="num">' + num(c.count) + '</td></tr>'; }).join("") +
       '</tbody></table></div>' +
-      '<p class="note">※ ‘관람객 반응’은 후기·관람·방문 표현이 있는 카페·블로그 게시물입니다. 기관 카페가 보도자료를 그대로 옮긴 글은 ‘외부 기관 게시물’ 또는 ‘일반인 블로그 및 후기’로 분류됩니다.</p></div>' +
+      '<p class="note">※ ‘관람객 반응’은 후기·관람·방문 표현이 있는 카페·블로그 게시물입니다. 기관 카페가 보도자료를 그대로 옮긴 글은 ‘외부 기관 게시물’ 또는 ‘일반인 블로그 및 후기’로 분류됩니다. ' +
+      '‘자체 홍보(인스타그램)’는 공식 계정 <b>@miral_official_</b> 게시물 중 센터·브릿지온 관련 글만 넣었고, 2026-12-16 기준 <b>최근 2주치(2026-11-30~12-14)</b>만 확인된 <b>하한값</b>입니다(프로필 목록은 로그인해야 열립니다).</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>반응 목록</h2><span class="hint">' + num(list.length) + '건' + (s.includeNoDate ? ' (기간 미확인 포함)' : '') + '</span></div>' +
       '<div class="toolbar">' +

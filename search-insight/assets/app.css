@@ -119,6 +119,7 @@ button{font-family:inherit}
 .tag.amber{background:var(--holdbg);color:var(--hold);border-color:#EFDFB6}
 .tag.red{background:var(--negbg);color:var(--neg);border-color:#F1CFCF}
 .tag.blue{background:#EDF3FA;color:#28527A;border-color:#D6E3F1}
+.tag.ig{background:#F3EEFA;color:#5B3F86;border-color:#E2D8F2}
 .tag.gray{background:#F1F4F2;color:var(--muted)}
 .tag.outline{background:#fff;border-color:var(--line);color:var(--muted)}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}

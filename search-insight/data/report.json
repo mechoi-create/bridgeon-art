@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.5.2",
+  "version": "v3.5.3",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 09:50",
+  "generated_at": "2026-12-16 10:32",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-10-28",
@@ -45,15 +45,16 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 3034,
+  "dataset_total": 3038,
   "ext_total": 2471,
-  "own_total": 563,
+  "own_total": 567,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
    "webkr": "웹문서",
    "cafearticle": "카페·커뮤니티",
-   "youtube": "유튜브"
+   "youtube": "유튜브",
+   "instagram": "인스타그램"
   },
   "channel_labels": {
    "press": "언론보도",
@@ -62,6 +63,7 @@
    "blog": "일반인 블로그 및 후기",
    "visitor": "관람객 반응",
    "own": "재단 자체 홍보",
+   "ig": "자체 홍보(인스타그램)",
    "yt": "유튜브 영상"
   },
   "channel_order": [
@@ -71,6 +73,7 @@
    "blog",
    "visitor",
    "own",
+   "ig",
    "yt"
   ],
   "channel_rules": {
@@ -80,6 +83,7 @@
    "blog": "개인 블로그·웹문서 등 개인 작성 게시물",
    "visitor": "후기·관람·방문 표현이 있는 카페·블로그 게시물",
    "own": "재단 홈페이지·공식 블로그·자체 유튜브 채널·재단 운영 카페",
+   "ig": "재단 공식 인스타그램(@miral_official_) 게시물",
    "yt": "유튜브 검색으로 수집된 외부 채널 영상"
   },
   "date_basis": "대표 숫자는 조회 기간 안의 날짜가 확인된 문서만 셉니다. 날짜 없는 문서(웹문서·카페글)는 '기간 미확인(참고)'로 따로 표시하고 합계에 넣지 않습니다.",
@@ -101,14 +105,14 @@
   "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다."
  },
  "collection": {
-  "collected_total": 47322,
+  "collected_total": 47326,
   "unique_all": 56171,
   "out_of_range": 9019,
   "ext_total": 2471,
   "ext_dated": 707,
   "ext_nodate": 1764,
-  "own_relevant": 563,
-  "own_dated": 31,
+  "own_relevant": 567,
+  "own_dated": 35,
   "own_nodate": 532,
   "own_all": 638,
   "own_from_ext": {
@@ -155,11 +159,19 @@
     "newest": "2026-12-13",
     "oldest": "2026-09-21",
     "note": "검색어당 2페이지(최대 100건)까지 · 기간 내 영상만"
+   },
+   "instagram": {
+    "label": "인스타그램(@miral_official_)",
+    "collected": 10,
+    "newest": "2026-12-14",
+    "oldest": "2026-12-07",
+    "note": "비로그인 열람 한계로 최근 2주치 10건만 확인 · 센터 관련 4건만 반영(하한값)"
    }
   },
   "in_dataset": {
    "blog": 180,
    "news": 548,
+   "instagram": 4,
    "youtube": 10,
    "webkr": 2075,
    "cafearticle": 221
@@ -1673,14 +1685,15 @@
    "웹문서·카페글은 네이버 API가 날짜를 주지 않습니다. 날짜를 추측하지 않고 '기간 미확인(참고)'으로 두었고, 1월~12월 중 언제 올라온 글인지 확인할 수 없습니다.",
    "정확도순(sort=sim) 보조 수집은 관련도 순서라 기간 밖(1990~2025년) 문서도 섞여 들어옵니다. 기간 판정은 날짜가 있는 출처(블로그·뉴스·유튜브)로만 했습니다.",
    "유튜브 검색 API는 검색어당 최대 2페이지(100건)까지 받았습니다(일일 할당량 보호). 조회수는 검색 API가 주지 않아 표시하지 않습니다.",
-   "센터 사업인지 확인되지 않은 문서(예: 하나카드 일반 사회공헌 기사, 'KAC'만 나오는 문서)는 '관련 없음'으로 세지 않고 뺐습니다."
+   "센터 사업인지 확인되지 않은 문서(예: 하나카드 일반 사회공헌 기사, 'KAC'만 나오는 문서)는 '관련 없음'으로 세지 않고 뺐습니다.",
+   "인스타그램(@miral_official_)은 비로그인 열람 한계로 최신 10건(2026-11-30~12-14)만 읽을 수 있었습니다. 그중 센터·브릿지온 관련 4건만 '자체 홍보(인스타그램)'로 넣었습니다. 따라서 이 항목은 2026년 전체 게시물 수가 아닌 하한값입니다(프로필 목록은 로그인해야 열리고, 개별 게시물 URL만 읽힙니다)."
   ],
   "runs": [
    {
-    "at": "2026-12-16 09:50",
+    "at": "2026-12-16 10:32",
     "mode": "수동 전체 재수집(2026년 1~12월)",
     "added": 882,
-    "total": 3034,
+    "total": 3038,
     "ok": true,
     "note": "검색어 25개 · 2026-01-01~12-15 · 신규 문서 870건, 유튜브 12건 · 기존 유지 170건"
    },
@@ -1753,6 +1766,8 @@
   "personal_excluded_note": "개인 생일·일상 글(제목·요약이 센터 사업과 무관한 개인 기록)은 데이터에서 뺐습니다. 제목은 화면에 남기지 않았습니다.",
   "nodate_ext": 1367,
   "new_collection": {
+   "instagram_added": 4,
+   "instagram_skipped": 6,
    "keywords": [
     "밀알문화예술센터",
     "밀알복지재단",
@@ -2255,11 +2270,11 @@
     "브릿지온\\s*작가"
    ],
    "searched": 1,
-   "count": 659,
-   "dated": 132,
+   "count": 660,
+   "dated": 133,
    "nodate": 527,
    "ext_dated": 126,
-   "own_dated": 6,
+   "own_dated": 7,
    "nodate_ext": 455,
    "nodate_own": 72
   },
@@ -2283,11 +2298,11 @@
     "황가람"
    ],
    "searched": 1,
-   "count": 269,
-   "dated": 43,
+   "count": 272,
+   "dated": 46,
    "nodate": 226,
    "ext_dated": 39,
-   "own_dated": 4,
+   "own_dated": 7,
    "nodate_ext": 177,
    "nodate_own": 49
   },
@@ -2312,11 +2327,11 @@
     "인식개선\\s*캠페인"
    ],
    "searched": 0,
-   "count": 237,
-   "dated": 37,
+   "count": 238,
+   "dated": 38,
    "nodate": 200,
    "ext_dated": 37,
-   "own_dated": 0,
+   "own_dated": 1,
    "nodate_ext": 164,
    "nodate_own": 36
   },
@@ -2368,11 +2383,11 @@
     "파트너스"
    ],
    "searched": 0,
-   "count": 90,
-   "dated": 33,
+   "count": 91,
+   "dated": 34,
    "nodate": 57,
    "ext_dated": 32,
-   "own_dated": 1,
+   "own_dated": 2,
    "nodate_ext": 40,
    "nodate_own": 17
   },
@@ -2404,11 +2419,11 @@
     "展"
    ],
    "searched": 0,
-   "count": 1664,
-   "dated": 498,
+   "count": 1665,
+   "dated": 499,
    "nodate": 1166,
    "ext_dated": 482,
-   "own_dated": 16,
+   "own_dated": 17,
    "nodate_ext": 996,
    "nodate_own": 170
   },
@@ -3093,6 +3108,7 @@
   "blog",
   "visitor",
   "own",
+  "ig",
   "yt"
  ],
  "trend": {
