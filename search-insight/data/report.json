@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v4.0.1",
+  "version": "v4.0.3",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 19:59",
+  "generated_at": "2026-12-16 20:02",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-01-08",
@@ -91,7 +91,7 @@
    "enabled": false,
    "status": "manual",
    "last_mode": "수동 전체 재구성(1순위 반영)",
-   "last_success": "2026-12-16 19:59",
+   "last_success": "2026-12-16 20:02",
    "last_added": 360,
    "collector": "search-insight/scripts/collect_update.py",
    "workflow": ".github/workflows/update-search-insight.yml",
