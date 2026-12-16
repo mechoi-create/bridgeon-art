@@ -82,6 +82,7 @@
   /* ───────────── 상태 · 기간 ───────────── */
   var state = {
     view: "dashboard", period: "all", start: "", end: "", gran: "month",
+    trendGran: "auto", trendOff: {},
     includeNoDate: false, prog: "", ch: "all", q: "", page: 20,
     orgType: "all", orgKind: "all", reportType: "monthly", reportKey: "", pressIssue: "", dataQ: ""
   };
@@ -97,6 +98,7 @@
 
   function setPeriod(p) {
     state.period = p;
+    state.trendGran = "auto"; /* 기간을 바꾸면 검색 트렌드 보기 단위를 기간 길이에 맞춰 자동 선택 */
     if (p !== "custom") {
       var r = resolvePeriod(p);
       state.start = r.start; state.end = r.end;
@@ -869,13 +871,350 @@
   }
 
   /* ───────────── ② 검색 트렌드 ───────────── */
+  /* v3.5.2: 주별·월별 평균 전환, 키워드 on/off, Y축 자동 확대, Peak 배지, 시점별 비교 툴팁 */
+  var TREND_COLORS = ["#2563EB", "#9333EA", "#DB2777", "#15803D", "#EA580C"];
+
+  function fmtTrendVal(v) {
+    if (v == null || isNaN(v)) return "값 없음";
+    return v >= 10 ? v.toFixed(1) : v.toFixed(2);
+  }
+  function trendScale(maxV) {
+    if (!(maxV > 0)) return { max: 1, ticks: [0, 1] };
+    if (maxV >= 50) return { max: 100, ticks: [0, 25, 50, 75, 100] };
+    var raw = maxV / 4.5;
+    var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var f = raw / p;
+    var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+    var max = Math.ceil(maxV / step - 1e-9) * step;
+    var ticks = [];
+    for (var v = 0; v <= max + step * 1e-6; v += step) ticks.push(Math.round(v * 10000) / 10000);
+    return { max: max, ticks: ticks };
+  }
+  function trendTextW(s, size) {
+    var w = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c === 32) w += size * 0.34;
+      else if (c === 0xB7) w += size * 0.5;
+      else if (c > 0x2E80) w += size;
+      else w += size * 0.58;
+    }
+    return w;
+  }
+  function trendBuckets(start, end, gran) {
+    var out = [];
+    if (gran === "day") {
+      for (var d = start; dnum(d) <= dnum(end); d = dadd(d, 1)) out.push({ key: d, d: d, label: md(d) });
+    } else if (gran === "week") {
+      var dow = new Date(Date.parse(start + "T00:00:00Z")).getUTCDay();
+      var mon = dadd(start, -((dow + 6) % 7));
+      for (; dnum(mon) <= dnum(end); mon = dadd(mon, 7)) out.push({ key: mon, d: mon, label: md(mon) });
+    } else {
+      var y = +start.slice(0, 4), m = +start.slice(5, 7);
+      var ey = +end.slice(0, 4), em = +end.slice(5, 7);
+      while (y < ey || (y === ey && m <= em)) {
+        var k = y + "-" + (m < 10 ? "0" + m : m);
+        out.push({ key: k, d: k + "-01", label: k.slice(2).replace("-", ".") });
+        m++; if (m > 12) { m = 1; y++; }
+      }
+    }
+    return out;
+  }
+  function trendBucketIndex(buckets, start, gran, d) {
+    if (!buckets.length) return -1;
+    if (gran === "day") return dnum(d) - dnum(start);
+    if (gran === "week") return Math.floor((dnum(d) - dnum(buckets[0].d)) / 7);
+    var y = +d.slice(0, 4), m = +d.slice(5, 7);
+    var y0 = +buckets[0].key.slice(0, 4), m0 = +buckets[0].key.slice(5, 7);
+    return (y - y0) * 12 + (m - m0);
+  }
+  function trendBucketValues(points, buckets, start, gran) {
+    var sums = [], cnts = [], i;
+    for (i = 0; i < buckets.length; i++) { sums[i] = 0; cnts[i] = 0; }
+    points.forEach(function (p) {
+      var idx = trendBucketIndex(buckets, start, gran, p.d);
+      if (idx >= 0 && idx < buckets.length) { sums[idx] += p.v; cnts[idx]++; }
+    });
+    return sums.map(function (sv, k) { return cnts[k] ? sv / cnts[k] : null; });
+  }
+
+  /* 검색 트렌드 전용 라인 차트.
+     cfg = { series:[{name,color,vals,on,hasData}], buckets:[{key,d,label}], gran, aria, empty } */
+  function drawTrendChart(el, cfg) {
+    if (!el) return null;
+    var series = cfg.series || [];
+    var buckets = cfg.buckets || [];
+    var n = buckets.length;
+    var vis = series.filter(function (g) { return g.on !== false && g.hasData; });
+    if (!n || !vis.length) {
+      el.innerHTML = '<div class="chart-empty">' + esc(cfg.empty || "선택 기간에 표시할 데이터가 없습니다.") + '</div>';
+      return null;
+    }
+    var W = Math.max(300, el.clientWidth || 720);
+    var narrow = W < 560;
+    var H = narrow ? 250 : 300;
+    var padL = narrow ? 38 : 46, padR = narrow ? 10 : 16, padT = 32, padB = narrow ? 30 : 34;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var baseY = padT + ph;
+    var fs = narrow ? 9.5 : 11;
+    var maxData = 0;
+    vis.forEach(function (g) { g.vals.forEach(function (v) { if (v != null && v > maxData) maxData = v; }); });
+    var sc = trendScale(maxData);
+    var maxV = sc.max;
+    var x = function (i) { return padL + pw * (i + 0.5) / n; };
+    var y = function (v) { return padT + ph * (1 - v / maxV); };
+
+    /* 각 계열의 최고점 */
+    var top = null;
+    vis.forEach(function (g) {
+      var pk = -1;
+      g.vals.forEach(function (v, i) { if (v == null) return; if (pk < 0 || v > g.vals[pk]) pk = i; });
+      g.peakIdx = pk; g.peakVal = pk >= 0 ? g.vals[pk] : null;
+      if (pk >= 0 && (!top || g.peakVal > top.peakVal)) top = g;
+    });
+
+    function runsOf(vals) {
+      var out = [], cur = null;
+      for (var i = 0; i < vals.length; i++) {
+        if (vals[i] == null) { if (cur) { out.push(cur); cur = null; } }
+        else { if (!cur) cur = { i0: i, i1: i }; else cur.i1 = i; }
+      }
+      if (cur) out.push(cur);
+      return out;
+    }
+
+    var uid = "trendAreaGrad";
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(cfg.aria || "검색어 관심도 추이") + '" class="trend-svg">';
+    if (top) {
+      s += '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + top.color + '" stop-opacity="0.24"/>' +
+        '<stop offset="100%" stop-color="' + top.color + '" stop-opacity="0.02"/></linearGradient></defs>';
+    }
+
+    /* 가로 점선 가이드 + Y축 눈금 */
+    sc.ticks.forEach(function (v) {
+      var yy = y(v);
+      s += '<line class="' + (v === 0 ? "tg tg0" : "tg") + '" x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" pointer-events="none"/>';
+      var tl = v % 1 ? String(Math.round(v * 100) / 100) : num(v);
+      s += '<text x="' + (padL - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="' + COLORS.axis + '" pointer-events="none">' + tl + '</text>';
+    });
+
+    /* X축 라벨: 겹치지 않는 간격으로만 표시 */
+    var labIdx = [], stepL;
+    var minGap = narrow ? 40 : 52;
+    var slot = pw / n;
+    if (cfg.gran === "day" && n <= 35) {
+      /* 짧은 일별 구간(≈1개월 이하): 날짜 라벨을 간격을 두고 표시 */
+      stepL = Math.max(1, Math.ceil(minGap / slot));
+      for (var id0 = 0; id0 < n; id0 += stepL) {
+        if (x(id0) > W - padR - 13) continue;
+        labIdx.push(id0);
+      }
+    } else if (cfg.gran === "day") {
+      var lastX = -999;
+      for (var id = 0; id < n; id++) {
+        var dd = buckets[id].d;
+        if (id !== 0 && dd.slice(8, 10) !== "01") continue;
+        var lx = x(id);
+        if (lx - lastX >= minGap && lx <= W - padR - 13) { labIdx.push(id); lastX = lx; }
+      }
+    } else {
+      stepL = Math.max(1, Math.ceil(minGap / slot));
+      for (var il = 0; il < n; il += stepL) {
+        if (x(il) > W - padR - 10) continue;
+        labIdx.push(il);
+      }
+    }
+    labIdx.forEach(function (i) {
+      var lab = cfg.gran === "day" ? (n <= 35 ? buckets[i].label : buckets[i].d.slice(2, 7).replace("-", ".")) : buckets[i].label;
+      s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - (narrow ? 9 : 11)) + '" text-anchor="middle" font-size="' + fs + '" fill="' + COLORS.axis + '" pointer-events="none">' + esc(lab) + '</text>';
+    });
+
+    /* 1위(최상위 표시) 계열 아래 옅은 그라데이션 음영 */
+    if (top) {
+      runsOf(top.vals).forEach(function (r) {
+        if (r.i1 <= r.i0) return;
+        var d = "";
+        for (var i = r.i0; i <= r.i1; i++) d += (i === r.i0 ? "M" : "L") + x(i).toFixed(1) + " " + y(top.vals[i]).toFixed(1);
+        d += "L" + x(r.i1).toFixed(1) + " " + baseY.toFixed(1) + "L" + x(r.i0).toFixed(1) + " " + baseY.toFixed(1) + "Z";
+        s += '<path d="' + d + '" fill="url(#' + uid + ')" pointer-events="none"/>';
+      });
+    }
+
+    /* 선 + 점 */
+    var dotW = pw / n;
+    vis.forEach(function (g) {
+      runsOf(g.vals).forEach(function (r) {
+        if (r.i1 > r.i0) {
+          var pts = [];
+          for (var i = r.i0; i <= r.i1; i++) pts.push(x(i).toFixed(1) + "," + y(g.vals[i]).toFixed(1));
+          s += '<polyline fill="none" stroke="' + g.color + '" stroke-width="' + (narrow ? 2.5 : 3) + '" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" points="' + pts.join(" ") + '"/>';
+        }
+        for (var j = r.i0; j <= r.i1; j++) {
+          var single = (r.i0 === r.i1);
+          if (single || dotW >= 15) {
+            s += '<circle cx="' + x(j).toFixed(1) + '" cy="' + y(g.vals[j]).toFixed(1) + '" r="' + (single ? 3.8 : (narrow ? 2.6 : 3.2)) + '" fill="#fff" stroke="' + g.color + '" stroke-width="' + (single ? 2.4 : 2) + '" pointer-events="none"/>';
+          }
+        }
+      });
+    });
+
+    /* 최고점(Peak) 표시 + 날짜·값 배지 */
+    var boxOverlap = function (a, b) { return !(a.x + a.w + 2 < b.x || b.x + b.w + 2 < a.x || a.y + a.h + 2 < b.y || b.y + b.h + 2 < a.y); };
+    var placed = [];
+    var fsB = narrow ? 8.8 : 10;
+    var bh = Math.ceil(fsB + 8);
+    var badgeList = vis.filter(function (g) {
+      return g.peakIdx >= 0 && (g === top || g.peakVal >= maxV * 0.10);
+    }).sort(function (a, b) { return b.peakVal - a.peakVal; });
+    var badgeSvg = "";
+    badgeList.forEach(function (g, bi) {
+      var px = x(g.peakIdx), py = y(g.peakVal);
+      var b = buckets[g.peakIdx];
+      var when = cfg.gran === "month" ? b.label : (cfg.gran === "week" ? md(b.d) + " 주" : md(b.d));
+      var txt = "최고 " + fmtTrendVal(g.peakVal) + " · " + when;
+      var bw = Math.ceil(trendTextW(txt, fsB) + 14);
+      var fx = Math.min(Math.max(px - bw / 2, padL + 1), W - padR - bw - 1);
+      var above = py - 13 - bh, below = py + 12;
+      var cands = [above, below, above - (bh + 4), below + (bh + 4), above - 2 * (bh + 4), below + 2 * (bh + 4)];
+      var chosen = null;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cy = cands[ci];
+        if (cy < 2 || cy + bh > baseY - 2) continue;
+        var box = { x: fx, y: cy, w: bw, h: bh };
+        if (!placed.some(function (p) { return boxOverlap(p, box); })) { chosen = box; break; }
+      }
+      if (!chosen && bi === 0) {
+        var cy0 = Math.max(2, Math.min(above, baseY - bh - 2));
+        if (cy0 < 2) cy0 = 2;
+        chosen = { x: fx, y: cy0, w: bw, h: bh };
+      }
+      if (!chosen) return;
+      placed.push(chosen);
+      badgeSvg += '<g pointer-events="none">' +
+        '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="6.4" fill="none" stroke="' + g.color + '" stroke-width="1.5" opacity="0.35"/>' +
+        '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4" fill="#fff" stroke="' + g.color + '" stroke-width="2.6"/>' +
+        '<rect x="' + chosen.x.toFixed(1) + '" y="' + chosen.y.toFixed(1) + '" width="' + chosen.w + '" height="' + chosen.h + '" rx="7" fill="#FFFFFF" stroke="' + g.color + '" stroke-width="1.4"/>' +
+        '<text x="' + (chosen.x + 7).toFixed(1) + '" y="' + (chosen.y + chosen.h * 0.7).toFixed(1) + '" font-size="' + fsB + '" font-weight="800" fill="' + g.color + '">' + esc(txt) + '</text>' +
+        '</g>';
+    });
+    s += badgeSvg;
+
+    /* 호버/탭 크로스헤어 + 비교 툴팁 레이어 */
+    s += '<line id="tCross" x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + baseY.toFixed(1) + '" stroke="#5C6B63" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/>';
+    s += '<g id="tHi" pointer-events="none"></g>';
+    s += '<rect class="t-hit" x="' + padL + '" y="' + (padT - 6) + '" width="' + pw.toFixed(1) + '" height="' + (ph + 6).toFixed(1) + '" fill="rgba(0,0,0,0)" style="cursor:crosshair"/>';
+    s += '</svg>';
+    el.innerHTML = s;
+
+    var svg = el.querySelector("svg");
+    var cross = svg.querySelector("#tCross");
+    var hiG = svg.querySelector("#tHi");
+    var tip = $("#vizTip");
+    var hideTimer = null;
+
+    function tipHtml(idx) {
+      var b = buckets[idx], title = "";
+      if (cfg.gran === "day") {
+        var dows = ["일", "월", "화", "수", "목", "금", "토"];
+        var dw = dows[new Date(Date.parse(b.d + "T00:00:00Z")).getUTCDay()];
+        title = ymd(b.d) + " (" + dw + ") · 일별 지수";
+      } else if (cfg.gran === "week") {
+        title = ymd(b.d) + "~" + md(dadd(b.d, 6)) + " · 주별 평균";
+      } else {
+        title = b.key.replace("-", ".") + " · 월별 평균";
+      }
+      var rows = series.map(function (g) {
+        return { name: g.name, color: g.color, on: (g.on !== false && g.hasData), v: g.vals[idx] };
+      }).sort(function (a, b2) {
+        if (a.v == null && b2.v == null) return 0;
+        if (a.v == null) return 1;
+        if (b2.v == null) return -1;
+        return b2.v - a.v;
+      });
+      var h = '<div class="tip-h">' + esc(title) + '</div>';
+      rows.forEach(function (r) {
+        h += '<div class="tip-row' + (r.on ? "" : " off") + '"><span class="sw" style="background:' + r.color + '"></span>' +
+          '<span>' + esc(r.name) + '</span><b>' + (r.v == null ? "값 없음" : fmtTrendVal(r.v)) + '</b></div>';
+      });
+      return h;
+    }
+    function setTipPos(px, py) {
+      if (!tip) return;
+      tip.classList.add("on");
+      var r = tip.getBoundingClientRect();
+      var left = Math.min(Math.max(8, px - r.width / 2), window.innerWidth - r.width - 8);
+      var top = py - r.height - 14;
+      if (top < 8) top = py + 18;
+      tip.style.left = left + "px"; tip.style.top = top + "px";
+    }
+    function showIdx(idx, evt) {
+      if (!tip) return;
+      clearTimeout(hideTimer);
+      var xi = x(idx);
+      cross.setAttribute("x1", xi.toFixed(1)); cross.setAttribute("x2", xi.toFixed(1));
+      cross.setAttribute("visibility", "visible");
+      var h = "";
+      vis.forEach(function (g) {
+        if (g.vals[idx] == null) return;
+        h += '<circle cx="' + xi.toFixed(1) + '" cy="' + y(g.vals[idx]).toFixed(1) + '" r="4.6" fill="#fff" stroke="' + g.color + '" stroke-width="2.6"/>';
+      });
+      hiG.innerHTML = h;
+      tip.innerHTML = tipHtml(idx);
+      var sr = svg.getBoundingClientRect();
+      var px = sr.left + xi * (sr.width / W);
+      var py = (evt && evt.clientY) ? Math.min(Math.max(evt.clientY, sr.top + 36), sr.bottom - 8) : sr.top + sr.height * 0.4;
+      setTipPos(px, py);
+    }
+    function hideHover() {
+      cross.setAttribute("visibility", "hidden");
+      hiG.innerHTML = "";
+      if (tip) tip.classList.remove("on");
+    }
+    function idxAtClientX(clientX) {
+      var r = svg.getBoundingClientRect();
+      var cx = (clientX - r.left) * (W / r.width);
+      if (cx < padL - 4 || cx > W - padR + 4) return -1;
+      return Math.max(0, Math.min(n - 1, Math.floor((cx - padL) / pw * n)));
+    }
+    svg.addEventListener("pointermove", function (evt) {
+      if (evt.pointerType === "touch") return;
+      var idx = idxAtClientX(evt.clientX);
+      if (idx < 0) { hideHover(); return; }
+      showIdx(idx, evt);
+    });
+    svg.addEventListener("pointerleave", function (evt) {
+      if (evt.pointerType === "touch") return;
+      hideHover();
+    });
+    function touchShow(clientX, clientY) {
+      var r = svg.getBoundingClientRect();
+      var cx = (clientX - r.left) * (W / r.width);
+      if (cx < padL - 6 || cx > W - padR + 6) return;
+      var idx = Math.max(0, Math.min(n - 1, Math.floor((cx - padL) / pw * n)));
+      showIdx(idx, { clientY: clientY });
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { if (tip && tip.classList.contains("on")) hideHover(); }, 5000);
+    }
+    svg.addEventListener("pointerdown", function (evt) {
+      if (evt.pointerType !== "touch") return;
+      touchShow(evt.clientX, evt.clientY);
+    });
+    svg.addEventListener("touchstart", function (evt) {
+      if (evt.touches && evt.touches[0]) touchShow(evt.touches[0].clientX, evt.touches[0].clientY);
+    }, { passive: true });
+
+    return { max: maxV, ticks: sc.ticks, maxData: maxData, visible: vis.length };
+  }
+
   function viewTrend() {
     var s = scope();
+    var vt = $("#vizTip"); if (vt) vt.classList.remove("on");
     var groups = ((R.trend || {}).results) || [];
     var inPeriod = groups.map(function (g, gi) {
       var pts = (g.data || []).filter(function (p) { return p.period >= state.start && p.period <= state.end; })
         .map(function (p) { return { d: p.period, v: Number(p.ratio) }; });
-      return { name: g.title, gi: gi, points: pts, color: [COLORS.ext, "#B7791F", "#0D7C86", "#6D4C7D", "#B23B3B"][gi % 5] };
+      return { name: g.title, gi: gi, points: pts, color: TREND_COLORS[gi % TREND_COLORS.length] };
     });
 
     /* 실제 수집 건수(일자별) */
@@ -903,10 +1242,23 @@
     viewRoot.innerHTML =
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>네이버 데이터랩 검색어 관심도</h2>' +
       '<span class="hint">상대지수 0~100 · 실제 검색 횟수가 아님</span></div>' +
-      '<div class="chart" id="cTrend"></div><div class="legend" id="trendLegend"></div>' +
-      '<div class="toolbar" style="margin-top:8px"><button class="btn sm" type="button" id="btnZoom">낮은 지수 키워드 확대</button>' +
-      '<span class="note" style="margin:0">‘밀알문화예술센터’·‘브릿지온 앙상블’은 지수가 1 내외라 전체 축에서는 잘 보이지 않습니다.</span></div>' +
+      '<div class="trend-ctl">' +
+        '<div class="seg" id="trendGran" role="group" aria-label="보기 단위">' +
+          '<button type="button" data-tg="week">주별 평균</button>' +
+          '<button type="button" data-tg="month">월별 평균</button>' +
+          '<button type="button" data-tg="day">일별</button>' +
+        '</div>' +
+        '<div class="trend-acts">' +
+          '<button class="btn sm" type="button" id="btnCenterOnly" aria-pressed="false">센터·사업 키워드만 확대</button>' +
+          '<button class="btn sm" type="button" id="btnAllKw">전체 키워드 보기</button>' +
+        '</div>' +
+        '<span class="scale-note" id="trendScaleNote"></span>' +
+      '</div>' +
+      '<div class="chart trend-chart" id="cTrend"></div>' +
+      '<div class="legend trend-legend" id="trendLegend" aria-label="검색어 켜기·끄기"></div>' +
+      '<p class="note">위 칩을 눌러 검색어를 켜고 끌 수 있습니다. <b>센터·사업 키워드만 확대</b>를 누르면 ‘밀알복지재단’을 빼고 Y축을 남은 키워드에 맞춰 다시 잡습니다. ‘장애인식개선교육’ 칩까지 끄면 센터·브릿지온 3개가 더 큰 축으로 보입니다.</p>' +
       '<p class="note"><b>상대지수</b>는 기간 내 최대 검색량을 100으로 둔 값입니다. 절대 검색량이 적은 키워드는 지수가 1 내외로 낮게 보이며, 데이터랩이 값을 주지 않은 날은 점이 없습니다. ' +
+      '<b>주별·월별 평균</b>은 해당 주·월에 데이터랩이 값을 준 날의 평균이고, 값이 없는 주·월은 선이 끊깁니다(0으로 보지 않음). 범례의 ‘최고’는 현재 보기 단위의 최댓값입니다. ' +
       '아래 <b>실제 수집 건수</b>와는 단위가 다르므로 함께 비교하지 마세요.</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>날짜별 실제 수집 건수</h2><span class="hint">외부 언급 · 날짜 있는 문서</span></div>' +
@@ -929,49 +1281,111 @@
       '<div class="row" style="gap:6px">' + (META.keywords || []).map(function (k) { return '<span class="tag green">' + esc(k) + '</span>'; }).join("") + '</div>' +
       '<p class="note">※ ‘브릿지온 아르떼/브릿지온아르떼’, ‘브릿지온 앙상블/브릿지온앙상블’은 네이버가 같은 검색어로 처리해 결과가 동일했습니다.</p></div>';
 
-    /* 그리기 */
-    var shown = inPeriod.filter(function (g) { return g.points.length; });
-    var allOn = inPeriod.map(function (g) { return Object.assign({ on: true }, g); });
-    var zoomLow = false;
-    function lowMax() {
-      var m = 0;
-      allOn.forEach(function (g) {
-        if (g.on === false) return;
-        g.points.forEach(function (p) { if (p.v > m && p.v < 10) m = p.v; });
-      });
-      return Math.max(0.5, Math.ceil(m * 1.25 * 2) / 2);
+    /* ── 보기 단위 · 키워드 표시 상태 ── */
+    if (!state.trendOff) state.trendOff = {};
+    var gran = state.trendGran;
+    if (gran !== "week" && gran !== "month" && gran !== "day") {
+      var spDays = dnum(state.end) - dnum(state.start) + 1;
+      gran = spDays > 183 ? "month" : (spDays >= 90 ? "week" : "day");
     }
-    function paintTrend() {
-      drawTimeline($("#cTrend"), allOn, { start: state.start, end: state.end, yMax: zoomLow ? lowMax() : 100, height: 270,
-        aria: "검색어 관심도 추이", yFmt: function (v) { return v.toFixed(2); } });
+    var buckets = trendBuckets(state.start, state.end, gran);
+    var series = inPeriod.map(function (g) {
+      var vals = trendBucketValues(g.points, buckets, state.start, gran);
+      var hasData = vals.some(function (v) { return v != null; });
+      return { name: g.name, gi: g.gi, color: g.color, points: g.points, vals: vals, hasData: hasData, on: hasData && !state.trendOff[g.name] };
+    });
+    if (!series.some(function (x) { return x.on; }) && series.some(function (x) { return x.hasData; })) {
+      series.forEach(function (x) { if (x.hasData) { x.on = true; delete state.trendOff[x.name]; } });
     }
-    paintTrend();
-    $("#trendLegend").innerHTML = inPeriod.map(function (g, i) {
-      var mx = g.points.length ? Math.max.apply(null, g.points.map(function (p) { return p.v; })) : null;
-      return '<button type="button" data-i="' + i + '" class="' + (g.points.length ? "" : "off") + '"><span class="sw" style="background:' + g.color + '"></span>' + esc(g.name) +
-        '<span class="mx">' + (mx == null ? "데이터 없음" : "최고 " + mx.toFixed(2)) + '</span></button>';
+
+    /* 범례 칩 (클릭으로 on/off) */
+    $("#trendLegend").innerHTML = series.map(function (g, i) {
+      var mx = null;
+      if (g.hasData) g.vals.forEach(function (v) { if (v != null && (mx == null || v > mx)) mx = v; });
+      return '<button type="button" data-i="' + i + '" class="kw-chip' + (g.on ? "" : " off") + '" aria-pressed="' + (g.on ? "true" : "false") + '"' + (g.hasData ? "" : " disabled") + '>' +
+        '<span class="sw" style="background:' + g.color + '"></span><span class="nm">' + esc(g.name) + '</span>' +
+        '<span class="mx">' + (mx == null ? "데이터 없음" : "최고 " + fmtTrendVal(mx)) + '</span></button>';
     }).join("");
-    $$("#trendLegend button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var i = +b.getAttribute("data-i");
-        var g = allOn[i];
-        if (!g.points.length) return;
-        g.on = !g.on;
-        if (!allOn.some(function (x) { return x.on && x.points.length; })) allOn.forEach(function (x) { x.on = true; });
+
+    /* 센터·사업 키워드만 확대 대상: ‘밀알복지재단’(없으면 최댓값 계열) */
+    var bigIdx = -1;
+    series.forEach(function (g, i) { if (g.name === "밀알복지재단") bigIdx = i; });
+    if (bigIdx < 0) {
+      var mxAll = -1;
+      series.forEach(function (g, i) {
+        var pm = -1; g.vals.forEach(function (v) { if (v != null && v > pm) pm = v; });
+        if (pm > mxAll) { mxAll = pm; bigIdx = i; }
+      });
+    }
+
+    function refreshCtl() {
+      var bC = $("#btnCenterOnly"), bA = $("#btnAllKw");
+      var bigOff = bigIdx >= 0 && !!state.trendOff[series[bigIdx].name];
+      if (bC) { bC.classList.toggle("pri", bigOff); bC.setAttribute("aria-pressed", bigOff ? "true" : "false"); }
+      if (bA) bA.classList.toggle("pri", !series.some(function (g) { return g.hasData && !g.on; }));
+    }
+    function repaint() {
+      var res = drawTrendChart($("#cTrend"), {
+        series: series, buckets: buckets, gran: gran,
+        aria: "검색어 관심도 추이 (" + (gran === "week" ? "주별 평균" : gran === "month" ? "월별 평균" : "일별") + ")",
+        empty: "선택 기간에 데이터랩 지수가 있는 검색어가 없습니다."
+      });
+      var note = $("#trendScaleNote");
+      if (note) note.textContent = res ? (res.max >= 100 ? "Y축 0~100" : "Y축 0~" + (Math.round(res.max * 100) / 100) + " 자동 확대") : "";
+      $$("#trendLegend button").forEach(function (b) {
+        var g = series[+b.getAttribute("data-i")];
         b.classList.toggle("off", !g.on);
-        paintTrend();
+        b.setAttribute("aria-pressed", g.on ? "true" : "false");
+      });
+      refreshCtl();
+    }
+
+    $$("#trendGran button").forEach(function (b) {
+      var g = b.getAttribute("data-tg");
+      b.classList.toggle("on", g === gran);
+      b.setAttribute("aria-pressed", g === gran ? "true" : "false");
+      b.addEventListener("click", function () {
+        state.trendGran = g;
+        render();
       });
     });
+    $$("#trendLegend button").forEach(function (b) {
+      if (b.disabled) return;
+      b.addEventListener("click", function () {
+        var g = series[+b.getAttribute("data-i")];
+        if (!g.hasData) return;
+        if (g.on) {
+          if (!series.some(function (x) { return x !== g && x.on && x.hasData; })) return; /* 마지막 하나는 끄지 않음 */
+          g.on = false; state.trendOff[g.name] = true;
+        } else {
+          g.on = true; delete state.trendOff[g.name];
+        }
+        repaint();
+      });
+    });
+    $("#btnCenterOnly").addEventListener("click", function () {
+      if (bigIdx < 0) return;
+      var big = series[bigIdx];
+      var bigOff = !!state.trendOff[big.name];
+      if (bigOff) {
+        series.forEach(function (g) { g.on = g.hasData; delete state.trendOff[g.name]; });
+      } else {
+        series.forEach(function (g) {
+          if (g.name === big.name) { g.on = false; state.trendOff[g.name] = true; }
+          else if (g.hasData) { g.on = true; delete state.trendOff[g.name]; }
+        });
+      }
+      repaint();
+    });
+    $("#btnAllKw").addEventListener("click", function () {
+      state.trendOff = {};
+      series.forEach(function (g) { g.on = g.hasData; });
+      repaint();
+    });
+
+    repaint();
     drawTimeline($("#cDaily"), [{ name: "수집 문서", color: COLORS.ext, points: dailyPts }],
       { start: state.start, end: state.end, height: 220, aria: "날짜별 수집 건수" });
-    var zb = $("#btnZoom");
-    if (zb) zb.addEventListener("click", function () {
-      zoomLow = !zoomLow;
-      zb.textContent = zoomLow ? "전체 구간(0~100)으로 보기" : "낮은 지수 키워드 확대";
-      zb.classList.toggle("pri", zoomLow);
-      paintTrend();
-    });
-    if (!shown.length) $("#cTrend").innerHTML = empty("선택 기간에 데이터랩 지수가 있는 검색어가 없습니다.");
   }
 
   /* ───────────── ③ 사업별 온라인 언급 ───────────── */
@@ -1534,12 +1948,12 @@
       b.addEventListener("click", function () { state.gran = b.getAttribute("data-g"); syncFilterUI(); render(); });
     });
     $("#dStart").addEventListener("change", function () {
-      state.period = "custom"; state.start = clampDate($("#dStart").value || DATA_START);
+      state.period = "custom"; state.trendGran = "auto"; state.start = clampDate($("#dStart").value || DATA_START);
       if (state.start > state.end) state.end = state.start;
       $("#dEnd").value = state.end; syncFilterUI(); render();
     });
     $("#dEnd").addEventListener("change", function () {
-      state.period = "custom"; state.end = clampDate($("#dEnd").value || DATA_END);
+      state.period = "custom"; state.trendGran = "auto"; state.end = clampDate($("#dEnd").value || DATA_END);
       if (state.end < state.start) state.start = state.end;
       $("#dStart").value = state.start; syncFilterUI(); render();
     });

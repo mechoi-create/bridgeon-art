@@ -37,6 +37,10 @@ REGIONAL = re.compile(r"(전남\s*밀알|평안\s*밀알|의정부\s*밀알|jnmi
 # 센터를 가리키는 표기(공백 제거 후 비교). '밀알복지재단 문화예술센터'를 포함한다.
 CORE = ("밀알문화예술센터", "밀알복지재단문화예술센터", "브릿지온")
 EXCLUDE_WORDS = ("굿윌스토어",)
+# 2026-12-16: '하나 아트버스'(하나아트버스)는 하나금융그룹의 발달장애인 미술공모전으로 센터 사업이 아니다.
+# 제목·요약에 이 이름이 나오는 문서는 센터 사업 문서에서 제외한다(사업·이슈·별칭에는 두지 않는다).
+ONE_ARTBUS = re.compile(r"(하나\s*아트\s*버스|하나아트버스|하나\s*artverse|hana\s*artverse)", re.I)
+ONE_ARTBUS_REASON = "하나금융그룹 미술공모전(하나 아트버스) — 센터 사업 아님"
 DATE_OK = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # ── 사업 계층 ────────────────────────────────────────────────────────────
@@ -397,7 +401,14 @@ def _t(it):
     return text_of(it)
 
 
-def relevance(it):
+def is_one_artbus(it):
+    """제목·요약에 '하나 아트버스'/'하나아트버스'가 있으면 True(센터 사업 아님)."""
+    return bool(ONE_ARTBUS.search(text_of(it)))
+
+
+def relevance(it, ignore_one_artbus=False):
+    if not ignore_one_artbus and is_one_artbus(it):
+        return "none"
     if is_own(it):
         return "own"
     t = flat(_t(it))
@@ -439,9 +450,11 @@ def ambiguous(it):
     return None
 
 
-def excluded_reason(it):
+def excluded_reason(it, ignore_one_artbus=False):
     """명확히 제외하는 문서의 사유(문자열) 또는 None."""
     t = _t(it)
+    if not ignore_one_artbus and ONE_ARTBUS.search(t):
+        return ONE_ARTBUS_REASON
     if not MILAL.search(flat(t)):
         if (STRONG_NAME.search(t) and STRONG_CONTEXT.search(t)) or KAC_PROJECT.search(t):
             return None

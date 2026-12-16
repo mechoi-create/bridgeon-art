@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.5.1",
+  "version": "v3.5.2",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 09:11",
+  "generated_at": "2026-12-16 09:50",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-10-28",
@@ -45,9 +45,9 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 3039,
-  "ext_total": 2475,
-  "own_total": 564,
+  "dataset_total": 3034,
+  "ext_total": 2471,
+  "own_total": 563,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
@@ -104,11 +104,11 @@
   "collected_total": 47322,
   "unique_all": 56171,
   "out_of_range": 9019,
-  "ext_total": 2475,
-  "ext_dated": 711,
+  "ext_total": 2471,
+  "ext_dated": 707,
   "ext_nodate": 1764,
-  "own_relevant": 564,
-  "own_dated": 32,
+  "own_relevant": 563,
+  "own_dated": 31,
   "own_nodate": 532,
   "own_all": 638,
   "own_from_ext": {
@@ -116,7 +116,7 @@
   },
   "own_excluded": 1224,
   "regional": 189,
-  "none": 42870,
+  "none": 42875,
   "videos_total": 59,
   "videos_kept": 23,
   "videos_dropped": 21,
@@ -158,8 +158,8 @@
    }
   },
   "in_dataset": {
-   "blog": 182,
-   "news": 551,
+   "blog": 180,
+   "news": 548,
    "youtube": 10,
    "webkr": 2075,
    "cafearticle": 221
@@ -1677,12 +1677,12 @@
   ],
   "runs": [
    {
-    "at": "2026-12-16 09:11",
+    "at": "2026-12-16 09:50",
     "mode": "수동 전체 재수집(2026년 1~12월)",
-    "added": 884,
-    "total": 3039,
+    "added": 882,
+    "total": 3034,
     "ok": true,
-    "note": "검색어 25개 · 2026-01-01~12-15 · 신규 문서 872건, 유튜브 12건 · 기존 유지 170건"
+    "note": "검색어 25개 · 2026-01-01~12-15 · 신규 문서 870건, 유튜브 12건 · 기존 유지 170건"
    },
    {
     "at": "2026-12-16 07:32",
@@ -1784,19 +1784,21 @@
     "2026-01-01",
     "2026-12-15"
    ],
-   "added": 872,
-   "added_dated": 395,
+   "added": 870,
+   "added_dated": 393,
    "added_nodate": 477,
    "kept_prior": 170,
-   "reused_prior": 1997,
+   "reused_prior": 1994,
    "added_videos": 12,
    "by_source": {
-    "news": 277,
-    "blog": 118,
+    "news": 276,
+    "blog": 117,
     "webkr": 473,
     "cafearticle": 4
    }
-  }
+  },
+  "one_artbus_excluded": 5,
+  "one_artbus_excluded_note": "'하나 아트버스'(하나아트버스)는 하나금융그룹의 발달장애인 미술공모전으로 센터 사업이 아닙니다. 제목·요약에 이 이름이 나오는 문서 5건은 빼고 다시 집계했습니다."
  },
  "programs": [
   {
@@ -1817,11 +1819,11 @@
     "(?:미술|음악|예술)\\s*교육[^.]{0,15}(?:발달\\s*장애|장애인)"
    ],
    "searched": 0,
-   "count": 1656,
-   "dated": 448,
+   "count": 1651,
+   "dated": 443,
    "nodate": 1208,
-   "ext_dated": 431,
-   "own_dated": 17,
+   "ext_dated": 427,
+   "own_dated": 16,
    "nodate_ext": 1004,
    "nodate_own": 204
   },
@@ -1913,11 +1915,11 @@
    "desc": "미술 교육·창작 지원 사업",
    "keywords": [],
    "searched": 0,
-   "count": 435,
-   "dated": 235,
+   "count": 432,
+   "dated": 232,
    "nodate": 200,
-   "ext_dated": 226,
-   "own_dated": 9,
+   "ext_dated": 224,
+   "own_dated": 8,
    "nodate_ext": 169,
    "nodate_own": 31
   },
@@ -1943,11 +1945,11 @@
     "제\\s*\\d+\\s*회\\s*봄"
    ],
    "searched": 1,
-   "count": 434,
-   "dated": 235,
+   "count": 431,
+   "dated": 232,
    "nodate": 199,
-   "ext_dated": 226,
-   "own_dated": 9,
+   "ext_dated": 224,
+   "own_dated": 8,
    "nodate_ext": 169,
    "nodate_own": 30
   },
@@ -2068,10 +2070,10 @@
    "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계",
    "keywords": [],
    "searched": 0,
-   "count": 629,
-   "dated": 173,
+   "count": 627,
+   "dated": 171,
    "nodate": 456,
-   "ext_dated": 168,
+   "ext_dated": 166,
    "own_dated": 5,
    "nodate_ext": 432,
    "nodate_own": 24
@@ -2094,10 +2096,10 @@
     "dream\\s*wings"
    ],
    "searched": 1,
-   "count": 564,
-   "dated": 163,
+   "count": 562,
+   "dated": 161,
    "nodate": 401,
-   "ext_dated": 160,
+   "ext_dated": 158,
    "own_dated": 3,
    "nodate_ext": 384,
    "nodate_own": 17
@@ -2402,10 +2404,10 @@
     "展"
    ],
    "searched": 0,
-   "count": 1665,
-   "dated": 499,
+   "count": 1664,
+   "dated": 498,
    "nodate": 1166,
-   "ext_dated": 483,
+   "ext_dated": 482,
    "own_dated": 16,
    "nodate_ext": 996,
    "nodate_own": 170
@@ -6456,7 +6458,7 @@
  "rules": {
   "external_basis": "제목·요약에 '밀알문화예술센터'·'밀알복지재단 문화예술센터' 또는 '브릿지온'(아르떼·앙상블 포함)이 직접 나오는 문서, 그리고 센터가 수행하는 'KAC 아트라운지'(한국공항공사 발달장애인 미술작가 양성사업)가 나오는 문서. 재단 전체 타 사업 캠페인은 범위 밖.",
   "own_basis": "miral.org·공식 네이버 블로그(miralorg)·자체 유튜브 채널(밀알문화예술센터·밀알복지재단)·재단이 운영하는 카페(대학생 기자단)",
-  "exclude_basis": "전남·평안·의정부 등 다른 지역 '밀알' 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서. 하나카드의 일반 카드 상품·이벤트 기사, 하나은행·하나금융그룹 일반 기사, 재단의 일반 해외구호·아동결연(말라위 등)은 제외하고 센터 사업이 확인되는 문서만 넣습니다.",
+  "exclude_basis": "전남·평안·의정부 등 다른 지역 '밀알' 법인, 굿윌스토어, 센터·브릿지온과 무관한 문서. 하나카드의 일반 카드 상품·이벤트 기사, 하나은행·하나금융그룹 일반 기사, 재단의 일반 해외구호·아동결연(말라위 등)은 제외하고 센터 사업이 확인되는 문서만 넣습니다. '하나 아트버스'(하나아트버스)는 하나금융그룹의 발달장애인 미술공모전으로 센터 사업이 아니므로, 제목·요약에 이 이름이 나오는 문서는 제외합니다.",
   "dedupe_basis": "원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 문서는 각각 세되, 이슈 수는 행사 단위로 묶음.",
   "program_multi": "한 문서가 여러 세부 사업에 해당하면 복수 태그. 세부 사업 합계의 합은 고유 문서 수보다 클 수 있지만, 상위 분류·전체 합계는 고유 문서 기준으로 중복 계산하지 않습니다.",
   "org_basis": "기관·기업 사전 매칭. 사전에 없는 기관은 집계되지 않음. 같은 문서에 이름이 나오면 '함께 언급'으로 세고, '협력 확인'은 사용자가 직접 확인한 기관(meta.confirmed_partners)만 표시.",

@@ -547,3 +547,37 @@ body.print-report .no-print{display:none!important}
   .kpi .v.sm{font-size:13.5px}
   .kpi .b{font-size:9px}
 }
+
+/* ═══════════════════════════════════════════════════════════
+   v3.5.2 검색 트렌드(데이터랩) 시인성 개선 — 보기 단위 전환 · 키워드 on/off · Y축 자동 확대 · 비교 툴팁
+   ═══════════════════════════════════════════════════════════ */
+.trend-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.trend-ctl .seg button{padding:6px 11px}
+.trend-ctl .seg button.on{background:var(--g700);color:#fff}
+.trend-acts{display:flex;flex-wrap:wrap;gap:6px}
+.trend-acts .btn.pri{background:var(--g700);border-color:var(--g700);color:#fff}
+.scale-note{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);background:var(--g25);border:1px solid var(--line2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.trend-chart{margin-top:2px}
+.trend-chart svg{touch-action:pan-y}
+.trend-svg .tg{stroke:#D5E1D9;stroke-width:1;stroke-dasharray:4 4}
+.trend-svg .tg0{stroke:#B7C9BE;stroke-dasharray:none}
+.trend-svg text{font-family:var(--font)}
+.trend-legend{gap:7px;margin-top:10px}
+.trend-legend button{cursor:pointer;transition:opacity .12s,border-color .12s,background .12s}
+.trend-legend button:hover{border-color:var(--g500)}
+.trend-legend button .sw{width:11px;height:11px;border-radius:50%}
+.trend-legend button.off{opacity:.5;background:#F7F9F8;text-decoration:none}
+.trend-legend button.off .nm{text-decoration:line-through}
+.trend-legend button[disabled]{opacity:.45;cursor:not-allowed}
+.viz-tip .tip-h{font-weight:900;font-size:11px;color:#CFE7D8;margin-bottom:3px;letter-spacing:-.01em}
+.viz-tip .tip-row{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.55;white-space:nowrap}
+.viz-tip .tip-row .sw{margin-right:0;flex:0 0 8px}
+.viz-tip .tip-row b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+.viz-tip .tip-row.off{opacity:.55}
+@media (max-width:560px){
+  .trend-ctl{gap:6px}
+  .trend-ctl .seg button{padding:6px 9px;font-size:11.5px}
+  .trend-acts .btn.sm{padding:5px 8px;font-size:11px}
+  .scale-note{margin-left:0}
+  .trend-legend button{font-size:11.5px;padding:5px 9px}
+}
