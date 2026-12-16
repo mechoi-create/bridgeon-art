@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.5.0",
+  "version": "v3.5.1",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 08:48",
+  "generated_at": "2026-12-16 09:11",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-10-28",
@@ -1677,7 +1677,7 @@
   ],
   "runs": [
    {
-    "at": "2026-12-16 08:48",
+    "at": "2026-12-16 09:11",
     "mode": "수동 전체 재수집(2026년 1~12월)",
     "added": 884,
     "total": 3039,
@@ -2777,16 +2777,6 @@
   },
   {
    "id": "org28",
-   "name": "주한영국대사관",
-   "type": "공공",
-   "aliases": [
-    "영국대사관",
-    "주한영국"
-   ],
-   "confirmed": 0
-  },
-  {
-   "id": "org29",
    "name": "중랑구청",
    "type": "공공",
    "aliases": [
@@ -2795,7 +2785,7 @@
    "confirmed": 0
   },
   {
-   "id": "org30",
+   "id": "org29",
    "name": "강남구청",
    "type": "공공",
    "aliases": [
@@ -2804,7 +2794,7 @@
    "confirmed": 0
   },
   {
-   "id": "org31",
+   "id": "org30",
    "name": "성남시",
    "type": "공공",
    "aliases": [
@@ -2813,7 +2803,7 @@
    "confirmed": 0
   },
   {
-   "id": "org32",
+   "id": "org31",
    "name": "송파구청",
    "type": "공공",
    "aliases": [
@@ -2822,7 +2812,7 @@
    "confirmed": 0
   },
   {
-   "id": "org33",
+   "id": "org32",
    "name": "성남도시개발공사",
    "type": "공공",
    "aliases": [
@@ -2831,7 +2821,7 @@
    "confirmed": 0
   },
   {
-   "id": "org34",
+   "id": "org33",
    "name": "인천교통공사",
    "type": "공공",
    "aliases": [
@@ -2840,7 +2830,7 @@
    "confirmed": 0
   },
   {
-   "id": "org35",
+   "id": "org34",
    "name": "강남구도시관리공단",
    "type": "공공",
    "aliases": [
@@ -2849,7 +2839,7 @@
    "confirmed": 0
   },
   {
-   "id": "org36",
+   "id": "org35",
    "name": "한국공항공사",
    "type": "공공",
    "aliases": [
@@ -2858,7 +2848,7 @@
    "confirmed": 0
   },
   {
-   "id": "org37",
+   "id": "org36",
    "name": "제주관광공사",
    "type": "공공",
    "aliases": [
@@ -2867,7 +2857,7 @@
    "confirmed": 0
   },
   {
-   "id": "org38",
+   "id": "org37",
    "name": "성남장애인권리증진센터",
    "type": "복지기관",
    "aliases": [
@@ -2878,7 +2868,7 @@
    "confirmed": 0
   },
   {
-   "id": "org39",
+   "id": "org38",
    "name": "강남세움복지관",
    "type": "복지기관",
    "aliases": [
@@ -2888,7 +2878,7 @@
    "confirmed": 0
   },
   {
-   "id": "org40",
+   "id": "org39",
    "name": "파라다이스복지재단",
    "type": "복지기관",
    "aliases": [
@@ -2897,7 +2887,7 @@
    "confirmed": 0
   },
   {
-   "id": "org41",
+   "id": "org40",
    "name": "하트재단",
    "type": "복지기관",
    "aliases": [
@@ -2906,7 +2896,7 @@
    "confirmed": 0
   },
   {
-   "id": "org42",
+   "id": "org41",
    "name": "한국농아인협회",
    "type": "복지기관",
    "aliases": [
@@ -2915,7 +2905,7 @@
    "confirmed": 0
   },
   {
-   "id": "org43",
+   "id": "org42",
    "name": "여주시장애인복지관",
    "type": "복지기관",
    "aliases": [
@@ -2924,7 +2914,7 @@
    "confirmed": 0
   },
   {
-   "id": "org44",
+   "id": "org43",
    "name": "신흥장애인종합복지관",
    "type": "복지기관",
    "aliases": [
@@ -2933,7 +2923,7 @@
    "confirmed": 0
   },
   {
-   "id": "org45",
+   "id": "org44",
    "name": "사랑길장애인자립생활센터",
    "type": "복지기관",
    "aliases": [
@@ -2942,7 +2932,7 @@
    "confirmed": 0
   },
   {
-   "id": "org46",
+   "id": "org45",
    "name": "동대문장애인자립생활센터",
    "type": "복지기관",
    "aliases": [
@@ -2951,7 +2941,7 @@
    "confirmed": 0
   },
   {
-   "id": "org47",
+   "id": "org46",
    "name": "종로구육아종합지원센터",
    "type": "복지기관",
    "aliases": [
@@ -2960,7 +2950,7 @@
    "confirmed": 0
   },
   {
-   "id": "org48",
+   "id": "org47",
    "name": "장애인기업종합지원센터",
    "type": "복지기관",
    "aliases": [
@@ -2969,7 +2959,7 @@
    "confirmed": 0
   },
   {
-   "id": "org49",
+   "id": "org48",
    "name": "다보스병원",
    "type": "복지기관",
    "aliases": [
@@ -2978,7 +2968,7 @@
    "confirmed": 0
   },
   {
-   "id": "org50",
+   "id": "org49",
    "name": "서울아산병원",
    "type": "복지기관",
    "aliases": [
@@ -2987,7 +2977,7 @@
    "confirmed": 0
   },
   {
-   "id": "org51",
+   "id": "org50",
    "name": "헬렌켈러센터",
    "type": "복지기관",
    "aliases": [
@@ -2997,7 +2987,7 @@
    "confirmed": 0
   },
   {
-   "id": "org52",
+   "id": "org51",
    "name": "예술의전당",
    "type": "문화예술기관",
    "aliases": [
@@ -3007,7 +2997,7 @@
    "confirmed": 0
   },
   {
-   "id": "org53",
+   "id": "org52",
    "name": "세택(SETEC)",
    "type": "문화예술기관",
    "aliases": [
@@ -3017,7 +3007,7 @@
    "confirmed": 0
   },
   {
-   "id": "org54",
+   "id": "org53",
    "name": "경인미술관",
    "type": "문화예술기관",
    "aliases": [
@@ -3026,7 +3016,7 @@
    "confirmed": 0
   },
   {
-   "id": "org55",
+   "id": "org54",
    "name": "갤러리인사아트",
    "type": "문화예술기관",
    "aliases": [
@@ -3036,7 +3026,7 @@
    "confirmed": 0
   },
   {
-   "id": "org56",
+   "id": "org55",
    "name": "마루아트센터",
    "type": "문화예술기관",
    "aliases": [
@@ -3045,7 +3035,7 @@
    "confirmed": 0
   },
   {
-   "id": "org57",
+   "id": "org56",
    "name": "영남이공대학교",
    "type": "교육기관",
    "aliases": [
@@ -3055,7 +3045,7 @@
    "confirmed": 0
   },
   {
-   "id": "org58",
+   "id": "org57",
    "name": "서울대학교",
    "type": "교육기관",
    "aliases": [
@@ -3065,7 +3055,7 @@
    "confirmed": 0
   },
   {
-   "id": "org59",
+   "id": "org58",
    "name": "대구대학교",
    "type": "교육기관",
    "aliases": [
@@ -3075,7 +3065,7 @@
    "confirmed": 0
   },
   {
-   "id": "org60",
+   "id": "org59",
    "name": "백석예술대학교",
    "type": "교육기관",
    "aliases": [
@@ -3085,7 +3075,7 @@
    "confirmed": 0
   },
   {
-   "id": "org61",
+   "id": "org60",
    "name": "청주교육대학교",
    "type": "교육기관",
    "aliases": [
