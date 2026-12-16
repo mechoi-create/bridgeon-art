@@ -23,6 +23,12 @@
     t = t.replace(/\breport\.json\b/g, "집계 데이터");
     t = t.replace(/\bitems\.json\b/g, "수집 문서");
     t = t.replace(/NAVER_CLIENT_ID|NAVER_CLIENT_SECRET|YOUTUBE_API_KEY/g, "API 키");
+    t = t.replace(/meta\.confirmed_partners|CONFIRMED_PARTNERS/g, "확인된 협력기관 목록");
+    t = t.replace(/videos\.list\([^)]*\)/g, "영상 통계");
+    t = t.replace(/YouTube Data API(?: v3)?/g, "YouTube");
+    t = t.replace(/article:published_time[^)·。]*[)·=]?|datePublished|<time datetime>/g, "발행일 표기");
+    t = t.replace(/\(t\)\s*·\s*요약\(n\)|제목\(t\)|요약\(n\)/g, "제목·요약");
+    t = t.replace(/data\/date_cache\.json/g, "날짜 확인 기록");
     t = t.replace(/\(\s*\)/g, "");
     return t;
   }
@@ -2865,7 +2871,7 @@
     viewRoot.innerHTML =
       '<div class="grid g4" style="margin-bottom:16px">' +
       kpiCard({ k: "관련 영상", v: num(vids.length) + "<small>편</small>", b: "자체 " + num(own.length) + "편 · 외부 " + num(ext.length) + "편 · 센터 관련 영상만", go: "" }) +
-      kpiCard({ k: "총 조회수", v: num(vtViews) + "<small>회</small>", small: true, b: "YouTube Data API v3 · " + esc((ytMeta.fetched_at || "2026-12-16").slice(0, 10)) + " 조회 기준", go: "" }) +
+      kpiCard({ k: "총 조회수", v: num(vtViews) + "<small>회</small>", small: true, b: "YouTube 통계 · " + esc((ytMeta.fetched_at || "2026-12-16").slice(0, 10)) + " 조회 기준", go: "" }) +
       kpiCard({ k: "좋아요·댓글", v: num(vtLikes) + " / " + num(vtCmts), small: true, b: "참여율 (좋아요+댓글)÷조회수 = " + (vtEng == null ? "-" : (Math.round(vtEng * 100) / 100) + "%"), go: "" }) +
       kpiCard({ k: "통계 수집 영상", v: num(vtFilled) + "<small> / " + num(vids.length) + "편</small>", b: "조회수·좋아요·댓글수 실제 조회 · 비공개 설정은 미제공", go: "" }) +
       '</div>' +

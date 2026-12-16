@@ -260,7 +260,7 @@
 
       '<h3>6. 데이터 출처 및 집계 기준</h3>' +
       '<ul style="font-size:11.5px;line-height:1.75;padding-left:18px;margin:4px 0">' +
-      '<li>데이터 출처: 네이버 검색 API(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, YouTube Data API.</li>' +
+      '<li>데이터 출처: 네이버 검색(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, YouTube 통계.</li>' +
       '<li>대표 숫자: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셉니다. 날짜 없는 문서는 ‘기간 미확인(참고)’으로 따로 적고 합계에 넣지 않습니다.</li>' +
       '<li>외부 언급: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단 홈페이지·공식 블로그·자체 유튜브·재단 운영 카페는 자체 홍보로 분류해 제외.</li>' +
       '<li>자체 홍보 비율의 분모: ‘외부 언급 + 자체 홍보’. 두 값을 더한 건수를 분모로 셉니다.</li>' +
@@ -481,7 +481,7 @@
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th class="num">건수</th><th>설명</th></tr></thead><tbody>' +
         '<tr><td>확인 대상(기간 미확인 문서)</td><td class="num">' + SI.num(de.target) + '</td><td class="mini">웹문서·카페글 등 날짜 필드가 없는 문서</td></tr>' +
         '<tr><td>제목·요약의 날짜 표기로 확인</td><td class="num">' + SI.num(ev.text || 0) + '</td><td class="mini">2026.03.27 · 2026-03-27 · 2026년 3월 27일 형식</td></tr>' +
-        '<tr><td>페이지 메타데이터로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">article:published_time · datePublished · &lt;time datetime&gt;</td></tr>' +
+        '<tr><td>페이지 메타데이터로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">발행·수정 시각 표기(페이지 메타데이터)</td></tr>' +
         '<tr><td>본문 날짜 표기로 확인</td><td class="num">' + SI.num(ev.label || 0) + '</td><td class="mini">‘입력·등록·작성 2026.03.27’ 같은 표기</td></tr>' +
         '<tr><td>연·월만 확인(기간 판정용)</td><td class="num">' + SI.num(ev.month || 0) + '</td><td class="mini">예: ‘2017년 8월 주요 일정’ → 2026년 아님을 확인해 기간 외로 분류</td></tr>' +
         '<tr><td><b>실패</b>(끝내 확인하지 못함)</td><td class="num">' + SI.num(de.still_unknown) + '</td><td class="mini">' +
