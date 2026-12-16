@@ -213,6 +213,8 @@
       if (out.indexOf(p[0]) >= 0) out = out.split(p[0]).join(hold(" " + p[1] + " "));
     });
     out = out.replace(/\s+/g, " ").trim();
+    /* 시점을 가리키는 말은 붙어 있어도 떼어 낸다(“앙상블이지난12월3일” → “앙상블이 지난 12월3일”). */
+    out = out.replace(/([가-힣])(지난|오는|이번|올해|당시|지난달)(?=[가-힣0-9])/g, "$1 $2 ");
     out = out.replace(/\s*·\s*/g, " · ");
     out = out.replace(/\.(?=[가-힣A-Za-z])/g, ". ");
     out = out.replace(/([가-힣])(?=\d)/g, "$1 ");
