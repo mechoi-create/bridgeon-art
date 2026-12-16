@@ -1908,7 +1908,9 @@
     lastView = state.view;
     var vm = VIEW_META[state.view];
     $("#pageTitle").textContent = vm[0];
-    $("#pageSub").textContent = vm[1];
+    $("#pageSub").textContent = (state.view === "reaction")
+      ? "채널·성격 " + ((META.channel_order || []).length || 8) + "분류 중심 외부 반응 분석"
+      : vm[1];
     $$("#nav a").forEach(function (a) {
       var on = a.getAttribute("data-view") === state.view;
       a.classList.toggle("on", on);
