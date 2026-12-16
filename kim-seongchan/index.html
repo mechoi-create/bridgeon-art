@@ -548,7 +548,7 @@ html,body{overflow-x:clip}
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button class="lb-close" id="lbClose" aria-label="닫기">✕</button>
   <button class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진">‹</button>
-  <figure><img loading="lazy" decoding="async" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <figure><img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><figcaption id="lbCap"></figcaption></figure>
   <button class="lb-nav lb-next" id="lbNext" aria-label="다음 사진">›</button>
 </div>
 
@@ -635,11 +635,8 @@ perfVideo.addEventListener('error',function(){
 /* download ahead of time: shortly after load, and again (no-op if
    already fetched) when the performance section approaches.
    Skipped in the background only on data-saver / very slow links. */
-var conn=navigator.connection||{};
-if(!conn.saveData&&!/2g/.test(conn.effectiveType||'')){
-  if(document.readyState==='complete')setTimeout(fetchVideo,2500);
-  else window.addEventListener('load',function(){setTimeout(fetchVideo,2500);});
-}
+/* 배포본: 페이지를 연 직후 28MB 영상을 통째로 받아 두지 않고,
+   퍼포먼스 구간이 가까워질 때만 미리 받습니다(모바일 데이터 절약). */
 var perfSection=document.getElementById('performance');
 if('IntersectionObserver' in window&&perfSection){
   var vio=new IntersectionObserver(function(entries){
