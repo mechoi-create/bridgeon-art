@@ -431,10 +431,10 @@
         '<tr><td>페이지 메타데이터로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">article:published_time · datePublished · &lt;time datetime&gt;</td></tr>' +
         '<tr><td>본문 날짜 표기로 확인</td><td class="num">' + SI.num(ev.label || 0) + '</td><td class="mini">‘입력·등록·작성 2026.03.27’ 같은 표기</td></tr>' +
         '<tr><td>연·월만 확인(기간 판정용)</td><td class="num">' + SI.num(ev.month || 0) + '</td><td class="mini">예: ‘2017년 8월 주요 일정’ → 2026년 아님을 확인해 기간 외로 분류</td></tr>' +
-        '<tr><td>끝내 확인하지 못함</td><td class="num">' + SI.num(de.still_unknown) + '</td><td class="mini">' +
+        '<tr><td><b>실패</b>(끝내 확인하지 못함)</td><td class="num">' + SI.num(de.still_unknown) + '</td><td class="mini">' +
         Object.keys(fr).map(function (k) { return SI.esc(k) + ' ' + SI.num(fr[k]) + '건'; }).join(' · ') + '</td></tr>' +
         '</tbody></table></div>' +
-        '<p class="note">※ ' + SI.esc(de.note || '') + ' 확인에 쓴 페이지는 ' + SI.num(de.pages_requested) + '개입니다. ' +
+        '<p class="note">※ <b>성공 ' + SI.num(de.success) + '건(' + SI.num(de.rate) + '%) · 실패 ' + SI.num(de.still_unknown) + '건</b> — 대상 ' + SI.num(de.target) + '건 가운데 ' + SI.num(de.success) + '건의 날짜를 찾았습니다(성공 중 ' + SI.num(de.in_range_added) + '건은 2026년 기간에 편입, ' + SI.num(de.out_of_range) + '건은 과거 연도로 기간 외 분류). ' + SI.esc(de.note || '') + ' 확인에 쓴 페이지는 ' + SI.num(de.pages_requested) + '개입니다. ' +
         '날짜를 찾지 못한 문서는 대표 수치에서 빼고 화면마다 ‘기간 미확인(참고)’로 따로 표시합니다.</p>' +
         ((de.samples || []).length ? '<div class="subhead">확인된 문서 예시</div><ul class="find">' +
           de.samples.map(function (x) { return '<li><b>' + SI.esc(SI.ymd(x.d)) + '</b> ' + SI.esc(x.t) + ' <a href="' + SI.esc(x.l) + '" target="_blank" rel="noopener noreferrer">원문</a></li>'; }).join('') +
