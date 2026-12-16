@@ -10,12 +10,55 @@
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  /* 화면에 내보내기 전에 내부 개발 용어(파일명·작업 순위·키 이름)를 일반 문구로 바꾼다. */
+  /* 화면에 내보내기 전에 내부 개발 용어(파일명·작업 순위·키 이름·설정 이름)를 일반 문구로 바꾼다. */
   function sanitizeNote(s) {
     var t = String(s == null ? "" : s);
     t = t.replace(/\(\s*\d순위\s*[:：][^)]*\)/g, " ");
     t = t.replace(/\d순위\s*\([^)]*\)\s*[:：]?\s*/g, " ");
     t = t.replace(/\d순위\s*[:：]?\s*/g, " ");
+    /* 설정 파일·키 이름·수집 명령·API 매개변수가 화면에 그대로 나오지 않게 일반 말로 바꾼다. */
+    t = t.replace(/data\/items\.json\s*자체\s*홍보\(own=1\)·?\s*날짜\s*확인\s*문서\s*\/\s*report\.json\s*trend/g, "수집 문서 중 자체 홍보·날짜 확인 문서와 검색 관심도");
+    t = t.replace(/\breport\.json\s+reactions\.media_weights\.outlet_map\b/g, "매체 유형 사전");
+    t = t.replace(/reactions\.media_weights\.outlet_map/g, "매체 유형 사전");
+    t = t.replace(/scripts\/outlets\.py/g, "매체 유형 사전");
+    t = t.replace(/\(\s*매체 유형 사전\s*,\s*매체 유형 사전\s*\)/g, "(매체 유형 사전)");
+    t = t.replace(/\(?\s*(?:notice\.do|centernews)[^)]*?(\d+)\s*건\s*\)/gi, " $1건");
+    t = t.replace(/notice\.do\s*·\s*centernews/gi, "공지·소식");
+    t = t.replace(/notice\.do|centernews/gi, "공지·소식");
+    t = t.replace(/\(?\s*own=1\s*\)?/g, "");
+    t = t.replace(/\breport\.json\s+trend\b/g, "검색 관심도");
+    t = t.replace(/정규식/g, "분류 규칙");
+    t = t.replace(/네이버 블로그 공감 API\(apis\.naver\.com[^)]*\)/g, "네이버 블로그 공감 API");
+    t = t.replace(/네이버 데이터랩 검색어 트렌드 API\s*\([^)]*naverapihub[^)]*\)/g, "네이버 데이터랩 검색어 트렌드");
+    t = t.replace(/네이버 검색 API\(news\.json\)/g, "네이버 뉴스 검색");
+    t = t.replace(/\bnews\.json\b/g, "뉴스 검색");
+    t = t.replace(/\(start\s*=\s*1001\s*요청\s*시\s*오류\s*확인\)/g, "");
+    t = t.replace(/\(start\s*최대\s*1000\s*·\s*100건×10페이지\)/g, "(한 번에 100건씩 10페이지)");
+    t = t.replace(/start\s*=\s*1001|start\s*최대\s*1000/g, "요청 한도");
+    t = t.replace(/pd=3\s*·\s*ds\s*·\s*de/g, "기간 필터");
+    t = t.replace(/part=snippet\s*,\s*statistics/g, "");
+    t = t.replace(/reactionType=like/g, "공감");
+    t = t.replace(/commentCount/g, "댓글 수");
+    t = t.replace(/댓글 수\s*\(\s*댓글 수\s*\)/g, "댓글 수");
+    t = t.replace(/['‘’]?공감\s*\(\s*like\s*\)['‘’]?/gi, "공감");
+    t = t.replace(/<time(?:\s+[^>]*)?>/gi, "페이지 발행일 표기");
+    t = t.replace(/\(\s*start\s*=\s*\d+\s*\)/gi, "");
+    /* API라는 기술 용어는 화면에서 뺀다(비밀 키를 가리키는 ‘API 키’만 남긴다). */
+    t = t.replace(/API\s*키/g, "\uE100\uE101");
+    t = t.replace(/네이버\s*블로그\s*공감\s*API/g, "네이버 블로그 공감");
+    t = t.replace(/네이버\s*뉴스\s*검색\s*API|네이버\s*뉴스\s*API/g, "네이버 뉴스 검색");
+    t = t.replace(/네이버\s*데이터랩\s*검색어\s*트렌드\s*API/g, "네이버 데이터랩 검색어 트렌드");
+    t = t.replace(/네이버\s*검색\s*API|네이버\s*API/g, "네이버 검색");
+    t = t.replace(/([가-힣]+)\s*검색\s*API/g, "$1 검색");
+    t = t.replace(/API\s*한도/g, "검색 한도");
+    t = t.replace(/API\s*수집분/g, "처음 받은 기사");
+    t = t.replace(/API\s*수집\s*범위/g, "처음 받은 범위");
+    t = t.replace(/외부\s*API\s*호출\s*없음/g, "외부 검색 없음");
+    t = t.replace(/\s*API/g, "");
+    t = t.replace(/\uE100\uE101/g, "API 키");
+    t = t.replace(/data\/items\.json의\s*제목\(t\)·요약\(n\)/g, "수집 문서의 제목·요약");
+    t = t.replace(/\(t\)\s*·\s*요약\(n\)|제목\(t\)|요약\(n\)/g, "제목·요약");
+    t = t.replace(/data\/date_cache\.json/g, "날짜 확인 기록");
     t = t.replace(/search-insight\/scripts\/[\w.\-]+/g, "수집 프로그램");
     t = t.replace(/\bscripts\/[\w.\-]+/g, "수집·분류 규칙");
     t = t.replace(/data\/items\.json/g, "수집 문서");
@@ -26,10 +69,10 @@
     t = t.replace(/meta\.confirmed_partners|CONFIRMED_PARTNERS/g, "확인된 협력기관 목록");
     t = t.replace(/videos\.list\([^)]*\)/g, "영상 통계");
     t = t.replace(/YouTube Data API(?: v3)?/g, "YouTube");
-    t = t.replace(/article:published_time[^)·。]*[)·=]?|datePublished|<time datetime>/g, "발행일 표기");
-    t = t.replace(/\(t\)\s*·\s*요약\(n\)|제목\(t\)|요약\(n\)/g, "제목·요약");
-    t = t.replace(/data\/date_cache\.json/g, "날짜 확인 기록");
+    t = t.replace(/article:published_time(?:\s*[·,]\s*datePublished)?(?:\s*[·,]\s*<time\s+datetime>)?/gi, "페이지 발행일 표기");
+    t = t.replace(/datePublished|<time\s+datetime>/gi, "페이지 발행일 표기");
     t = t.replace(/\(\s*\)/g, "");
+    t = t.replace(/\s+/g, " ").trim();
     return t;
   }
   function esc(s) {
@@ -135,11 +178,100 @@
   }
 
   /* 발췌를 사람이 읽는 문장만 남긴다. max를 주면 문장 경계에서 끊고 말줄임표를 붙인다. */
+  /* 인스타그램 수집 문구가 반복되는 앞머리를 걷어 낸다. */
+  var RE_IG_PREFIX = /Instagram(?:의)?\s*[^\n:：]{0,90}?님의\s*게시물\s*[:：]?\s*/gi;
+  /* 띄어쓰기가 사라진 발췌를 이름·날짜 경계 중심으로 되살린다. */
+  var SPACE_TERMS = null;
+  function spacingTerms() {
+    if (SPACE_TERMS) return SPACE_TERMS;
+    var seen = {};
+    function add(compact, spaced) {
+      var c = String(compact || "").replace(/\s+/g, "");
+      if (c.length < 4 || seen[c]) return;
+      seen[c] = 1;
+      SPACE_TERMS.push([c, String(spaced || compact)]);
+    }
+    SPACE_TERMS = [];
+    [["밀알복지재단", "밀알복지재단"], ["밀알문화예술센터", "밀알문화예술센터"], ["브릿지온아르떼", "브릿지온 아르떼"],
+      ["브릿지온앙상블", "브릿지온 앙상블"], ["브릿지온콘서트in서울", "브릿지온 콘서트 in 서울"], ["SC제일은행", "SC제일은행"],
+      ["KB국민카드", "KB국민카드"], ["KB국민은행", "KB국민은행"], ["IBK기업은행", "IBK기업은행"], ["IBK드림윙즈", "IBK드림윙즈"],
+      ["한국공항공사", "한국공항공사"], ["S.ONEProject", "S.ONE Project"], ["세계장애인의날", "세계 장애인의 날"],
+      ["세계자폐인의날", "세계 자폐인의 날"], ["장애인문화예술행사", "장애인 문화예술 행사"], ["발달장애인예술단", "발달장애인 예술단"],
+      ["장애인예술가", "장애인 예술가"], ["성남도시개발공사", "성남도시개발공사"], ["세라믹팔레스홀", "세라믹팔레스홀"],
+      ["172G갤러리", "172G갤러리"], ["마루아트센터", "마루아트센터"]].forEach(function (x) { add(x[0], x[1]); });
+    if (R) {
+      (R.programs || []).forEach(function (p) { if (p && p.name) add(p.name, p.name); });
+      (R.orgs || []).forEach(function (o) { if (o && o.name) add(o.name, o.name); });
+    }
+    SPACE_TERMS.sort(function (a, b) { return b[0].length - a[0].length; });
+    return SPACE_TERMS;
+  }
+  function repairCollapsedSpacing(s) {
+    var out = String(s || ""), holds = [];
+    function hold(v) { holds.push(v); return "\uE000" + (holds.length - 1) + "\uE001"; }
+    spacingTerms().forEach(function (p) {
+      if (out.indexOf(p[0]) >= 0) out = out.split(p[0]).join(hold(" " + p[1] + " "));
+    });
+    out = out.replace(/\s+/g, " ").trim();
+    out = out.replace(/\s*·\s*/g, " · ");
+    out = out.replace(/\.(?=[가-힣A-Za-z])/g, ". ");
+    out = out.replace(/([가-힣])(?=\d)/g, "$1 ");
+    out = out.replace(/(\d{1,2})월(?=\d)/g, "$1월 ");
+    out = out.replace(/(\d{1,2}일)(?![에을를은는이가도과와로의만부터까지])/g, "$1 ");
+    out = out.replace(/(\d+)시(?=\d)/g, "$1시 ");
+    out = out.replace(/(\d+)분(?=[가-힣A-Za-z])/g, "$1분 ");
+    out = out.replace(/([가-힣])(?=[A-Za-z])/g, "$1 ");
+    out = out.replace(/([A-Za-z])(?=[가-힣])/g, "$1 ");
+    holds.forEach(function (h, i) { out = out.split("\uE000" + i + "\uE001").join(h); });
+    out = out.replace(/\s+/g, " ").trim();
+    out = out.replace(/([가-힣A-Za-z0-9\]\)’”])\s+(은|는|이|가|을|를|과|와|도|만|의|에|에서|으로|로|부터|까지)(?=\s|[가-힣A-Za-z0-9])/g, "$1$2 ");
+    return out.replace(/\s+/g, " ").trim();
+  }
+  function excerptMaxToken(t) {
+    var max = 0;
+    String(t || "").split(/\s+/).forEach(function (w) { if (w.length > max) max = w.length; });
+    return max;
+  }
+  function excerptReadable(t) {
+    var s = String(t || ""), ns = s.replace(/\s/g, "").length;
+    if (s.length < 30) return true;
+    var ratio = (s.length - ns) / s.length;
+    return ratio >= 0.07 && excerptMaxToken(s) <= 24;
+  }
+  function fixCollapsedExcerpt(t) {
+    var s = String(t || "");
+    if (s.length < 30) return s;
+    var ns = s.replace(/\s/g, "").length, ratio = (s.length - ns) / s.length, mx = excerptMaxToken(s);
+    if (ratio >= 0.10 && mx < 26) return s;            /* 정상 띄어쓰기 */
+    var fixed = repairCollapsedSpacing(s);              /* 붕괴된 띄어쓰기를 되살려 본다 */
+    return excerptReadable(fixed) ? fixed : "";         /* 되살려도 읽기 어려우면 제목만 보여 준다 */
+  }
+  /* 발췌가 문장 중간에서 잘렸는지 판단한다(완결된 문장·제목형 구는 그대로 둔다).
+     마지막 낱말이 한 글자면 잘린 말(‘…전시회를 개’)로 본다. */
+  function excerptEndsComplete(t) {
+    var s = String(t || "").replace(/[\s"'”’)\]\}」』》】]+$/g, "");
+    if (!s) return true;
+    if (/[.!?。？！…]$/.test(s)) return true;
+    var tok = s.split(/\s+/).pop() || "";
+    tok = tok.replace(/["'”’)\]\}」』》】,·;:]+$/g, "");
+    if (tok.length < 2) return false;
+    return /[다요까죠네음함임됨명건원일월년시분회차층관호점집단문전등]$/.test(tok);
+  }
+  function finishExcerpt(t) {
+    var s = String(t || "").replace(/[\s,·:;]+$/, "");
+    if (!s) return "";
+    if (!excerptEndsComplete(s) && !/…$/.test(s)) s += "…";
+    return s;
+  }
+
+  /* 발췌를 사람이 읽는 문장만 남긴다. max를 주면 문장 경계에서 끊고 말줄임표를 붙인다. */
   function cleanExcerpt(s, max) {
     var t = decodeEntities(nfc(s)).replace(/\r/g, "\n").replace(RE_NBSP, " ");
+    t = t.replace(RE_IG_PREFIX, " ");
     t = t.replace(RE_URL, " ").replace(RE_MAIL, " ").replace(/\s*[>»›]\s*(?:뉴스|news)\s*$/i, " ");
     var out = [];
     t.split("\n").forEach(function (ln) {
+      ln = ln.replace(RE_IG_PREFIX, " ");
       ln = ln.replace(RE_COPY, " ").replace(RE_BYLINE, " ").replace(RE_PHOTO, " ").replace(RE_CAPTION, " ").replace(RE_UI, " ").replace(RE_DECO, " ");
       ln = ln.replace(RE_HASHTAGS, " ");
       ln = stripSource(ln);
@@ -151,12 +283,18 @@
       out.push(ln);
     });
     t = out.join(" ").replace(/\s+/g, " ").trim();
+    /* 마침표·물음표 뒤에 붙어 버린 띄어쓰기를 살린다(숫자 소수점은 그대로). */
+    t = t.replace(/([가-힣])([.?!])(?=[가-힣A-Za-z])/g, "$1$2 ");
+    t = fixCollapsedExcerpt(t);
+    if (!t) return "";
     if (max && t.length > max) {
       var cut = t.slice(0, max), m = cut.match(/^[\s\S]*[.!?。？！…]/);
       if (m && m[0].length >= max * 0.55) cut = m[0];
-      t = cut.replace(/[\s,·:;]+$/, "") + "…";
+      cut = cut.replace(/[\s,·:;]+$/, "");
+      if (!excerptEndsComplete(cut) && !/…$/.test(cut)) cut += "…";
+      t = cut;
     }
-    return t;
+    return finishExcerpt(t);
   }
 
   /* 같은 문서의 발췌를 화면마다 다시 계산하지 않도록 문서 id로 기억한다. */
@@ -339,29 +477,114 @@
     });
   }
 
-  /* 이슈 대표 문서: 이슈 이름·핵심 낱말이 제목에 있는 문서를 먼저 고른다.
-     (예전에는 목록 첫 문서라 ‘KB 봄’ 이슈에 섭외 글이, ‘IBK드림윙즈’ 이슈에 플리마켓 글이 나왔다) */
-  var REP_STOP = { "프로젝트": 1, "사업": 1, "전시": 1, "전시회": 1, "개최": 1, "참가": 1, "참여": 1, "운영": 1, "모집": 1, "공모": 1, "지원": 1, "행사": 1, "기자": 1, "뉴스": 1, "정기": 1, "제2회": 1, "제3회": 1, "제1회": 1 };
-  function issueTokens(name) {
-    return String(name || "").split(/[\s·,《》〈〉「」『』\"'()\[\]{}<>|:;,.–—!?]+/)
+  /* 이슈 대표 문서 공통 규칙(v4.2.5)
+     ① 이슈 핵심 키워드가 제목에 있는 문서 → ② 없으면 발췌에 있는 문서
+     ③ 둘 다 없으면 가장 최근 문서를 고르고 ‘관련 문서’로 표시한다.
+     종합 대시보드·언론보도·성과보고서(월별·분기별·연간·사업별)가 모두 이 함수를 쓴다. */
+  var REP_STOP = {
+    "프로젝트": 1, "사업": 1, "전시": 1, "전시회": 1, "개최": 1, "참가": 1, "참여": 1, "운영": 1,
+    "모집": 1, "공모": 1, "지원": 1, "행사": 1, "기자": 1, "뉴스": 1, "정기": 1,
+    "제1회": 1, "제2회": 1, "제3회": 1, "작품전": 1, "정기연주회": 1, "정기전": 1, "개인전": 1,
+    "육성": 1, "연주": 1, "협연": 1, "미술교육": 1, "체육": 1, "출연": 1, "상영회": 1,
+    "펀딩": 1, "출간": 1, "위촉": 1, "컨퍼런스": 1, "작가": 1, "프로그램": 1
+  };
+  /* 이름 끝의 일반 단어만 덜어 낸 핵심 구(예: ‘KB 봄 프로젝트 작품전’ → ‘KB 봄’). */
+  var REP_TRAIL_STOP = Object.assign({}, REP_STOP);
+  function issueParts(name) {
+    var raw = String(name || "").trim();
+    var norm = raw.replace(/[《》〈〉「」『』“”‘’\"'()\[\]{}<>]/g, " ").replace(/[·•]/g, " ");
+    var allWords = norm.split(/\s+/).filter(Boolean), words = allWords.slice();
+    while (words.length > 1 && REP_TRAIL_STOP[words[words.length - 1]]) words.pop();
+    var core = words.join(" ");
+    var tokens = norm.split(/[\s·,《》〈〉「」『』\"'()\[\]{}<>|:;,.–—!?]+/)
       .map(function (t) { return t.replace(/^제?\d+회?$/, "").trim(); })
       .filter(function (t) { return t.length >= 2 && !REP_STOP[t]; });
+    var phrases = [], seenP = {};
+    function addPhrase(p, w) {
+      var f = flatKey(p);
+      if (!f || seenP[f]) return;
+      seenP[f] = 1; phrases.push({ f: f, w: w });
+    }
+    addPhrase(raw, 100);
+    addPhrase(core, 80);
+    /* 이슈 이름 안에서 붙어 있는 두 낱말도 핵심 구로 본다(예: ‘KB 봄 프로젝트’ → ‘봄 프로젝트’). */
+    for (var wi = 0; wi < allWords.length - 1; wi++) {
+      var pair = allWords[wi] + allWords[wi + 1];
+      if (flatKey(pair).length >= 3) addPhrase(allWords[wi] + " " + allWords[wi + 1], 60);
+    }
+    var tks = [], seenT = {};
+    tokens.forEach(function (t) { var f = flatKey(t); if (f && !seenT[f]) { seenT[f] = 1; tks.push(f); } });
+    return { phrases: phrases, tokens: tks };
   }
-  function repDoc(items, name) {
-    if (!items || !items.length) return null;
-    var tokens = issueTokens(name);
-    var full = flatKey(name), best = items[0], bestScore = -1;
-    items.forEach(function (it) {
-      var ti = flatKey(titleOf(it)), su = flatKey(cleanExcerpt(it.n, 0)), sc = 0;
-      if (full && ti.indexOf(full) >= 0) sc += 100;
-      tokens.forEach(function (t) {
-        var f = flatKey(t); if (!f) return;
-        if (ti.indexOf(f) >= 0) sc += 12; else if (su.indexOf(f) >= 0) sc += 3;
-      });
-      if (hasDate(it)) sc += 1;
-      if (sc > bestScore) { bestScore = sc; best = it; }
+  /* 기업 이름만으로는 이슈를 가리기 어려운 말(IBK·KB·SC 등)은 낮은 점수만 준다. */
+  var REP_WEAK_TOKEN = { ibk: 1, kb: 1, sc: 1 };
+  function repTextScore(flatText, parts) {
+    if (!flatText) return 0;
+    var sc = 0;
+    parts.phrases.forEach(function (p) {
+      if (p.f && flatText.indexOf(p.f) >= 0) sc += p.w + Math.min(p.f.length, 20);
     });
-    return best;
+    parts.tokens.forEach(function (t) {
+      if (t.length < 2 || flatText.indexOf(t) < 0) return;
+      sc += (REP_WEAK_TOKEN[t] ? 4 : 10 + Math.min(t.length, 10));
+    });
+    return sc;
+  }
+  /* 점수가 같으면 언론보도 문서를, 그다음 최근 문서를 고른다(섭외·광고 글이나 오래된 글보다 기사가 이슈를 더 잘 보여 준다). */
+  function repBetter(it, sc, d, best, bestScore, bestDate) {
+    if (sc > bestScore) return true;
+    if (sc < bestScore) return false;
+    var ip = it.ch === "press" ? 1 : 0, bp = best.ch === "press" ? 1 : 0;
+    if (ip !== bp) return ip > bp;
+    return d > bestDate;
+  }
+  function repDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test((v && v.d) || "") ? v.d : ""; }
+  function repPick(items, name) {
+    items = items || [];
+    if (!items.length) return { item: null, related: false, basis: "none" };
+    var parts = issueParts(name);
+    var best = items[0], bestDate = repDate(best), bestScore = -1, basis = "recent";
+    /* 1순위: 제목 */
+    /* 제목에 이름만 스친 문서(예: ‘IBK’만 있는 기사)는 제목 후보로 치지 않는다. */
+    var TITLE_MIN = 10;
+    items.forEach(function (it) {
+      var sc = repTextScore(flatKey(titleOf(it)), parts);
+      if (sc < TITLE_MIN) return;
+      var d = repDate(it);
+      if (repBetter(it, sc, d, best, bestScore, bestDate)) { bestScore = sc; best = it; bestDate = d; basis = "title"; }
+    });
+    if (bestScore > 0) return { item: best, related: false, basis: basis };
+    /* 2순위: 발췌 */
+    best = items[0]; bestDate = repDate(best); bestScore = -1;
+    items.forEach(function (it) {
+      var sc = repTextScore(flatKey(cleanExcerpt(it.n, 0)), parts);
+      if (sc <= 0) return;
+      var d = repDate(it);
+      if (repBetter(it, sc, d, best, bestScore, bestDate)) { bestScore = sc; best = it; bestDate = d; basis = "snippet"; }
+    });
+    if (bestScore > 0) return { item: best, related: false, basis: basis };
+    /* 3순위: 가장 최근 문서 + ‘관련 문서’ 표시 */
+    best = items[0]; bestDate = repDate(best);
+    items.forEach(function (it) {
+      var d = repDate(it);
+      if (d > bestDate) { best = it; bestDate = d; }
+    });
+    return { item: best, related: true, basis: "recent" };
+  }
+  /* 기존 호출 호환: 문서만 돌려준다. 화면에는 repDocPick으로 ‘관련 문서’ 여부까지 받는다. */
+  function repDoc(items, name) { return repPick(items, name).item; }
+  function repDocPick(items, name) { return repPick(items, name); }
+  /* 대표 문서 옆 표시: ③ 최근 문서 대신 고른 경우 ‘관련 문서’, ② 발췌에서만 키워드가 확인된 경우 ‘발췌 관련’. */
+  function repRelatedBadge(pick) {
+    if (!pick) return '';
+    if (pick.related) return '<span class="tag amber rep-related" title="이슈 핵심 키워드가 제목·발췌에 없어 가장 최근 문서를 관련 문서로 표시했습니다">관련 문서</span> ';
+    if (pick.basis === 'snippet') return '<span class="tag gray rep-related" title="이슈 핵심 키워드가 제목에는 없고 발췌(요약)에 있어 이 문서를 대표로 골랐습니다">발췌 관련</span> ';
+    return '';
+  }
+  function clampText(s, n) {
+    var t = String(s == null ? "" : s);
+    if (!n || t.length <= n) return t;
+    return t.slice(0, n).replace(/[\s,·:;]+$/, "") + "…";
   }
 
   function issueStats(list) {
@@ -940,7 +1163,7 @@
       unconf.map(function (o) { return "<b>" + esc(o.name) + "</b>"; }).join(", ") +
       " — 함께 언급은 되지만 협력 여부는 확인되지 않았습니다. 접촉 전 실제 관계를 확인해 주세요(제안)."));
     if (s.nodateExt.length > s.datedExt.length) sug.push(ins("기간 미확인 <b>" + num(s.nodateExt.length) + "건</b>",
-      "날짜 있는 문서(" + num(s.datedExt.length) + "건)보다 많습니다 — 웹문서·카페글은 네이버 API가 날짜를 주지 않아, 월별 추이는 날짜 있는 문서만으로 읽어야 합니다(한계)."));
+      "날짜 있는 문서(" + num(s.datedExt.length) + "건)보다 많습니다 — 웹문서·카페글은 수집할 때 날짜가 함께 오지 않아, 월별 추이는 날짜 있는 문서만으로 읽어야 합니다(한계)."));
 
     return { facts: facts, reads: reads, sug: sug };
   }
@@ -1368,8 +1591,8 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>주요 이슈</h2><span class="hint">행사·사안 단위 묶음 · 위에서부터 순위</span></div>' +
       basisHTML(["dated", "allp", "issue"], "같은 행사는 여러 매체에 보도돼도 1개") +
       (topIssues.length ? rankList(topIssues.map(function (x) {
-        var rep = repDoc(x.items, x.name) || x.items[0];
-        return { name: x.name, v: x.count, href: rep.l, sub: '기간 내 <b>' + num(x.dated) + '건</b> · ' + (hasDate(rep) ? ymd(rep.d) + ' · ' : '') + esc(titleOf(rep)) };
+        var pick = repDocPick(x.items, x.name), rep = pick.item || x.items[0];
+        return { name: x.name, v: x.count, href: rep.l, sub: '기간 내 <b>' + num(x.dated) + '건</b> · ' + (hasDate(rep) ? ymd(rep.d) + ' · ' : '') + repRelatedBadge(pick) + esc(titleOf(rep)) };
       })) : empty("기간 내 이슈로 묶인 문서가 없습니다.")) +
       '<p class="note"><b>외부 언급 미분류 ' + num(unclassified(ext).length) + '건</b> — 위 이슈 어디에도 묶이지 않은 외부 언급 문서입니다. 그중 언론보도는 ' + num(unclassified(press).length) + '건이며 ‘언론보도’ 메뉴에서 이슈 선택을 ‘미분류’로 바꾸면 볼 수 있고, 전체 목록은 성과보고서의 CSV·엑셀에 담깁니다.</p>' +
       '<p class="note">※ 같은 행사를 여러 매체가 다뤄도 이슈는 1개로 세고, 문서는 각각 셉니다. 묶음 규칙은 ‘데이터 관리’에 있습니다.</p></div>' +
@@ -1382,7 +1605,7 @@
       '<li><b>대표 숫자</b>: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셉니다. 날짜 없는 문서는 ‘기간 미확인(참고)’로 따로 적고 합계에 넣지 않습니다.</li>' +
       '<li><b>외부 언급</b>: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단의 다른 사업·캠페인은 넣지 않았습니다.</li>' +
       '<li><b>자체 홍보</b>: 재단 홈페이지(miral.org)·공식 블로그·자체 유튜브·재단이 운영하는 카페. 비율의 분모는 ‘외부 언급 + 자체 홍보’입니다.</li>' +
-      '<li><b>기간 미확인(참고)</b>: 웹문서·카페글은 네이버 API가 날짜를 주지 않아 날짜를 추정하지 않고 따로 표시합니다.</li>' +
+      '<li><b>기간 미확인(참고)</b>: 웹문서·카페글은 수집할 때 날짜가 함께 오지 않아, 날짜를 추정하지 않고 따로 표시합니다.</li>' +
       '<li><b>수집 한계</b>: 검색어당 최대 1,000건까지만 받을 수 있어 이 숫자는 전체 언급량이 아니라 <b>수집된 표본</b>입니다. 그래서 1~10월 기사는 일부만 들어 있습니다.</li>' +
       '</ul>' +
       '<div class="defs"><div class="subhead" style="margin-top:14px">같은 이름의 숫자는 모든 화면에서 같은 뜻입니다</div>' +
@@ -2242,8 +2465,8 @@
     var none = months.filter(function (m) { return m.collected === 0; }).map(function (m) { return (+m.month.slice(5)) + "월"; });
     var t = "수집 범위: " + ymd(nc.range_start || "") + " ~ " + ymd(nc.range_end || "") +
       " · 월별 검색으로 보완한 달 " + withData.length + "개월";
-    if (none.length) t += " (" + none.join("·") + "은 월별 검색을 하지 않음 — API 수집 범위와 겹침)";
-    t += ". 네이버 API는 검색어당 1,000건까지만 주고 날짜 범위를 지원하지 않아, 결과가 많은 검색어는 최근 1~2개월치만 들어옵니다. " +
+    if (none.length) t += " (" + none.join("·") + "은 월별 검색을 하지 않음 — 처음 받은 범위와 겹침)";
+    t += ". 네이버 검색은 검색어당 1,000건까지만 주고 날짜 범위를 지원하지 않아, 결과가 많은 검색어는 최근 1~2개월치만 들어옵니다. " +
       (full.length ? full.join("·") + "은 한 달 150건까지만 받아 일부만 들어 있습니다. " : "") +
       "그래서 이 화면의 기사 수는 전체 보도량이 아니라 수집된 표본입니다.";
     return t;
@@ -2366,9 +2589,9 @@
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>이슈별 보도</h2><span class="hint">문서 ' + num(press.length) + '건 · 이슈 ' + num(is.length) + '개(같은 행사 여러 매체는 1개)</span></div>' +
       (is.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>이슈</th><th class="num">문서 수</th><th>월별 변화(기간 내)</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
         is.map(function (x) {
-          var rep = repDoc(x.items, x.name) || x.items[0];
+          var pick = repDocPick(x.items, x.name), rep = pick.item || x.items[0];
           return '<tr><td><b>' + esc(x.name) + '</b></td><td class="num">' + num(x.count) + '</td><td class="nowrap" style="font-size:11px">' + issueMonths(x.items) + '</td>' +
-            '<td class="t hide-narrow"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(rep)) + '</a></td></tr>';
+            '<td class="t hide-narrow">' + repRelatedBadge(pick) + '<a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(rep)) + '</a></td></tr>';
         }).join("") +
         (unPress.length ? '<tr><td><b>미분류(언론보도)</b><div class="mini">이슈가 확정되지 않은 기사</div></td><td class="num">' + num(unPress.length) + '</td><td class="nowrap" style="font-size:11px">' + issueMonths(unPress) + '</td>' +
           '<td class="t hide-narrow"><a href="' + esc(unPress[0].l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(unPress[0])) + '</a></td></tr>' : "") +
@@ -2948,7 +3171,7 @@
     progMeta: progMeta, progHas: progHas, descOf: descOf, isMatchable: isMatchable, zeroLabel: zeroLabel, progRows: progRows,
     tagChannel: tagChannel, itemCard: itemCard, listBlock: listBlock, hbars: hbars,
     confirmedNames: confirmedNames, cleanText: cleanText, cleanExcerpt: cleanExcerpt, excerptHTML: excerptHTML,
-    cleanTitle: cleanTitle, titleOf: titleOf, dedupeByTitle: dedupeByTitle, titleGroups: titleGroups, mediaLabel: mediaLabel, outletName: outletName, repDoc: repDoc,
+    cleanTitle: cleanTitle, titleOf: titleOf, dedupeByTitle: dedupeByTitle, titleGroups: titleGroups, mediaLabel: mediaLabel, outletName: outletName, repDoc: repDoc, repDocPick: repDocPick, repRelatedBadge: repRelatedBadge, clampText: clampText,
     stackBar: stackBar, kpiCard: kpiCard, empty: empty, drawBars: drawBars, drawTimeline: drawTimeline,
     COLORS: COLORS, SRC_COLOR: SRC_COLOR, hostOf: hostOf, dadd: dadd, DATA_START: function () { return DATA_START; },
     DATA_END: function () { return DATA_END; }, DATA_NEWS_FROM: function () { return NEWS_FROM; },
