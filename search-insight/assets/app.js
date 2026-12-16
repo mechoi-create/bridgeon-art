@@ -30,10 +30,64 @@
     return ((c - 0xAC00) % 28) ? withB : noB;
   }
   function nz(v) { return v == null ? "" : String(v); }
-  /* 수집 화면의 버튼·안내 글자(새 창 열림·Keep에 저장 등)를 발췌문에서 걸러 낸다.
-     데이터(items.json)도 정제했지만, 예전 데이터·새 수집본이 섞여도 화면에서 한 번 더 막는다. */
-  var NOISE_RE = /(새\s*창\s*열림|Keep에\s*저장|Keep에\s*바로가기|네이버\s*뉴스|이미지\s*갯수|동영상\s*갯수|댓글\s*0(?![0-9])|다른\s*공유\s*찾기|전자점자\s*다운로드|본문\s*글씨\s*(?:키우기|줄이기)|메인메뉴\s*바로가기|본문내용\s*바로가기)/g;
-  function cleanText(s) { return String(s == null ? "" : s).replace(NOISE_RE, " ").replace(/\s+/g, " ").trim(); }
+  /* ───────────── 발췌문 노이즈 정리(화면 표시 전용) ─────────────
+     수집 원문(data/items.json)은 손대지 않고, 화면에 그릴 때만 걷어 낸다.
+     규칙을 바꾸면 이 함수만 고쳐 배포하면 발췌가 나오는 모든 화면
+     (사업별 온라인 언급 · 언론보도 · 외부 반응 · 기업·기관 표 · 성과보고서 · 데이터 관리 · CSV)에
+     한 번에 적용된다.
+     걷어 내는 것: 장식 기호(■ ● ▶ ※ …) · 출처 표기와 URL · 기자 이메일 · 저작권 안내 ·
+     사진 크레딧 · 수집 화면의 버튼 글자(새 창 열림·공유하기·Keep에 저장 …) · 남은 구두점 토막 */
+  var RE_NBSP = /[\u00a0\u1680\u2000-\u200b\u202f\u205f\u3000\ufeff]/g;
+  var RE_URL = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"'\]]+/gi;
+  var RE_MAIL = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+  var RE_SRC = /\*?\s*(?:자료\s*)?출처\s*\d*\s*[:：=]?\s*/;
+  var RE_COPY = /(?:무단\s*(?:전재|복제)\s*(?:및|·|,)?\s*(?:재배포\s*)?금지|저작권자\s*[ⓒ©Ⓒ]?\s*[^\s,.;]{0,15}|copyright\s*[ⓒ©]?\s*[^\s,.;]{0,20}|all\s*rights\s*reserved\.?|[ⓒ©Ⓒ]\s*[^\s,.;]{0,20})/gi;
+  var RE_PHOTO = /[\[\(<]\s*(?:사진|이미지|자료\s*사진|자료)\s*(?:출처)?\s*[=:]\s*[^\]\)>]{0,80}[\]\)>]|[\[\(<]\s*(?:사진|이미지|자료)\s*[^\]\)>]*$|[\[\(]\s*(?:사진|이미지)\s*[\]\)]|(?:^|[\s/|])사진\s*[=:]\s*[^\s]{1,20}|[\[\(]\s*[^\[\]\(\)]{0,20}\s*제공\s*[\]\)]/g;
+  var RE_BYLINE = /\[[^\[\]]{0,30}=\s*[가-힣]{2,4}\s*기자\s*\]|\(\s*[가-힣]{2,4}\s*기자[^)]*\)|^[가-힣]{2,4}\s*기자\s*[:：]\s*/g;
+  var RE_UI = /(?:새\s*창\s*열림|Keep에\s*(?:저장|바로가기)|네이버\s*뉴스|이미지\s*갯수|동영상\s*갯수|댓글\s*0(?![0-9])|다른\s*공유\s*찾기|전자점자\s*다운로드|(?:본문|메인메뉴|본문내용|주메뉴)\s*(?:글씨\s*(?:키우기|줄이기)|바로가기)|(?:공유하기|스크랩|인쇄하기|프린트하기|URL\s*복사|주소\s*복사|링크\s*복사)|글자\s*크기\s*(?:조절|키우기|줄이기)|(?:이미지|사진)\s*크게\s*보기|기사\s*스크랩|[▶▷►]\s*\S{0,15}\s*(?:관련|추천)?\s*기사\s*보기|(?:관련|추천)\s*기사\s*보기)/g;
+  var RE_DECO = /[■□▪▫●○◎◆◇★☆▲△▼▽▶◀▷◁►◄※☞☜◈◉⊙▣]/g;
+  var RE_PUNCT_ONLY = /^[^0-9A-Za-z가-힣]+$/;
+
+  /* 출처 표기: 뒤에 남는 글자가 짧으면 줄 끝까지 함께 지운다(자료출처1: <URL> 처럼 통째로 노이즈인 경우). */
+  function stripSource(line) {
+    var m = RE_SRC.exec(line);
+    if (!m) return line;
+    var tail = line.slice(m.index + m[0].length);
+    return (tail.length <= 50) ? line.slice(0, m.index) : line.slice(0, m.index) + " " + tail;
+  }
+
+  /* 발췌를 사람이 읽는 문장만 남긴다. max를 주면 문장 경계에서 끊고 말줄임표를 붙인다. */
+  function cleanExcerpt(s, max) {
+    var t = String(s == null ? "" : s).replace(/\r/g, "\n").replace(RE_NBSP, " ");
+    t = t.replace(RE_URL, " ").replace(RE_MAIL, " ");
+    var out = [];
+    t.split("\n").forEach(function (ln) {
+      ln = ln.replace(RE_COPY, " ").replace(RE_BYLINE, " ").replace(RE_PHOTO, " ").replace(RE_UI, " ").replace(RE_DECO, " ");
+      ln = stripSource(ln);
+      ln = ln.replace(/\*+/g, " ").replace(/\.{2,}/g, "…").replace(/·{2,}/g, "·").replace(/…{2,}/g, "…");
+      ln = ln.replace(/\s+/g, " ").trim();
+      ln = ln.replace(/^[\s\/|·:;,\-–—…\.]+/, "").replace(/[\s\/|·:;,\-–—]+$/, "").replace(/\s+…$/, "…");
+      if (!ln || RE_PUNCT_ONLY.test(ln)) return;          /* 구두점만 남은 토막 */
+      if (ln.replace(/[^0-9A-Za-z가-힣]/g, "").length < 2) return;  /* 글자 2개 미만 토막 */
+      out.push(ln);
+    });
+    t = out.join(" ").replace(/\s+/g, " ").trim();
+    if (max && t.length > max) {
+      var cut = t.slice(0, max), m = cut.match(/^[\s\S]*[.!?。？！…]/);
+      if (m && m[0].length >= max * 0.55) cut = m[0];
+      t = cut.replace(/[\s,·:;]+$/, "") + "…";
+    }
+    return t;
+  }
+
+  /* 같은 문서의 발췌를 화면마다 다시 계산하지 않도록 문서 id로 기억한다. */
+  var EXC_CACHE = {};
+  function excerptOf(it, max) {
+    var key = (it && it.id ? it.id : "") + "|" + (max || 0);
+    if (EXC_CACHE[key] == null) EXC_CACHE[key] = cleanExcerpt(it && it.n, max);
+    return EXC_CACHE[key];
+  }
+  function cleanText(s) { return cleanExcerpt(s); }
 
   /* 화면에 보이는 날짜 글자를 모두 YYYY.MM.DD 하나로 맞춘다.
      (규칙 설명·수집 기록처럼 데이터에서 그대로 온 2026-01-01 표기까지 한 번에 바꾼다) */
@@ -624,6 +678,13 @@
     return '<span class="tag ' + cls + '">' + esc(chName(k)) + '</span>';
   }
 
+  /* 발췌 영역: 노이즈를 걷어 낸 문장만 넣고, 다 걷어 내 비면 영역 자체를 그리지 않는다.
+     길면 문장 경계에서 끊고 말줄임표를 붙이며, CSS(.item .sn / .tbl .sm)가 2~3줄로 한 번 더 자른다. */
+  function excerptHTML(it, max, cls) {
+    var ex = excerptOf(it, max);
+    return ex ? '<p class="' + (cls || "sn") + '">' + esc(ex) + '</p>' : "";
+  }
+
   function itemCard(it, opt) {
     opt = opt || {};
     var oi = (it.ch === "press" && it.l) ? outletInfo(it) : null;
@@ -634,7 +695,7 @@
       (it.a ? '<span class="m2">' + esc(it.a) + '</span>' : '') +
       (oi ? '<span class="m2">' + esc(oi.name) + ' · ' + esc(oi.typeName) + ' ×' + oi.weight + '</span>' : '') + '</div>' +
       '<a class="ttl" href="' + esc(it.l) + '" target="_blank" rel="noopener noreferrer">' + esc(it.t || "(제목 없음)") + '</a>' +
-      (it.n ? '<p class="sn">' + esc(it.n) + '</p>' : '') +
+      excerptHTML(it, 200) +
       '<div class="meta">' +
       (it.iss ? '<span>이슈: ' + esc(it.iss) + '</span>' : "") +
       '<span>' + esc(ev) + '</span>' +
@@ -2424,7 +2485,7 @@
   function orgRowHTML(o) {
     var progs = uniq([].concat.apply([], o.items.map(function (i) { return i.prog; }))).slice(0, 3);
     var ev = o.cueItems[0] || o.items[0];
-    var ex = cleanText(ev.n).slice(0, 160);
+    var ex = excerptOf(ev, 160);
     return '<tr>' +
       '<td><div class="org-cell"><span class="dotc" style="background:' + (ORG_TYPE_COLOR[o.type] || "#8A9791") + '"></span><b>' + esc(o.name) + '</b><div class="mini">' + esc(o.type) + '</div></div></td>' +
       '<td>' + progs.map(function (p) { return '<span class="tag outline">' + esc(progName(p)) + '</span>'; }).join(" ") + '</td>' +
@@ -2687,7 +2748,7 @@
     var rows = [["사업", "분류", "제목", "출처", "게시일", "작성자", "주요내용", "원문링크"]];
     list.forEach(function (it) {
       rows.push([(it.prog || []).map(progName).join(" / "), chName(it.ch),
-        it.t, srcName(it.src), hasDate(it) ? it.d : "기간 미확인", it.a, it.n, it.l]);
+        it.t, srcName(it.src), hasDate(it) ? it.d : "기간 미확인", it.a, cleanExcerpt(it.n), it.l]);
     });
     download("밀알문화예술센터_" + tag + "_" + state.start + "_" + state.end + ".csv", toCSV(rows), "text/csv;charset=utf-8;");
   }
@@ -2714,7 +2775,7 @@
     esc: esc, num: num, pct: pct, ymd: ymd, hasDate: hasDate, chName: chName, srcName: srcName, progName: progName,
     progMeta: progMeta, progHas: progHas, descOf: descOf, isMatchable: isMatchable, zeroLabel: zeroLabel, progRows: progRows,
     tagChannel: tagChannel, itemCard: itemCard, listBlock: listBlock, hbars: hbars,
-    confirmedNames: confirmedNames, cleanText: cleanText,
+    confirmedNames: confirmedNames, cleanText: cleanText, cleanExcerpt: cleanExcerpt, excerptHTML: excerptHTML,
     stackBar: stackBar, kpiCard: kpiCard, empty: empty, drawBars: drawBars, drawTimeline: drawTimeline,
     COLORS: COLORS, SRC_COLOR: SRC_COLOR, hostOf: hostOf, dadd: dadd, DATA_START: function () { return DATA_START; },
     DATA_END: function () { return DATA_END; }, DATA_NEWS_FROM: function () { return NEWS_FROM; },
