@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=4.1.0">
+<link rel="stylesheet" href="assets/app.css?v=4.2.0">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -58,6 +58,8 @@
       </div>
     </header>
 
+    <nav class="mnav no-print" id="mnav" aria-label="주 메뉴(빠른 이동)"></nav>
+
     <div class="filterbar no-print" id="filterbar">
       <div class="presets" id="presets" role="group" aria-label="조회 기간">
         <button data-p="7">최근 7일</button>
@@ -68,22 +70,26 @@
         <button data-p="all">전체 기간</button>
         <button data-p="custom">직접 지정</button>
       </div>
+      <button class="fbtoggle" type="button" id="fbToggle" aria-expanded="false" aria-controls="fbAdv">기간 상세 <span class="car">▾</span></button>
+      <span class="fb-sum" id="fbSum"></span>
       <span class="fb-sep" aria-hidden="true"></span>
-      <div class="dates" id="dates">
-        <input type="date" id="dStart" aria-label="시작일">
-        <span>~</span>
-        <input type="date" id="dEnd" aria-label="종료일">
-      </div>
-      <div class="fb-right">
-        <div class="seg" id="gran" role="group" aria-label="집계 단위">
-          <button data-g="month" class="on">월별</button>
-          <button data-g="quarter">분기별</button>
-          <button data-g="year">연도별</button>
+      <div class="fb-adv" id="fbAdv">
+        <div class="dates" id="dates">
+          <input type="date" id="dStart" aria-label="시작일">
+          <span>~</span>
+          <input type="date" id="dEnd" aria-label="종료일">
         </div>
-        <label class="chk" title="켜면 아래 문서 목록에만 날짜 없는 문서(기간 미확인·참고)를 함께 보여 줍니다. 대표 숫자에는 들어가지 않습니다.">
-          <input type="checkbox" id="noDateChk"> 날짜 없음 문서 포함(목록만)
-        </label>
-        <span class="range-note" id="rangeNote"></span>
+        <div class="fb-right">
+          <div class="seg" id="gran" role="group" aria-label="집계 단위">
+            <button data-g="month" class="on">월별</button>
+            <button data-g="quarter">분기별</button>
+            <button data-g="year">연도별</button>
+          </div>
+          <label class="chk" title="켜면 아래 문서 목록에만 날짜 없는 문서(기간 미확인·참고)를 함께 보여 줍니다. 대표 숫자에는 들어가지 않습니다.">
+            <input type="checkbox" id="noDateChk"> 날짜 없음 문서 포함(목록만)
+          </label>
+          <span class="range-note" id="rangeNote"></span>
+        </div>
       </div>
     </div>
 
@@ -101,7 +107,7 @@
 
 <div class="viz-tip" id="vizTip" role="status" aria-live="polite"></div>
 
-<script src="assets/app.js?v=4.1.0"></script>
-<script src="assets/report.js?v=4.1.0"></script>
+<script src="assets/app.js?v=4.2.0"></script>
+<script src="assets/report.js?v=4.2.0"></script>
 </body>
 </html>

@@ -195,6 +195,7 @@
       '<span>데이터 출처 네이버 검색·데이터랩, YouTube</span></div>' +
 
       '<h3>1. 핵심 성과</h3>' +
+      SI.basisHTML(["dated", "allp"], "조회 기간 안의 날짜 확인 문서") +
       '<div class="rep-kpi">' +
       '<div><div class="k">외부 언급(기간 내)</div><div class="v">' + SI.num(m.dated.length) + '<small>건</small></div></div>' +
       '<div><div class="k">언론보도</div><div class="v">' + SI.num(m.press.length) + '<small>건</small></div></div>' +
@@ -210,15 +211,20 @@
       '자체 홍보 비율 <b>' + SI.pct(m.s.own.length, m.ext.length + m.s.own.length) + '</b>의 분모는 <b>외부 언급 ' + SI.num(m.ext.length) + ' + 자체 홍보 ' + SI.num(m.s.own.length) + ' = ' + SI.num(m.ext.length + m.s.own.length) + '건</b>입니다.</p>' +
 
       '<h3>2. 사업별 온라인 언급</h3>' +
+      SI.basisHTML(["dated", "allp", "multi"], "상위·영역은 하위 세부 사업 문서의 고유 문서 합집합") +
       '<p style="font-size:11px;color:#666;margin:0 0 6px">※ <b>이 숫자는 온라인 언급량이며 사업 실적이 아닙니다.</b> 상위 분류·영역 숫자는 하위 세부 사업 문서를 고유 문서 기준으로 합친 값입니다.</p>' +
       progTableHTML(m) +
 
       '<h3>3. 주요 그래프</h3>' +
-      '<div class="rep-fig rep-break"><div class="cap">월별 외부 언급<span>단위: 건 · 날짜 있는 문서만</span></div><div class="chart" id="repMonthly"></div></div>' +
-      '<div class="rep-fig rep-break"><div class="cap">사업별 언급량<span>고유 문서 기준 · 복수 태그</span></div><div id="repProgBars"></div></div>' +
-      '<div class="rep-fig rep-break"><div class="cap">출처 비중<span>외부 언급 ' + SI.num(m.ext.length) + '건</span></div><div id="repSrcBars"></div></div>' +
+      '<div class="rep-fig rep-break"><div class="cap">월별 외부 언급<span>단위: 건 · 날짜 있는 문서만</span></div>' +
+      SI.basisHTML(["dated", "allp", "unique"], "기간 미확인 문서 제외") + '<div class="chart" id="repMonthly"></div></div>' +
+      '<div class="rep-fig rep-break"><div class="cap">사업별 언급량<span>고유 문서 기준 · 복수 태그</span></div>' +
+      SI.basisHTML(["dated", "allp", "multi"], "한 문서가 여러 사업에 함께 셀 수 있음") + '<div id="repProgBars"></div></div>' +
+      '<div class="rep-fig rep-break"><div class="cap">출처 비중<span>외부 언급 ' + SI.num(m.ext.length) + '건</span></div>' +
+      SI.basisHTML(["dated", "allp", "unique"], "외부 언급 문서만") + '<div id="repSrcBars"></div></div>' +
 
       '<h3>4. 언론보도 현황</h3>' +
+      SI.basisHTML(["dated", "allp", "unique"], "기사 1건 = 문서 1건 · 보도 매체는 원문 도메인 기준") +
       '<p>기간 내 언론보도 <b>' + SI.num(m.press.length) + '건</b>, 보도 매체 <b>' + SI.num(hostRows.length) + '곳</b>입니다.</p>' +
       (hostRows.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>매체</th><th class="num">건수</th></tr></thead><tbody>' +
         hostRows.slice(0, 8).map(function (r) { return '<tr><td>' + SI.esc(r[0]) + '</td><td class="num">' + SI.num(r[1]) + '</td></tr>'; }).join("") + '</tbody></table></div>' : '<p>기간 내 언론보도가 없습니다.</p>') +
@@ -228,14 +234,15 @@
         '</tbody></table></div>' : '') +
 
       '<h3>5. 주요 이슈</h3>' +
+      SI.basisHTML(["dated", "allp", "issue"], "같은 행사는 여러 매체에 보도돼도 1개") +
       (m.issues.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>이슈</th><th class="num">문서</th><th class="num">기간 내</th><th class="hide-narrow">대표 원문</th></tr></thead><tbody>' +
         m.issues.slice(0, 10).map(function (x) {
           var rep = x.items.filter(SI.hasDate)[0] || x.items[0];
           return '<tr><td>' + SI.esc(x.name) + '<div class="show-narrow mini">' + SI.esc(rep.t).slice(0, 70) + '</div></td><td class="num">' + SI.num(x.count) + '</td><td class="num">' + SI.num(x.dated) + '</td><td class="hide-narrow" style="font-size:10.5px">' + SI.esc(rep.t).slice(0, 70) + '</td></tr>';
         }).join("") +
-        (m.un.length ? '<tr><td><b>미분류</b><div class="show-narrow mini">이슈가 확정되지 않은 문서</div></td><td class="num">' + SI.num(m.un.length) + '</td><td class="num">' + SI.num(m.un.length) + '</td><td class="hide-narrow" style="font-size:10.5px">이슈가 확정되지 않은 문서 ' + SI.num(m.un.length) + '건</td></tr>' : "") +
+        (m.un.length ? '<tr><td><b>미분류(외부 언급)</b><div class="show-narrow mini">이슈가 확정되지 않은 문서</div></td><td class="num">' + SI.num(m.un.length) + '</td><td class="num">' + SI.num(m.un.length) + '</td><td class="hide-narrow" style="font-size:10.5px">이슈가 확정되지 않은 문서 ' + SI.num(m.un.length) + '건</td></tr>' : "") +
         '</tbody></table></div>' : '<p>기간 내 이슈로 묶인 문서가 없습니다.</p>') +
-      (m.un.length ? '<p style="font-size:11px;color:#666">미분류 <b>' + SI.num(m.un.length) + '건</b>은 어느 이슈에도 묶이지 않은 문서입니다. 제목·날짜·링크는 아래 CSV·엑셀의 ‘미분류’ 목록에 담깁니다.</p>' : "") +
+      (m.un.length ? '<p style="font-size:11px;color:#666"><b>외부 언급 중 미분류 ' + SI.num(m.un.length) + '건</b>은 어느 이슈에도 묶이지 않은 문서입니다. 제목·날짜·링크는 아래 CSV·엑셀의 ‘미분류’ 목록에 담깁니다.</p>' : "") +
 
       '<h3>6. 데이터 출처 및 집계 기준</h3>' +
       '<ul style="font-size:11.5px;line-height:1.75;padding-left:18px;margin:4px 0">' +
@@ -283,10 +290,10 @@
     rows.push([]);
     rows.push(["이슈", "이슈", "문서", "기간 내"]);
     m.issues.forEach(function (x) { rows.push(["이슈", x.name, x.count, x.dated]); });
-    if (m.un.length) rows.push(["이슈", "미분류", m.un.length, m.un.length]);
+    if (m.un.length) rows.push(["이슈", "외부 언급 미분류", m.un.length, m.un.length]);
     rows.push([]);
-    rows.push(["미분류", "제목", "게시일", "매체", "링크"]);
-    m.un.forEach(function (i) { rows.push(["미분류", i.t, SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.l]); });
+    rows.push(["외부 언급 미분류", "제목", "게시일", "매체", "링크"]);
+    m.un.forEach(function (i) { rows.push(["외부 언급 미분류", i.t, SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.l]); });
     rows.push([]);
     rows.push(["언론보도", "제목", "매체", "게시일", "링크"]);
     m.press.forEach(function (i) { rows.push(["언론보도", i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]); });
@@ -312,15 +319,15 @@
         return (e + o + ne + no) ? [p.name, e, o, ne + no] : [p.name, SI.zeroLabel(p), "", ""];
       }) });
     var issueRows = m.issues.map(function (x) { return [x.name, x.count, x.dated]; });
-    if (m.un.length) issueRows.push(["미분류", m.un.length, m.un.length]);
+    if (m.un.length) issueRows.push(["외부 언급 미분류", m.un.length, m.un.length]);
     blocks.push({ caption: "주요 이슈", head: ["이슈", "문서", "기간 내"], rows: issueRows });
-    if (m.un.length) blocks.push({ caption: "미분류 목록", head: ["제목", "게시일", "매체", "링크"],
+    if (m.un.length) blocks.push({ caption: "외부 언급 중 미분류 목록", head: ["제목", "게시일", "매체", "링크"],
       rows: m.un.map(function (i) { return [i.t, SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.l]; }) });
     blocks.push({ caption: "언론보도", head: ["제목", "매체", "게시일", "링크"], rows: m.press.map(function (i) { return [i.t, SI.hostOf(i.l), SI.hasDate(i) ? i.d : "날짜 없음", i.l]; }) });
     if (m.type === "press") {
       blocks.push({ caption: "언론보도 리스트(전체)", head: ["게시일", "매체", "제목", "이슈", "링크"], rows: m.press.map(function (i) { return [SI.hasDate(i) ? i.d : "날짜 없음", SI.hostOf(i.l), i.t, i.iss || "", i.l]; }) });
     }
-    SI.exportXls("밀알문화예술센터_" + m.title.replace(/\s+/g, "_"), blocks);
+    SI.exportXls("밀알문화예술센터_" + m.title.replace(/\s+/g, "_") + "_" + m.range[0].replace(/-/g, "") + "-" + m.range[1].replace(/-/g, ""), blocks);
   }
 
   function drawReportCharts(m) {
@@ -363,12 +370,15 @@
       keys.map(function (k) { return '<option value="' + SI.esc(k) + '"' + (k === key ? " selected" : "") + '>' + SI.esc(type === "program" ? SI.progName(k) : (type === "press" ? "현재 조회 기간" : k)) + '</option>'; }).join("") +
       '</select>' +
       '<span class="spacer"></span>' +
-      '<button class="btn" type="button" id="btnRepCsv">CSV 다운로드</button>' +
-      '<button class="btn" type="button" id="btnRepXls">엑셀(.xls) 다운로드</button>' +
-      '<button class="btn pri" type="button" id="btnRepPrint">A4 PDF 인쇄/저장</button>' +
+      '<span class="dl-label">내려받기</span>' +
+      '<button class="btn" type="button" id="btnRepCsv" title="보고서 요약·표를 CSV(UTF-8 BOM)로 내려받습니다">CSV</button>' +
+      '<button class="btn" type="button" id="btnRepXls" title="표를 엑셀에서 바로 여는 .xls로 내려받습니다">엑셀(.xls)</button>' +
+      '<button class="btn pri" type="button" id="btnRepPrint" title="인쇄 대화상자에서 ‘PDF로 저장’을 고르면 A4 PDF가 만들어집니다">PDF로 저장(인쇄)</button>' +
       '</div>' +
-      '<p class="note">※ 사업별·언론보도 리스트는 위 기간 필터의 조회 기간을 그대로 사용합니다. 월간·분기·연간은 고른 기간으로 다시 집계합니다. ' +
-      '인쇄 대화상자에서 ‘PDF로 저장’을 고르면 A4 PDF가 만들어집니다(사이드바·버튼은 인쇄에서 빠집니다).</p></div>' +
+      '<p class="note">※ <b>내려받기 파일은 위에서 고른 보고서(월간·분기·연간·사업별)와 대상 기간에 맞춰 만들어집니다.</b> ' +
+      '사업별·언론보도 리스트는 위 기간 필터의 조회 기간을 그대로 사용하고, 월간·분기·연간은 고른 기간으로 다시 집계합니다. ' +
+      'PDF는 인쇄 대화상자에서 ‘PDF로 저장’을 고르면 A4로 만들어집니다(사이드바·버튼은 인쇄에서 빠집니다). ' +
+      'CSV·엑셀은 UTF-8 BOM을 넣어 한글 엑셀에서 글자가 깨지지 않습니다.</p></div>' +
       '<div id="reportArea">' + reportHTML(m) + '</div>';
 
     drawReportCharts(m);
@@ -383,7 +393,7 @@
     var sel = $("#repKey");
     if (sel) sel.addEventListener("change", function () { SI.state.reportKey = sel.value; renderReport(); });
     $("#btnRepCsv").addEventListener("click", function () {
-      SI.download("밀알문화예술센터_" + m.title.replace(/\s+/g, "_") + ".csv", reportCSV(m), "text/csv;charset=utf-8;");
+      SI.download("밀알문화예술센터_" + m.title.replace(/\s+/g, "_") + "_" + m.range[0].replace(/-/g, "") + "-" + m.range[1].replace(/-/g, "") + ".csv", reportCSV(m), "text/csv;charset=utf-8;");
     });
     $("#btnRepXls").addEventListener("click", function () { reportXls(m); });
     $("#btnRepPrint").addEventListener("click", function () {
