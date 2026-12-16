@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>어둠과 빛 사이의 여행 — 김성찬 개인전</title>
+<link rel="canonical" href="https://mechoi-create.github.io/bridgeon-art/kim-seongchan/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="김성찬 개인전 〈어둠과 빛 사이의 여행〉">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="어둠과 빛 사이의 여행 — 김성찬 개인전">
+<meta property="og:description" content="김성찬 개인전 〈어둠과 빛 사이의 여행〉 전시 상세 기록. 2026.12.04–12.10, 그림동네창작센터(서울 마포구 와우산로21길 19-3 1층). 기획 의도와 네 개 섹션, 공간 연출, 무용 퍼포먼스 영상, 전시 현장 사진.">
+<meta property="og:url" content="https://mechoi-create.github.io/bridgeon-art/kim-seongchan/">
+<meta property="og:image" content="https://mechoi-create.github.io/bridgeon-art/kim-seongchan/assets/poster.jpg">
+<meta property="og:image:alt" content="김성찬 개인전 〈어둠과 빛 사이의 여행〉 전시 포스터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="어둠과 빛 사이의 여행 — 김성찬 개인전">
+<meta name="twitter:description" content="김성찬 개인전 〈어둠과 빛 사이의 여행〉 전시 상세 기록. 2026.12.04–12.10, 그림동네창작센터(서울 마포구 와우산로21길 19-3 1층). 기획 의도와 네 개 섹션, 공간 연출, 무용 퍼포먼스 영상, 전시 현장 사진.">
+<meta name="twitter:image" content="https://mechoi-create.github.io/bridgeon-art/kim-seongchan/assets/poster.jpg">
+<meta name="description" content="김성찬 개인전 〈어둠과 빛 사이의 여행〉 전시 상세 기록. 2026.12.04–12.10, 그림동네창작센터(서울 마포구 와우산로21길 19-3 1층). 기획 의도와 네 개 섹션, 공간 연출, 무용 퍼포먼스 영상, 전시 현장 사진.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Song+Myung&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* 포스터 톤: 해 질 녘 보랏빛·분홍 하늘 → 짙은 남색·청록 물결.
+     표지(히어로)와 크레딧은 포스터처럼 어둡게, 본문은 읽기 쉽게 옅은 라벤더 바탕.
+     포인트는 노을 보라 선, 어두운 바탕 위에서는 해의 금빛. */
+  color-scheme: light;
+  --bg:#f4f3f9; --surface:#fbfbfe; --ink:#14264a; --ink-2:#36445f; --ink-3:#56627d;
+  --line:#dcdaea; --line-soft:#e8e6f2; --night:#0a2f5c;
+  --gold:#8f84d2; --gold-dark:#574ca3; --gold-light:#ecc98c; --cream:#f4eefb;
+  --on-dark:#d6ddf0;
+  --dusk:#c597c5; --sea:#0a5f8a;
+  --title-grad:linear-gradient(100deg,#f3cf8c 0%,#f3b6c6 48%,#a8d4f3 100%);
+  --serif:"Noto Serif KR",serif;
+  --display:"Song Myung","Noto Serif KR",serif;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --nav-h:53px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.85;
+  background:var(--bg);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);line-height:1.35;margin:0;word-break:keep-all}
+::selection{background:#e2dbf3;color:var(--ink)}
+p{word-break:keep-all}
+:focus-visible{outline:2px solid var(--gold-dark);outline-offset:3px}
+figcaption{font-family:var(--serif);font-size:13.5px;line-height:1.65;color:var(--ink-3);
+  padding:12px 2px 2px;letter-spacing:.01em}
+.framed{background:#fff;border:1px solid var(--line);padding:12px}
+
+/* ---------- hero : 도록 표지 + 전시 정보 ----------
+   전시 정보는 표지 한 곳에만 둔다(별도 정보 섹션과 중복 제거).
+   데스크톱: 왼쪽 제목·소개·정보, 오른쪽 포스터.
+   모바일: 제목 아래 포스터와 정보를 나란히 놓아 첫 화면 안에 들어오게 한다. */
+.hero-inner{display:grid;max-width:1080px;margin:0 auto;padding:72px 24px 0;
+  grid-template-columns:1.12fr .88fr;column-gap:64px;row-gap:38px;align-items:start;
+  grid-template-areas:"text poster" "meta poster"}
+.hero-text{grid-area:text}
+.hero .kicker{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;
+  letter-spacing:.24em;color:var(--gold-dark);margin:0}
+.hero .kicker::before{content:"";flex:0 0 auto;width:42px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,7vw,78px);
+  line-height:1.24;letter-spacing:.02em;margin:24px 0 14px;color:var(--ink)}
+.hero h1 .thin{color:#46536a}
+.hero .artist{font-size:12.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 26px}
+.hero .lead{font-size:17.5px;line-height:1.95;color:var(--ink-2);max-width:30em;margin:0}
+.hero .lead strong{color:var(--ink);font-weight:700}
+.hero-meta{grid-area:meta;display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;
+  max-width:560px;margin:0;padding:0;list-style:none}
+.hero-meta li{border-top:1px solid var(--gold);padding-top:10px;
+  font-size:15.5px;font-weight:600;line-height:1.55;color:var(--ink)}
+.hero-meta li b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.2em;
+  color:var(--gold-dark);margin-bottom:5px}
+.hero-meta li small{display:block;font-size:13.5px;font-weight:500;color:var(--ink-2);margin-top:2px}
+.hero-poster{grid-area:poster;justify-self:end;width:min(330px,100%)}
+.hero-poster img{width:100%;aspect-ratio:972/1402;object-fit:cover}
+.hero-photo{max-width:1080px;margin:52px auto 0;padding:0 24px 8px}
+.hero-photo figure{margin:0}
+.hero-photo img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 58%}
+
+/* ---------- nav : 목차 ---------- */
+.nav{position:sticky;top:0;z-index:40;background:rgba(244,243,249,.97);
+  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;gap:4px}
+.nav a{flex:0 0 auto;display:flex;align-items:center;min-height:var(--nav-h);padding:0 13px;
+  font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.04em;
+  color:var(--ink-2);text-decoration:none;box-shadow:inset 0 -1px 0 transparent}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.nav a.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+
+/* ---------- sections ---------- */
+section{padding:76px 0 0;scroll-margin-top:calc(var(--nav-h) + 20px)}
+.sec-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:40px}
+.sec-head .no{font-size:12.5px;font-weight:700;letter-spacing:.24em;color:var(--gold-dark)}
+.sec-head h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,44px);
+  line-height:1.25;letter-spacing:.03em;color:var(--ink)}
+.sec-head .sub{margin-left:auto;font-family:var(--serif);color:var(--ink-3);
+  font-size:15px;letter-spacing:.02em;text-align:right}
+
+/* 기획 의도 : 인용 → 사진 → 본문 순으로 모바일에서도 흐름이 끊기지 않게 */
+.intent{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;row-gap:8px;align-items:start;
+  grid-template-areas:"quote figure" "body figure"}
+.intent .quote{grid-area:quote;font-family:var(--serif);font-size:clamp(22px,3vw,28px);
+  font-weight:600;line-height:1.7;letter-spacing:.01em;margin:0;padding-top:26px;
+  position:relative;color:var(--ink)}
+.intent .quote::before{content:"";position:absolute;top:0;left:0;width:46px;height:1px;background:var(--gold)}
+.intent .quote em{font-style:normal;color:var(--gold-dark)}
+.intent-body{grid-area:body;padding-top:26px}
+.intent-body p{font-size:17.5px;line-height:1.95;color:var(--ink-2);margin:0 0 22px;max-width:36em}
+.intent-body p:last-child{margin-bottom:0}
+.intent-body p strong{color:var(--ink)}
+.intent figure{grid-area:figure;margin:0;position:sticky;top:calc(var(--nav-h) + 28px)}
+.intent figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* 작가 소개 */
+.artist-card{display:grid;grid-template-columns:280px 1fr;gap:56px;align-items:start;
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:44px 0}
+.artist-card .role{color:var(--gold-dark);font-weight:700;font-size:12px;letter-spacing:.3em;margin:0 0 14px}
+.artist-card .name{font-family:var(--display);font-weight:400;font-size:clamp(44px,6vw,56px);
+  line-height:1.2;letter-spacing:.06em;color:var(--ink);margin:0}
+.artist-card p{color:var(--ink-2);font-size:16.5px;line-height:1.95;margin:0 0 20px}
+.artist-card p:last-child{margin-bottom:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.tags li{font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.03em;
+  border:1px solid var(--line);padding:6px 13px;color:var(--ink-2);background:var(--surface)}
+
+/* 전시 구성 : 정차역 탭 */
+.route{display:grid;grid-template-columns:330px 1fr;gap:64px;align-items:start}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stops::before{content:"";position:absolute;left:17px;top:28px;bottom:28px;width:1px;background:var(--gold)}
+.stop{width:100%;display:flex;gap:18px;align-items:flex-start;text-align:left;background:none;border:none;
+  cursor:pointer;font-family:inherit;color:inherit;padding:16px 8px 16px 0;min-height:56px}
+.stop .dot{flex:0 0 auto;width:35px;height:35px;border-radius:50%;background:var(--bg);
+  border:1px solid var(--gold-dark);display:grid;place-items:center;
+  font-family:var(--serif);font-weight:700;font-size:14px;position:relative;z-index:1;color:var(--ink)}
+.stop .t{font-family:var(--serif);font-size:19.5px;font-weight:700;letter-spacing:.02em;line-height:1.45;padding-top:5px}
+.stop .s{display:block;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--ink-3);margin-top:4px}
+.stop:hover .t{color:var(--gold-dark)}
+.stop[aria-selected="true"] .dot{background:var(--night);border-color:var(--night);color:var(--cream)}
+.panel{background:var(--surface);border:1px solid var(--line);padding:38px 42px}
+.panel.swap{animation:panel-in .35s ease}
+@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel .stop-label{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--gold-dark);margin:0 0 12px}
+.panel h3{font-family:var(--display);font-weight:400;font-size:clamp(28px,3.8vw,36px);
+  letter-spacing:.03em;margin-bottom:18px;color:var(--ink)}
+.panel p{font-size:17px;line-height:1.95;color:var(--ink-2);margin:0;max-width:38em}
+.panel .works{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:22px 0 0;
+  border-top:1px solid var(--line-soft);list-style:none}
+.panel .works li{font-family:var(--serif);font-size:13px;font-weight:600;letter-spacing:.03em;
+  border:1px solid var(--line);color:var(--ink-2);padding:6px 12px}
+.route-note{margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line-soft);
+  font-family:var(--serif);font-size:14.5px;line-height:1.8;color:var(--ink-3)}
+
+/* 공간 연출 : 사진 두 장을 먼저, 네 요소는 같은 크기의 카드로 */
+.stage-photos{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px}
+.stage-photos figure{margin:0}
+.stage-photos img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.stage{background:var(--surface);border:1px solid var(--line);padding:30px 34px 34px}
+.stage .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.stage .icon{width:30px;height:30px;display:grid;place-items:center;color:var(--gold-dark)}
+.stage .icon svg{width:28px;height:28px}
+.stage .no{font-family:var(--serif);font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--gold-dark)}
+.stage h3{font-family:var(--display);font-weight:400;font-size:27px;letter-spacing:.04em;margin-bottom:6px;color:var(--ink)}
+.stage .en{font-size:11.5px;font-weight:700;letter-spacing:.24em;color:var(--gold-dark);
+  text-transform:uppercase;margin:0 0 16px}
+.stage p{font-size:16px;line-height:1.95;color:var(--ink-2);margin:0}
+
+/* 퍼포먼스 영상 */
+.perf-wrap{max-width:960px;margin:0 auto}
+.perf-lead{font-size:17px;line-height:1.95;color:var(--ink-2);max-width:42em;margin:-12px 0 34px}
+.perf-lead strong{color:var(--ink)}
+.video-frame{position:relative;background:var(--night);border:1px solid var(--night);
+  outline:1px solid var(--gold);outline-offset:6px;overflow:hidden}
+.video-frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.perf-cap{margin-top:16px}
+
+/* 전시 현장 갤러리 : 균일한 비율 + 도판 번호, 마지막 제목 벽면은 전폭 */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 22px;counter-reset:plate}
+.gallery figure{margin:0;counter-increment:plate}
+.gallery button{all:unset;display:block;width:100%;cursor:zoom-in}
+.gallery button:focus-visible{outline:2px solid var(--gold-dark);outline-offset:3px}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff;
+  border:1px solid var(--line);padding:8px}
+.gallery .wide{grid-column:span 2}
+.gallery .wide img{aspect-ratio:40/21}
+.gallery .crop-top img{object-position:center 32%}
+.gallery .title-wide{grid-column:span 3}
+.gallery .title-wide img{aspect-ratio:1600/650}
+.gallery figcaption{padding:10px 2px 0}
+.gallery figcaption::before{content:counter(plate,decimal-leading-zero);
+  font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold-dark);margin-right:10px}
+
+/* 크레딧 : 남색은 이곳 한 곳에만 깊이 있게 */
+.credits{margin:84px 0 0;color:#fff;background:var(--night)}
+.credits .wrap{padding-top:60px;padding-bottom:60px}
+.credits .head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;
+  padding-bottom:22px;border-bottom:1px solid rgba(217,188,127,.45);margin-bottom:34px}
+.credits h2{font-family:var(--display);font-weight:400;font-size:32px;letter-spacing:.05em;color:var(--cream)}
+.credits .head p{margin:0 0 0 auto;font-family:var(--serif);font-size:14.5px;color:var(--on-dark);text-align:right}
+.credit-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:760px}
+.credit-grid h3{font-size:12px;font-weight:700;letter-spacing:.26em;color:var(--gold-light);margin:0 0 14px}
+.credit-grid p{margin:0;font-family:var(--serif);font-size:15.5px;line-height:1.95;color:#fff}
+.credits .fine{margin:40px 0 0;padding-top:24px;border-top:1px solid rgba(217,188,127,.35);
+  font-size:14px;line-height:1.85;color:var(--on-dark)}
+
+/* 라이트박스 */
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(6,30,66,.97);display:none;
+  align-items:center;justify-content:center;padding:22px}
+.lightbox.open{display:flex}
+.lightbox figure{margin:0;max-width:min(1100px,100%)}
+.lightbox img{max-width:100%;max-height:82vh;object-fit:contain;margin:0 auto;
+  border:1px solid rgba(217,188,127,.5);padding:8px;background:#fff}
+.lightbox figcaption{color:var(--on-dark);text-align:center}
+.lb-close{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:16px;width:46px;height:46px;
+  border-radius:50%;border:1px solid rgba(217,188,127,.6);background:transparent;color:#fff;
+  font-size:18px;cursor:pointer;display:grid;place-items:center}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(217,188,127,.6);background:transparent;color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
+.lb-prev{left:14px}.lb-next{right:14px}
+
+/* ---------- 포스터 톤 맞춤 ---------- */
+.hero{color:#fff;padding-bottom:56px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cpath d='M0 160 C 360 60 720 300 1440 120 L1440 400 L0 400Z' fill='%23ffffff' fill-opacity='.05'/%3E%3Cpath d='M0 260 C 420 160 900 380 1440 230 L1440 400 L0 400Z' fill='%23ffffff' fill-opacity='.05'/%3E%3C/svg%3E") bottom/100% 55% no-repeat,
+    radial-gradient(90% 60% at 78% 0%,rgba(240,176,200,.55),rgba(240,176,200,0) 62%),
+    linear-gradient(180deg,#4b4c9c 0%,#34508f 26%,#0c3f6d 56%,#052c58 100%)}
+.hero .kicker{color:var(--gold-light)}
+.hero .kicker::before{background:var(--gold-light)}
+.hero h1,.hero h1 .thin{color:transparent}
+.hero h1{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero .artist{color:#c7d1ea}
+.hero .lead{color:#dfe5f4}
+.hero .lead strong{color:#fff}
+.hero-meta li{border-top-color:rgba(236,201,140,.65);color:#fff}
+.hero-meta li b{color:var(--gold-light)}
+.hero-meta li small{color:#c7d1ea}
+.hero .framed{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
+.hero figcaption{color:#c7d1ea}
+.stops::before{background:linear-gradient(180deg,var(--dusk),var(--sea))}
+.stop[aria-selected="true"] .dot{background:linear-gradient(150deg,#6d5fb6,#0c3f6d);border-color:#3d4f93}
+.sec-head{border-bottom-color:var(--line)}
+.artist-card{border-top-color:var(--night);border-bottom-color:var(--night)}
+.video-frame{outline-color:var(--dusk)}
+.credits{background:linear-gradient(180deg,#0c3f6d 0%,#062a55 100%)}
+.credits h2{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.credits .head,.credits .fine{border-color:rgba(236,201,140,.4)}
+
+/* 모바일 가로 넘침 방지(iOS Safari에서 큰 사진이 칸을 밀어내는 문제) */
+*{min-width:0}
+html,body{overflow-x:clip}
+.gallery figure[hidden]{display:none}
+.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+@media (max-width:860px){
+  :root{--nav-h:42px}
+  body{font-size:16.5px;line-height:1.9}
+  .wrap{padding:0 20px}
+  /* 히어로: 제목 → 포스터·정보 나란히 → 전경 사진 */
+  .hero-inner{grid-template-columns:42% minmax(0,1fr);column-gap:20px;row-gap:30px;padding:44px 20px 0;
+    grid-template-areas:"text text" "poster meta"}
+  .hero .kicker{letter-spacing:.18em;font-size:12.5px}
+  .hero h1{margin:20px 0 12px}
+  .hero .artist{letter-spacing:.22em;font-size:11.5px;margin-bottom:20px}
+  .hero .lead{font-size:16.5px;line-height:1.9}
+  .hero-poster{justify-self:start;width:100%;padding:8px}
+  .hero-meta{grid-template-columns:1fr;gap:16px;max-width:none;align-content:start}
+  .hero-meta li{font-size:14.5px;padding-top:8px}
+  .hero-meta li small{font-size:13px}
+  .hero-photo{margin-top:36px;padding:0 20px 4px}
+  .hero-photo figure{padding:8px}
+  .hero-photo img{aspect-ratio:4/3}
+  /* 목차: 3열 × 2행으로 접어 고정 높이를 일정하게 */
+  .nav-inner{padding:0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nav a{justify-content:center;padding:0 4px;font-size:14.5px}
+  section{padding-top:56px;scroll-margin-top:calc(var(--nav-h) * 2 + 16px)}
+  .sec-head{gap:12px;margin-bottom:30px;padding-bottom:14px}
+  .sec-head .sub{flex-basis:100%;margin-left:0;text-align:left;font-size:14.5px}
+  .intent{grid-template-columns:1fr;row-gap:28px;
+    grid-template-areas:"quote" "figure" "body"}
+  .intent-body{padding-top:0}
+  .intent-body p{font-size:16.5px;line-height:1.95}
+  .intent figure{position:static;padding:8px}
+  .artist-card{grid-template-columns:1fr;gap:24px;padding:36px 0}
+  .artist-card p{font-size:16px;line-height:1.95}
+  /* 정차역: 2×2 탭 바로 아래에 설명 패널이 오도록 */
+  .route{grid-template-columns:1fr;gap:22px}
+  .stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stops::before{display:none}
+  .stop{height:100%;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);
+    background:var(--surface);min-height:64px}
+  .stop .dot{width:30px;height:30px;font-size:13px}
+  .stop .t{font-size:16.5px;padding-top:0}
+  .stop .s{display:none}
+  .stop[aria-selected="true"]{border-color:var(--gold-dark)}
+  .panel{padding:28px 24px}
+  .panel p,.perf-lead{font-size:16.5px;line-height:1.95}
+  .stage-photos{gap:14px;margin-bottom:18px}
+  .stage-photos figure{padding:6px}
+  .stage-photos figcaption{font-size:12.5px;padding-top:8px}
+  .stage-grid{grid-template-columns:1fr;gap:16px}
+  .stage{padding:26px 24px 28px}
+  .stage p{font-size:16px;line-height:1.95}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .gallery .wide,.gallery .wide-sm,.gallery .title-wide{grid-column:span 2}
+  .gallery .wide-sm img{aspect-ratio:40/21}
+  .gallery img{padding:6px}
+  .gallery figcaption{font-size:13px}
+  .credits{margin-top:64px}
+  .credits .wrap{padding-top:46px;padding-bottom:46px}
+  .credits .head p{margin-left:0;text-align:left;flex-basis:100%}
+  .credit-grid{grid-template-columns:1fr;gap:26px}
+  .lb-nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="kicker">김성찬 개인전 · 전시 기록</p>
+      <h1>어둠과 빛<br><span class="thin">사이의</span> 여행</h1>
+      <p class="artist">Kim Seongchan Solo Exhibition</p>
+      <p class="lead">도시와 지하철의 패턴과 구조적 리듬을 바라보는 작가 김성찬의 시선을 따라,
+        <strong>여러 정차역을 지나듯 여행하는 전시</strong>입니다. 작품 25점과 아크릴·수채화 회화,
+        미니어처, 영상, 조명, 무용이 하나의 공간에서 만났습니다.</p>
+    </div>
+    <ul class="hero-meta">
+      <li><b>기간</b>2026.12.04 – 12.10</li>
+      <li><b>관람시간</b>오전 10시 – 오후 6시</li>
+      <li><b>장소</b>그림동네창작센터<small>서울 마포구 와우산로21길 <span style="white-space:nowrap">19-3 1층</span></small></li>
+      <li><b>특별 프로그램</b>12월 9일 오전 11시<small>퍼포먼스 · 아티스트 토크</small></li>
+    </ul>
+    <div class="hero-poster framed">
+      <img src="assets/poster.jpg" alt="김성찬 개인전 〈어둠과 빛 사이의 여행〉 공식 포스터. 회색의 어두운 도시와 색색의 밝은 마을이 반씩 나뉜 원형 미니어처 일러스트 아래 2026년 12월 4일부터 10일, 퍼포먼스 및 아티스트 토크 12월 9일 오전 11시, 관람시간 오전 10시부터 오후 6시, 그림동네창작센터 서울 마포구 와우산로21길 19-3 1층이라고 적혀 있다.">
+    </div>
+  </div>
+  <div class="hero-photo">
+    <figure class="framed">
+      <img src="assets/hall-overview.jpg" alt="전시장 전경. 중앙의 둥근 테이블 위에 미니어처 도시 구조모형이 펼쳐져 있고, 벽면에는 도시 풍경을 그린 다채로운 회화 작품들이 걸려 있다.">
+      <figcaption>전시장 전경 — 회화 작품으로 둘러싸인 공간 한가운데, 작가의 미니어처 도시가 펼쳐져 있다.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="nav" aria-label="페이지 목차">
+  <div class="nav-inner">
+    <a href="#intent">기획 의도</a>
+    <a href="#artist">작가 소개</a>
+    <a href="#sections">전시 구성</a>
+    <a href="#staging">공간 연출</a>
+    <a href="#performance">퍼포먼스</a>
+    <a href="#gallery">전시 현장</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="intent">
+    <div class="sec-head"><span class="no">01</span><h2>기획 의도</h2><span class="sub">〈멈춰 바라보는 여행〉</span></div>
+    <div class="intent">
+      <p class="quote">작가에게 도시의 복잡한 구조와 반복적인 선로, 플랫폼의 패턴은 혼란이 아닌
+        <em>내면의 안정과 리듬을 제공하는 질서</em>입니다.</p>
+      <figure class="framed">
+        <img loading="lazy" decoding="async" src="assets/entrance-wall.jpg" alt="전시장 입구 벽면 전체. 왼쪽에 김성찬 개인전 〈어둠과 빛 사이의 여행〉 제목과 전시 소개 문장, 후원 기관 표기가 있고, 가운데에 고층 빌딩을 그린 대표작이 걸려 있으며, 오른쪽 벽면에 전시 해설 텍스트가 이어진다.">
+        <figcaption>전시장 입구의 제목 벽면과 대표작.</figcaption>
+      </figure>
+      <div class="intent-body">
+        <p>본 전시는 김성찬 작가가 도시와 지하철이라는 일상적 공간을 인식하고 번역하는 고유한
+          <strong>‘감각의 언어’</strong>를 조명하는 데 목적이 있습니다.</p>
+        <p>작가가 오랜 시간 관찰해 온 도시의 장면들을 하나의 서사로 엮었습니다. 관람객이 여러 정차역을 지나며 여행하듯, 작가의 시선과 감정의 흐름을 따라갈 수 있도록 동선을 설계했습니다.</p>
+        <p>아크릴과 수채화 회화를 중심으로 미니어처, 영상, 조명, 무용 등 다채로운 공간 연출
+          요소를 결합했습니다. 작가의 감각 세계가 평면을 넘어 <strong>공간 전체로 확장되는 과정</strong>을
+          입체적으로 전달하고자 했습니다.</p>
+        <p>전시장 벽면의 문장처럼, 김성찬은 <strong>도시라는 숲에서 인간의 감정과 맥락을 그림과
+          설치로 표현</strong>합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="artist">
+    <div class="sec-head"><span class="no">02</span><h2>작가 소개</h2></div>
+    <div class="artist-card">
+      <div>
+        <p class="role">ARTIST</p>
+        <p class="name">김성찬</p>
+      </div>
+      <div>
+        <p>29세 자폐성 장애 예술가 김성찬은 도시와 지하철을 바라보는 독특한 감각을 회화로
+          표현합니다. 도시의 패턴과 지하철역의 구조적 리듬에 깊이 매료되어, 이를 아크릴과
+          수채화로 그리고, 도시의 구조적 패턴을 담은 작품들을 레퍼런스로 제작한 구조모형과
+          영상 맵핑까지 이어지는 다매체 작업으로 시각화합니다.</p>
+        <p>그에게 도시를 그리고 만드는 행위는 외부 세계와 소통하고 자신만의 질서를 세우는
+          조형 언어입니다. 평면 회화에서 다져진 밀도 높은 화면 구성력은 미니어처의 정교한
+          디테일로, 영상 매체를 통해 감각적인 울림으로 완성됩니다.</p>
+        <ul class="tags">
+          <li>아크릴 회화</li><li>수채화</li><li>구조모형 · 미니어처</li><li>영상 맵핑</li><li>도시와 지하철</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="sections">
+    <div class="sec-head"><span class="no">03</span><h2>전시 구성</h2>
+      <span class="sub">작품 25점 · 네 개의 정차역 — 역을 눌러 살펴보세요</span></div>
+    <div class="route">
+      <ol class="stops" role="tablist" aria-label="전시 섹션">
+        <li><button class="stop" role="tab" aria-selected="true" data-stop="0">
+          <span class="dot">1</span><span><span class="t">도시를 바라보는 사람</span>
+          <span class="s">감각의 토대 · 초기작과 아크릴화</span></span></button></li>
+        <li><button class="stop" role="tab" aria-selected="false" data-stop="1">
+          <span class="dot">2</span><span><span class="t">선로의 리듬</span>
+          <span class="s">전시의 핵심 구간 · 구조적 패턴</span></span></button></li>
+        <li><button class="stop" role="tab" aria-selected="false" data-stop="2">
+          <span class="dot">3</span><span><span class="t">재미있는 역을 찾아서</span>
+          <span class="s">여행 기록 · 참여형 설치</span></span></button></li>
+        <li><button class="stop" role="tab" aria-selected="false" data-stop="3">
+          <span class="dot">4</span><span><span class="t">밤의 도시, 고요한 정차</span>
+          <span class="s">야경과 고요한 플랫폼 · 여운</span></span></button></li>
+      </ol>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </div>
+    <p class="route-note">네 개 섹션과 별도의 헌사 공간으로 구성되어, 관람객은 작가의 여행과 감정의 흐름을 따라가듯 작품을 경험합니다.</p>
+  </section>
+
+  <section id="staging">
+    <div class="sec-head"><span class="no">04</span><h2>공간 연출</h2>
+      <span class="sub">평면에서 공간으로 — 네 가지 연출 요소</span></div>
+    <div class="stage-photos">
+      <figure class="framed">
+        <img loading="lazy" decoding="async" src="assets/miniature-close.jpg" alt="미니어처 도시 근접 사진. 색색의 건물 모형 사이로 선로와 도로가 이어지고 뒤편에 푸른 언덕이 펼쳐져 있다.">
+        <figcaption>구조모형 — 회화 속 도시가 부피를 얻은 미니어처</figcaption>
+      </figure>
+      <figure class="framed">
+        <img loading="lazy" decoding="async" src="assets/video-and-miniature.jpg" alt="회화 작품이 걸린 벽면 아래 영상 화면과 미니어처 도시가 나란히 놓인 전시장 한쪽">
+        <figcaption>영상 화면과 나란히 놓인 미니어처 도시</figcaption>
+      </figure>
+    </div>
+    <div class="stage-grid">
+      <article class="stage">
+        <div class="head"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V9l5-3v15M9 21V4l6 3v14M15 21v-9l5 2v7M2 21h20"/></svg></span><span class="no">01</span></div>
+        <h3>미니어처</h3><p class="en">Miniature · 구조모형</p>
+        <p>회화 속에서 질서와 반복, 견고한 리듬감을 번역하던 건축적 요소가 2차원 평면을 벗어나
+          실제 물리적 부피와 그림자를 획득한 결과물입니다. 관람객에게 도시를 내려다보는 조감도적
+          시점과 건축물의 틈새를 살피는 미시적 관찰을 동시에 제공하는 소우주이자, 작가가 세상을
+          인식하는 방식을 공간 전체로 펼쳐 보인 물리적 선언입니다.</p>
+      </article>
+      <article class="stage">
+        <div class="head"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></span><span class="no">02</span></div>
+        <h3>영상</h3><p class="en">Video</p>
+        <p>견고하게 멈춰 있는 건축물에 ‘시간성’과 ‘서사’를 부여하는 장치입니다. 실재하는 미니어처
+          오브제와 나란히 호흡하며, 빛의 이동에 따른 그림자의 변화와 건축물 사이를 유영하는 듯한
+          시선을 통해 정적인 구조물에 생명력을 더합니다. 관람객은 모형과 영상 사이를 오가며 현실의
+          도시와 작가 내면의 풍경이 교차하는 지점을 마주하게 됩니다.</p>
+      </article>
+      <article class="stage">
+        <div class="head"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1.1 2.1h-4.8c-.1-.9-.4-1.6-1.1-2.1A6 6 0 0 1 12 3z"/></svg></span><span class="no">03</span></div>
+        <h3>조명</h3><p class="en">Lighting</p>
+        <p>단순한 시인성 확보를 넘어 전시 전반의 감정선을 조율하는 핵심 요소입니다. 전반적인 관람
+          구간에서는 작가의 감각적 특성을 고려해 불필요한 자극을 최소화하고 일정한 조도를 유지해
+          안정적인 감상 환경을 조성했습니다. 마지막 섹션 〈밤의 도시, 고요한 정차〉에서는 의도적으로
+          조도를 낮추어 야경과 고요한 플랫폼의 정서적 깊이를 극대화했습니다.</p>
+      </article>
+      <article class="stage">
+        <div class="head"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="2"/><path d="M13 8l-3.5 3L12 14l1 6M9.5 11L5 13M12 14l4.5 2 2 4M13 8l4 2.5"/></svg></span><span class="no">04</span></div>
+        <h3>무용</h3><p class="en">Movement · 퍼포먼스</p>
+        <p>회화와 미니어처 속에 응축된 ‘선로의 리듬’과 ‘정차 및 이동의 감각’을 살아 있는 신체 언어로
+          확장하는 연출 장치입니다. 정적인 회화와 구조물 사이를 가로지르는 움직임은 도시의 규칙적인
+          패턴과 작가의 내적 감정의 흐름을 공감각적으로 번역하며, 전시 공간을 작가의 감각이 살아
+          숨 쉬는 입체적 생태계로 완성합니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="performance">
+    <div class="sec-head"><span class="no">05</span><h2>퍼포먼스</h2>
+      <span class="sub">무용 퍼포먼스 영상 · 2분 1초</span></div>
+    <div class="perf-wrap">
+      <p class="perf-lead">12월 9일 오전 11시, 퍼포먼스와 아티스트 토크가 열렸습니다.
+        보랏빛 조명 아래 미니어처 도시를 사이에 두고 펼쳐진 무용 퍼포먼스를 영상으로 만나보세요.</p>
+      <figure style="margin:0">
+        <div class="video-frame" id="videoFrame">
+          <video id="perfVideo" controls playsinline preload="none"
+            poster="assets/performance-poster.jpg"
+            aria-label="김성찬 개인전 무용 퍼포먼스 영상">
+            <source src="assets/performance.mp4" type="video/mp4">
+            이 브라우저에서는 동영상을 재생할 수 없습니다.
+          </video>
+        </div>
+        <figcaption class="perf-cap">전시장의 미니어처 도시를 사이에 두고 펼쳐진 무용 퍼포먼스. 재생 버튼을 누르면 소리와 함께 재생됩니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="gallery" style="padding-bottom:84px">
+    <div class="sec-head"><span class="no">06</span><h2>전시 현장</h2>
+      <span class="sub">사진을 누르면 크게 볼 수 있습니다</span></div>
+    <div class="gallery" id="galleryGrid">
+      <figure class="wide"><button type="button"><img loading="lazy" decoding="async" src="assets/g01-paintings-wall.jpg" alt="전시장 벽면을 따라 도시 풍경 회화 작품들이 조명 아래 걸려 있는 모습"></button>
+        <figcaption>벽면을 따라 이어지는 회화 작품들</figcaption></figure>
+      
+      <figure><button type="button"><img loading="lazy" decoding="async" src="assets/g03-corner.jpg" alt="도시 회화 작품이 걸린 벽면 아래 둥근 테이블에 미니어처 도시가 펼쳐진 전시장 코너"></button>
+        <figcaption>회화와 미니어처가 만나는 코너</figcaption></figure>
+      <figure><button type="button"><img loading="lazy" decoding="async" src="assets/g04-rail-painting-model.jpg" alt="선로가 그려진 회화 작품 아래 미니어처 도시와 역 구조모형이 놓인 모습"></button>
+        <figcaption>선로 회화 아래의 구조모형</figcaption></figure>
+      <figure class="crop-top"><button type="button"><img loading="lazy" decoding="async" src="assets/g05-green-roof.jpg" alt="녹색 지붕 집과 분홍빛 나무를 그린 회화 작품 아래 미니어처 마을이 펼쳐진 전시장"></button>
+        <figcaption>녹색 지붕 집 회화와 미니어처 마을</figcaption></figure>
+      <figure><button type="button"><img loading="lazy" decoding="async" src="assets/g06-harbor.jpg" alt="항구 풍경을 그린 회화 작품 아래 둥근 테이블에 미니어처 도시가 놓인 전시장 벽면"></button>
+        <figcaption>항구 회화와 미니어처 테이블</figcaption></figure>
+      <figure><button type="button"><img loading="lazy" decoding="async" src="assets/g07-wall-text.jpg" alt="도시 빌딩 회화 옆 벽면에 적힌 전시 해설 텍스트 〈평면에서 공간으로〉"></button>
+        <figcaption>벽면 해설 — 평면에서 공간으로</figcaption></figure>
+      <figure class="wide-sm"><button type="button"><img loading="lazy" decoding="async" src="assets/g08-miniature-close.jpg" alt="미니어처 도시 근접 사진. 색색의 건물 모형과 선로, 푸른 언덕이 펼쳐져 있고 뒤편 벽면에 회화 작품들이 걸려 있다."></button>
+        <figcaption>미니어처 도시 근접</figcaption></figure>
+      <figure class="title-wide"><button type="button"><img loading="lazy" decoding="async" src="assets/g09-title-wall.jpg" alt="전시 제목 벽면 근접 사진. 김성찬 개인전 〈어둠과 빛 사이의 여행〉, 김성찬은 도시라는 숲에서 인간의 감정과 맥락을 그림과 설치로 표현한다, 그림동네 창작센터, 본 전시는 2026년 한국장애인문화예술원 장애예술 창제작 지원사업의 일환으로 제작되었습니다, 후원 한국장애인문화예술원과 밀알복지재단이라고 적혀 있다."></button>
+        <figcaption>전시 제목 벽면 — 눌러서 글자 크게 보기</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="credits">
+  <div class="wrap">
+    <div class="head">
+      <h2>전시 크레딧</h2>
+      <p>김성찬 개인전 〈어둠과 빛 사이의 여행〉 · 2026.12.04 – 12.10 · 그림동네창작센터</p>
+    </div>
+    <div class="credit-grid">
+      <div><h3>지원 사업</h3><p>2026년 장애예술 활성화 지원사업<br>예술 창·제작 발표 지원 — 다원예술</p></div>
+      <div><h3>후원</h3><p>한국장애인문화예술원<br>밀알복지재단</p></div>
+    </div>
+    <p class="fine">본 전시는 2026년 장애예술 활성화 지원사업(예술 창·제작 발표 지원–다원예술)의 일환으로 제작되었습니다.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="lb-close" id="lbClose" aria-label="닫기">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진">‹</button>
+  <figure><img loading="lazy" decoding="async" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="다음 사진">›</button>
+</div>
+
+<script>
+var STOPS=[
+ {label:"첫 번째 정차역",title:"도시를 바라보는 사람",
+  body:"초기작과 아크릴화를 중심으로 배치한 도입 구간입니다. 작가가 외부 세계의 선과 패턴에 매료되고 투명한 감정을 화면에 담아내기 시작한, 감각적 토대와 성장 배경을 소개합니다.",
+  works:["초기작","아크릴화","감각의 시작"]},
+ {label:"두 번째 정차역 · 핵심 구간",title:"선로의 리듬",
+  body:"전시의 핵심 구간입니다. 지하철 내부와 전광판, 플랫폼 등 도시의 견고한 구조적 패턴을 아크릴 회화의 밀도 높은 질감으로 표현한 작품들을 통해, 작가가 느끼는 안정감과 내적 리듬을 시각화합니다.",
+  works:["지하철 내부","전광판","플랫폼","밀도 높은 아크릴 질감"]},
+ {label:"세 번째 정차역",title:"재미있는 역을 찾아서",
+  body:"작가가 실제 방문한 지하철역을 주제로 한 회화 작품과 짧은 인상 텍스트, 역명 및 지도를 활용한 참여형 설치 요소를 함께 배치했습니다. 관람객이 작가의 여행 기록에 능동적으로 공감할 수 있도록 구성한 구간입니다.",
+  works:["실제 방문한 역","인상 텍스트","역명·지도 참여형 설치"]},
+ {label:"마지막 정차역",title:"밤의 도시, 고요한 정차",
+  body:"도시의 야경과 고요한 플랫폼을 담은 아크릴화 중심으로 전시의 여운을 차분하게 마무리하는 구간입니다. 의도적으로 낮춘 조명 아래, 관람객은 여행을 천천히 정리하며 전시를 나섭니다.",
+  works:["도시의 야경","고요한 플랫폼","낮춘 조도"]}
+];
+var panel=document.getElementById('panel');
+var stopBtns=[].slice.call(document.querySelectorAll('.stop'));
+function showStop(i,animate){
+  var s=STOPS[i];
+  panel.innerHTML='<p class="stop-label">'+s.label+'</p><h3>〈'+s.title+'〉</h3><p>'+s.body+'</p>'+
+    '<ul class="works">'+s.works.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul>';
+  stopBtns.forEach(function(b,j){b.setAttribute('aria-selected', j===i?'true':'false')});
+  if(animate){panel.classList.remove('swap');void panel.offsetWidth;panel.classList.add('swap');}
+}
+stopBtns.forEach(function(b){b.addEventListener('click',function(){showStop(+b.dataset.stop,true)})});
+showStop(0,false);
+
+/* 목차: 지금 보고 있는 섹션 표시 */
+var navLinks=[].slice.call(document.querySelectorAll('.nav a'));
+if('IntersectionObserver' in window){
+  var spy=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      navLinks.forEach(function(a){
+        var on=a.getAttribute('href')==='#'+e.target.id;
+        a.classList.toggle('active',on);
+        if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+      });
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  navLinks.forEach(function(a){
+    var sec=document.querySelector(a.getAttribute('href'));
+    if(sec)spy.observe(sec);
+  });
+}
+
+/* performance video: native controls only, no overlay, no autoplay.
+   The file is also fetched whole in the background and swapped in as a
+   local blob URL before the first play: phone browsers (iOS in
+   particular) can stall on mp4s served without HTTP range support,
+   while a blob plays and seeks locally. If the fetch fails, or the
+   visitor presses play before it finishes, the plain <source> is used. */
+var perfVideo=document.getElementById('perfVideo');
+var VIDEO_SRC='assets/performance.mp4';
+var blobPromise=null,usingBlob=false,started=false;
+perfVideo.addEventListener('play',function(){started=true;});
+function fetchVideo(){
+  if(blobPromise)return blobPromise;
+  if(!window.fetch||!window.URL||!URL.createObjectURL)return null;
+  blobPromise=fetch(VIDEO_SRC).then(function(r){
+    if(!r.ok)throw new Error('video fetch '+r.status);
+    return r.blob();
+  }).then(function(b){
+    if(!started&&perfVideo.paused&&perfVideo.currentTime===0){
+      usingBlob=true;
+      perfVideo.preload='auto';
+      perfVideo.src=URL.createObjectURL(b);
+      perfVideo.load();
+    }
+  }).catch(function(){blobPromise=null;});
+  return blobPromise;
+}
+perfVideo.addEventListener('error',function(){
+  if(usingBlob&&perfVideo.currentTime===0){
+    usingBlob=false;started=false;
+    perfVideo.removeAttribute('src');
+    perfVideo.preload='none';
+    perfVideo.load();
+  }
+},true);
+/* download ahead of time: shortly after load, and again (no-op if
+   already fetched) when the performance section approaches.
+   Skipped in the background only on data-saver / very slow links. */
+var conn=navigator.connection||{};
+if(!conn.saveData&&!/2g/.test(conn.effectiveType||'')){
+  if(document.readyState==='complete')setTimeout(fetchVideo,2500);
+  else window.addEventListener('load',function(){setTimeout(fetchVideo,2500);});
+}
+var perfSection=document.getElementById('performance');
+if('IntersectionObserver' in window&&perfSection){
+  var vio=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){fetchVideo();vio.disconnect();}});
+  },{rootMargin:'800px 0px'});
+  vio.observe(perfSection);
+}
+
+/* gallery lightbox */
+var figs=[].slice.call(document.querySelectorAll('#galleryGrid figure:not([hidden])'));
+var lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg'),lbCap=document.getElementById('lbCap');
+var cur=0,lastFocus=null;
+function openLb(i){
+  cur=(i+figs.length)%figs.length;
+  var img=figs[cur].querySelector('img'),cap=figs[cur].querySelector('figcaption');
+  lbImg.src=img.src;lbImg.alt=img.alt;lbCap.textContent=cap?cap.textContent:'';
+  lb.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow='';
+  if(lastFocus)lastFocus.focus();}
+figs.forEach(function(f,i){
+  f.querySelector('button').addEventListener('click',function(e){lastFocus=e.currentTarget;openLb(i)});
+});
+document.getElementById('lbClose').addEventListener('click',closeLb);
+document.getElementById('lbPrev').addEventListener('click',function(){openLb(cur-1)});
+document.getElementById('lbNext').addEventListener('click',function(){openLb(cur+1)});
+lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+document.addEventListener('keydown',function(e){
+  if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')closeLb();
+  if(e.key==='ArrowLeft')openLb(cur-1);
+  if(e.key==='ArrowRight')openLb(cur+1);
+});
+var touchX=null;
+lb.addEventListener('touchstart',function(e){touchX=e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchend',function(e){
+  if(touchX===null)return;
+  var dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)>48)openLb(cur+(dx<0?1:-1));
+  touchX=null;
+},{passive:true});
+</script>
+</body>
+</html>
