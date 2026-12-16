@@ -222,7 +222,8 @@
       '</div>' +
       '<p>※ 위 수치는 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 <b>수집 문서 중 조회 기간 안의 날짜가 확인된 문서</b> 기준입니다. 날짜가 없는 문서(웹문서·카페글)는 기간을 판정할 수 없어 대표 숫자에서 빼고 ‘기간 미확인(참고)’으로 따로 적습니다' +
       (m.s.nodateExt.length ? ' (수집된 기간 미확인 문서 외부 ' + SI.num(m.s.nodateExt.length) + '건 · 자체 ' + SI.num(m.s.nodateOwn.length) + '건)' : '') + '. ' +
-      '자체 홍보 비율 <b>' + SI.pct(m.s.own.length, m.ext.length + m.s.own.length) + '</b>의 분모는 <b>외부 언급 ' + SI.num(m.ext.length) + ' + 자체 홍보 ' + SI.num(m.s.own.length) + ' = ' + SI.num(m.ext.length + m.s.own.length) + '건</b>입니다.</p>' +
+      '자체 홍보 비율 <b>' + SI.pct(m.s.own.length, m.ext.length + m.s.own.length) + '</b>의 분모는 <b>외부 언급 ' + SI.num(m.ext.length) + ' + 자체 홍보 ' + SI.num(m.s.own.length) + ' = ' + SI.num(m.ext.length + m.s.own.length) + '건</b>입니다. ' +
+      '<b>주요 이슈 ' + SI.num(m.issues.length) + '개</b>는 위 조회 기간의 문서만 센 값이라, 첫 화면·언론보도 화면의 이슈 수(조회 기간 전체·보도 문서 기준)와 다릅니다.</p>' +
 
       '<h3>2. 사업별 온라인 언급</h3>' +
       SI.basisHTML(["dated", "allp", "multi"], "상위·영역은 하위 세부 사업 문서의 고유 문서 합집합") +
