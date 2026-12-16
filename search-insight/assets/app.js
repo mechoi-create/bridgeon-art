@@ -30,6 +30,31 @@
     return ((c - 0xAC00) % 28) ? withB : noB;
   }
   function nz(v) { return v == null ? "" : String(v); }
+  /* 수집 화면의 버튼·안내 글자(새 창 열림·Keep에 저장 등)를 발췌문에서 걸러 낸다.
+     데이터(items.json)도 정제했지만, 예전 데이터·새 수집본이 섞여도 화면에서 한 번 더 막는다. */
+  var NOISE_RE = /(새\s*창\s*열림|Keep에\s*저장|Keep에\s*바로가기|네이버\s*뉴스|이미지\s*갯수|동영상\s*갯수|댓글\s*0(?![0-9])|다른\s*공유\s*찾기|전자점자\s*다운로드|본문\s*글씨\s*(?:키우기|줄이기)|메인메뉴\s*바로가기|본문내용\s*바로가기)/g;
+  function cleanText(s) { return String(s == null ? "" : s).replace(NOISE_RE, " ").replace(/\s+/g, " ").trim(); }
+
+  /* 화면에 보이는 날짜 글자를 모두 YYYY.MM.DD 하나로 맞춘다.
+     (규칙 설명·수집 기록처럼 데이터에서 그대로 온 2026-01-01 표기까지 한 번에 바꾼다) */
+  function dotDates(root) {
+    if (!root) return;
+    function toDots(t) {
+      return t.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$1.$2.$3")
+        .replace(/(\d{4})\.(\d{2})\.(\d{2})(\s*[~\u2013]\s*)(\d{2})-(\d{2})(?!\d)/g,
+          function (m, y, mo, d, sep, m2, d2) { return y + "." + mo + "." + d + sep + y + "." + m2 + "." + d2; });
+    }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n, arr = [];
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p) continue;
+      var tag = p.nodeName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") continue;
+      if (n.nodeValue && n.nodeValue.indexOf("-") >= 0) arr.push(n);
+    }
+    arr.forEach(function (node) { var v = toDots(node.nodeValue); if (v !== node.nodeValue) node.nodeValue = v; });
+  }
   function hasDate(it) { return /^\d{4}-\d{2}-\d{2}$/.test(it.d || ""); }
   function dnum(d) { return Math.round(Date.parse(d + "T00:00:00Z") / 86400000); }
   function dadd(d, k) { return new Date(Date.parse(d + "T00:00:00Z") + k * 86400000).toISOString().slice(0, 10); }
@@ -89,7 +114,8 @@
     view: "dashboard", period: "all", start: "", end: "", gran: "month",
     trendGran: "auto", trendOff: {},
     includeNoDate: false, prog: "", ch: "all", q: "", page: 20, tone: "all", yoyGroup: "",
-    orgType: "all", orgKind: "all", reportType: "monthly", reportKey: "", pressIssue: "", dataQ: ""
+    orgType: "all", orgKind: "all", orgQuery: "", orgSort: "count", orgAll: false,
+    reportType: "monthly", reportKey: "", pressIssue: "", dataQ: ""
   };
 
   function resolvePeriod(p) {
@@ -124,7 +150,7 @@
     $("#topRange").textContent = ymd(state.start) + " ~ " + ymd(state.end);
     var note = "";
     var rawStart = (state.period === "7") ? dadd(DATA_END, -6) : (state.period === "30" ? dadd(DATA_END, -29) : (state.period === "90" ? dadd(DATA_END, -89) : (state.period === "180" ? dadd(DATA_END, -179) : "")));
-    if (rawStart && dnum(rawStart) < dnum(DATA_START)) note = "수집 시작(" + ymd(DATA_START) + ") 이전 기간은 데이터가 없어 " + md(DATA_START) + "부터 표시";
+    if (rawStart && dnum(rawStart) < dnum(DATA_START)) note = "수집 시작(" + ymd(DATA_START) + ") 이전 기간은 데이터가 없어 " + ymd(DATA_START) + "부터 표시합니다";
     $("#rangeNote").textContent = note;
     var fbSum = $("#fbSum");
     if (fbSum) fbSum.textContent = ymd(state.start) + "~" + ymd(state.end) + " · " + (state.gran === "month" ? "월별" : state.gran === "quarter" ? "분기별" : "연도별") + (state.includeNoDate ? " · 기간 미확인 포함" : "");
@@ -219,8 +245,9 @@
     list.forEach(function (it) {
       (it.orgs || []).forEach(function (oid) {
         var o = byId[oid]; if (!o) return;
-        /* confirmed는 사용자가 직접 확인해 준 기관만 1이다(자동 단어 매칭으로 정하지 않는다). */
-        var rec = m[oid] || (m[oid] = { id: oid, name: o.name, type: o.type, confirmed: !!o.confirmed, count: 0, cue: 0, nodate: 0, first: "", last: "", items: [], cueItems: [] });
+        /* confirmed는 사용자가 직접 확인해 준 기관만이다(자동 단어 매칭으로 정하지 않는다).
+           기준은 report.json의 meta.confirmed_partners 목록 하나 — 화면 코드에 기관 이름을 두지 않는다. */
+        var rec = m[oid] || (m[oid] = { id: oid, name: o.name, type: o.type, confirmed: isConfirmedName(o.name), count: 0, cue: 0, nodate: 0, first: "", last: "", items: [], cueItems: [] });
         rec.count++;
         rec.items.push(it);
         if (hasDate(it)) { if (!rec.first || it.d < rec.first) rec.first = it.d; if (!rec.last || it.d > rec.last) rec.last = it.d; }
@@ -240,8 +267,13 @@
   /* 협력 표현(업무협약·후원·공동개최 등) 판정 — '협력 후보'를 찾는 참고용. 이 표현만으로 '협력 확인'이 되지는 않는다. */
   var COOP_RE = /(업무\s*협약|MOU|양해\s*각서|후원|협찬|파트너|위촉|공동\s*개최|공동\s*주최|협력\s*사업|협업|기부|기증|사회\s*공헌|초청|지원\s*사업|파트너십)/;
 
-  /* 협력 확인: 사용자가 확인해 준 기관 수 — 기간과 무관한 사전 값. */
-  function confirmedTotal() { return (R.orgs || []).filter(function (o) { return o.confirmed; }).length; }
+  /* 협력 확인: 사용자가 확인해 준 기관 수 — 기간과 무관한 사전 값.
+     report.json의 목록(meta.confirmed_partners)이 유일한 기준이다. */
+  function confirmedTotal() {
+    var names = (META.confirmed_partners || []);
+    if (names.length) return names.length;
+    return (R.orgs || []).filter(function (o) { return o.confirmed; }).length;
+  }
 
   /* 미분류: 어느 이슈에도 묶이지 않은 문서 */
   function unclassified(list) { return list.filter(function (i) { return !i.iss; }); }
@@ -402,7 +434,7 @@
         s += '<text class="blab" x="' + cx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="' + (fs + 0.5) + '" font-weight="900" fill="' + (inside ? "#FFFFFF" : COLORS.ext) + '">' + num(tot) + '</text>';
       }
       if (i % step === 0 || i === rows.length - 1) {
-        var lab = r.label.length > 9 ? r.label.slice(2) : r.label;
+        var lab = r.label;
         s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="' + fs + '" fill="' + COLORS.axis + '"' +
           (rows.length > 10 ? ' transform="rotate(-38 ' + cx.toFixed(1) + ' ' + (H - 12) + ')"' : '') + '>' + esc(lab) + '</text>';
       }
@@ -446,11 +478,13 @@
       s += '<text x="' + (padL - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="' + COLORS.axis + '">' + (v % 1 ? v.toFixed(2) : num(v)) + '</text>';
     });
     var months = uniq(pts.map(function (p) { return p.d.slice(0, 7) + "-01"; })).sort();
-    months.forEach(function (m0) {
+    /* 눈금 글자(2026.01)가 겹치지 않도록 간격이 좁으면 한 칸씩 건너뛴다 */
+    var mstep = Math.max(1, Math.ceil(44 / Math.max(24, pw / Math.max(1, months.length - 1))));
+    months.forEach(function (m0, mi) {
       if (dnum(m0) < dnum(d0) || dnum(m0) > dnum(d1)) return;
       var xx = x(m0);
       s += '<line x1="' + xx.toFixed(1) + '" y1="' + padT + '" x2="' + xx.toFixed(1) + '" y2="' + (padT + ph) + '" stroke="#F7FAF8"/>';
-      s += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="' + fs + '" fill="' + COLORS.axis + '">' + m0.slice(2, 7).replace("-", ".") + '</text>';
+      if (mi % mstep === 0 || mi === months.length - 1) s += '<text x="' + xx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="' + fs + '" fill="' + COLORS.axis + '">' + m0.slice(0, 4) + "." + m0.slice(5, 7) + '</text>';
     });
     var dense = W < 560;
     series.forEach(function (g, gi) {
@@ -503,10 +537,12 @@
     return '<div class="bars' + (opts.rank ? " rank" : "") + '">' + rows.map(function (r, i) {
       var tip = esc(r.tip || (r.label + " " + num(r.v) + unit + (opts.denom ? " · " + pct(r.v, opts.denom) : "")));
       var lv = r.cls ? r.cls : (opts.rank ? (i === 0 ? "lv1" : i === 1 ? "lv2" : i === 2 ? "lv3" : "lv4") : "");
+      /* 작은 값도 보이도록 0보다 큰 막대에는 최소 길이(opts.minPct)를 준다. */
+      var w = r.v > 0 ? Math.max(opts.minPct || 1, (r.v / max) * 100) : 0;
       return '<div class="barrow">' +
         '<span class="nm" title="' + esc(r.label) + '">' + (opts.rank ? '<i class="rk">' + (i + 1) + '</i>' : '') +
         '<span class="nmt">' + esc(r.label) + '</span>' + (r.badge || '') + '</span>' +
-        '<span class="track"><i class="fill ' + lv + '" style="width:' + Math.max(1, (r.v / max) * 100).toFixed(1) + '%" data-tip="' + tip + '"></i></span>' +
+        '<span class="track"><i class="fill ' + lv + '" style="width:' + w.toFixed(1) + '%" data-tip="' + tip + '"></i></span>' +
         '<span class="val">' + num(r.v) + '<small>' + unit + '</small>' +
         (opts.denom ? '<em>' + pct(r.v, opts.denom) + '</em>' : '') + '</span></div>';
     }).join("") + "</div>";
@@ -574,7 +610,8 @@
       return '<span class="s"><i>' + esc(x.l) + '</i><b' + (x.small ? ' class="smt"' : '') + '>' +
         (x.h != null ? x.h : esc(String(x.v))) + '</b></span>';
     }).join("");
-    return '<button class="kpi' + (o.cls ? " " + o.cls : "") + '" type="button" data-go="' + esc(o.go || "") + '">' +
+    return '<button class="kpi' + (o.cls ? " " + o.cls : "") + (o.on ? " on" : "") + '" type="button" data-go="' + esc(o.go || "") + '"' +
+      (o.act ? ' data-orgact="' + esc(o.act) + '" aria-pressed="' + (o.on ? "true" : "false") + '"' : '') + '>' +
       '<span class="k">' + esc(o.k) + '</span>' +
       '<span class="v' + (o.small ? " sm" : "") + '">' + o.v + '</span>' +
       (subs ? '<span class="sub">' + subs + '</span>' : '') +
@@ -694,7 +731,7 @@
       var by0 = groupBy(in0.filter(function (i) { return i.iss; }), function (i) { return i.iss; });
       var deltas = Object.keys(by1).map(function (k) { return { k: k, d: by1[k].length - ((by0[k] || []).length) }; }).sort(function (a, b) { return b.d - a.d; });
       var up = deltas.filter(function (x) { return x.d > 0; })[0];
-      var partialNote = (m1 === DATA_END.slice(0, 7)) ? " (" + m1.slice(5) + "월은 " + DATA_END.slice(8) + "일까지 집계)" : "";
+      var partialNote = (m1 === DATA_END.slice(0, 7)) ? " (" + (m1.slice(5)) + "월 " + DATA_END.slice(8).replace(/^0/, "") + "일까지 집계)" : "";
       if (up) {
         var diff = in1.length - in0.length;
         reads.push(ins("<b>" + m1 + " " + num(in1.length) + "건</b>",
@@ -930,14 +967,14 @@
       }
     }
     var topIssue = is.length ? "기간 내 최다 이슈는 <b>‘" + esc(is[0].name) + "’ " + num(is[0].count) + "건</b>입니다" : "";
-    function mLabel(k) { return esc(k.slice(2).replace("-", ".")) + "월"; }
+    function mLabel(k) { return esc(k.slice(0, 4) + "." + k.slice(5)) + "월"; }
     if (best && peakI >= 0) {
       var pkPeak = mKeys[peakI], prevPeak = peakI > 0 ? counts[peakI - 1] : null;
       var latest = mKeys.length - 1, latestTxt = "";
       if (latest > 0 && latest !== peakI && mKeys[latest] === DATA_END.slice(0, 7)) {
         var ld = counts[latest] - counts[latest - 1];
         latestTxt = " 최근 " + mLabel(mKeys[latest]) + "은 <b>" + num(counts[latest]) + "건</b>(전월 " + num(counts[latest - 1]) + "건 대비 " +
-          (ld >= 0 ? "+" : "") + num(ld) + "건)입니다 <span class=\"sm\">(" + esc(DATA_END.slice(5)) + "까지 부분 집계)</span>.";
+          (ld >= 0 ? "+" : "") + num(ld) + "건)입니다 <span class=\"sm\">(" + esc(ymd(DATA_END.slice(5))) + "까지 부분 집계)</span>.";
       }
       L.push({
         text: "언급이 가장 많았던 달은 <b>" + mLabel(pkPeak) + " " + num(counts[peakI]) + "건</b>" +
@@ -1005,7 +1042,7 @@
     var rule = '<p class="rule">판정 기준: 최근 7일(' + ymd(sp.recentStart) + '~' + ymd(DATA_END) + ') 외부 언급(날짜 확인) 건수와 ' +
       '직전 4주(' + ymd(sp.prevStart) + '~' + ymd(sp.prevEnd) + ') 주간 평균을 비교해, <b>최근 7일 3건 이상이면서 직전 주간 평균의 2배 이상</b>이면 급증으로 표시합니다. ' +
       '직전 4주가 0건인데 최근 3건 이상이면 ‘신규’로 표시합니다. 대상은 세부 사업·기관 사전·이슈이며, ' +
-      esc(DATA_END.slice(0, 7)) + '월은 ' + esc(DATA_END.slice(5)) + '일까지 수집된 부분 집계라 다음 수집에서 달라질 수 있습니다.</p>';
+      esc(DATA_END.slice(0, 7).replace("-", ".")) + '월은 ' + esc(ymd(DATA_END.slice(5))) + '일까지 수집된 부분 집계라 다음 수집에서 달라질 수 있습니다.</p>';
     return '<div class="card tight spikebar" id="spikeBar">' + head + body + rule + '</div>';
   }
 
@@ -1203,7 +1240,7 @@
     if (!keys.length) return [];
     keys.forEach(function (k) {
       var r = m[k];
-      var label = state.gran === "month" ? k.slice(2).replace("-", ".") : (state.gran === "quarter" ? k.slice(2).replace("-", " ") : k);
+      var label = state.gran === "month" ? (k.slice(0, 4) + "." + k.slice(5)) : (state.gran === "quarter" ? (k.slice(0, 4) + " " + k.slice(5, 7) + "분기") : k);
       out.push({ key: k, label: label, ext: r.ext, own: r.own, all: r.all });
     });
     return out;
@@ -1243,17 +1280,17 @@
   function trendBuckets(start, end, gran) {
     var out = [];
     if (gran === "day") {
-      for (var d = start; dnum(d) <= dnum(end); d = dadd(d, 1)) out.push({ key: d, d: d, label: md(d) });
+      for (var d = start; dnum(d) <= dnum(end); d = dadd(d, 1)) out.push({ key: d, d: d, label: ymd(d) });
     } else if (gran === "week") {
       var dow = new Date(Date.parse(start + "T00:00:00Z")).getUTCDay();
       var mon = dadd(start, -((dow + 6) % 7));
-      for (; dnum(mon) <= dnum(end); mon = dadd(mon, 7)) out.push({ key: mon, d: mon, label: md(mon) });
+      for (; dnum(mon) <= dnum(end); mon = dadd(mon, 7)) out.push({ key: mon, d: mon, label: ymd(mon) });
     } else {
       var y = +start.slice(0, 4), m = +start.slice(5, 7);
       var ey = +end.slice(0, 4), em = +end.slice(5, 7);
       while (y < ey || (y === ey && m <= em)) {
         var k = y + "-" + (m < 10 ? "0" + m : m);
-        out.push({ key: k, d: k + "-01", label: k.slice(2).replace("-", ".") });
+        out.push({ key: k, d: k + "-01", label: k.slice(0, 4) + "." + k.slice(5) });
         m++; if (m > 12) { m = 1; y++; }
       }
     }
@@ -1410,7 +1447,7 @@
     badgeList.forEach(function (g, bi) {
       var px = x(g.peakIdx), py = y(g.peakVal);
       var b = buckets[g.peakIdx];
-      var when = cfg.gran === "month" ? b.label : (cfg.gran === "week" ? md(b.d) + " 주" : md(b.d));
+      var when = cfg.gran === "month" ? b.label : (cfg.gran === "week" ? ymd(b.d) + " 주" : ymd(b.d));
       var txt = "최고 " + fmtTrendVal(g.peakVal) + " · " + when;
       var bw = Math.ceil(trendTextW(txt, fsB) + 14);
       var fx = Math.min(Math.max(px - bw / 2, padL + 1), W - padR - bw - 1);
@@ -1459,7 +1496,7 @@
         var dw = dows[new Date(Date.parse(b.d + "T00:00:00Z")).getUTCDay()];
         title = ymd(b.d) + " (" + dw + ") · 일별 지수";
       } else if (cfg.gran === "week") {
-        title = ymd(b.d) + "~" + md(dadd(b.d, 6)) + " · 주별 평균";
+        title = ymd(b.d) + "~" + ymd(dadd(b.d, 6)) + " · 주별 평균";
       } else {
         title = b.key.replace("-", ".") + " · 월별 평균";
       }
@@ -1995,7 +2032,7 @@
     var hostRows = Object.keys(hosts).map(function (h) { return { h: h, n: hosts[h].length, items: hosts[h] }; }).sort(function (a, b) { return b.n - a.n; });
     var months = uniq(press.filter(hasDate).map(function (i) { return i.d.slice(0, 7); })).sort();
     var catRows = months.map(function (m) {
-      return { label: m.slice(2).replace("-", "."), vals: [{ name: "언론보도", v: press.filter(function (i) { return hasDate(i) && i.d.slice(0, 7) === m; }).length, color: COLORS.press }] };
+      return { label: m.slice(0, 4) + "." + m.slice(5), vals: [{ name: "언론보도", v: press.filter(function (i) { return hasDate(i) && i.d.slice(0, 7) === m; }).length, color: COLORS.press }] };
     });
     var unPress = unclassified(press);
     function pressListItems() {
@@ -2041,9 +2078,9 @@
       var topIss = Object.keys(issCount).sort(function (a, b) { return issCount[b] - issCount[a]; })[0];
       var unIss = arr.filter(function (i) { return !i.iss; }).length;
       var reason = topIss ? '<b>' + esc(topIss) + '</b> <span class="mini">' + num(issCount[topIss]) + '건</span>' : (unIss ? '<span class="mini">미분류 ' + num(unIss) + '건</span>' : '<span class="mini">이슈 없음</span>');
-      return '<tr><td class="nowrap"><b>' + k.slice(2).replace("-", ".") + '</b>' + (partial ? ' <span class="tag amber">부분 집계</span>' : '') + '</td>' +
+      return '<tr><td class="nowrap"><b>' + k.slice(0, 4) + "." + k.slice(5) + '</b>' + (partial ? ' <span class="tag amber">부분 집계</span>' : '') + '</td>' +
         '<td class="num"><b>' + num(n) + '</b></td>' +
-        '<td class="num">' + (diff == null ? '<span class="tag gray">비교 불가</span>' : (diff >= 0 ? '+' : '') + num(diff) + ' <span class="mini">(' + (rate > 0 ? '+' : '') + Math.round(rate) + '%)</span>' + (partial ? '<div class="mini">참고 — ' + DATA_END.slice(5) + '까지만 집계</div>' : '')) + '</td>' +
+        '<td class="num">' + (diff == null ? '<span class="tag gray">비교 불가</span>' : (diff >= 0 ? '+' : '') + num(diff) + ' <span class="mini">(' + (rate > 0 ? '+' : '') + Math.round(rate) + '%)</span>' + (partial ? '<div class="mini">참고 — ' + ymd(DATA_END.slice(5)) + '까지만 집계</div>' : '')) + '</td>' +
         '<td class="num hide-narrow"><span class="tag gray">전년 데이터 미수집</span></td>' +
         '<td>' + reason + '</td></tr>';
     }).join("");
@@ -2051,7 +2088,7 @@
     var monthlyHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 보도량 비교 <span class="tag green">2순위</span></h2><span class="hint">전월 대비 · 전년 동월 대비 · 피크 사유</span></div>' +
       (monthlyRows ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>월</th><th class="num">보도 문서</th><th class="num">전월 대비</th><th class="num hide-narrow">전년 동월 대비</th><th>피크 사유 (그 달 최다 이슈)</th></tr></thead><tbody>' + monthlyRows + '</tbody></table></div>' : empty('기간 내 월별 보도가 없습니다.')) +
       '<p class="note">※ ' + esc(pmMeta.basis || '') + ' ' + esc(pmMeta.yoy_note || '전년 데이터 미수집') + ' — 2025년 보도는 수집하지 않았습니다.</p>' +
-      '<p class="note warn">※ <b>' + esc(DATA_END.slice(0, 7)) + '</b>는 ' + esc(DATA_END.slice(5)) + '까지만 수집된 <b>부분 집계</b>입니다. 12월 전월 대비 수치는 참고값이며 월 전체와 단순 비교하면 안 됩니다. 피크 사유는 그 달 보도 문서가 가장 많은 이슈입니다.</p></div>';
+      '<p class="note warn">※ <b>' + esc(DATA_END.slice(0, 7).replace("-", ".")) + '</b>는 ' + esc(ymd(DATA_END.slice(5))) + '까지만 수집된 <b>부분 집계</b>입니다. 12월 전월 대비 수치는 참고값이며 월 전체와 단순 비교하면 안 됩니다. 피크 사유는 그 달 보도 문서가 가장 많은 이슈입니다.</p></div>';
 
     /* ── 5. 매체 영향력 가중치 · 가중 보도량 ── */
     var mm = mediaInfo();
@@ -2087,7 +2124,7 @@
       kpiCard({ k: "보도된 이슈", v: num(is.length) + "<small>개</small>", b: "행사·사안 단위 · 여러 매체 보도는 1개로 묶음", go: "" }) +
       kpiCard({ k: "기간 미확인(참고)", v: num(pressNoDate) + "<small>건</small>", small: true, b: "날짜 없어 기간 판정 불가 · 대표 숫자에 미포함", go: "" }) +
       '</div>' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span>' + (partialHere ? ' <span class="tag amber">' + esc(DATA_END.slice(0, 7).replace("-", ".")) + ' 부분 집계 (' + esc(DATA_END.slice(5)) + '까지)</span>' : '') + '</div>' +
+      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>월별 언론보도</h2><span class="hint">날짜 있는 기사만</span>' + (partialHere ? ' <span class="tag amber">' + esc(DATA_END.slice(0, 7).replace("-", ".")) + ' 부분 집계 (' + esc(ymd(DATA_END.slice(5))) + '까지)</span>' : '') + '</div>' +
       '<div class="chart" id="cPress"></div>' +
       '<p class="note warn">※ ' + esc(pressCoverageText()) + '</p></div>' +
 
@@ -2196,7 +2233,7 @@
       '<div><div class="subhead">월별 논조 비율</div>' +
       (toneByMonth.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
         toneByMonth.map(function (r) {
-          return '<tr><td><b>' + esc(r.k.slice(2).replace("-", ".")) + '</b>' + (r.k === DATA_END.slice(0, 7) && (+DATA_END.slice(8, 10)) < 31 ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
+          return '<tr><td><b>' + esc(r.k.slice(0, 4) + "." + r.k.slice(5)) + '</b>' + (r.k === DATA_END.slice(0, 7) && (+DATA_END.slice(8, 10)) < 31 ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
         }).join("") + '</tbody></table></div>' : empty("기간 내 문서가 없습니다.")) + '</div>' +
       '</div>' +
       '<p class="note">※ 산식: 비율 = 해당 논조 문서 수 ÷ 사업·월 문서 수 × 100(소수 첫째 자리 반올림). 한 문서가 여러 사업에 해당하면 각 사업에 함께 셉니다. ' + esc((R.tone || {}).method || "") + '</p>' +
@@ -2336,53 +2373,156 @@
   }
 
   /* ───────────── ⑥ 기업·기관 분석 ───────────── */
-  function viewOrgs() {
+  /* 협력 확인 기관 목록은 report.json(meta.confirmed_partners) 하나만 읽는다.
+     목록은 scripts/classify.py의 CONFIRMED_PARTNERS에서 sync_partners.py로 옮겨 온다.
+     기관을 추가·변경할 때 이 화면 코드는 고치지 않는다. */
+  function confirmedNames() {
+    var list = (META.confirmed_partners || []).slice();
+    if (!list.length) { /* 예전 report.json 호환 */ list = (R.orgs || []).filter(function (o) { return o.confirmed; }).map(function (o) { return o.name; }); }
+    return list;
+  }
+  function isConfirmedName(n) { return confirmedNames().indexOf(n) >= 0; }
+
+  var ORG_TYPE_COLOR = { "기업": "#0D7C86", "공공": "#166534", "복지기관": "#B7791F", "문화예술기관": "#6D4C7D", "교육기관": "#546E7A" };
+
+  /* 기업·기관 화면의 계산 한 묶음(표·요약 카드·순위 차트가 같은 값을 쓴다) */
+  function orgModel() {
     var s = scope();
     var orgs = orgStats(s.ext, s.nodateExt);
-    var types = uniq(orgs.map(function (o) { return o.type; }));
-    var filtered = orgs.filter(function (o) {
-      if (state.orgType !== "all" && o.type !== state.orgType) return false;
-      if (state.orgKind === "coop" && !o.confirmed) return false;
-      if (state.orgKind === "mention" && o.confirmed) return false;
-      return true;
-    });
-    var confN = orgs.filter(function (o) { return o.confirmed; }).length;
     var recentFrom = dadd(DATA_END, -30);
-    /* 날짜 없는 문서에도 언급이 없는 기관만 '새로 등장'으로 본다 */
     var newOrgs = orgs.filter(function (o) { return o.first && o.first >= recentFrom && !o.nodate; });
-    var candidates = newOrgs.filter(function (o) { return !o.confirmed; });
+    return {
+      s: s, orgs: orgs, recentFrom: recentFrom, newOrgs: newOrgs,
+      confN: orgs.filter(function (o) { return o.confirmed; }).length,
+      candidates: newOrgs.filter(function (o) { return !o.confirmed; })
+    };
+  }
 
-    var rows = filtered.map(function (o) {
-      var progs = uniq([].concat.apply([], o.items.map(function (i) { return i.prog; }))).slice(0, 3);
-      var ev = o.cueItems[0] || o.items[0];
-      return '<tr>' +
-        '<td><div class="org-cell"><span class="dotc" style="background:' + ({ "기업": "#0D7C86", "공공": "#166534", "복지기관": "#B7791F", "문화예술기관": "#6D4C7D", "교육기관": "#546E7A" }[o.type] || "#8A9791") + '"></span><b>' + esc(o.name) + '</b><div class="mini">' + esc(o.type) + '</div></div></td>' +
-        '<td>' + progs.map(function (p) { return '<span class="tag outline">' + esc(progName(p)) + '</span>'; }).join(" ") + '</td>' +
-        '<td class="num"><b>' + num(o.count) + '</b></td>' +
-        '<td class="nowrap">' + (o.first ? esc(ymd(o.first)) : "날짜 없음") + '<div class="mini">최근 ' + (o.last ? esc(ymd(o.last)) : "-") + '</div></td>' +
-        '<td>' + (o.confirmed ? '<span class="tag green">협력 확인</span>' : '<span class="tag gray">함께 언급</span>') +
-          (o.cue ? '<div class="mini">협력 표현 ' + o.cue + '건</div>' : '') + '</td>' +
-        '<td class="t"><a href="' + esc(ev.l) + '" target="_blank" rel="noopener noreferrer">' + esc(ev.t) + '</a><div class="sm">' + esc(ev.n).slice(0, 90) + '</div></td>' +
-        '</tr>';
-    }).join("");
+  function orgMatches(m, o) {
+    if (state.orgType !== "all" && o.type !== state.orgType) return false;
+    if (state.orgKind === "coop" && !o.confirmed) return false;
+    if (state.orgKind === "mention" && o.confirmed) return false;
+    if (state.orgKind === "new" && m.newOrgs.indexOf(o) < 0) return false;
+    var q = (state.orgQuery || "").trim().toLowerCase();
+    if (q && o.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+
+  function orgSortRows(rows) {
+    var by = state.orgSort || "count";
+    return rows.slice().sort(function (a, b) {
+      if (by === "name") return a.name.localeCompare(b.name, "ko") || (b.count - a.count);
+      if (by === "recent") {
+        var x = a.last || "", y = b.last || "";
+        if (x !== y) return y.localeCompare(x);
+        return b.count - a.count;
+      }
+      return (b.count - a.count) || a.name.localeCompare(b.name, "ko");
+    });
+  }
+
+  function orgRowHTML(o) {
+    var progs = uniq([].concat.apply([], o.items.map(function (i) { return i.prog; }))).slice(0, 3);
+    var ev = o.cueItems[0] || o.items[0];
+    var ex = cleanText(ev.n).slice(0, 160);
+    return '<tr>' +
+      '<td><div class="org-cell"><span class="dotc" style="background:' + (ORG_TYPE_COLOR[o.type] || "#8A9791") + '"></span><b>' + esc(o.name) + '</b><div class="mini">' + esc(o.type) + '</div></div></td>' +
+      '<td>' + progs.map(function (p) { return '<span class="tag outline">' + esc(progName(p)) + '</span>'; }).join(" ") + '</td>' +
+      '<td class="num"><b>' + num(o.count) + '</b></td>' +
+      '<td class="nowrap">최초 ' + (o.first ? esc(ymd(o.first)) : "날짜 없음") + '<div class="mini">최근 ' + (o.last ? esc(ymd(o.last)) : "-") + '</div></td>' +
+      '<td>' + (o.confirmed ? '<span class="tag green">협력 확인</span>' : '<span class="tag gray">함께 언급</span>') +
+        (o.cue ? '<div class="mini">협력 표현 ' + o.cue + '건</div>' : '') + '</td>' +
+      '<td class="t"><a href="' + esc(ev.l) + '" target="_blank" rel="noopener noreferrer">' + esc(ev.t) + '</a>' +
+        (ex ? '<details class="exc"><summary>발췌 보기</summary><div class="sm">' + esc(ex) + '</div></details>' : '') +
+      '</td></tr>';
+  }
+
+  /* 표만 다시 그린다(검색·정렬·전체 보기에서 화면 전체를 새로 그리지 않는다 → 한글 입력이 끊기지 않는다) */
+  function renderOrgTable(m) {
+    m = m || orgModel();
+    var wrap = $("#orgTableWrap");
+    var cnt = $("#orgCount");
+    if (!wrap) return;
+    var all = orgSortRows(m.orgs.filter(function (o) { return orgMatches(m, o); }));
+    var shown = state.orgAll ? all : all.slice(0, 10);
+    if (cnt) cnt.textContent = !all.length ? "0곳"
+      : (shown.length < all.length ? "전체 " + num(all.length) + "곳 중 " + num(shown.length) + "곳" : num(all.length) + "곳");
+    if (!all.length) {
+      var msg = state.orgKind === "new" ? "최근 30일 새로 등장한 기관이 없습니다"
+        : (state.orgQuery ? "‘" + state.orgQuery + "’와 이름이 맞는 기관이 없습니다." : "조건에 맞는 기관이 없습니다.");
+      wrap.innerHTML = empty(msg);
+      return;
+    }
+    wrap.innerHTML =
+      '<div class="scrollhint">← 표를 좌우로 넘기면 전체 열이 보입니다 · 기관명 열은 고정됩니다 →</div>' +
+      '<div class="tbl-wrap tbl-wrap-orgs"><table class="tbl tbl-orgs">' +
+      '<colgroup><col class="c-org"><col class="c-prog"><col class="c-cnt"><col class="c-date"><col class="c-kind"><col class="c-doc"></colgroup>' +
+      '<thead><tr><th>기관·기업</th><th>관련 사업</th><th class="num">언급</th><th>최초·최근 언급</th><th>구분</th><th>대표 문서</th></tr></thead>' +
+      '<tbody>' + shown.map(orgRowHTML).join("") + '</tbody></table></div>' +
+      (all.length > 10
+        ? '<div class="org-more"><button class="btn" type="button" data-orgmore="1" aria-expanded="' + (state.orgAll ? "true" : "false") + '">' +
+          (state.orgAll ? "상위 10곳만 보기" : "전체 보기 (" + num(all.length) + "곳)") + '</button></div>'
+        : "");
+  }
+
+  function syncOrgControls() {
+    $$("#viewRoot [data-orgact]").forEach(function (b) {
+      var on = b.getAttribute("data-orgact") === state.orgKind;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#viewRoot [data-ok]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ok") === state.orgKind); });
+  }
+
+  /* 요약 카드·구분 칩이 함께 쓰는 필터 전환 */
+  function setOrgKind(k, scroll) {
+    state.orgKind = k;
+    state.orgAll = false;
+    syncOrgControls();
+    renderOrgTable();
+    if (scroll && window.matchMedia("(max-width:960px)").matches) {
+      var card = $("#orgTableCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function viewOrgs() {
+    var m = orgModel();
+    var types = uniq(m.orgs.map(function (o) { return o.type; }));
+    var de = DATA_END;
+    var emptyNew = !m.newOrgs.length;
+    var emptyCand = !m.candidates.length;
 
     viewRoot.innerHTML =
-      '<div class="grid g4" style="margin-bottom:16px">' +
-      kpiCard({ k: "함께 언급된 기관", v: num(orgs.length) + "<small>곳</small>", b: "기관·기업 사전 매칭", go: "" }) +
-      kpiCard({ k: "협력 확인(전체 사전)", v: num(confirmedTotal()) + "<small>곳</small>", b: "사용자가 확인한 기관만 · 기간과 무관 · 이 기간 언급 " + num(confN) + "곳", go: "" }) +
-      kpiCard({ k: "최근 30일 새로 등장", v: num(newOrgs.length) + "<small>곳</small>", b: ymd(recentFrom) + " 이후 첫 언급 · 날짜 없는 문서에는 언급 없음", go: "" }) +
-      kpiCard({ k: "함께 언급만", v: num(orgs.length - confN) + "<small>곳</small>", b: "협력 확인 전 · 자동 단어 매칭으로 확정하지 않음", go: "" }) +
+      '<div class="kpi-grid" style="margin-bottom:16px">' +
+      kpiCard({ k: "함께 언급된 기관", v: num(m.orgs.length) + "<small>곳</small>", act: "all", on: state.orgKind === "all",
+        b: "기관·기업 사전 매칭 · 누르면 아래 표에 전체 표시", go: "" }) +
+      kpiCard({ k: "협력 확인", v: num(confirmedTotal()) + "<small>곳</small>", act: "coop", on: state.orgKind === "coop",
+        b: "사용자가 확인한 기관 · 기간 무관 · 이 기간 언급 " + num(m.confN) + "곳", go: "" }) +
+      kpiCard({ k: "최근 30일 새로 등장", v: num(m.newOrgs.length) + "<small>곳</small>", act: "new", on: state.orgKind === "new",
+        b: ymd(m.recentFrom) + " 이후 첫 언급 · 날짜 없는 문서에는 언급 없음", go: "" }) +
+      kpiCard({ k: "함께 언급만", v: num(m.orgs.length - m.confN) + "<small>곳</small>", act: "mention", on: state.orgKind === "mention",
+        b: "협력 확인 전 · 자동 단어 매칭으로 확정하지 않음", go: "" }) +
       '</div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>함께 언급된 기관 순위</h2>' +
-      '<span class="hint">상위 ' + Math.min(8, orgs.length) + '곳 · 협력 확인 여부 표시</span></div>' +
-      (orgs.length ? hbars(orgs.slice(0, 8).map(function (o) {
+      '<span class="hint">상위 ' + Math.min(8, m.orgs.length) + '곳 · 협력 확인 여부 표시</span></div>' +
+      (m.orgs.length ? hbars(m.orgs.slice(0, 8).map(function (o) {
         return { label: o.name, v: o.count, badge: o.confirmed ? '<span class="bdg">협력</span>' : '',
           tip: o.name + " " + num(o.count) + "건 · " + o.type + (o.confirmed ? " · 협력 확인" : " · 함께 언급(협력 확인 전)") };
-      }), { rank: true, denom: s.ext.length }) : empty("기간 내 함께 언급된 기관이 없습니다.")) +
-      '<p class="note">※ 막대는 언급된 문서 수, 막대 오른쪽 작은 숫자는 외부 언급 <b>' + num(s.ext.length) + '건</b> 대비 비중입니다. ‘협력’ 배지는 <b>사용자가 확인한 기관</b>에만 붙습니다.</p></div>' +
+      }), { rank: true, denom: m.s.ext.length, minPct: 6 }) : empty("기간 내 함께 언급된 기관이 없습니다.")) +
+      '<p class="note">※ 막대는 언급된 문서 수, 막대 오른쪽 숫자는 건수와 외부 언급 <b>' + num(m.s.ext.length) + '건</b> 대비 비중입니다. 막대가 짧은 기관도 보이도록 최소 길이를 두었습니다. ‘협력’ 배지는 <b>사용자가 확인한 기관</b>에만 붙습니다.</p></div>' +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기관·기업 협력 인사이트</h2><span class="hint">언급 횟수·최초/최근·관련 사업·원문</span></div>' +
+      '<div class="card org-table-card" id="orgTableCard"><div class="card-hd"><h2><span class="sq"></span>기관·기업 협력 인사이트</h2><span class="hint">언급 횟수·최초/최근·관련 사업·원문</span></div>' +
+      '<div class="org-tools">' +
+      '<span class="org-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+      '<input id="orgQ" type="search" placeholder="기관명 검색" aria-label="기관명 검색" autocomplete="off" enterkeyhint="search" value="' + esc(state.orgQuery) + '"></span>' +
+      '<label class="org-sort">정렬 <select id="orgSort" aria-label="정렬 기준">' +
+      '<option value="count"' + (state.orgSort === "count" ? " selected" : "") + '>언급 건수순</option>' +
+      '<option value="recent"' + (state.orgSort === "recent" ? " selected" : "") + '>최근 언급순</option>' +
+      '<option value="name"' + (state.orgSort === "name" ? " selected" : "") + '>기관명순</option></select></label>' +
+      '<button class="btn sm" type="button" id="csvOrgs" title="이 표를 CSV로 내려받습니다(UTF-8 BOM 포함)">표 CSV</button>' +
+      '<span class="org-count" id="orgCount"></span></div>' +
       '<div class="toolbar">' +
       '<button class="chip' + (state.orgType === "all" ? " on" : "") + '" type="button" data-ot="all">전체 유형</button>' +
       types.map(function (t) { return '<button class="chip' + (state.orgType === t ? " on" : "") + '" type="button" data-ot="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") +
@@ -2390,33 +2530,68 @@
       '<button class="chip' + (state.orgKind === "all" ? " on" : "") + '" type="button" data-ok="all">전체</button>' +
       '<button class="chip' + (state.orgKind === "coop" ? " on" : "") + '" type="button" data-ok="coop">협력 확인</button>' +
       '<button class="chip' + (state.orgKind === "mention" ? " on" : "") + '" type="button" data-ok="mention">함께 언급</button>' +
-      '<span class="spacer"></span><button class="btn sm" type="button" id="csvOrgs" title="이 표를 CSV로 내려받습니다(UTF-8 BOM 포함)">표 CSV</button></div>' +
-      (rows ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>기관·기업</th><th>관련 사업</th><th class="num">언급</th><th>최초 언급</th><th>구분</th><th>대표 문서</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : empty("조건에 맞는 기관이 없습니다.")) +
-      '<p class="note">※ <b>함께 언급</b>은 기업·기관 사전에 등록된 이름이 같은 문서에 나온 곳입니다. <b>협력 확인</b>은 사용자가 직접 확인해 준 기관만 표시하며, 협약·후원·공동개최 같은 표현(“협력 표현”)이 있다는 사실만으로는 확정하지 않습니다(현재 확인된 기관 ' + num(confN) + '곳). 사전에 등록된 기관만 집계되므로, 사전에 없는 기관은 이 표에 나오지 않습니다. ' +
+      '<button class="chip' + (state.orgKind === "new" ? " on" : "") + '" type="button" data-ok="new">최근 30일 새로 등장</button>' +
+      '</div>' +
+      '<div id="orgTableWrap"></div>' +
+      '<p class="note">※ <b>함께 언급</b>은 기업·기관 사전에 등록된 이름이 같은 문서에 나온 곳입니다. <b>협력 확인</b>은 사용자가 직접 확인해 준 기관만 표시하며, 협약·후원·공동개최 같은 표현(“협력 표현”)이 있다는 사실만으로는 확정하지 않습니다(현재 확인된 기관 ' + num(confirmedTotal()) + '곳). 사전에 등록된 기관만 집계되므로, 사전에 없는 기관은 이 표에 나오지 않습니다. ' +
       '<b>최초·최근 언급일은 날짜가 있는 문서 기준</b>이라, 날짜 없는 웹문서·카페글에 더 이른 언급이 있을 수 있습니다.</p></div>' +
 
       '<div class="grid g2">' +
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>최근 30일 새로 등장한 기관</h2><span class="hint">날짜 있는 문서 기준 · 날짜 없는 문서엔 없음</span></div>' +
-      (newOrgs.length ? '<div class="list">' + newOrgs.slice(0, 8).map(function (o) {
-        var it = o.items[0];
-        return '<div class="item"><div class="top">' + (o.confirmed ? '<span class="tag green">협력 확인</span>' : '<span class="tag gray">함께 언급</span>') + '<span>' + esc(o.type) + '</span><span>첫 언급 ' + esc(ymd(o.first)) + '</span></div>' +
-          '<b style="font-size:13.5px">' + esc(o.name) + '</b><p class="sn" style="margin-top:4px">' + esc(it.t) + '</p>' +
-          '<div class="meta"><a href="' + esc(it.l) + '" target="_blank" rel="noopener noreferrer">원문 열기</a></div></div>';
-      }).join("") + '</div>' : empty("최근 30일에 처음 등장한 기관이 없습니다.")) + '</div>' +
+      (emptyNew
+        ? '<div class="card oneline"><p class="note"><b>최근 30일 새로 등장한 기관</b> — ' + ymd(m.recentFrom) + '~' + ymd(de) + '에 처음 등장한 기관이 없습니다.</p></div>'
+        : '<div class="card"><div class="card-hd"><h2><span class="sq"></span>최근 30일 새로 등장한 기관</h2><span class="hint">날짜 있는 문서 기준 · 날짜 없는 문서엔 없음</span></div>' +
+          '<div class="list">' + m.newOrgs.slice(0, 8).map(function (o) {
+            var it = o.items[0];
+            return '<div class="item"><div class="top">' + (o.confirmed ? '<span class="tag green">협력 확인</span>' : '<span class="tag gray">함께 언급</span>') + '<span>' + esc(o.type) + '</span><span>첫 언급 ' + esc(ymd(o.first)) + '</span></div>' +
+              '<b style="font-size:13.5px">' + esc(o.name) + '</b><p class="sn" style="margin-top:4px">' + esc(cleanText(it.t)) + '</p>' +
+              '<div class="meta"><a href="' + esc(it.l) + '" target="_blank" rel="noopener noreferrer">원문 열기</a></div></div>';
+          }).join("") + '</div></div>') +
 
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>신규 협력 후보 <span class="tag outline">제안·미확인</span></h2></div>' +
-      (candidates.length ? '<ul class="find">' + candidates.slice(0, 6).map(function (o) {
-        return '<li><b>' + esc(o.name) + '</b>(' + esc(o.type) + ') — 최근 30일 첫 언급, 협력 확인 전입니다. 접촉 전 실제 관계를 확인해 주세요.</li>';
-      }).join("") + '</ul>' : '<p class="note">최근 30일 새로 등장했지만 협력 확인 전인 기관이 없습니다.</p>') +
-      '<p class="note">※ 이 목록은 <b>실제 협력기관이 아닙니다</b>. 함께 언급되었다는 사실만으로 제안한 참고 목록입니다.</p></div>' +
+      (emptyCand
+        ? '<div class="card oneline"><p class="note"><b>신규 협력 후보</b> — 최근 30일 새로 등장했지만 협력 확인 전인 기관이 없습니다.</p></div>'
+        : '<div class="card"><div class="card-hd"><h2><span class="sq"></span>신규 협력 후보 <span class="tag outline">제안·미확인</span></h2></div>' +
+          '<ul class="find">' + m.candidates.slice(0, 6).map(function (o) {
+            return '<li><b>' + esc(o.name) + '</b>(' + esc(o.type) + ') — 최근 30일 첫 언급, 협력 확인 전입니다. 접촉 전 실제 관계를 확인해 주세요.</li>';
+          }).join("") + '</ul>' +
+          '<p class="note">※ 이 목록은 <b>실제 협력기관이 아닙니다</b>. 함께 언급되었다는 사실만으로 제안한 참고 목록입니다.</p></div>') +
       '</div>';
 
-    $$('[data-ot]').forEach(function (b) { b.addEventListener("click", function () { state.orgType = b.getAttribute("data-ot"); viewOrgs(); }); });
-    $$('[data-ok]').forEach(function (b) { b.addEventListener("click", function () { state.orgKind = b.getAttribute("data-ok"); viewOrgs(); }); });
+    renderOrgTable(m);
+
+    /* 유형 칩 */
+    $$("[data-ot]").forEach(function (b) { b.addEventListener("click", function () { state.orgType = b.getAttribute("data-ot"); state.orgAll = false; viewOrgs(); }); });
+    /* 구분 칩 — 요약 카드와 같은 상태를 쓴다 */
+    $$("[data-ok]").forEach(function (b) { b.addEventListener("click", function () { setOrgKind(b.getAttribute("data-ok")); }); });
+    /* 요약 카드 클릭 필터 */
+    $$("[data-orgact]").forEach(function (b) { b.addEventListener("click", function () { setOrgKind(b.getAttribute("data-orgact"), true); }); });
+    /* 전체 보기 / 접기 (표를 다시 그릴 때마다 새로 생기므로 위임으로 받는다) */
+    var wrap = $("#orgTableWrap");
+    if (wrap) wrap.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-orgmore]");
+      if (!b) return;
+      state.orgAll = !state.orgAll;
+      renderOrgTable();
+    });
+    /* 기관명 검색 — 한글 IME 조합 중에는 표를 다시 그리지 않고, 조합이 끝나면 반영한다 */
+    var qEl = $("#orgQ");
+    if (qEl) {
+      qEl.addEventListener("compositionstart", function () { qEl.dataset.composing = "1"; });
+      qEl.addEventListener("compositionend", function () {
+        qEl.dataset.composing = "";
+        state.orgQuery = qEl.value; state.orgAll = false; renderOrgTable();
+      });
+      qEl.addEventListener("input", function (e) {
+        if (e.isComposing || qEl.dataset.composing) return;
+        state.orgQuery = qEl.value; state.orgAll = false; renderOrgTable();
+      });
+    }
+    var sortEl = $("#orgSort");
+    if (sortEl) sortEl.addEventListener("change", function () { state.orgSort = sortEl.value; state.orgAll = false; renderOrgTable(); });
     var cb = $("#csvOrgs");
     if (cb) cb.addEventListener("click", function () {
+      var m2 = orgModel();
       var rows2 = [["기관", "유형", "언급", "최초", "최근", "구분", "관련사업", "대표문서"]];
-      filtered.forEach(function (o) {
+      orgSortRows(m2.orgs.filter(function (o) { return orgMatches(m2, o); })).forEach(function (o) {
         rows2.push([o.name, o.type, o.count, o.first || "", o.last || "", o.confirmed ? "협력 확인" : "함께 언급",
           uniq([].concat.apply([], o.items.map(function (i) { return i.prog; }))).map(progName).join(" / "), (o.cueItems[0] || o.items[0]).l]);
       });
@@ -2439,7 +2614,7 @@
     var chRows = Object.keys(chs).map(function (k) { return { k: k, n: chs[k].length, own: chs[k][0].own }; }).sort(function (a, b) { return b.n - a.n; });
     var months = uniq(vids.map(function (v) { return (v.d || "").slice(0, 7); })).filter(Boolean).sort();
     var catRows = months.map(function (m) {
-      return { label: m.slice(2).replace("-", "."), vals: [
+      return { label: m.slice(0, 4) + "." + m.slice(5), vals: [
         { name: "외부 채널", v: vids.filter(function (v) { return !v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.own },
         { name: "자체 채널", v: vids.filter(function (v) { return v.own && v.d.slice(0, 7) === m; }).length, color: COLORS.ext }
       ] };
@@ -2539,6 +2714,7 @@
     esc: esc, num: num, pct: pct, ymd: ymd, hasDate: hasDate, chName: chName, srcName: srcName, progName: progName,
     progMeta: progMeta, progHas: progHas, descOf: descOf, isMatchable: isMatchable, zeroLabel: zeroLabel, progRows: progRows,
     tagChannel: tagChannel, itemCard: itemCard, listBlock: listBlock, hbars: hbars,
+    confirmedNames: confirmedNames, cleanText: cleanText,
     stackBar: stackBar, kpiCard: kpiCard, empty: empty, drawBars: drawBars, drawTimeline: drawTimeline,
     COLORS: COLORS, SRC_COLOR: SRC_COLOR, hostOf: hostOf, dadd: dadd, DATA_START: function () { return DATA_START; },
     DATA_END: function () { return DATA_END; }, DATA_NEWS_FROM: function () { return NEWS_FROM; },
@@ -2586,7 +2762,10 @@
   function render() {
     if (!R) return;
     state.view = currentView();
-    if (lastView && lastView !== state.view) { state.q = ""; state.page = 20; }
+    if (lastView && lastView !== state.view) {
+      state.q = ""; state.page = 20;
+      state.orgQuery = ""; state.orgSort = "count"; state.orgAll = false; state.orgKind = "all"; state.orgType = "all";
+    }
     lastView = state.view;
     var vm = VIEW_META[state.view];
     $("#pageTitle").textContent = vm[0];
@@ -2600,9 +2779,9 @@
     });
     $("#sbUpdated").textContent = "데이터 " + ymd(META.data_updated) + " · " + num((R.collection || {}).collected_total) + "건 수집";
     var ci = collectInfo();
-    $("#topUpdated").textContent = "수집 " + md(ci.at.slice(0, 10) || META.data_updated) + " · " + ci.statusText + " · " + ci.modeText;
+    $("#topUpdated").textContent = "수집 " + ymd((ci.at || "").slice(0, 10) || META.data_updated) + " · " + ci.statusText + " · " + ci.modeText;
     $("#topUpdated").className = "pill" + (ci.ok ? "" : " warn");
-    $("#topUpdated").title = "마지막 수집 " + (ci.at || "-") + " · " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건";
+    $("#topUpdated").title = "마지막 수집 " + ymd((ci.at || "").slice(0, 10)) + " · " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건";
     state.page = Math.max(20, state.page);
     if (state.view === "dashboard") viewDashboard();
     else if (state.view === "trend") viewTrend();
@@ -2615,6 +2794,7 @@
     else if (state.view === "data" && window.SIData) window.SIData.render();
     else viewDashboard();
     applyBasis();
+    dotDates(viewRoot);
     document.body.classList.remove("nav-open");
   }
 
@@ -2633,16 +2813,27 @@
       var open = document.body.classList.toggle("fb-open");
       fbT.setAttribute("aria-expanded", open ? "true" : "false");
     });
+    /* 드로어(햄버거 메뉴) 닫기 — X 버튼·바깥(백드롭) 클릭·Esc·메뉴 선택 모두 같은 함수를 쓴다. */
+    function closeNav() {
+      document.body.classList.remove("nav-open");
+      $("#menuBtn").setAttribute("aria-expanded", "false");
+    }
     $("#menuBtn").addEventListener("click", function () {
       var open = document.body.classList.toggle("nav-open");
       this.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var c = $("#navClose"); if (c) c.focus(); }
     });
-    $("#overlay").addEventListener("click", function () {
-      document.body.classList.remove("nav-open");
-      $("#menuBtn").setAttribute("aria-expanded", "false");
-    });
+    var navCloseBtn = $("#navClose");
+    if (navCloseBtn) navCloseBtn.addEventListener("click", function () { closeNav(); $("#menuBtn").focus(); });
+    $("#overlay").addEventListener("click", closeNav);
     $("#nav").addEventListener("click", function (e) {
-      if (e.target.closest("a")) { document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
+      if (e.target.closest("a")) closeNav();
+    });
+    /* Esc: 드로어가 열려 있으면 닫는다(열려 있지 않으면 다른 동작을 가로채지 않는다). */
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === "Escape" || e.key === "Esc") && document.body.classList.contains("nav-open")) {
+        closeNav();
+      }
     });
     $$("#presets button").forEach(function (b) {
       b.addEventListener("click", function () { state.page = 20; setPeriod(b.getAttribute("data-p")); });

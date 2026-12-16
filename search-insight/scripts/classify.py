@@ -212,7 +212,15 @@ ORGS = [
 # 나머지는 모두 '함께 언급'으로 표시한다. 화면(app.js)·보고서(report.js)도 같은 기준을 쓴다.
 # 2026-12-16: '하나카드'만 추가(하나은행·하나금융그룹은 넣지 않는다).
 # 2026-12-17: 'IBK기업은행' 추가(IBK드림윙즈 후원사 · 사용자 확인).
-CONFIRMED_PARTNERS: list[str] = ["우리은행", "SC제일은행", "KB국민카드", "코이카", "하나카드", "IBK기업은행"]
+# 2026-12-17: '한국공항공사' 추가(KAC 아트라운지 발달장애인 미술작가 양성사업 · 사용자 확인).
+#
+# ★ 협력 확인 기관은 이 목록 한 곳에서만 관리한다. 목록을 고친 뒤
+#   `python3 scripts/sync_partners.py` 를 실행하면 data/report.json의
+#   meta.confirmed_partners·orgs[].confirmed가 같은 값으로 맞춰진다.
+#   화면(app.js)·보고서(report.js)는 report.json의 목록만 읽으므로, 화면 코드는 고치지 않는다.
+CONFIRMED_PARTNERS: list[str] = [
+    "우리은행", "SC제일은행", "KB국민카드", "코이카", "하나카드", "IBK기업은행", "한국공항공사",
+]
 
 # 협력 표현(업무협약·후원·공동개최 등)이 같은 문서에 있는지 보는 참고용 패턴.
 # 이 표현이 있다는 사실만으로 '협력 확인'으로 확정하지 않는다(후보 근거로만 쓴다).
@@ -356,6 +364,27 @@ def host_of(url):
         return urlsplit(url).netloc.lower()
     except ValueError:
         return ""
+
+
+# ── 발췌문 정제 ──────────────────────────────────────────────────────────
+# 네이버 검색·뉴스 페이지를 긁어 오면 '새 창 열림', 'Keep에 저장' 같은 화면 버튼 글자가
+# 본문 사이에 섞여 들어온다. 발췌문(n)에는 이런 수집 노이즈를 남기지 않는다(2026-12-17).
+# 화면(app.js cleanText)도 같은 목록으로 한 번 더 걸러 예전 데이터도 깨끗하게 보이게 한다.
+NOISE_PATTERNS = [
+    r"새\s*창\s*열림", r"Keep에\s*저장", r"Keep에\s*바로가기", r"네이버\s*뉴스",
+    r"이미지\s*갯수", r"동영상\s*갯수",
+    r"댓글\s*0\b", r"다른\s*공유\s*찾기", r"전자점자\s*다운로드",
+    r"본문\s*글씨\s*(?:키우기|줄이기)", r"메인메뉴\s*바로가기", r"본문내용\s*바로가기",
+]
+NOISE_RE = re.compile("|".join(NOISE_PATTERNS))
+
+
+def clean_excerpt(s: str) -> str:
+    """발췌문에서 수집 화면의 버튼·안내 문구를 걷어낸다."""
+    t = NOISE_RE.sub(" ", str(s or ""))
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"^[·•▲\-\s]+|\s*[·•]\s*$", "", t)
+    return t.strip()
 
 
 def blog_id(url):
@@ -605,7 +634,7 @@ def to_item(raw, idx=0):
         "id": raw.get("id") or f"d{idx:05d}",
         "src": raw.get("source") or raw.get("src"),
         "t": (raw.get("title") or raw.get("t") or "").strip(),
-        "n": (raw.get("snippet") or raw.get("n") or "").strip(),
+        "n": clean_excerpt((raw.get("snippet") or raw.get("n") or "").strip()),
         "d": d,
         "l": raw.get("link") or raw.get("l") or "",
         "a": (raw.get("author") or raw.get("a") or "").strip(),
@@ -621,6 +650,7 @@ def retag(it):
     """이미 저장된 레코드의 사업·채널·기관·이슈 태그를 지금 규칙으로 다시 계산한다."""
     kind = "own" if it.get("own") else "ext"
     rec = dict(it)
+    rec["n"] = clean_excerpt(it.get("n") or "")
     rec["prog"] = programs_of(it)
     rec["ch"] = channel_of(it, kind == "own")
     rec["orgs"] = orgs_of(it)

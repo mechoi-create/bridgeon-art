@@ -169,7 +169,7 @@ def collect_youtube(existing_ids, after):
                     "th": ((sn.get("thumbnails") or {}).get("medium") or {}).get("url") or "",
                     "l": f"https://www.youtube.com/watch?v={vid}",
                     "own": 1 if (sn.get("channelTitle") or "") in C.OWN_CHANNELS else 0,
-                    "n": strip_tags(sn.get("description"))[:200],
+                    "n": C.clean_excerpt(strip_tags(sn.get("description")))[:200],
                 }
                 # 센터와 무관한 영상은 목록에 넣지 않는다(외부 언급·센터 관련 자체 홍보만)
                 if not C.video_relevant(rec):

@@ -550,7 +550,7 @@
       SI.kpiCard({ k: "수집 원본", v: SI.num(C.collected_total) + "<small>건</small>", b: "네이버 검색·유튜브 API 수집(중복 제거 후)", go: "" }) +
       SI.kpiCard({ k: "플랫폼 데이터", v: SI.num(C.ext_total + C.own_relevant) + "<small>건</small>", b: "외부 언급 " + SI.num(C.ext_total) + " + 자체 홍보 " + SI.num(C.own_relevant) + " · 기간 내 날짜 확인 " + SI.num((C.ext_dated || 0) + (C.own_dated || 0)) + " / " + ("기간 미확인 " + SI.num((C.ext_nodate || 0) + (C.own_nodate || 0))), go: "" }) +
       SI.kpiCard({ k: "제외", v: SI.num(C.none + C.regional + (C.own_excluded || 0) + (C.personal_excluded || 0)) + "<small>건</small>", b: "관련 없음 " + SI.num(C.none) + " · 다른 지역 밀알 " + SI.num(C.regional) + " · 센터 무관 자체 채널 " + SI.num(C.own_excluded || 0) + " · 개인 일상·생일 글 " + SI.num(C.personal_excluded || 0), go: "" }) +
-      SI.kpiCard({ k: "마지막 수집", v: SI.esc((ci.at || "").slice(5, 16) || SI.ymd(SI.META.data_updated)), small: true,
+      SI.kpiCard({ k: "마지막 수집", v: SI.esc(SI.ymd((ci.at || "").slice(0, 10)) || SI.ymd(SI.META.data_updated)), small: true,
         b: "상태 " + (ci.statusText || "-") + " · 방식 " + (ci.modeText || "-") + " · 신규 " + SI.num(ci.added || 0) + "건", go: "" }) +
       '</div>' +
 
@@ -656,9 +656,12 @@
       var el = $("#runStatus");
       if (!el) return;
       var modeTxt = st.mode ? (' · ' + SI.esc(st.mode)) : '';
+      /* 수집 시각도 화면의 다른 날짜와 같은 YYYY.MM.DD 형식으로 보여 준다. */
+      var atRaw = String(st.at || "");
+      var atTxt = /^\d{4}-\d{2}-\d{2}/.test(atRaw) ? SI.ymd(atRaw.slice(0, 10)) + atRaw.slice(10) : atRaw;
       el.innerHTML = st.ok
-        ? '<span class="tag green">성공</span> ' + SI.esc(st.at || "") + modeTxt + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
-        : '<span class="tag red">실패</span> ' + SI.esc(st.at || "") + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
+        ? '<span class="tag green">성공</span> ' + SI.esc(atTxt) + modeTxt + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
+        : '<span class="tag red">실패</span> ' + SI.esc(atTxt) + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
     }).catch(function () {
       var el = $("#runStatus");
       if (el) el.innerHTML = '<span class="tag gray">기록 없음</span> 자동 수집을 아직 실행하지 않았습니다(워크플로우·Secrets 설정 전이면 정상)';

@@ -710,3 +710,156 @@ body.print-report .no-print{display:none!important}
   .toolbar .dl-label{display:none}
   #btnRepCsv,#btnRepXls,#btnRepPrint{flex:1 1 30%;justify-content:center;min-width:0;padding:9px 8px;font-size:12px}
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.2.2 — 기업·기관 화면 개선 (2026-12-17)
+   · 고정 헤더: 반투명 blur 제거 → 완전 불투명 + 높이 축소
+   · 요약 카드 클릭 필터 활성 상태
+   · 기관 표: 가로 스크롤 + 기관명 열 고정, 검색·정렬·전체 보기·발췌 접기
+   · 순위 막대: 0보다 큰 값에 최소 길이, 건수·비중 글자 확대
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{--tbh:52px}
+
+/* ── 고정 헤더: 불투명 배경 + 낮은 높이 ── */
+.topbar{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;
+  padding:6px 22px;min-height:var(--tbh);gap:10px;box-shadow:0 1px 0 var(--line)}
+.topbar h1{font-size:16px;line-height:1.3}
+.topbar .sub{font-size:11px;line-height:1.3}
+.topbar .pill{padding:3px 9px;font-size:11px}
+.menu-btn{width:34px;height:34px;border-radius:9px}
+.filterbar{top:var(--tbh);padding:8px 22px}
+
+/* ── 요약 카드: 누르면 표가 걸러진다 ── */
+.kpi{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.kpi.on{border-color:var(--g600);box-shadow:inset 0 0 0 1px var(--g600),0 6px 16px -12px rgba(16,40,28,.5)}
+.kpi.on:after{content:"✓";color:var(--g700);font-weight:900}
+.kpi.on .k{color:var(--g800)}
+.kpi .k{padding-right:14px}
+.kpi[aria-pressed="true"]{background:var(--g25)}
+
+/* ── 기관 표 도구줄 ── */
+.org-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.org-search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;padding:0 9px;min-width:0;flex:1 1 190px;max-width:280px}
+.org-search svg{width:14px;height:14px;flex:0 0 14px;color:var(--muted2)}
+.org-search input{border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;
+  color:var(--ink);padding:7px 0;width:100%;min-width:0}
+.org-search input::-webkit-search-cancel-button{cursor:pointer}
+.org-sort{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.org-sort select{border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;
+  font-size:12.5px;font-weight:700;color:var(--ink2);padding:7px 8px;max-width:140px}
+.org-count{font-size:11.5px;color:var(--muted2);font-weight:700;margin-left:auto;white-space:nowrap}
+.org-more{display:flex;justify-content:center;margin:10px 0 0}
+.org-more .btn{min-width:180px;justify-content:center}
+
+/* ── 기관 표: 가로 스크롤 + 기관명 열 고정 ── */
+.tbl-wrap.tbl-wrap-orgs{overflow-x:auto}
+table.tbl.tbl-orgs{min-width:0}
+table.tbl.tbl-orgs th,table.tbl.tbl-orgs td{vertical-align:top}
+table.tbl.tbl-orgs th:first-child,table.tbl.tbl-orgs td:first-child{
+  position:sticky;left:0;z-index:2;background:#fff;
+  box-shadow:1px 0 0 var(--line2),-6px 0 8px -8px rgba(16,40,28,.25)}
+table.tbl.tbl-orgs thead th:first-child{background:var(--g25);z-index:4}
+table.tbl.tbl-orgs tbody tr:nth-child(even) td:first-child{background:#FBFDFB}
+table.tbl.tbl-orgs tbody tr:hover td:first-child{background:#F5FAF7}
+/* 발췌 접기/펼치기 */
+.tbl .exc{margin-top:3px}
+.tbl .exc>summary{list-style:none;cursor:pointer;font-size:11px;font-weight:800;color:var(--g700);
+  display:inline-flex;align-items:center;gap:3px;padding:1px 0;border-radius:5px}
+.tbl .exc>summary::-webkit-details-marker{display:none}
+.tbl .exc>summary:before{content:"▸";font-size:10px;color:var(--muted2)}
+.tbl .exc[open]>summary:before{content:"▾"}
+.tbl .exc[open]>summary{color:var(--g800)}
+.tbl .exc .sm{display:block;-webkit-line-clamp:unset;overflow:visible;margin-top:4px;
+  padding:7px 9px;background:var(--g25);border:1px solid var(--line2);border-radius:8px}
+.tbl .exc .sm:empty{display:none}
+
+/* ── 순위 막대: 최소 길이 + 숫자 확대 ── */
+.bars.rank .barrow{grid-template-columns:minmax(96px,150px) 1fr 96px;gap:10px}
+.bars.rank .track{height:15px}
+.bars.rank .fill{min-width:6px}
+.barrow .val{font-size:13px;font-weight:900;color:var(--g900)}
+.barrow .val small{font-size:10.5px;color:var(--muted);font-weight:800}
+.barrow .val em{font-size:11px;font-weight:900;color:var(--g700);margin-left:5px}
+
+/* ── 빈 섹션: 한 줄 안내로 접기 ── */
+.card.oneline{padding:10px 15px;margin-bottom:12px}
+.card.oneline .note{margin:0;font-size:11.5px}
+.card.oneline .note b{color:var(--ink2)}
+
+/* ── 드로어 닫기 버튼(모바일) ── */
+.sb-close{display:none;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--line);
+  background:#fff;border-radius:9px;color:var(--ink2);cursor:pointer;margin-left:auto;flex:0 0 32px}
+.sb-brand .mark{display:flex;align-items:center;gap:9px;width:100%}
+
+@media (max-width:960px){
+  :root{--tbh:48px}
+  .topbar{padding:5px 12px;gap:8px}
+  .sb-close{display:inline-flex}
+  .sb-brand{padding:13px 12px 11px 16px}
+  .filterbar{top:var(--tbh);padding:7px 12px}
+  table.tbl.tbl-orgs{min-width:660px}
+  table.tbl.tbl-orgs th,table.tbl.tbl-orgs td{padding:8px 9px}
+  table.tbl.tbl-orgs td.t{max-width:230px}
+  .bars.rank .barrow{grid-template-columns:minmax(80px,110px) 1fr 82px;gap:7px}
+}
+@media (max-width:720px){
+  .topbar .sub{display:none}
+  .topbar h1{font-size:15px}
+  .topbar .right{gap:5px}
+  .topbar .pill{padding:3px 7px;font-size:10.5px}
+  .org-search{max-width:none;flex:1 1 100%}
+  .org-count{margin-left:0;width:100%}
+  .barrow .val{font-size:12.5px}
+}
+@media print{
+  .org-tools,.org-more,.sb-close{display:none!important}
+  table.tbl.tbl-orgs th:first-child,table.tbl.tbl-orgs td:first-child{position:static!important;box-shadow:none!important}
+  .tbl .exc>summary{display:none}
+  .tbl .exc .sm{display:block!important;background:transparent;border:0;padding:0}
+}
+
+/* 기관 표의 가로 스크롤 안내: 휴대폰에서만 보인다 */
+.org-table-card .scrollhint{display:none}
+@media (max-width:960px){.org-table-card .scrollhint{display:block}}
+.org-table-card{scroll-margin-top:calc(var(--tbh) + 96px)}
+
+/* 아주 좁은 화면: 헤더 한 줄 유지(기간 표시는 필터줄에 있으므로 헤더에서는 숨긴다) */
+@media (max-width:720px){
+  .topbar .right #topRange{display:none}
+  .topbar .right{gap:0}
+}
+
+/* 기관 표 열 폭: 기관명이 글자 단위로 쪼개지지 않도록 폭을 고정한다 */
+table.tbl.tbl-orgs{table-layout:fixed;width:100%}
+table.tbl.tbl-orgs col.c-org{width:152px}
+table.tbl.tbl-orgs col.c-prog{width:206px}
+table.tbl.tbl-orgs col.c-cnt{width:62px}
+table.tbl.tbl-orgs col.c-date{width:124px}
+table.tbl.tbl-orgs col.c-kind{width:104px}
+table.tbl.tbl-orgs td:first-child b{word-break:keep-all;overflow-wrap:anywhere}
+table.tbl.tbl-orgs .org-cell{align-items:flex-start}
+
+/* 순위 막대 이름: 한 줄로 두고 넘치면 말줄임 */
+.bars .nm{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+.bars .nm .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bars .nm .bdg,.bars .nm .rk{flex:0 0 auto}
+
+@media (max-width:960px){
+  table.tbl.tbl-orgs{min-width:700px}
+  table.tbl.tbl-orgs col.c-org{width:118px}
+  table.tbl.tbl-orgs col.c-prog{width:118px}
+  table.tbl.tbl-orgs col.c-cnt{width:52px}
+  table.tbl.tbl-orgs col.c-date{width:114px}
+  table.tbl.tbl-orgs col.c-kind{width:86px}
+  .bars.rank .barrow{grid-template-columns:minmax(104px,1.45fr) 1fr 68px;gap:6px}
+}
+
+/* 기관명 칸: 점·이름을 한 줄에, 유형은 이름 아래 줄에 (이름이 글자 단위로 쪼개지지 않게) */
+table.tbl.tbl-orgs .org-cell{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:center}
+table.tbl.tbl-orgs .org-cell .dotc{grid-column:1;grid-row:1}
+table.tbl.tbl-orgs .org-cell b{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+table.tbl.tbl-orgs .org-cell .mini{grid-column:2;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:960px){
+  table.tbl.tbl-orgs col.c-org{width:124px}
+}
