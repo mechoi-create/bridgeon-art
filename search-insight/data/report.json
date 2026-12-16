@@ -2,12 +2,12 @@
  "meta": {
   "site": "밀알문화예술센터 Search Insight",
   "org": "밀알복지재단 밀알문화예술센터",
-  "version": "v3.5.4",
+  "version": "v3.6.0",
   "range": {
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 14:24",
+  "generated_at": "2026-12-16 14:55",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-10-28",
@@ -45,9 +45,9 @@
    "밀알복지재단",
    "장애인식개선교육"
   ],
-  "dataset_total": 3038,
+  "dataset_total": 3070,
   "ext_total": 2471,
-  "own_total": 567,
+  "own_total": 599,
   "source_labels": {
    "blog": "블로그",
    "news": "뉴스",
@@ -105,14 +105,14 @@
   "confirmed_partners_note": "'협력 확인'은 사용자가 직접 확인해 준 기관만 표시합니다(우리은행·SC제일은행·KB국민카드·코이카·하나카드 5곳). 하나은행·하나금융그룹은 '함께 언급'으로만 표시합니다."
  },
  "collection": {
-  "collected_total": 47326,
+  "collected_total": 47358,
   "unique_all": 56171,
   "out_of_range": 9019,
   "ext_total": 2471,
   "ext_dated": 707,
   "ext_nodate": 1764,
-  "own_relevant": 567,
-  "own_dated": 35,
+  "own_relevant": 599,
+  "own_dated": 67,
   "own_nodate": 532,
   "own_all": 638,
   "own_from_ext": {
@@ -162,15 +162,15 @@
    },
    "instagram": {
     "label": "인스타그램(@miral_official_)",
-    "collected": 10,
+    "collected": 185,
     "newest": "2026-12-15",
-    "oldest": "2026-12-08",
-    "note": "비로그인 열람 한계로 최신 10건(2026-12-01~2026-12-15)만 확인 · 센터·브릿지온 관련 4건만 반영(하한값)"
+    "oldest": "2026-01-26",
+    "note": "2026-01-01~12-15 기간 공식 계정 게시물 185건 전체 확인 · 센터·브릿지온 관련 36건 반영"
    }
   },
   "in_dataset": {
    "blog": 180,
-   "instagram": 4,
+   "instagram": 36,
    "news": 548,
    "youtube": 10,
    "webkr": 2075,
@@ -1686,14 +1686,14 @@
    "정확도순(sort=sim) 보조 수집은 관련도 순서라 기간 밖(1990~2025년) 문서도 섞여 들어옵니다. 기간 판정은 날짜가 있는 출처(블로그·뉴스·유튜브)로만 했습니다.",
    "유튜브 검색 API는 검색어당 최대 2페이지(100건)까지 받았습니다(일일 할당량 보호). 조회수는 검색 API가 주지 않아 표시하지 않습니다.",
    "센터 사업인지 확인되지 않은 문서(예: 하나카드 일반 사회공헌 기사, 'KAC'만 나오는 문서)는 '관련 없음'으로 세지 않고 뺐습니다.",
-   "인스타그램(@miral_official_)은 로그인 없이 볼 수 있는 범위가 최신 10건(2026-12-01~2026-12-15)뿐이었습니다. 그중 센터·브릿지온 관련 4건만 '자체 홍보(인스타그램)'로 넣었습니다. 따라서 이 항목은 2026년 전체 게시물 수가 아닌 하한값입니다(프로필 목록은 로그인해야 열리고, 개별 게시물 페이지에만 접근됩니다). 게시일은 게시물의 실제 작성 시각을 한국 시간(KST)으로 환산했습니다."
+   "인스타그램(@miral_official_)은 2026-01-01~12-15 기간 게시물 185건(2026-01-02~2026-12-15)을 공식 계정 프로필 그리드에서 끝까지 확인했습니다. 그중 센터·브릿지온 관련 36건만 '자체 홍보(인스타그램)'로 넣었고, 재단 공통 캠페인·사연·이벤트·수어톡톡 등은 제외했습니다. 게시일은 게시물 shortcode를 풀어 한국 시간(KST)으로 환산했습니다(이미지 alt의 날짜는 미국 시간대 기준이라 하루 앞당겨 표시됩니다)."
   ],
   "runs": [
    {
-    "at": "2026-12-16 14:24",
+    "at": "2026-12-16 14:55",
     "mode": "수동 전체 재수집(2026년 1~12월)",
     "added": 882,
-    "total": 3038,
+    "total": 3070,
     "ok": true,
     "note": "검색어 25개 · 2026-01-01~12-15 · 신규 문서 870건, 유튜브 12건 · 기존 유지 170건"
    },
@@ -1766,8 +1766,8 @@
   "personal_excluded_note": "개인 생일·일상 글(제목·요약이 센터 사업과 무관한 개인 기록)은 데이터에서 뺐습니다. 제목은 화면에 남기지 않았습니다.",
   "nodate_ext": 1367,
   "new_collection": {
-   "instagram_added": 4,
-   "instagram_skipped": 6,
+   "instagram_added": 36,
+   "instagram_skipped": 149,
    "keywords": [
     "밀알문화예술센터",
     "밀알복지재단",
@@ -1834,11 +1834,11 @@
     "(?:미술|음악|예술)\\s*교육[^.]{0,15}(?:발달\\s*장애|장애인)"
    ],
    "searched": 0,
-   "count": 1651,
-   "dated": 443,
+   "count": 1665,
+   "dated": 457,
    "nodate": 1208,
    "ext_dated": 427,
-   "own_dated": 16,
+   "own_dated": 30,
    "nodate_ext": 1004,
    "nodate_own": 204
   },
@@ -1855,11 +1855,11 @@
    "desc": "음악 교육·연주 단 사업",
    "keywords": [],
    "searched": 0,
-   "count": 604,
-   "dated": 41,
+   "count": 607,
+   "dated": 44,
    "nodate": 563,
    "ext_dated": 37,
-   "own_dated": 4,
+   "own_dated": 7,
    "nodate_ext": 417,
    "nodate_own": 146
   },
@@ -1909,11 +1909,11 @@
     "KB\\s*Allegro"
    ],
    "searched": 1,
-   "count": 183,
-   "dated": 30,
+   "count": 186,
+   "dated": 33,
    "nodate": 153,
    "ext_dated": 26,
-   "own_dated": 4,
+   "own_dated": 7,
    "nodate_ext": 125,
    "nodate_own": 28
   },
@@ -1930,11 +1930,11 @@
    "desc": "미술 교육·창작 지원 사업",
    "keywords": [],
    "searched": 0,
-   "count": 432,
-   "dated": 232,
+   "count": 435,
+   "dated": 235,
    "nodate": 200,
    "ext_dated": 224,
-   "own_dated": 8,
+   "own_dated": 11,
    "nodate_ext": 169,
    "nodate_own": 31
   },
@@ -1960,11 +1960,11 @@
     "제\\s*\\d+\\s*회\\s*봄"
    ],
    "searched": 1,
-   "count": 431,
-   "dated": 232,
+   "count": 434,
+   "dated": 235,
    "nodate": 199,
    "ext_dated": 224,
-   "own_dated": 8,
+   "own_dated": 11,
    "nodate_ext": 169,
    "nodate_own": 30
   },
@@ -2085,11 +2085,11 @@
    "desc": "성인 발달장애 예술인의 미술 창작과 취업·자립 연계",
    "keywords": [],
    "searched": 0,
-   "count": 627,
-   "dated": 171,
+   "count": 635,
+   "dated": 179,
    "nodate": 456,
    "ext_dated": 166,
-   "own_dated": 5,
+   "own_dated": 13,
    "nodate_ext": 432,
    "nodate_own": 24
   },
@@ -2111,11 +2111,11 @@
     "dream\\s*wings"
    ],
    "searched": 1,
-   "count": 562,
-   "dated": 161,
+   "count": 567,
+   "dated": 166,
    "nodate": 401,
    "ext_dated": 158,
-   "own_dated": 3,
+   "own_dated": 8,
    "nodate_ext": 384,
    "nodate_own": 17
   },
@@ -2165,11 +2165,11 @@
     "KAC"
    ],
    "searched": 1,
-   "count": 66,
-   "dated": 11,
+   "count": 69,
+   "dated": 14,
    "nodate": 55,
    "ext_dated": 9,
-   "own_dated": 2,
+   "own_dated": 5,
    "nodate_ext": 48,
    "nodate_own": 7
   },
@@ -2185,11 +2185,11 @@
    "desc": "장애 청소년 체육 지원 사업을 묶은 상위 분류(세부 사업의 합집합, 중복 없음)",
    "keywords": [],
    "searched": 0,
-   "count": 77,
-   "dated": 6,
+   "count": 78,
+   "dated": 7,
    "nodate": 71,
    "ext_dated": 6,
-   "own_dated": 0,
+   "own_dated": 1,
    "nodate_ext": 19,
    "nodate_own": 52
   },
@@ -2213,11 +2213,11 @@
     "저소득\\s*장애\\s*청소년\\s*운동선수"
    ],
    "searched": 1,
-   "count": 77,
-   "dated": 6,
+   "count": 78,
+   "dated": 7,
    "nodate": 71,
    "ext_dated": 6,
-   "own_dated": 0,
+   "own_dated": 1,
    "nodate_ext": 19,
    "nodate_own": 52
   },
@@ -2270,11 +2270,11 @@
     "브릿지온\\s*작가"
    ],
    "searched": 1,
-   "count": 660,
-   "dated": 133,
+   "count": 669,
+   "dated": 142,
    "nodate": 527,
    "ext_dated": 126,
-   "own_dated": 7,
+   "own_dated": 16,
    "nodate_ext": 455,
    "nodate_own": 72
   },
@@ -2298,11 +2298,11 @@
     "황가람"
    ],
    "searched": 1,
-   "count": 272,
-   "dated": 46,
+   "count": 276,
+   "dated": 50,
    "nodate": 226,
    "ext_dated": 39,
-   "own_dated": 7,
+   "own_dated": 11,
    "nodate_ext": 177,
    "nodate_own": 49
   },
@@ -2327,11 +2327,11 @@
     "인식개선\\s*캠페인"
    ],
    "searched": 0,
-   "count": 238,
-   "dated": 38,
+   "count": 240,
+   "dated": 40,
    "nodate": 200,
    "ext_dated": 37,
-   "own_dated": 1,
+   "own_dated": 3,
    "nodate_ext": 164,
    "nodate_own": 36
   },
@@ -2419,11 +2419,11 @@
     "展"
    ],
    "searched": 0,
-   "count": 1665,
-   "dated": 499,
+   "count": 1678,
+   "dated": 512,
    "nodate": 1166,
    "ext_dated": 482,
-   "own_dated": 17,
+   "own_dated": 30,
    "nodate_ext": 996,
    "nodate_own": 170
   },
@@ -2439,11 +2439,11 @@
    "desc": "위 분류에 해당하지 않는 센터·브릿지온 관련 문서",
    "keywords": [],
    "searched": 0,
-   "count": 220,
-   "dated": 40,
+   "count": 224,
+   "dated": 44,
    "nodate": 180,
    "ext_dated": 37,
-   "own_dated": 3,
+   "own_dated": 7,
    "nodate_ext": 59,
    "nodate_own": 121
   }
