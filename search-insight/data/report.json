@@ -7,7 +7,7 @@
    "start": "2026-01-01",
    "end": "2026-12-15"
   },
-  "generated_at": "2026-12-16 19:52",
+  "generated_at": "2026-12-16 19:59",
   "data_updated": "2026-12-15",
   "collection_start": "2026-01-01",
   "news_coverage_start": "2026-01-08",
@@ -91,7 +91,7 @@
    "enabled": false,
    "status": "manual",
    "last_mode": "수동 전체 재구성(1순위 반영)",
-   "last_success": "2026-12-16 19:52",
+   "last_success": "2026-12-16 19:59",
    "last_added": 360,
    "collector": "search-insight/scripts/collect_update.py",
    "workflow": ".github/workflows/update-search-insight.yml",
@@ -1872,10 +1872,10 @@
    "out_of_range": 788,
    "still_unknown": 1237,
    "by_evidence": {
-    "text": 38,
-    "meta": 214,
-    "label": 19,
-    "month": 0
+    "text": 122,
+    "meta": 864,
+    "label": 55,
+    "month": 18
    },
    "fail_reason": {
     "페이지에 날짜 표기 없음": 863,
