@@ -63,7 +63,7 @@ search-insight/
 
 ### 화면(CSS·JS)을 고쳤을 때
 GitHub Pages는 파일을 약 10분 캐시합니다. `assets/app.css`·`app.js`·`report.js`를 고치면
-`index.html`의 `?v=4.0.1` 같은 버전 값을 올려 커밋하세요. 그래야 방문자에게 새 파일이 바로 보입니다.
+`index.html`의 `?v=4.0.3` 같은 버전 값을 올려 커밋하세요. 그래야 방문자에게 새 파일이 바로 보입니다.
 
 ### API 키(Secrets)
 저장소 **Settings → Secrets and variables → Actions**에 아래 3개를 등록합니다.
