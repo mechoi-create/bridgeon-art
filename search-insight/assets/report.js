@@ -8,11 +8,13 @@
   /* 마지막 실행 결과 문구 — 처음부터 실제 값(update_status)으로 그린다. */
   function runStatusText(st) {
     if (!st) return '<span class="tag gray">기록 없음</span> 자동 수집을 아직 실행하지 않았습니다(자동 수집 설정 전이면 정상)';
+    var ok = (typeof st.ok === "boolean") ? st.ok
+      : !(String(st.status || "").toLowerCase() === "fail" || String(st.status || "").toLowerCase() === "failed");
     var atRaw = String(st.at || "");
     var atTxt = /^\d{4}-\d{2}-\d{2}/.test(atRaw) ? SI.ymd(atRaw.slice(0, 10)) + atRaw.slice(10) : atRaw;
-    return st.ok
+    return ok
       ? '<span class="tag green">성공</span> ' + SI.esc(atTxt) + (st.mode ? ' · ' + SI.esc(st.mode) : '') + ' · 새 문서 ' + SI.num(st.added || 0) + '건 · 영상 ' + SI.num(st.added_videos || 0) + '편'
-      : '<span class="tag red">실패</span> ' + SI.esc(atTxt) + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
+      : '<span class="tag red">실패</span> ' + SI.esc(atTxt) + (st.last_success_at || st.last_success ? ' · 마지막 성공 ' + SI.esc(String(st.last_success_at || st.last_success)) : '') + ' · ' + SI.esc(st.error || "오류 내용 없음") + ' — 이전 데이터가 그대로 표시되고 있습니다';
   }
 
   function monthsBetween(a, b) {
@@ -480,7 +482,7 @@
         SI.kpiCard({ k: "기간 외로 분류", v: SI.num(de.out_of_range) + "<small>건</small>", b: "과거 연도(2012~2025) 문서를 데이터에서 뺌", go: "" }) +
         SI.kpiCard({ k: "남은 기간 미확인(참고)", v: SI.num(de.still_unknown) + "<small>건</small>", b: "대표 숫자에 넣지 않음", go: "" }) +
         '</div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th class="num">건수</th><th>설명</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>항목</th><th class="num">건수</th><th>설명</th></tr></thead><tbody>' +
         '<tr><td>확인 대상(기간 미확인 문서)</td><td class="num">' + SI.num(de.target) + '</td><td class="mini">웹문서·카페글 등 날짜 필드가 없는 문서</td></tr>' +
         '<tr><td>제목·요약의 날짜 표기로 확인</td><td class="num">' + SI.num(ev.text || 0) + '</td><td class="mini">2026.03.27 · 2026-03-27 · 2026년 3월 27일 형식</td></tr>' +
         '<tr><td>페이지 발행일 정보로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">발행·수정 시각 표기(페이지 정보)</td></tr>' +
@@ -502,7 +504,7 @@
       if (!ms.length) return '';
       return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>뉴스 수집 범위</h2>' +
         '<span class="hint">월별 검색 보완 결과 · 사실대로 표시</span></div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">월별 검색으로 받은 기사</th><th class="num">새로 넣은 문서</th><th class="num">기간 내 보도(문서)</th><th>비고</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>월</th><th class="num">월별 검색으로 받은 기사</th><th class="num">새로 넣은 문서</th><th class="num">기간 내 보도(문서)</th><th>비고</th></tr></thead><tbody>' +
         ms.map(function (m) {
           return '<tr><td><b>' + m.month.slice(0, 4) + '.' + m.month.slice(5) + '</b></td><td class="num">' + SI.num(m.collected) + '</td>' +
             '<td class="num">' + SI.num(m.added) + '</td><td class="num">' + SI.num(m.in_dataset) + '</td><td class="mini">' + SI.esc(m.note) + '</td></tr>';
@@ -519,7 +521,7 @@
       if (!audit.length) return '';
       return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업별 검색어·매칭 점검</h2>' +
         '<span class="hint">0건 사업이 실제 0건인지 확인</span></div>' +
-        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>사업</th><th class="num">매칭 문서</th><th>최근 매칭 문서 예시</th><th>진단</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>사업</th><th class="num">매칭 문서</th><th>최근 매칭 문서 예시</th><th>진단</th></tr></thead><tbody>' +
         audit.map(function (a) {
           return '<tr><td><b>' + SI.esc(a.name) + '</b><div class="mini">' + SI.num(a.dated) + '건 날짜 확인 · ' + SI.num(a.nodate) + '건 기간 미확인</div></td>' +
             '<td class="num">' + SI.num(a.count) + '</td>' +
@@ -529,7 +531,7 @@
         '<p class="note">※ 사업을 가려내는 말(검색어·분류 키워드)이 제목·요약에 나오는지로 문서를 묶습니다. 0건인 사업은 키워드가 아니라 <b>수집된 문서 자체가 없거나(검색 결과 0) 기간 밖 문서</b>여서 0건입니다. ' +
         '검색어를 바꾸면 다음 수집부터 적용됩니다.</p>' +
         '<details class="devnote"><summary>관리자용 — 사업별 검색어·분류 규칙 보기</summary>' +
-        '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>사업</th><th>검색어·분류 규칙</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl cardify"><thead><tr><th>사업</th><th>검색어·분류 규칙</th></tr></thead><tbody>' +
         audit.map(function (a) {
           var kw = (a.keywords || []).join(' · ') || '—';
           return '<tr><td><b>' + SI.esc(a.name) + '</b></td><td style="font-size:11px;color:var(--muted)"><code>' + SI.esc(kw) + '</code></td></tr>';
@@ -546,7 +548,7 @@
         SI.kpiCard({ k: "규칙 개선 후", v: SI.num(cls.unclassified_rule_only) + "<small>건</small>", b: "이슈 규칙 12개 추가 적용(같은 문서 기준)", go: "" }) +
         SI.kpiCard({ k: "현재 미분류", v: SI.num(cls.unclassified_after) + "<small>건</small>", b: "날짜 확인·뉴스 보완으로 문서가 늘어난 뒤 기준", go: "" }) +
         '</div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>새로 만든 이슈</th><th class="num">현재 문서</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>새로 만든 이슈</th><th class="num">현재 문서</th></tr></thead><tbody>' +
         (cls.new_issues || []).map(function (x) {
           return '<tr><td><b>' + SI.esc(x.name) + '</b></td>' +
             '<td class="num">' + SI.num((cls.issue_doc_counts || {})[x.name] || 0) + '</td></tr>';
@@ -554,7 +556,7 @@
         '<p class="note">※ 언론보도 미분류는 ' + SI.num(cls.press_unclassified_before) + '건 → ' + SI.num(cls.press_unclassified_after) + '건으로 줄었습니다. ' +
         '남은 미분류는 사업과 무관한 일반 기사(재단 다른 사업·타 기관 행사)이거나 어느 행사인지 제목만으로 정할 수 없는 문서입니다.</p>' +
         '<details class="devnote"><summary>관리자용 — 새로 만든 이슈의 분류 규칙 보기</summary>' +
-        '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>이슈</th><th>분류 규칙</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl cardify"><thead><tr><th>이슈</th><th>분류 규칙</th></tr></thead><tbody>' +
         (cls.new_issues || []).map(function (x) {
           return '<tr><td><b>' + SI.esc(x.name) + '</b></td><td style="font-size:11px;color:var(--muted)"><code>' + SI.esc(x.rule) + '</code></td></tr>';
         }).join('') + '</tbody></table></div></details></div>';
@@ -568,7 +570,7 @@
         return (i.t + " " + i.n).toLowerCase().indexOf(qq) >= 0;
       }).slice(0, 30);
       if (!list.length) return SI.empty("검색어와 맞는 문서가 없습니다.");
-      return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>문서</th><th>사업 태그</th><th>채널</th><th>게시일</th></tr></thead><tbody>' +
+      return '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>문서</th><th>사업 태그</th><th>채널</th><th>게시일</th></tr></thead><tbody>' +
         list.map(function (i) {
           return '<tr><td class="t"><a href="' + SI.esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + SI.esc(SI.titleOf(i)) + '</a></td>' +
             '<td>' + (i.prog || []).map(function (p) { return '<span class="tag outline">' + SI.esc(SI.progName(p)) + '</span>'; }).join(" ") + '</td>' +
@@ -586,7 +588,7 @@
       }
       return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>지표 설계 — 산식·데이터 출처</h2>' +
         '<span class="hint">지표마다 산식과 출처를 화면에 함께 표시</span></div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>지표</th><th>산식</th><th>데이터 출처</th><th>수집 범위·한계</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>지표</th><th>산식</th><th>데이터 출처</th><th>수집 범위·한계</th></tr></thead><tbody>' +
         row('5-1', '유튜브 조회수·좋아요·댓글', SI.esc(yt.formula || ''), SI.esc(yt.source || ''), '영상 ' + SI.num(yt.collected) + ' / ' + SI.num(yt.total) + '편 · 누적값(' + SI.esc(yt.fetched_at || '-') + ' 조회)') +
         row('5-2', '블로그 공감·댓글', SI.esc(bl.formula || ''), SI.esc(bl.source || ''), '네이버 블로그 ' + SI.num(bl.collected) + ' / ' + SI.num(bl.total) + '건(공감 ' + SI.num((bl.like || {}).sum) + '·댓글 ' + SI.num((bl.comments || {}).sum) + ') · 티스토리 ' + SI.num((bl.unsupported || []).length) + '건 미수집 · 댓글 ' + SI.num(bl.collected - ((bl.comments || {}).n || 0)) + '건 미확인') +
         row('5-3', '매체 영향력 가중치', SI.esc(mw.formula || ''), SI.esc(mw.source || ''), (mw.types || []).map(function (t) { return SI.esc(t.name) + ' ×' + t.weight; }).join(' · ') + ' · 기본 ' + (mw.unmapped_docs != null ? SI.num(mw.unmapped_docs) + '건' : '') + ' · 공식 지표 아님') +
@@ -612,7 +614,7 @@
       '</div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>수집 방식·업데이트 상태</h2><span class="hint">' + SI.esc(ci.modeText || "수동") + ' 수집 · ' + SI.esc(ci.statusText || "-") + '</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>' +
       '<tr><td>마지막 수집 시각</td><td><b>' + SI.esc(ci.at || auto.last_success || "-") + '</b> · 상태 <b>' + SI.esc(ci.statusText || "-") + '</b> · 방식 <b>' + SI.esc(ci.modeText || "수동") + '</b>' + (ci.error ? ' · 오류 ' + SI.esc(ci.error) : '') + '</td></tr>' +
       '<tr><td>신규 수집 건수</td><td><b>' + SI.num(ci.added || 0) + '건</b>' + ((ci.addedDates || ci.addedNews) ? ' (날짜 확인 ' + SI.num(ci.addedDates) + ' · 뉴스 보완 ' + SI.num(ci.addedNews) + ')' : '') + '</td></tr>' +
       '<tr><td>수집 방식</td><td><b>' + SI.esc(ci.auto ? "자동 수집" : "수동 수집") + '</b> — ' + SI.esc(ci.mode || "") + '. ' + SI.esc(ci.note || "") + '</td></tr>' +
@@ -622,7 +624,7 @@
       '<details class="devnote"><summary>관리자용 설정 안내 보기</summary>' +
       '<ul class="find" style="margin-top:6px">' +
       '<li>수집 프로그램 <code>' + SI.esc(String(auto.collector || "search-insight/scripts/collect_update.py").replace("search-insight/scripts/", "")) + '</code> · 자동 실행 설정 <code>' + SI.esc(String(auto.workflow || ".github/workflows/update-search-insight.yml").replace(".github/workflows/", "")) + '</code></li>' +
-      '<li>자동 수집: 저장소의 비밀 설정 3개를 넣고 자동 수집을 한 번 실행하면 그때부터 매일 자동으로 돕니다. 등록 전에는 수동입니다(설치 안내서: <code>work/search-insight-v4-stage1/github-actions-setup/</code>).</li>' +
+      '<li>자동 수집: 저장소의 비밀 설정(Secrets) 3개를 넣고 자동 수집 워크플로를 등록하면 매일 03:10(KST)에 자동으로 돕니다. 등록 전에는 수동입니다(안내서: <code>AUTO-COLLECT.md</code>).</li>' +
       '<li>필요한 비밀 설정: <code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</li>' +
       '<li>실행 이력·실패 처리: 저장소의 자동 실행 기록에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 수집 결과 파일에 기록합니다.</li>' +
       '</ul></details></div>' +
@@ -637,7 +639,7 @@
       '<p class="note">변경 방법: 관리자용 설정 파일의 검색어 목록을 고쳐 다시 수집하면 다음 수집부터 반영됩니다.</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>출처별 수집 현황</h2></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>출처</th><th class="num">수집</th><th class="num">플랫폼</th><th>최신</th><th>가장 오래된</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>출처</th><th class="num">수집</th><th class="num">플랫폼</th><th>최신</th><th>가장 오래된</th></tr></thead><tbody>' +
       Object.keys(SI.META.source_labels || {}).map(function (k) {
         var p = ps[k] || {};
         return '<tr><td><b>' + SI.esc(SI.srcName(k)) + '</b></td><td class="num">' + SI.num(p.collected) + '</td><td class="num">' + SI.num((C.in_dataset || {})[k]) + '</td>' +
@@ -649,7 +651,7 @@
       '</div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>사업 분류 규칙</h2><span class="hint">상위 ' + SI.num(progs.filter(function (p) { return p.level === "top"; }).length) + ' · 영역 ' + SI.num(progs.filter(function (p) { return p.level === "mid"; }).length) + ' · 세부 ' + SI.num(progs.filter(function (p) { return p.level === "leaf"; }).length) + '</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업(계층)</th><th>설명</th><th class="num">문서</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>사업(계층)</th><th>설명</th><th class="num">문서</th></tr></thead><tbody>' +
       progs.map(function (p) {
         var depth = (p.path || []).length - 1;
         var ind = depth > 0 ? ' style="padding-left:' + (11 + depth * 16) + 'px"' : '';
@@ -658,13 +660,13 @@
       }).join("") + '</tbody></table></div>' +
       '<p class="note">' + SI.esc(rules.program_multi || "") + ' ' + SI.esc(rules.count_basis || "") + '</p>' +
       '<details class="devnote"><summary>관리자용 — 사업별 분류 규칙(키워드) 보기</summary>' +
-      '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>사업</th><th>분류 규칙</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap" style="margin-top:6px"><table class="tbl cardify"><thead><tr><th>사업</th><th>분류 규칙</th></tr></thead><tbody>' +
       progs.map(function (p) {
         return '<tr><td><b>' + SI.esc(p.name) + '</b></td><td style="font-size:11px;color:var(--muted)"><code>' + SI.esc((p.keywords || []).join(" · ") || "—") + '</code></td></tr>';
       }).join("") + '</tbody></table></div></details></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널·성격 분류 규칙</h2><span class="hint">' + chOrder.length + '개 분류</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>분류</th><th>기준</th></tr></thead><tbody>' +
       chOrder.map(function (k) { return '<tr><td><b>' + SI.esc(chLabels[k] || k) + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + SI.esc(chRules[k] || "") + '</td></tr>'; }).join("") +
       '</tbody></table></div></div>' +
 
@@ -735,7 +737,7 @@
     function covTableHTML(all, pg) {
       if (!all.length) return SI.empty("검색어와 맞는 수집 조건이 없습니다.");
       var rows = all.slice((pg - 1) * COV_PAGE, pg * COV_PAGE);
-      return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>검색어</th><th>출처</th><th>정렬</th><th class="num">수집</th><th class="num">페이지</th><th>최신</th><th>가장 오래된</th><th>중단 사유</th></tr></thead><tbody>' +
+      return '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>검색어</th><th>출처</th><th>정렬</th><th class="num">수집</th><th class="num">페이지</th><th>최신</th><th>가장 오래된</th><th>중단 사유</th></tr></thead><tbody>' +
         rows.map(function (c) {
           return '<tr><td><b>' + SI.esc(c.keyword) + '</b></td><td>' + SI.esc(SI.srcName(c.source)) + '</td><td>' + SI.esc(c.sort === "date" ? "날짜순" : "정확도순") + '</td>' +
             '<td class="num">' + SI.num(c.raw) + '</td><td class="num">' + SI.num(c.pages) + '</td><td class="nowrap">' + SI.esc(c.newest || "-") + '</td><td class="nowrap">' + SI.esc(c.oldest || "-") + '</td>' +

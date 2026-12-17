@@ -1,6 +1,8 @@
 {
  "ok": true,
+ "status": "success",
  "at": "2026-12-16 20:02",
+ "last_success_at": "2026-12-16 20:02",
  "mode": "수동 전체 재구성(1순위: 데이터 신뢰도)",
  "auto": false,
  "added": 360,

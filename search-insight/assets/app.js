@@ -1673,6 +1673,83 @@
     });
   }
 
+  /* ───────────── 긴 표 접기 ─────────────
+     행이 많은 표는 상위 10행만 먼저 보여 주고 ‘전체 보기 / 접기’로 펼친다.
+     화면을 다시 그려도 펼침 상태는 화면+표 제목 기준으로 기억한다. */
+  function tblLimit() { return (window.innerWidth <= 640) ? 5 : 10; }  /* 휴대폰은 상위 5행, PC는 상위 10행 */
+  var TBL_OPEN = {};
+  var TBL_BUSY = false;
+
+  function foldKey(t) {
+    var card = t.closest(".card");
+    var h = card ? card.querySelector(".card-hd h2") : null;
+    var title = h ? h.textContent.replace(/\s+/g, " ").trim() : "";
+    var head = $$("thead th", t).map(function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }).join("|");
+    return state.view + "‖" + title + "‖" + head;
+  }
+
+  function foldOne(t) {
+    if (t.getAttribute("data-nofold") === "1") return;
+    var rows = $$("tbody tr", t);
+    var more = t._foldMore;
+    var LIM = tblLimit();
+    if (rows.length <= LIM) {
+      rows.forEach(function (r) { if (r.classList.contains("row-more")) r.classList.remove("row-more"); });
+      if (more && more.parentNode) more.parentNode.removeChild(more);
+      t._foldMore = null;
+      return;
+    }
+    var key = foldKey(t), open = !!TBL_OPEN[key];
+    rows.forEach(function (r, i) {
+      var hide = !open && i >= LIM;
+      if (r.classList.contains("row-more") !== hide) r.classList.toggle("row-more", hide);
+    });
+    if (!more || !more.parentNode) {
+      var wrap = t.closest(".tbl-wrap");
+      more = document.createElement("div");
+      more.className = "tbl-more no-print";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn sm";
+      more.appendChild(btn);
+      (wrap || t).insertAdjacentElement("afterend", more);
+      btn.addEventListener("click", function () {
+        TBL_OPEN[key] = !TBL_OPEN[key];
+        foldAll();
+      });
+      t._foldMore = more;
+    }
+    var b = more.querySelector("button");
+    var txt = open ? "접기 (상위 " + LIM + "행만)" : "전체 보기 (" + num(rows.length) + "행)";
+    if (b.textContent !== txt) b.textContent = txt;
+    var ae = open ? "true" : "false";
+    if (b.getAttribute("aria-expanded") !== ae) b.setAttribute("aria-expanded", ae);
+  }
+
+  function foldAll() {
+    if (TBL_BUSY || !viewRoot) return;
+    TBL_BUSY = true;
+    try { $$("#viewRoot table.tbl").forEach(foldOne); } catch (e) {} finally { TBL_BUSY = false; }
+  }
+
+  var FOLD_T = 0;
+  function scheduleFold() {
+    if (FOLD_T) return;
+    FOLD_T = setTimeout(function () {
+      FOLD_T = 0;
+      applyCardTables();   /* 화면 일부만 다시 그린 표(예: 조회 조건 목록)에도 머리글 이름을 붙인다 */
+      foldAll();
+    }, 80);
+  }
+  function installFoldObserver() {
+    if (!viewRoot || !window.MutationObserver) return;
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].addedNodes && muts[i].addedNodes.length) { scheduleFold(); return; }
+      }
+    }).observe(viewRoot, { childList: true, subtree: true });
+  }
+
   /* ── #9 첫 화면 3줄 요약 ── */
   function monthKeysBetween(a, b) {
     var out = [], y = +a.slice(0, 4), m = +a.slice(5, 7), ey = +b.slice(0, 4), em = +b.slice(5, 7);
@@ -2033,7 +2110,7 @@
     var conf = orgs.filter(function (o) { return o.confirmed; });
     var vids = (R.videos || []).filter(function (v) { return v.d >= state.start && v.d <= state.end; });
     var rt = rateInfo();
-    var ci = collectInfo();
+    var ci = collectInfo();   /* KPI ‘데이터 최종 업데이트’ 설명에 수집 상태를 쓴다 */
 
     var rateV, rateCls = "", rateB;
     if (rt.state === "na") {
@@ -2119,16 +2196,6 @@
     var topIssues = is.slice(0, 6);
 
     viewRoot.innerHTML =
-      '<div class="card" id="collectStrip" style="margin-bottom:12px;padding:10px 14px">' +
-      '<div class="row" style="gap:12px;flex-wrap:wrap;align-items:center;font-size:12.5px">' +
-      '<span class="tag ' + (ci.ok ? "green" : "red") + '">수집 ' + ci.statusText + '</span>' +
-      '<span><b>마지막 수집</b> ' + esc(ci.at || "-") + '</span>' +
-      '<span><b>방식</b> ' + ci.modeText + ' 수집</span>' +
-      '<span><b>신규</b> ' + num(ci.added) + '건' +
-      ((ci.addedDates || ci.addedNews) ? ' <span class="mini">(날짜 확인 ' + num(ci.addedDates) + ' · 뉴스 보완 ' + num(ci.addedNews) + ')</span>' : '') + '</span>' +
-      '<span class="mini">' + esc(ci.mode) + '</span>' +
-      '<span class="spacer"></span><a class="mini" href="#/data">데이터 관리에서 자세히 →</a>' +
-      '</div></div>' +
       summaryCardHTML(s) +
       dataLimitStrip(s) +
       spikeCardHTML() +
@@ -2198,16 +2265,7 @@
       '<tr><td><b>이슈</b></td><td>행사·사안 단위 묶음. 같은 행사를 여러 매체가 다뤄도 1개(문서 수와 다름)</td><td class="hide-narrow">대시보드 · 언론보도 · 성과보고서</td></tr>' +
       '<tr><td><b>협력 확인</b></td><td>사용자가 직접 확인한 기관 <b>' + num(confirmedTotal()) + '곳</b>(기간 무관). ‘함께 언급’은 사전 이름이 같은 문서에 나온 곳</td><td class="hide-narrow">대시보드 · 기업·기관 · 성과보고서</td></tr>' +
       '</tbody></table></div>' +
-      '<p class="note">자세한 수집 이력과 누락 가능성은 <a href="#/data">데이터 관리</a>에서 확인할 수 있습니다.</p></div>' +
-
-      '<div class="card"><div class="card-hd"><h2><span class="sq"></span>밀알문화예술센터 사업</h2><span class="hint">센터 소개</span></div>' +
-      '<div class="grid g2">' +
-      '<div><b style="font-size:13px">문화예술 기획</b><p class="note" style="margin-top:2px">장애인과 비장애인을 연결하는 문화예술 사업과 행사를 기획합니다.</p></div>' +
-      '<div><b style="font-size:13px">브릿지온 아르떼</b><p class="note" style="margin-top:2px">발달장애 예술인의 미술 작업을 기반으로 전시·체험·아트상품·토크콘서트를 진행합니다.</p></div>' +
-      '<div><b style="font-size:13px">브릿지온 앙상블</b><p class="note" style="margin-top:2px">성인 발달장애 연주자로 구성된 예술단으로, 연주와 강의를 결합한 공연·인식개선 교육을 합니다.</p></div>' +
-      '<div><b style="font-size:13px">장애인식개선교육</b><p class="note" style="margin-top:2px">음악·미술로 진행하는 문화·예술 체험형 법정의무교육입니다.</p></div>' +
-      '</div>' +
-      '<p class="note">서울특별시 강남구 밤고개로 1길 34(수서동) · 02-6411-3649 · art@miral.org</p></div>';
+      '<p class="note">자세한 수집 이력과 누락 가능성은 <a href="#/data">데이터 관리</a>에서 확인할 수 있습니다.</p></div>';
 
     drawBars($("#cMonthly"), catRows, { aria: "기간별 외부 언급·자체 홍보 막대그래프", height: 260, peaks: (state.gran === "month" ? peakMap : null) });
   }
@@ -2636,7 +2694,7 @@
         '<span>2025 동기 평균 <b>' + (yp ? yp.v.toFixed(2) + ' (' + yp.n + '일)' : '미집계') + '</b></span>' +
         '<span>2026 평균 <b>' + (yc ? yc.v.toFixed(2) + ' (' + yc.n + '일)' : '미집계') + '</b></span>' +
         '<span>증감 <b>' + (yTotChg == null ? '비교 불가' : (yTotChg > 0 ? '▲ ' : yTotChg < 0 ? '▼ ' : '') + Math.abs(yTotChg).toFixed(1) + '%') + '</b></span></div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월(1/1~12/15)</th><th class="num">2025 월 평균 (환산)</th><th class="num">2026 월 평균</th><th class="num">전년 동월 대비</th></tr></thead><tbody>' + yRows.join('') + '</tbody></table></div>' +
+        '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>월(1/1~12/15)</th><th class="num">2025 월 평균 (환산)</th><th class="num">2026 월 평균</th><th class="num">전년 동월 대비</th></tr></thead><tbody>' + yRows.join('') + '</tbody></table></div>' +
         '<p class="note">※ 산식: 월 평균 = 그 달에 데이터랩이 값을 준 날의 상대지수 평균(값이 없는 날 제외) · 증감률 = (2026 − 2025) ÷ 2025 × 100. ' + esc(yoy.method || '') + '</p>' +
         '<p class="note warn">※ ' + esc(yoy.limit || '') + '</p></div>';
     } else if (yoy && yoy.ok === false) {
@@ -2681,7 +2739,7 @@
     });
     var evHtml = '<div class="card"><div class="card-hd"><h2><span class="sq"></span>행사 전후 30일 변화 비교</h2>' +
       '<span class="hint">이슈 문서 기준 · 이슈 최다 보도일 전 30일 vs 후 30일 · 2026 전체 수집 데이터</span></div>' +
-      (evRows.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>이슈(행사)</th><th>기준일</th><th class="num">이슈 문서<br>전→후(30일)</th><th class="num">그중 언론보도<br>전→후</th><th class="num">검색 관심도<br>전→후</th><th class="hide-narrow">비고</th></tr></thead><tbody>' +
+      (evRows.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>이슈(행사)</th><th>기준일</th><th class="num">이슈 문서<br>전→후(30일)</th><th class="num">그중 언론보도<br>전→후</th><th class="num">검색 관심도<br>전→후</th><th class="hide-narrow">비고</th></tr></thead><tbody>' +
         evRows.map(function (r) {
           var dd = r.aN - r.bN, rd = r.pa - r.pb;
           return '<tr><td><b>' + esc(r.name) + '</b><div class="mini">이슈 문서 ' + num(r.n) + '건 · 최다일 ' + num(r.peakDocs) + '건</div></td>' +
@@ -2723,7 +2781,7 @@
       monthKeys.map(function (k) { return '<b>' + k.slice(5) + '월 ' + num(monthAgg[k]) + '건</b>'; }).join(" · ") + '</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>검색어별 관심도 변화</h2><span class="hint">월 평균 상대지수 비교</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>검색어</th><th class="num">기간 평균</th><th class="num">최고 지수</th><th>최고일</th><th class="num">' + esc(curM || "-") + ' 평균</th><th class="num">' + esc(prevM || "-") + ' 평균</th><th class="num">증감</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>검색어</th><th class="num">기간 평균</th><th class="num">최고 지수</th><th>최고일</th><th class="num">' + esc(curM || "-") + ' 평균</th><th class="num">' + esc(prevM || "-") + ' 평균</th><th class="num">증감</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num">' + (r.avg == null ? "데이터 없음" : r.avg.toFixed(2)) + '</td>' +
           '<td class="num">' + (r.maxP ? r.maxP.v.toFixed(2) : "-") + '</td><td class="nowrap">' + (r.maxP ? ymd(r.maxP.d) : "-") + '</td>' +
@@ -3137,12 +3195,12 @@
       kpiCard({ k: "기사당 평균 가중치", v: press.length ? (Math.round(wTot / press.length * 100) / 100).toFixed(2) : "-", b: "가중 보도량 ÷ 기사 수", go: "" }) +
       kpiCard({ k: "매체 유형 사전 적용", v: pct(wMapped, press.length), b: "도메인 사전에 유형이 지정된 기사 " + num(wMapped) + "건 · 나머지는 지역·기타(0.8)", go: "" }) +
       '</div>' +
-      (!wRows.length ? empty('매체 가중치 정보가 없습니다.') : '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>매체 유형</th><th class="num">가중치</th><th>기준</th><th class="num">등록 매체</th><th class="num">기사 수</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
+      (!wRows.length ? empty('매체 가중치 정보가 없습니다.') : '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>매체 유형</th><th class="num">가중치</th><th>기준</th><th class="num">등록 매체</th><th class="num">기사 수</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
         wRows.map(function (r) { return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num"><b>×' + r.weight + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + esc(r.desc) + '</td><td class="num">' + num(r.outlets) + '</td><td class="num">' + num(r.docs) + '</td><td class="num"><b>' + num(Math.round(r.w * 10) / 10) + '</b></td></tr>'; }).join("") +
         '</tbody></table></div>') +
       '<p class="note">※ 산식: <b>가중 보도량 = Σ(기사 1건 × 그 매체 유형의 가중치)</b>. ' + esc((mm.mw || {}).basis || '') + '</p>' +
       '<p class="note">※ 데이터 출처: ' + esc((mm.mw || {}).source || '') + '. ' + esc((mm.mw || {}).note || '') + '</p>' +
-      (hostWTop.length ? '<div class="subhead">이 화면 기간 상위 매체 — 유형·가중치 적용 예시</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>매체</th><th>도메인</th><th>유형</th><th class="num">가중치</th><th class="num">기사</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
+      (hostWTop.length ? '<div class="subhead">이 화면 기간 상위 매체 — 유형·가중치 적용 예시</div><div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>매체</th><th>도메인</th><th>유형</th><th class="num">가중치</th><th class="num">기사</th><th class="num">가중 보도량</th></tr></thead><tbody>' +
         hostWTop.map(function (r) { return '<tr><td><b>' + esc(r.o.name) + '</b>' + (r.o.mapped ? '' : ' <span class="mini">(미등록)</span>') + '</td><td class="mini">' + esc(r.h) + '</td><td>' + esc(r.o.typeName) + '</td><td class="num">×' + r.o.weight + '</td><td class="num">' + num(r.docs) + '</td><td class="num">' + num(Math.round(r.w * 10) / 10) + '</td></tr>'; }).join("") + '</tbody></table></div>' : '') + '</div>';
 
     viewRoot.innerHTML =
@@ -3160,7 +3218,7 @@
 
       '<div class="grid">' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>매체 순위</h2><span class="hint">상위 10곳</span></div>' +
-      (hostRows.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>매체</th><th class="num">건수</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
+      (hostRows.length ? '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>매체</th><th class="num">건수</th><th class="hide-narrow">대표 기사</th></tr></thead><tbody>' +
         hostRows.slice(0, 10).map(function (r) {
           var rep = r.items[0];
           return '<tr><td><b>' + esc(mediaLabel(r.h)) + '</b>' + (outletName(r.h) ? '<div class="mini">' + esc(r.h) + '</div>' : '') + '</td><td class="num">' + num(r.n) + '</td><td class="t hide-narrow"><a href="' + esc(rep.l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(rep)) + '</a></td></tr>';
@@ -3255,12 +3313,12 @@
       '<span class="lg"><span class="sw" style="background:" + TCOL.neg + ""></span>부정</span></div>' +
       '<div class="grid">' +
       '<div><div class="subhead">사업별 논조 비율 (상위 ' + toneByProg.length + '개 사업)</div>' +
-      (toneByProg.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>사업</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
+      (toneByProg.length ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>사업</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
         toneByProg.map(function (r) {
           return '<tr><td><b>' + esc(r.name) + '</b></td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
         }).join("") + '</tbody></table></div>' : empty("기간 내 사업 태그가 붙은 외부 언급 문서가 없습니다.")) + '</div>' +
       '<div><div class="subhead">월별 논조 비율</div>' +
-      (toneByMonth.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>월</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
+      (toneByMonth.length ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>월</th><th class="num">문서</th><th class="num">긍정</th><th class="num">중립</th><th class="num">부정</th><th>비율</th><th>근거 키워드</th></tr></thead><tbody>' +
         toneByMonth.map(function (r) {
           return '<tr><td><b>' + esc(r.k.slice(0, 4) + "." + r.k.slice(5)) + '</b>' + (r.k === DATA_END.slice(0, 7) && (+DATA_END.slice(8, 10)) < 31 ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="num">' + num(r.n) + '</td><td class="num">' + num(r.pos) + '</td><td class="num">' + num(r.neu) + '</td><td class="num">' + num(r.neg) + '</td><td>' + toneRatioBar(r) + '</td><td class="mini">' + esc(r.kw.join(", ") || "—") + '</td></tr>';
         }).join("") + '</tbody></table></div>' : empty("기간 내 문서가 없습니다.")) + '</div>' +
@@ -3284,7 +3342,7 @@
       kpiCard({ k: "댓글 합계", v: num(bCmt) + "<small>개</small>", b: bCmtN ? "댓글 수 확인 " + num(bCmtN) + "건 평균 " + f1(bCmt / bCmtN) + "개" : "댓글 수 미확인", go: "" }) +
       kpiCard({ k: "전체 수집 범위", v: num(blogMeta.collected) + "<small>건</small>", b: "네이버 블로그 " + num(blogMeta.naver_blog) + "건 중 · 티스토리 " + num((blogMeta.unsupported || []).length) + "건 미수집", go: "" }) +
       '</div>' +
-      (blogList.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>게시일</th><th>분류</th><th>게시물</th><th class="num">공감</th><th class="num">댓글</th></tr></thead><tbody>' +
+      (blogList.length ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>게시일</th><th>분류</th><th>게시물</th><th class="num">공감</th><th class="num">댓글</th></tr></thead><tbody>' +
         blogList.slice(0, 10).map(function (i) {
           return '<tr><td class="nowrap">' + esc(ymd(i.d)) + '</td><td>' + tagChannel(i.ch) + '</td><td class="t"><a href="' + esc(i.l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(i)) + '</a>' + (i.a ? '<div class="sm">' + esc(i.a) + '</div>' : '') + '</td><td class="num"><b>' + num(i.like) + '</b></td><td class="num">' + (i.cmt != null ? num(i.cmt) : '<span class="tag gray">미확인</span>') + '</td></tr>';
         }).join("") + '</tbody></table></div>' : empty("이 기간에 수집된 블로그 게시물이 없습니다.")) +
@@ -3319,12 +3377,12 @@
         hbars(promoChartRows, { unit: "건", denom: sum(promoChartRows, function (r) { return r.v; }) }) +
         '<p class="note">※ 막대는 게시물 78건 각각의 7일 창 안 외부 언급 문서 수를 모두 더한 값입니다(여러 게시물의 창이 겹치면 같은 문서가 여러 번 셀 수 있어 참고용).</p></div>' +
         '<div><div class="subhead">채널별 전환 (게시물당 평균 7일 창 건수)</div>' +
-        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>채널</th><th class="num">게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num">+7일 변화</th><th class="num hide-narrow">보도 +7일</th><th class="num hide-narrow">검색 +7일</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>채널</th><th class="num">게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num">+7일 변화</th><th class="num hide-narrow">보도 +7일</th><th class="num hide-narrow">검색 +7일</th></tr></thead><tbody>' +
         promoKindRows.map(function (r) {
           return '<tr><td class="nowrap"><b>' + esc(r.k) + '</b></td><td class="num">' + num(r.n) + '</td><td class="num">' + f1(r.pre) + '</td><td class="num">' + f1(r.w7) + '</td><td class="num">' + f1(r.w14) + '</td><td class="num"><b>' + chgStr(r.pre, r.w7) + '</b></td><td class="num hide-narrow">' + f1(r.prpre) + '→' + f1(r.pr7) + '</td><td class="num hide-narrow">' + f1(r.tp) + '→' + f1(r.t7) + '</td></tr>';
         }).join("") + '</tbody></table></div></div></div>' +
         '<div class="subhead">최근 자체 홍보 게시물 12건 — 게시일 전후 외부 언급 (7일 창 건수)</div>' +
-        '<div class="tbl-wrap"><table class="tbl tbl-fit"><thead><tr><th>게시일</th><th>채널</th><th>게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num hide-narrow">+7일 보도</th><th class="num hide-narrow">+7일 검색지수</th></tr></thead><tbody>' +
+        '<div class="tbl-wrap"><table class="tbl tbl-fit cardify"><thead><tr><th>게시일</th><th>채널</th><th>게시물</th><th class="num">이전 7일</th><th class="num">+7일</th><th class="num">+8~14일</th><th class="num hide-narrow">+7일 보도</th><th class="num hide-narrow">+7일 검색지수</th></tr></thead><tbody>' +
         promoRecent.map(function (r) {
           return '<tr><td class="nowrap">' + esc(ymd(r.d)) + (r.partial ? ' <span class="tag amber">부분</span>' : '') + '</td><td class="nowrap">' + esc(r.k) + '</td><td class="t"><a href="' + esc(r.p.l) + '" target="_blank" rel="noopener noreferrer">' + esc(titleOf(r.p)) + '</a></td>' +
             '<td class="num">' + num(r.pre) + '</td><td class="num"><b>' + num(r.w7) + '</b></td><td class="num">' + num(r.w14) + '</td><td class="num hide-narrow">' + num(r.pr7) + '</td><td class="num hide-narrow">' + (r.t7 == null ? '<span class="tag gray">미집계</span>' : r.t7.toFixed(2)) + '</td></tr>';
@@ -3347,7 +3405,7 @@
       '자체 홍보 비율의 분모도 ‘외부 언급 + 자체 홍보’ ' + num(ext.length + s.own.length) + '건입니다. ' + nodateNote(s.nodateExt.length, s.nodateOwn.length) + '는 대표 숫자에 넣지 않았습니다.</p></div>' +
 
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>분류 기준</h2><span class="hint">이 화면 조회 기간의 문서 기준 · 분류 규칙 자체는 기간 무관</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>분류</th><th>기준</th><th class="num">건수</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>분류</th><th>기준</th><th class="num">건수</th></tr></thead><tbody>' +
       chs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td><td style="font-size:11.5px;color:var(--muted)">' + esc((META.channel_rules || {})[c.id] || "") + '</td><td class="num">' + num(c.count) + '</td></tr>'; }).join("") +
       '</tbody></table></div>' +
       '<p class="note">※ ‘관람객 반응’은 후기·관람·방문 표현이 있는 카페·블로그 게시물입니다. 기관 카페가 보도자료를 그대로 옮긴 글은 ‘외부 기관 게시물’ 또는 ‘일반인 블로그 및 후기’로 분류됩니다. ' +
@@ -3460,7 +3518,7 @@
     }
     wrap.innerHTML =
       '<div class="scrollhint">← 표를 좌우로 넘기면 전체 열이 보입니다 · 기관명 열은 고정됩니다 →</div>' +
-      '<div class="tbl-wrap tbl-wrap-orgs"><table class="tbl tbl-orgs">' +
+      '<div class="tbl-wrap tbl-wrap-orgs"><table class="tbl tbl-orgs cardify">' +
       '<colgroup><col class="c-org"><col class="c-prog"><col class="c-cnt"><col class="c-date"><col class="c-kind"><col class="c-doc"></colgroup>' +
       '<thead><tr><th>기관·기업</th><th>관련 사업</th><th class="num">언급</th><th>최초·최근 언급</th><th>구분</th><th>대표 문서</th></tr></thead>' +
       '<tbody>' + shown.map(orgRowHTML).join("") + '</tbody></table></div>' +
@@ -3654,7 +3712,7 @@
       '<div class="legend"><span class="lg"><span class="sw" style="background:' + COLORS.ext + '"></span>자체 채널</span>' +
       '<span class="lg"><span class="sw" style="background:' + COLORS.own + '"></span>외부 채널</span></div></div>' +
       '<div class="card"><div class="card-hd"><h2><span class="sq"></span>채널 순위</h2></div>' +
-      (chRows.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>채널</th><th>구분</th><th class="num">영상</th></tr></thead><tbody>' +
+      (chRows.length ? '<div class="tbl-wrap"><table class="tbl cardify"><thead><tr><th>채널</th><th>구분</th><th class="num">영상</th></tr></thead><tbody>' +
         chRows.slice(0, 12).map(function (r) { return '<tr><td><b>' + esc(r.k) + '</b></td><td>' + (r.own ? '<span class="tag green">자체</span>' : '<span class="tag gray">외부</span>') + '</td><td class="num">' + num(r.n) + '</td></tr>'; }).join("") +
         '</tbody></table></div>' : empty("기간 내 영상이 없습니다.")) + '</div>' +
       '</div>' +
@@ -3747,23 +3805,80 @@
     return VIEW_META[h] ? h : "dashboard";
   }
 
-  /* 수집 상태 표기: data/update_status.json이 있으면 그 값을, 없으면 meta.auto_update를 쓴다. */
+  /* 수집 상태 표기: data/update_status.json이 있으면 그 값을, 없으면 meta.auto_update를 쓴다.
+     status가 "failed"로만 와도 실패로 보고, 실패일 때는 마지막 성공 시각(last_success_at)을 따로 들고 다닌다. */
+  function statusOk(st, au) {
+    if (st && typeof st.ok === "boolean") return st.ok;
+    if (st && typeof st.status === "string") {
+      var s = st.status.toLowerCase();
+      return !(s === "fail" || s === "failed" || s === "error");
+    }
+    if (au && typeof au.status === "string") {
+      var a = au.status.toLowerCase();
+      return !(a === "fail" || a === "failed" || a === "error");
+    }
+    return true;
+  }
+
   function collectInfo() {
     var au = META.auto_update || {};
     var st = STATUS || {};
-    var ok = (typeof st.ok === "boolean") ? st.ok : (au.status !== "fail");
+    var ok = statusOk(st, au);
     var auto = (typeof st.auto === "boolean") ? st.auto : !!au.enabled;
     var at = st.at || au.last_success || META.generated_at || "";
+    var lastSuccess = st.last_success_at || st.last_success || (ok ? at : "") || au.last_success || META.data_updated || "";
     var added = (typeof st.added === "number") ? st.added : (au.last_added || 0);
     var mode = st.mode || au.last_mode || (auto ? "자동 수집" : "수동 수집");
     return {
-      ok: ok, auto: auto, at: at, added: added, mode: mode,
+      ok: ok, auto: auto, at: at, added: added, mode: mode, lastSuccess: lastSuccess,
       statusText: ok ? "성공" : "실패",
       modeText: auto ? "자동" : "수동",
       addedDates: st.added_dates || 0, addedNews: st.added_news || 0,
       note: st.note || au.note || "",
       error: st.error || ""
     };
+  }
+
+  /* 수집 시각 표기: 2026-12-16 20:02 → 2026.12.16 20:02 (날짜만 있으면 날짜만) */
+  function atText(v) {
+    v = String(v || "");
+    if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return v || "-";
+    var d = ymd(v.slice(0, 10)), t = v.slice(10).trim();
+    return t ? d + " " + t : d;
+  }
+
+  /* 자동 수집이 실패했을 때 화면 위쪽에 남기는 띠 — 실패 사실과 마지막 성공 시각을 함께 보여 준다. */
+  function renderCollectWarn(ci) {
+    var el = $("#collectWarn");
+    if (!el) return;
+    if (ci.ok) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = '<span class="cw-tag">수집 실패</span>' +
+      '<span class="cw-txt"><b>마지막 수집 ' + esc(atText(ci.at)) + ' 실패</b>' +
+      (ci.lastSuccess ? ' · 마지막 성공 <b>' + esc(atText(ci.lastSuccess)) + '</b>' : '') +
+      ' — 지금 화면은 마지막 성공 때의 데이터입니다.' +
+      (ci.error ? ' <span class="cw-err">' + esc(ci.error) + '</span>' : '') + '</span>' +
+      '<a class="cw-link" href="#/data">데이터 관리에서 확인 →</a>';
+  }
+
+  /* 모든 화면 맨 아래 공통 꼬리말 — 센터 소개 대신 내부 업무에 필요한 4가지만 남긴다. */
+  var FOOT_NAV = null;
+  function renderFooter(ci) {
+    var el = $("#siteFoot");
+    if (!el) return;
+    var period = ymd(state.start) + "~" + ymd(state.end);
+    var stateTxt = ci.ok
+      ? '<b class="sf-ok">성공</b> ' + esc(atText(ci.at))
+      : '<b class="sf-bad">실패</b> ' + esc(atText(ci.at)) + (ci.lastSuccess ? ' <span class="sf-sub">(마지막 성공 ' + esc(atText(ci.lastSuccess)) + ')</span>' : '');
+    var html =
+      '<div class="sf-row">' +
+      '<div class="sf-item"><span class="sf-k">데이터 기준일</span><span class="sf-v">' + esc(ymd(META.data_updated)) + '</span></div>' +
+      '<div class="sf-item"><span class="sf-k">조회 기간</span><span class="sf-v">' + esc(period) + '</span></div>' +
+      '<div class="sf-item"><span class="sf-k">마지막 수집</span><span class="sf-v">' + stateTxt + '</span></div>' +
+      '<div class="sf-item"><span class="sf-k">수집 방식</span><span class="sf-v">' + esc(ci.modeText) + ' 수집 · 신규 ' + num(ci.added) + '건</span></div>' +
+      '<a class="sf-go" href="#/data">데이터 관리 →</a>' +
+      '</div>';
+    if (FOOT_NAV !== html) { FOOT_NAV = html; el.innerHTML = html; }
   }
 
   var lastView = "";
@@ -3794,7 +3909,9 @@
     var ci = collectInfo();
     $("#topUpdated").textContent = "수집 " + ymd((ci.at || "").slice(0, 10) || META.data_updated) + " · " + ci.statusText + " · " + ci.modeText;
     $("#topUpdated").className = "pill" + (ci.ok ? "" : " warn");
-    $("#topUpdated").title = "마지막 수집 " + ymd((ci.at || "").slice(0, 10)) + " · " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건";
+    $("#topUpdated").title = "마지막 수집 " + atText(ci.at) + " · " + ci.statusText + " · " + ci.modeText + " · 신규 " + num(ci.added) + "건" +
+      (ci.ok ? "" : (ci.lastSuccess ? " · 마지막 성공 " + atText(ci.lastSuccess) : ""));
+    renderCollectWarn(ci);
     state.page = Math.max(20, state.page);
     if (state.view === "dashboard") viewDashboard();
     else if (state.view === "trend") viewTrend();
@@ -3809,6 +3926,8 @@
     applyBasis();
     dotDates(viewRoot);
     fitExcerptClamps(viewRoot);
+    foldAll();
+    renderFooter(ci);
     document.body.classList.remove("nav-open");
   }
 
@@ -3963,6 +4082,7 @@
     viewRoot = $("#viewRoot");
     bindChrome();
     installExcerptFitObserver();
+    installFoldObserver();
     load().then(function () {
       $("#loading").hidden = true;
       state.start = DATA_START; state.end = DATA_END;

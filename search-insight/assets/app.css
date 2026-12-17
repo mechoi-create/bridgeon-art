@@ -998,3 +998,102 @@ html{scroll-padding-top:150px}
 .reactrows .mt{grid-column:1/-1;font-size:11.5px;color:var(--muted);line-height:1.5}
 .reactrows .mt b{color:var(--g800);font-weight:900;font-variant-numeric:tabular-nums}
 .cellv{display:inline-block;text-align:right}
+
+/* ══════════════════════════════════════════════════════════════
+   v4.4.0 · 내부용 정리
+   ① 자동 수집 실패 띠(화면 위) ② 모든 화면 공통 꼬리말(4항목)
+   ③ 긴 표 접기(상위 10행 + 전체 보기/접기)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ① 자동 수집 실패 — 실패 사실과 마지막 성공 시각을 위쪽에 분명히 남긴다 */
+.collect-warn{margin:12px 26px 0;padding:9px 13px;border:1px solid #E9C4C4;background:var(--negbg);
+  border-radius:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:12.5px;color:#7A2A2A;line-height:1.5}
+.collect-warn .cw-tag{background:var(--neg);color:#fff;border-radius:999px;padding:2px 10px;
+  font-size:11px;font-weight:900;white-space:nowrap}
+.collect-warn .cw-txt{flex:1 1 240px;min-width:0}
+.collect-warn .cw-txt b{font-weight:900}
+.collect-warn .cw-err{display:block;font-size:11px;color:#8A4B4B;margin-top:2px;word-break:break-all}
+.collect-warn .cw-link{white-space:nowrap;font-weight:900;color:#7A2A2A;text-decoration:underline}
+.pill.warn{background:var(--negbg);border-color:#E9C4C4;color:var(--neg)}
+
+/* ② 모든 화면 공통 꼬리말 — 센터 소개 대신 데이터 기준·수집 상태만 */
+.site-foot{flex:0 0 auto;padding:13px 26px 20px;border-top:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:11.5px;line-height:1.55}
+.site-foot .sf-row{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;max-width:1320px}
+.site-foot .sf-item{display:flex;align-items:baseline;gap:6px;min-width:0}
+.site-foot .sf-k{font-size:10.5px;font-weight:900;color:var(--muted2);letter-spacing:-.01em;white-space:nowrap}
+.site-foot .sf-k:after{content:"";}
+.site-foot .sf-v{color:var(--ink2);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.site-foot .sf-ok{color:var(--pos);font-weight:900}
+.site-foot .sf-bad{color:var(--neg);font-weight:900}
+.site-foot .sf-sub{color:var(--muted2);font-weight:600}
+.site-foot .sf-go{margin-left:auto;font-weight:900;color:var(--g700);white-space:nowrap}
+.site-foot .sf-go:hover{text-decoration:underline}
+
+/* ③ 긴 표 접기 */
+#viewRoot tr.row-more{display:none!important}
+.tbl-more{margin:-4px 0 12px;display:flex;justify-content:flex-end}
+.tbl-more .btn{min-width:132px;justify-content:center;background:var(--g25);border-color:var(--g100);color:var(--g800);font-weight:800}
+.tbl-more .btn:hover{background:var(--g50);border-color:var(--g500)}
+
+@media (max-width:960px){
+  .collect-warn{margin:10px 16px 0}
+  .site-foot{padding:12px 16px 18px}
+}
+@media (max-width:640px){
+  .collect-warn{margin:9px 12px 0;font-size:12px;gap:6px}
+  .collect-warn .cw-tag{font-size:10.5px}
+  .collect-warn .cw-link{margin-left:auto}
+  .site-foot{padding:12px 14px 18px;font-size:11px}
+  .site-foot .sf-row{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  .site-foot .sf-item{justify-content:space-between;gap:10px}
+  .site-foot .sf-v{white-space:normal;text-align:right}
+  .site-foot .sf-go{margin:5px 0 0;text-align:right}
+  .tbl-more{margin:-2px 0 10px}
+  .tbl-more .btn{min-width:0;width:100%}
+  /* 성과보고서 표: 보고서 전용 좁은 화면 규칙(고정 배치·작은 글자)이 640px 규칙(min-width:520px)에 밀리지 않게 */
+  .report-shell .tbl-wrap table.tbl{min-width:0}
+}
+@media print{
+  #viewRoot tr.row-more{display:table-row!important}
+  .tbl-more,.collect-warn,.site-foot{display:none!important}
+}
+
+/* 카드형 표에서는 '한 줄 고정(nowrap)' 칸도 줄바꿈해서 화면 밖으로 넘지 않게 한다 */
+@media (max-width:640px){
+  table.tbl.cardify td.nowrap{white-space:normal}
+  table.tbl.cardify td{flex-wrap:wrap}
+  table.tbl.cardify td:before{flex:0 0 auto}
+  table.tbl.cardify td>*{min-width:0}
+}
+
+/* 카드형 표: 값이 여러 조각(굵은 글자+설명)이어도 오른쪽에 붙여 읽기 쉽게 */
+@media (max-width:640px){
+  table.tbl.cardify td{justify-content:flex-end;gap:4px}
+  table.tbl.cardify td:before{margin-right:auto;padding-right:8px}
+}
+
+/* 성과보고서: 좁은 화면에서 사업명 칸이 한 줄 고정이라 표가 옆으로 넘치던 문제 */
+@media (max-width:560px){
+  .report-shell table.tbl.tbl-tree td:first-child{white-space:normal}
+  .report-shell table.tbl th,.report-shell table.tbl td{overflow-wrap:anywhere}
+}
+@media (max-width:560px){
+  .report-shell table.tbl .mini{white-space:normal}
+}
+@media (max-width:560px){
+  .report-shell table.tbl th{white-space:normal}
+}
+
+/* 기업·기관 표: 좁은 화면에서는 카드로 펼쳐 날짜·구분 열이 잘리지 않게 한다 */
+@media (max-width:640px){
+  #orgTableWrap > .scrollhint{display:none}
+  table.tbl.tbl-orgs.cardify{min-width:0!important;width:100%;table-layout:auto}
+  table.tbl.tbl-orgs.cardify colgroup{display:none}
+  table.tbl.tbl-orgs.cardify th,table.tbl.tbl-orgs.cardify td{padding:5px 11px}
+  table.tbl.tbl-orgs.cardify td:first-child{position:static!important;box-shadow:none!important;background:var(--g25)!important}
+  table.tbl.tbl-orgs.cardify .org-cell b,
+  table.tbl.tbl-orgs.cardify .org-cell .mini{white-space:normal;overflow:visible;text-overflow:clip}
+  table.tbl.tbl-orgs.cardify td.t{max-width:none}
+}

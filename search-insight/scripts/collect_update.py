@@ -96,15 +96,16 @@ def naver_search(keyword, source, start, sort="date"):
 
 
 def collect_naver(existing_links, cutoff):
-    added, errors, calls = [], [], 0
+    added, errors, calls, ok_calls = [], [], 0, 0
     for kw in CONFIG["naver"]["keywords"]:
         for src in SOURCES:
             stop = False
             for page in range(MAX_PAGES):
                 start = page * DISPLAY + 1
                 try:
+                    calls += 1                       # 시도 횟수(실패해도 센다 — 모두 실패하면 수집 실패로 처리)
                     res = naver_search(kw, src, start)
-                    calls += 1
+                    ok_calls += 1
                 except Exception as e:  # noqa: BLE001
                     errors.append(f"{kw}/{src} p{page + 1}: {e}")
                     break
@@ -135,7 +136,7 @@ def collect_naver(existing_links, cutoff):
                 if stop:
                     break
                 time.sleep(0.12)
-    return added, errors, calls
+    return added, errors, calls, ok_calls
 
 
 def collect_youtube(existing_ids, after):
@@ -240,6 +241,15 @@ def main():
         backfill = int(args[i + 1]) if (i + 1 < len(args) and args[i + 1].isdigit()) else 3
     do_dates = "--dates" in args
     status_path = DATA / "update_status.json"
+    # 실패해도 ‘마지막 성공 시각’을 잃지 않도록 이전 기록을 먼저 읽어 둔다.
+    prev_status = {}
+    if status_path.exists():
+        try:
+            prev_status = json.loads(status_path.read_text(encoding="utf-8")) or {}
+        except Exception:  # noqa: BLE001
+            prev_status = {}
+    prev_success = (prev_status.get("last_success_at") or prev_status.get("last_success")
+                    or (prev_status.get("at") if prev_status.get("ok") is True else "") or "")
     try:
         for k in ("NAVER_CLIENT_ID", "NAVER_CLIENT_SECRET"):
             if not os.environ.get(k):
@@ -251,7 +261,10 @@ def main():
 
         today = started.strftime("%Y-%m-%d")
         cutoff = (started - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
-        new_items, err_n, calls = collect_naver(existing, cutoff)
+        new_items, err_n, calls, ok_calls = collect_naver(existing, cutoff)
+        # 키 오류·네트워크 장애처럼 API가 한 번도 응답하지 않으면 '성공'으로 남기지 않는다.
+        if calls and ok_calls == 0:
+            raise RuntimeError("네이버 API가 한 번도 응답하지 않았습니다 — " + (err_n[0] if err_n else "응답 없음"))
 
         # 월별 뉴스 보완(1,000건 한도 우회): 끝난 달만, 최근 N개월
         back_items, back_err = [], []
@@ -337,7 +350,9 @@ def main():
             except Exception as e:  # noqa: BLE001
                 print("fill_dates 실패:", e)
         (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-        status = {"ok": True, "at": started.strftime("%Y-%m-%d %H:%M"), "added": len(new_items),
+        status = {"ok": True, "status": "success", "at": started.strftime("%Y-%m-%d %H:%M"),
+                  "last_success_at": started.strftime("%Y-%m-%d %H:%M"),
+                  "added": len(new_items),
                   "added_dates": dates_added, "added_news": len(back_items), "added_videos": len(new_vids),
                   "total": len(items), "mode": "자동 수집" + (" + 월별 뉴스 보완" if backfill else ""),
                   "auto": True, "warnings": errs}
@@ -345,7 +360,14 @@ def main():
         print(json.dumps(status, ensure_ascii=False))
         return 0
     except Exception as e:  # noqa: BLE001
-        status = {"ok": False, "at": started.strftime("%Y-%m-%d %H:%M"), "error": str(e)}
+        # 실패: 데이터 파일은 건드리지 않고, 실패 사실과 마지막 성공 시각만 남긴다.
+        status = {"ok": False, "status": "failed", "at": started.strftime("%Y-%m-%d %H:%M"),
+                  "last_success_at": prev_success,
+                  "added": 0, "added_dates": 0, "added_news": 0, "added_videos": 0,
+                  "total": prev_status.get("total", 0),
+                  "mode": "자동 수집(실패)", "auto": True,
+                  "error": str(e), "warnings": [],
+                  "note": "수집에 실패해 이전 데이터를 그대로 표시합니다."}
         try:
             status_path.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
         except Exception:  # noqa: BLE001

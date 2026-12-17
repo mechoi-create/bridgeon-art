@@ -10,10 +10,11 @@
 <meta property="og:title" content="밀알문화예술센터 Search Insight">
 <meta property="og:description" content="온라인 언급·검색 트렌드·사업별 온라인 언급·외부 반응 분석 대시보드 (내부 공유용)">
 <meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23166534'/%3E%3Ctext x='16' y='22' font-size='13' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EMI%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=4.3.0">
+<link rel="stylesheet" href="assets/app.css?v=4.4.0">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -96,6 +97,8 @@
       </div>
     </div>
 
+    <div class="collect-warn no-print" id="collectWarn" role="status" aria-live="polite" hidden></div>
+
     <main class="view" id="main" tabindex="-1">
       <div class="loading" id="loading">
         <div class="skel" style="width:38%"></div>
@@ -105,12 +108,14 @@
       </div>
       <div id="viewRoot"></div>
     </main>
+
+    <footer class="site-foot no-print" id="siteFoot" aria-label="데이터 기준과 수집 상태"></footer>
   </div>
 </div>
 
 <div class="viz-tip" id="vizTip" role="status" aria-live="polite"></div>
 
-<script src="assets/app.js?v=4.3.0"></script>
-<script src="assets/report.js?v=4.3.0"></script>
+<script src="assets/app.js?v=4.4.0"></script>
+<script src="assets/report.js?v=4.4.0"></script>
 </body>
 </html>

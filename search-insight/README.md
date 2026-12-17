@@ -1,11 +1,22 @@
 # 밀알문화예술센터 Search Insight
 
 온라인 언급·검색 트렌드·사업별 온라인 언급·외부 반응을 한 화면에서 보는 정적 대시보드입니다.
-GitHub Pages에서 그대로 동작합니다. 데이터는 **수동 수집**으로 갱신하며, 자동 수집(GitHub Actions)은 워크플로우 파일만 넣어 둔 상태입니다(Actions에서 Secrets 등록·1회 실행 전까지 사이트에는 ‘수동’으로 표시).
+GitHub Pages에서 그대로 동작합니다. 데이터는 **수동 수집**으로 갱신하며, 자동 수집(GitHub Actions)은 워크플로우 파일을 준비해 두었습니다(저장소에 등록하고 Secrets 3개를 넣으면 매일 03:10 KST에 자동 실행 — `AUTO-COLLECT.md`).
 
 - 주소: https://mechoi-create.github.io/bridgeon-art/search-insight/
 - 검색 노출 방지: `noindex,nofollow` (내부 공유용)
 - API 키는 저장소·HTML·JS·JSON 어디에도 없습니다. GitHub Secrets로만 씁니다.
+
+## v4.4.0 (2026-12-17) 센터 내부용 정리 — 꼬리말·자동 수집 실패 표시·모바일 표
+
+1. **맨 아래 공통 꼬리말(9개 화면 모두)**: 센터 소개 문구와 주소·연락처 카드를 없애고, 내부 업무에 필요한 네 가지만 남겼습니다 — ① 데이터 기준일·조회 기간 ② 마지막 수집 시각과 성공·실패 ③ 수집 방식(수동/자동)과 신규 수집 건수 ④ 데이터 관리 화면 링크. 조회 기간을 바꾸면 꼬리말의 기간도 함께 바뀝니다.
+2. **자동 수집 실패를 화면 위에 표시**: `data/update_status.json`에 `status: "failed"`와 `last_success_at`이 들어오면 모든 화면 위에 빨간 띠(`수집 실패 · 마지막 성공 …`)가 뜨고, 상단 배지도 `실패`로 바뀝니다. 성공 상태에서는 띠가 나오지 않습니다.
+3. **수집 스크립트가 실패를 놓치지 않게**: API가 한 번도 응답하지 않으면(키 오류·네트워크 장애) 수집을 `성공`으로 남기지 않고 `실패`로 기록합니다. 실패해도 `last_success_at`은 이전 값을 지키고, 데이터 파일은 건드리지 않습니다.
+4. **모바일(390px) 표 전면 정리**: 목록·인사이트 표를 카드형으로 바꿔 옆으로 잘리던 열(최초·최근 언급일, 구분, 최근 매칭 문서 등)이 모두 보이게 했습니다. 페이지 가로 넘침 0·표 가로 넘침 0(9개 화면).
+5. **긴 표 접기**: 행이 많은 표는 PC 상위 10행, 휴대폰 상위 5행만 먼저 보여 주고 `전체 보기 (N행)` / `접기` 버튼으로 펼칩니다(대시보드·사업별·언론보도·외부 반응·기업·기관·성과보고서·데이터 관리). 인쇄(PDF)에서는 접힌 행도 모두 나옵니다.
+6. **자동 수집 워크플로 보완**: 실패해도 `update_status.json`(실패 기록)을 커밋해 사이트에 뜨게 했고, 실행 중 키 노출 검사 단계를 넣었습니다.
+
+확인: 로컬·라이브 1280px/390px에서 콘솔 오류 0건, 가로 넘침 0건, 9개 화면 꼬리말 4항목 표시. `?v=4.4.0`.
 
 ## v4.3.0 (2026-12-17) 종합 대시보드 인사이트 개편 — “그래서 무엇을 해야 하는지”
 
@@ -144,7 +155,7 @@ search-insight/
 
 ### 화면(CSS·JS)을 고쳤을 때
 GitHub Pages는 파일을 약 10분 캐시합니다. `assets/app.css`·`app.js`·`report.js`를 고치면
-`index.html`의 `?v=4.2.4` 같은 버전 값을 올려 커밋하세요. 그래야 방문자에게 새 파일이 바로 보입니다.
+`index.html`의 `?v=4.4.0` 같은 버전 값을 올려 커밋하세요. 그래야 방문자에게 새 파일이 바로 보입니다.
 
 ### API 키(Secrets)
 저장소 **Settings → Secrets and variables → Actions**에 아래 3개를 등록합니다.
@@ -157,7 +168,7 @@ GitHub Pages는 파일을 약 10분 캐시합니다. `assets/app.css`·`app.js`�
 
 값은 저장소 파일에 절대 넣지 않습니다(HTML·JS·JSON 검사 완료).
 현재 수집 코드는 `naverapihub.apigw.ntruss.com`으로 요청합니다. 예전 네이버 개발자센터 키를 쓸 때는 `NAVER_API_MODE=developers`를 지정해야 합니다.
-자세한 설치 절차: `work/search-insight-v4-stage1/github-actions-setup/SETUP.md`.
+자세한 설치 절차: `search-insight/AUTO-COLLECT.md` (Secrets 등록 → 워크플로 파일 등록 → 첫 실행 확인).
 
 ### 수동 실행
 ```bash
@@ -165,7 +176,7 @@ python search-insight/scripts/collect_update.py                    # 최근 문�
 python search-insight/scripts/collect_update.py --backfill 3 --dates  # 끝난 달 뉴스 보완 + 날짜 확인
 ```
 Actions 탭 → `Search Insight 자동 수집` → **Run workflow**로도 돌릴 수 있습니다.
-실행 결과는 `data/update_status.json`에 남고, 사이트 상단과 **데이터 관리** 화면이 이 파일을 읽어 마지막 수집 시각·성공/실패·방식(자동/수동)·신규 건수를 표시합니다.
+실행 결과는 `data/update_status.json`에 남고, 사이트의 맨 위(실패 시 경고 띠)·상단 배지·**모든 화면 맨 아래 꼬리말**·**데이터 관리** 화면이 이 파일을 읽어 마지막 수집 시각·성공/실패·방식(자동/수동)·신규 건수를 표시합니다.
 
 ### 실패했을 때
 스크립트가 실패하면 `data/items.json`·`data/report.json`을 쓰지 않고 종료하므로 **이전 데이터가 유지**됩니다.
