@@ -2111,14 +2111,6 @@
         }).join("") + '</ul></details>'
       : '';
 
-    var progRows = progs.filter(function (p) { return p.count > 0; }).slice(0, 9).map(function (p) {
-      return { label: p.name, v: p.count, cls: p.id === "exhibit" ? "alt" : "", tip: p.name + " " + num(p.count) + "건 · 기간 내 " + num(p.dated) + "건" };
-    });
-
-    var chRows = channelStats(ext).filter(function (c) { return c.count > 0; }).map(function (c) {
-      return { label: c.name, v: c.count, tip: c.name + " " + num(c.count) + "건 · " + pct(c.count, ext.length) };
-    });
-
     var srcParts = Object.keys(META.source_labels || {}).map(function (k) {
       var n = ext.filter(function (i) { return i.src === k; }).length;
       return { key: k, name: srcName(k), v: n, color: SRC_COLOR[k] || COLORS.webkr };
