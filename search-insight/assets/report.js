@@ -7,7 +7,7 @@
 
   /* 마지막 실행 결과 문구 — 처음부터 실제 값(update_status)으로 그린다. */
   function runStatusText(st) {
-    if (!st) return '<span class="tag gray">기록 없음</span> 자동 수집을 아직 실행하지 않았습니다(워크플로·Secrets 설정 전이면 정상)';
+    if (!st) return '<span class="tag gray">기록 없음</span> 자동 수집을 아직 실행하지 않았습니다(자동 수집 설정 전이면 정상)';
     var atRaw = String(st.at || "");
     var atTxt = /^\d{4}-\d{2}-\d{2}/.test(atRaw) ? SI.ymd(atRaw.slice(0, 10)) + atRaw.slice(10) : atRaw;
     return st.ok
@@ -206,7 +206,7 @@
       '<div class="rep-meta"><span>조회 기간 <b>' + SI.ymd(m.range[0]) + ' ~ ' + SI.ymd(m.range[1]) + '</b></span>' +
       '<span>작성 기준일 ' + SI.ymd(SI.DATA_END()) + '</span>' +
       '<span>작성 ' + SI.esc(SI.META.org) + '</span>' +
-      '<span>데이터 출처 네이버 검색·데이터랩, YouTube</span></div>' +
+      '<span>데이터 출처 네이버 검색·데이터랩, 유튜브</span></div>' +
 
       '<h3>1. 핵심 성과</h3>' +
       SI.basisHTML(["dated", "allp"], "조회 기간 안의 날짜 확인 문서") +
@@ -262,7 +262,7 @@
 
       '<h3>6. 데이터 출처 및 집계 기준</h3>' +
       '<ul style="font-size:11.5px;line-height:1.75;padding-left:18px;margin:4px 0">' +
-      '<li>데이터 출처: 네이버 검색(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, YouTube 통계.</li>' +
+      '<li>데이터 출처: 네이버 검색(블로그·뉴스·카페·웹문서), 네이버 데이터랩 검색어 트렌드, 유튜브 통계.</li>' +
       '<li>대표 숫자: 조회 기간 안의 <b>날짜가 확인된 문서</b>만 셉니다. 날짜 없는 문서는 ‘기간 미확인(참고)’으로 따로 적고 합계에 넣지 않습니다.</li>' +
       '<li>외부 언급: 제목·요약에 ‘밀알문화예술센터’·‘밀알복지재단 문화예술센터’ 또는 ‘브릿지온’이 직접 나오는 문서. 재단 홈페이지·공식 블로그·자체 유튜브·재단 운영 카페는 자체 홍보로 분류해 제외.</li>' +
       '<li>자체 홍보 비율의 분모: ‘외부 언급 + 자체 홍보’. 두 값을 더한 건수를 분모로 셉니다.</li>' +
@@ -273,9 +273,9 @@
       '<li>기관: 기업·기관 사전에 이름이 나온 문서를 ‘함께 언급’으로 셉니다. ‘협력 확인’은 사용자가 직접 확인한 기관만 표시하며(현재 ' + SI.num(m.confirmedTotal) + '곳 · 이 기간 언급 ' + SI.num(m.orgs.length) + '곳), 협약·후원 같은 표현만으로 확정하지 않습니다.</li>' +
       '<li>이슈: 행사·사안 단위로 묶고, 어느 이슈에도 묶이지 않은 문서는 ‘미분류’로 따로 셉니다.</li>' +
       '<li>유튜브: 외부 언급 또는 센터 관련 자체 채널 영상만 셉니다. 센터와 무관한 영상은 제외.</li>' +
-      '<li>중복: 원문 URL 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 이슈는 1개로 묶고 문서는 각각 셈.</li>' +
+      '<li>중복: 원문 주소 기준 중복 제거. 같은 행사를 여러 매체가 다룬 경우 이슈는 1개로 묶고 문서는 각각 셈.</li>' +
       '<li>수집 한계: 검색어당 최대 1,000건까지만 수집되어 전체 언급량이 아닌 표본입니다. 1~10월 기사는 일부만 수집되어 그 이전 보도가 빠져 있을 수 있습니다.</li>' +
-      '<li>인스타그램: 공식 계정 <b>@miral_official_</b> 게시물을 별도 채널 ‘자체 홍보(인스타그램)’로 셀니다. 2026-12-16 로그인 세션으로 <b>2026-01-01~12-15 전체 게시물 185건</b>을 빠짐없이 확인했고, 그중 센터·브릿지온 관련 <b>36건</b>만 반영했습니다(재단 공통 캠페인·사연·이벤트·수어톡톡은 제외). 게시일은 게시물 shortcode를 풀어 한국 시간(KST)으로 환산했습니다(이미지 alt의 날짜는 미국 시간대 기준이라 하루 앞당겨 표시됩니다).</li>' +
+      '<li>인스타그램: 공식 계정 <b>@miral_official_</b> 게시물을 별도 채널 ‘자체 홍보(인스타그램)’로 셀니다. 2026-12-16 로그인 세션으로 <b>2026-01-01~12-15 전체 게시물 185건</b>을 빠짐없이 확인했고, 그중 센터·브릿지온 관련 <b>36건</b>만 반영했습니다(재단 공통 캠페인·사연·이벤트·수어톡톡은 제외). 게시일은 게시물 주소를 풀어 한국 시간으로 환산했습니다(이미지 대체 설명의 날짜는 미국 시간대 기준이라 하루 앞당겨 표시됩니다).</li>' +
       '<li>수집 방식: 수동 수집(자동 수집은 아직 미실행). 데이터 기준일 ' + SI.ymd(SI.META.data_updated) + '.</li>' +
       '</ul>' +
       '<div class="rep-sign"><span>작성자: ________________</span><span>확인: ________________</span><span>작성일: ' + SI.ymd(SI.DATA_END()) + '</span></div>' +
@@ -473,7 +473,7 @@
       var ev = de.by_evidence || {};
       var fr = de.fail_reason || {};
       return '<div class="card"><div class="card-hd"><h2><span class="sq"></span>기간 미확인 문서 날짜 확인</h2>' +
-        '<span class="hint">제목·요약 → 실제 페이지 메타데이터 순서로 확인</span></div>' +
+        '<span class="hint">제목·요약 → 실제 페이지의 발행일 정보 순서로 확인</span></div>' +
         '<div class="grid g4" style="margin-bottom:12px">' +
         SI.kpiCard({ k: "날짜 확인 성공률", v: SI.num(de.rate) + "<small>%</small>", b: "대상 " + SI.num(de.target) + "건 중 " + SI.num(de.success) + "건", go: "" }) +
         SI.kpiCard({ k: "2026년 기간에 편입", v: SI.num(de.in_range_added) + "<small>건</small>", b: "대표 숫자에 새로 들어간 문서", go: "" }) +
@@ -483,7 +483,7 @@
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th class="num">건수</th><th>설명</th></tr></thead><tbody>' +
         '<tr><td>확인 대상(기간 미확인 문서)</td><td class="num">' + SI.num(de.target) + '</td><td class="mini">웹문서·카페글 등 날짜 필드가 없는 문서</td></tr>' +
         '<tr><td>제목·요약의 날짜 표기로 확인</td><td class="num">' + SI.num(ev.text || 0) + '</td><td class="mini">2026.03.27 · 2026-03-27 · 2026년 3월 27일 형식</td></tr>' +
-        '<tr><td>페이지 메타데이터로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">발행·수정 시각 표기(페이지 메타데이터)</td></tr>' +
+        '<tr><td>페이지 발행일 정보로 확인</td><td class="num">' + SI.num(ev.meta || 0) + '</td><td class="mini">발행·수정 시각 표기(페이지 정보)</td></tr>' +
         '<tr><td>본문 날짜 표기로 확인</td><td class="num">' + SI.num(ev.label || 0) + '</td><td class="mini">‘입력·등록·작성 2026.03.27’ 같은 표기</td></tr>' +
         '<tr><td>연·월만 확인(기간 판정용)</td><td class="num">' + SI.num(ev.month || 0) + '</td><td class="mini">예: ‘2017년 8월 주요 일정’ → 2026년 아님을 확인해 기간 외로 분류</td></tr>' +
         '<tr><td><b>실패</b>(끝내 확인하지 못함)</td><td class="num">' + SI.num(de.still_unknown) + '</td><td class="mini">' +
@@ -618,13 +618,13 @@
       '<tr><td>수집 방식</td><td><b>' + SI.esc(ci.auto ? "자동 수집" : "수동 수집") + '</b> — ' + SI.esc(ci.mode || "") + '. ' + SI.esc(ci.note || "") + '</td></tr>' +
       '<tr><td>마지막 실행 결과</td><td id="runStatus">' + runStatusText(SI.STATUS) + '</td></tr>' +
       '</tbody></table></div>' +
-      '<p class="note">※ 사이트 화면과 파일 어디에도 비밀 키(API 키)는 들어 있지 않습니다.</p>' +
+      '<p class="note">※ 사이트 화면과 파일 어디에도 비밀 키(인증 키)는 들어 있지 않습니다.</p>' +
       '<details class="devnote"><summary>관리자용 설정 안내 보기</summary>' +
       '<ul class="find" style="margin-top:6px">' +
-      '<li>수집 스크립트 <code>' + SI.esc(auto.collector || "search-insight/scripts/collect_update.py") + '</code> · 워크플로 <code>' + SI.esc(auto.workflow || ".github/workflows/update-search-insight.yml") + '</code></li>' +
-      '<li>자동 수집: 저장소 Actions에 Secrets 3개를 넣고 워크플로를 한 번 실행하면 그때부터 매일 자동으로 돕니다. 등록 전에는 수동입니다(설치 안내서: <code>work/search-insight-v4-stage1/github-actions-setup/</code>).</li>' +
-      '<li>필요한 Secrets: <code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</li>' +
-      '<li>실행 이력·실패 처리: 저장소 Actions 탭에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 <code>data/update_status.json</code>에 기록합니다.</li>' +
+      '<li>수집 프로그램 <code>' + SI.esc(String(auto.collector || "search-insight/scripts/collect_update.py").replace("search-insight/scripts/", "")) + '</code> · 자동 실행 설정 <code>' + SI.esc(String(auto.workflow || ".github/workflows/update-search-insight.yml").replace(".github/workflows/", "")) + '</code></li>' +
+      '<li>자동 수집: 저장소의 비밀 설정 3개를 넣고 자동 수집을 한 번 실행하면 그때부터 매일 자동으로 돕니다. 등록 전에는 수동입니다(설치 안내서: <code>work/search-insight-v4-stage1/github-actions-setup/</code>).</li>' +
+      '<li>필요한 비밀 설정: <code>NAVER_CLIENT_ID</code> · <code>NAVER_CLIENT_SECRET</code> · <code>YOUTUBE_API_KEY</code> (값은 저장소에 저장되지 않음)</li>' +
+      '<li>실행 이력·실패 처리: 저장소의 자동 실행 기록에서 확인. 실패하면 이전 데이터를 그대로 두고 오류만 수집 결과 파일에 기록합니다.</li>' +
       '</ul></details></div>' +
 
       dateCard() + newsCard() + auditCard() + clsCard() + metricsCard() +
@@ -708,8 +708,8 @@
       '<details class="devnote"><summary>관리자용 수정 절차 보기</summary><ol style="font-size:12.5px;line-height:1.85;padding-left:20px;margin:6px 0 0 0">' +
       '<li>검색 키워드·제외어·사업 분류·기관 사전은 설정 파일과 분류 규칙 파일에서 관리합니다.</li>' +
       '<li>규칙을 고친 뒤 다시 수집하면 새 규칙으로 다시 계산합니다. 화면의 ‘데이터 관리’는 읽기 전용입니다.</li>' +
-      '<li>API 키는 저장소의 Secrets에만 저장하며, 화면·스크립트 파일에는 넣지 않습니다.</li>' +
-      '<li>화면에서 직접 수정·인증이 필요하면 별도 백엔드(인증 포함)를 붙여야 합니다. 이 정적 사이트에는 수정 API가 없습니다.</li>' +
+      '<li>인증 키는 저장소의 비밀 설정에만 저장하며, 화면·스크립트 파일에는 넣지 않습니다.</li>' +
+      '<li>화면에서 직접 수정·인증이 필요하면 별도 백엔드(인증 포함)를 붙여야 합니다. 이 정적 사이트에서는 화면으로 수정할 수 없습니다.</li>' +
       '</ol></details></div>';
 
     fetch("data/update_status.json", { cache: "no-store" }).then(function (r) {

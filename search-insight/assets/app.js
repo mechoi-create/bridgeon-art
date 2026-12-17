@@ -28,8 +28,31 @@
     t = t.replace(/\(?\s*own=1\s*\)?/g, "");
     t = t.replace(/\breport\.json\s+trend\b/g, "검색 관심도");
     t = t.replace(/정규식/g, "분류 규칙");
-    t = t.replace(/네이버 블로그 공감 API\(apis\.naver\.com[^)]*\)/g, "네이버 블로그 공감 API");
+    /* 수집 방식·정렬·주소를 가리키는 기술 표기는 화면에 보이는 쉬운 말로 바꾼다. */
+    t = t.replace(/정확도순\s*\(\s*sort=sim\s*\)/g, "정확도순");
+    t = t.replace(/\(\s*sort=sim\s*\)/g, "");
+    t = t.replace(/shortcode/g, "게시물 주소");
+    t = t.replace(/한국\s*시간\s*\(\s*KST\s*\)/g, "한국 시간");
+    t = t.replace(/이미지\s*alt/g, "이미지 대체 설명");
+    t = t.replace(/기사\s*URL\s*도메인/g, "기사 주소의 도메인");
+    t = t.replace(/원문\s*URL\s*기준/g, "원문 주소 기준");
+    t = t.replace(/실제\s*페이지의\s*메타데이터/g, "실제 페이지의 정보");
+    t = t.replace(/페이지\s*메타데이터/g, "페이지 정보");
+    t = t.replace(/메타데이터/g, "페이지 정보");
+    t = t.replace(/자동\s*수집\s*워크플로우\s*파일/g, "자동 수집 설정 파일");
+    t = t.replace(/GitHub\s*Actions에서\s*Secrets를\s*등록하고/g, "자동 수집 비밀 설정을 넣고");
+    t = t.replace(/GitHub\s*Actions/g, "자동 수집");
+    t = t.replace(/Secrets/g, "비밀 설정");
+    t = t.replace(/\.github\/workflows\/[\w.\-]+/g, "자동 수집 설정 파일");
+    t = t.replace(/update-search-insight\.ya?ml/g, "자동 수집 설정");
+    t = t.replace(/collect_update\.py/g, "수집 프로그램");
+    /* 유튜브 공개 통계를 가리키는 말은 일반 사용자용 문구로 바꾼다. */
+    t = t.replace(/YouTube\s+Data(?:\s+API)?(?:\s+v3)?(?:\s+statistics)?(?:\s*(?:의|[·,])\s*)?(?:videos\.list\([^)]*\))?/g, "유튜브 공식 통계");
+    t = t.replace(/영상\s*ID\s*(\d+)\s*개/g, "영상 $1개");
+    t = t.replace(/영상\s*ID별로/g, "영상별로");
+    t = t.replace(/네이버 블로그 공감 API\(apis\.naver\.com[^)]*\)/g, "네이버 블로그 공감");
     t = t.replace(/네이버 데이터랩 검색어 트렌드 API\s*\([^)]*naverapihub[^)]*\)/g, "네이버 데이터랩 검색어 트렌드");
+    t = t.replace(/네이버 검색 API\(news\.json\)는/g, "네이버 뉴스 검색은");
     t = t.replace(/네이버 검색 API\(news\.json\)/g, "네이버 뉴스 검색");
     t = t.replace(/\bnews\.json\b/g, "뉴스 검색");
     t = t.replace(/\(start\s*=\s*1001\s*요청\s*시\s*오류\s*확인\)/g, "");
@@ -43,19 +66,31 @@
     t = t.replace(/['‘’]?공감\s*\(\s*like\s*\)['‘’]?/gi, "공감");
     t = t.replace(/<time(?:\s+[^>]*)?>/gi, "페이지 발행일 표기");
     t = t.replace(/\(\s*start\s*=\s*\d+\s*\)/gi, "");
-    /* API라는 기술 용어는 화면에서 뺀다(비밀 키를 가리키는 ‘API 키’만 남긴다). */
-    t = t.replace(/API\s*키/g, "\uE100\uE101");
-    t = t.replace(/네이버\s*블로그\s*공감\s*API/g, "네이버 블로그 공감");
+    /* 비밀 키를 가리키는 말은 화면에서 ‘인증 키’로 부른다. */
+    t = t.replace(/API\s*키/g, "인증 키");
+    /* API라는 기술 용어는 화면에서 뺀다. 조사가 어색해지지 않도록 문구째 바꾼다. */
+    t = t.replace(/공감\s*API\s*와/g, "공감과");
+    t = t.replace(/네이버\s*블로그\s*공감\s*API(?:\s*\([^)]*\))?\s*와/g, "네이버 블로그 공감과");
+    t = t.replace(/네이버\s*블로그\s*공감\s*API(?:\s*\([^)]*\))?/g, "네이버 블로그 공감");
+    t = t.replace(/네이버\s*뉴스\s*검색\s*API\s*와/g, "네이버 뉴스 검색과");
+    t = t.replace(/네이버\s*뉴스\s*검색\s*API\s*는/g, "네이버 뉴스 검색은");
     t = t.replace(/네이버\s*뉴스\s*검색\s*API|네이버\s*뉴스\s*API/g, "네이버 뉴스 검색");
     t = t.replace(/네이버\s*데이터랩\s*검색어\s*트렌드\s*API/g, "네이버 데이터랩 검색어 트렌드");
+    t = t.replace(/네이버\s*검색\s*API\s*는/g, "네이버 검색은");
+    t = t.replace(/네이버\s*검색\s*API\s*가/g, "네이버 검색이");
+    t = t.replace(/네이버\s*검색\s*API\s*와/g, "네이버 검색과");
+    t = t.replace(/네이버\s*API\s*가/g, "네이버 검색이");
     t = t.replace(/네이버\s*검색\s*API|네이버\s*API/g, "네이버 검색");
+    t = t.replace(/유튜브\s*검색\s*API\s*는/g, "유튜브 검색은");
+    t = t.replace(/검색\s*API\s*가/g, "검색 결과가");
+    t = t.replace(/검색\s*API\s*는/g, "검색은");
+    t = t.replace(/(^|[.!?]\s*)API\s*는/g, "$1검색은");
     t = t.replace(/([가-힣]+)\s*검색\s*API/g, "$1 검색");
     t = t.replace(/API\s*한도/g, "검색 한도");
     t = t.replace(/API\s*수집분/g, "처음 받은 기사");
     t = t.replace(/API\s*수집\s*범위/g, "처음 받은 범위");
     t = t.replace(/외부\s*API\s*호출\s*없음/g, "외부 검색 없음");
     t = t.replace(/\s*API/g, "");
-    t = t.replace(/\uE100\uE101/g, "API 키");
     t = t.replace(/data\/items\.json의\s*제목\(t\)·요약\(n\)/g, "수집 문서의 제목·요약");
     t = t.replace(/\(t\)\s*·\s*요약\(n\)|제목\(t\)|요약\(n\)/g, "제목·요약");
     t = t.replace(/data\/date_cache\.json/g, "날짜 확인 기록");
@@ -65,12 +100,11 @@
     t = t.replace(/data\/report\.json/g, "집계 데이터");
     t = t.replace(/\breport\.json\b/g, "집계 데이터");
     t = t.replace(/\bitems\.json\b/g, "수집 문서");
-    t = t.replace(/NAVER_CLIENT_ID|NAVER_CLIENT_SECRET|YOUTUBE_API_KEY/g, "API 키");
+    t = t.replace(/NAVER_CLIENT_ID|NAVER_CLIENT_SECRET|YOUTUBE_API_KEY/g, "인증 키");
     t = t.replace(/meta\.confirmed_partners|CONFIRMED_PARTNERS/g, "확인된 협력기관 목록");
     t = t.replace(/videos\.list\([^)]*\)/g, "영상 통계");
-    t = t.replace(/YouTube Data API(?: v3)?/g, "YouTube");
-    t = t.replace(/article:published_time(?:\s*[·,]\s*datePublished)?(?:\s*[·,]\s*<time\s+datetime>)?/gi, "페이지 발행일 표기");
-    t = t.replace(/datePublished|<time\s+datetime>/gi, "페이지 발행일 표기");
+    t = t.replace(/article:published_time|datePublished|<time\s+datetime>/gi, "페이지 발행일 표기");
+    t = t.replace(/(페이지 발행일 표기)(?:\s*[·,]\s*페이지 발행일 표기)+/g, "$1");
     t = t.replace(/\(\s*\)/g, "");
     t = t.replace(/\s+/g, " ").trim();
     return t;
@@ -248,22 +282,24 @@
     var fixed = repairCollapsedSpacing(s);              /* 붕괴된 띄어쓰기를 되살려 본다 */
     return excerptReadable(fixed) ? fixed : "";         /* 되살려도 읽기 어려우면 제목만 보여 준다 */
   }
-  /* 발췌가 문장 중간에서 잘렸는지 판단한다(완결된 문장·제목형 구는 그대로 둔다).
-     마지막 낱말이 한 글자면 잘린 말(‘…전시회를 개’)로 본다. */
+  /* 발췌 끝이 문장 종결 부호(. ! ? …)로 끝나는지 본다.
+     ‘지난 13일’·‘밀알복지재단’처럼 명사로 끝나도 문장이 끊긴 발췌이므로 완결로 보지 않는다. */
   function excerptEndsComplete(t) {
     var s = String(t || "").replace(/[\s"'”’)\]\}」』》】]+$/g, "");
-    if (!s) return true;
-    if (/[.!?。？！…]$/.test(s)) return true;
-    var tok = s.split(/\s+/).pop() || "";
-    tok = tok.replace(/["'”’)\]\}」』》】,·;:]+$/g, "");
-    if (tok.length < 2) return false;
-    return /[다요까죠네음함임됨명건원일월년시분회차층관호점집단문전등]$/.test(tok);
+    return !s || /[.!?。？！…]$/.test(s);
   }
+  /* 발췌 끝을 한 가지 규칙으로 맞춘다.
+     - 이미 . ! ? … 로 끝나면 그대로(‘…’ 뒤에 공백·따옴표는 붙이지 않는다).
+     - 아니면 끝 공백·구두점·닫는 따옴표를 정리하고 ‘…’를 붙인다. */
   function finishExcerpt(t) {
-    var s = String(t || "").replace(/[\s,·:;]+$/, "");
+    var s = String(t || "").replace(/\s+/g, " ").trim();
     if (!s) return "";
-    if (!excerptEndsComplete(s) && !/…$/.test(s)) s += "…";
-    return s;
+    s = s.replace(/\s*…+\s*$/g, "…").replace(/[\s,·:;]+$/g, "");
+    var probe = s.replace(/[\s"'”’)\]\}」』》】]+$/g, "");
+    if (!probe) return "";
+    if (/…$/.test(probe)) return probe.replace(/\s*…$/g, "…");      /* 이미 말줄임표로 끝남 */
+    if (/[.!?。？！]$/.test(probe)) return probe;                  /* 이미 문장 종결 부호로 끝남 */
+    return probe.replace(/[\s,·:;]+$/g, "") + "…";
   }
 
   /* 발췌를 사람이 읽는 문장만 남긴다. max를 주면 문장 경계에서 끊고 말줄임표를 붙인다. */
@@ -271,7 +307,7 @@
     var t = decodeEntities(nfc(s)).replace(/\r/g, "\n").replace(RE_NBSP, " ");
     t = t.replace(RE_IG_PREFIX, " ");
     t = t.replace(RE_URL, " ").replace(RE_MAIL, " ").replace(/\s*[>»›]\s*(?:뉴스|news)\s*$/i, " ");
-    var out = [];
+    var out = [], leadCut = false;
     t.split("\n").forEach(function (ln) {
       ln = ln.replace(RE_IG_PREFIX, " ");
       ln = ln.replace(RE_COPY, " ").replace(RE_BYLINE, " ").replace(RE_PHOTO, " ").replace(RE_CAPTION, " ").replace(RE_UI, " ").replace(RE_DECO, " ");
@@ -279,12 +315,15 @@
       ln = stripSource(ln);
       ln = ln.replace(/\*+/g, " ").replace(/\.{2,}/g, "…").replace(/·{2,}/g, "·").replace(/…{2,}/g, "…");
       ln = ln.replace(/\s+/g, " ").trim();
+      /* 앞부분이 잘려 ‘…’로 시작하는 발췌는 그 표시를 살려 둔다. */
+      var leadMark = /^[\s\/|·:;,\-–—]*…/.test(ln);
       ln = ln.replace(/^[\s\/|·:;,\-–—…\.]+/, "").replace(/[\s\/|·:;,\-–—]+$/, "").replace(/\s+…$/, "…");
       if (!ln || RE_PUNCT_ONLY.test(ln)) return;          /* 구두점만 남은 토막 */
       if (ln.replace(/[^0-9A-Za-z가-힣]/g, "").length < 2) return;  /* 글자 2개 미만 토막 */
+      if (leadMark && !out.length) leadCut = true;
       out.push(ln);
     });
-    t = out.join(" ").replace(/\s+/g, " ").trim();
+    t = (leadCut ? "…" : "") + out.join(" ").replace(/\s+/g, " ").trim();
     /* 마침표·물음표 뒤에 붙어 버린 띄어쓰기를 살린다(숫자 소수점은 그대로). */
     t = t.replace(/([가-힣])([.?!])(?=[가-힣A-Za-z])/g, "$1$2 ");
     t = fixCollapsedExcerpt(t);
@@ -292,9 +331,7 @@
     if (max && t.length > max) {
       var cut = t.slice(0, max), m = cut.match(/^[\s\S]*[.!?。？！…]/);
       if (m && m[0].length >= max * 0.55) cut = m[0];
-      cut = cut.replace(/[\s,·:;]+$/, "");
-      if (!excerptEndsComplete(cut) && !/…$/.test(cut)) cut += "…";
-      t = cut;
+      t = cut.replace(/[\s,·:;]+$/, "");
     }
     return finishExcerpt(t);
   }
@@ -307,6 +344,69 @@
     return EXC_CACHE[key];
   }
   function cleanText(s) { return cleanExcerpt(s); }
+
+  /* CSS 줄 수 제한(.item .sn의 -webkit-line-clamp)이 글자 중간을 자를 때 브라우저·기기에 따라
+     말줄임표가 보이기도 안 보이기도 한다(iPhone의 앱 안 화면에서 빠지는 일이 잦다).
+     그래서 화면에 보일 만큼만 남기고 ‘…’를 글자로 직접 넣어 어느 기기에서나 보이게 한다.
+     원래 발췌는 data-exfull에 기억해 두고, 화면 폭이 바뀌면 그 원문에서 다시 맞춘다. */
+  function trimCutExcerpt(p) {
+    var s = String(p || "").replace(/[\s,·:;]+$/, "");
+    s = s.replace(/[.!?。？！…]+$/, "");
+    return s.replace(/[\s,·:;]+$/, "");
+  }
+  function fitExcerptEl(el) {
+    if (!el) return;
+    if (el.getAttribute("data-exfull") == null) el.setAttribute("data-exfull", el.textContent || "");
+    var full = el.getAttribute("data-exfull") || "";
+    if (!full) return;
+    var cs = window.getComputedStyle(el);
+    var clamp = parseInt(cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp"), 10) || 0;
+    var lh = parseFloat(cs.lineHeight);
+    if (!isFinite(lh) || lh <= 0) lh = parseFloat(cs.fontSize) * 1.6;
+    if (!clamp) { el.textContent = full; return; }
+    var prevStyle = el.getAttribute("style");
+    /* 줄 수 제한을 잠시 풀고 내용 전체 높이를 재서 넘치는지 본다. */
+    el.style.display = "block";
+    el.style.overflow = "visible";
+    el.style.webkitLineClamp = "unset";
+    el.textContent = full;
+    var maxH = lh * clamp + 1;
+    if (el.scrollHeight <= maxH) {
+      if (prevStyle == null) el.removeAttribute("style"); else el.setAttribute("style", prevStyle);
+      return;
+    }
+    var lo = 1, hi = full.length - 1, best = 0;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      el.textContent = trimCutExcerpt(full.slice(0, mid)) + "…";
+      if (el.scrollHeight <= maxH) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    el.textContent = trimCutExcerpt(full.slice(0, best)) + "…";
+    if (prevStyle == null) el.removeAttribute("style"); else el.setAttribute("style", prevStyle);
+  }
+  var EX_FIT_OBS = null;
+  function fitExcerptClamps(root) {
+    if (!root) return;
+    if (EX_FIT_OBS) { try { EX_FIT_OBS.disconnect(); } catch (e) {} }
+    Array.prototype.forEach.call(root.querySelectorAll(".item .sn, .tbl .exc .sm"), fitExcerptEl);
+    if (EX_FIT_OBS && viewRoot) {
+      try { EX_FIT_OBS.observe(viewRoot, { childList: true, subtree: true }); } catch (e) {}
+    }
+  }
+  var EX_FIT_RAF = 0;
+  function scheduleExcerptFit() {
+    if (EX_FIT_RAF) return;
+    EX_FIT_RAF = requestAnimationFrame(function () { EX_FIT_RAF = 0; fitExcerptClamps(viewRoot); });
+  }
+  function installExcerptFitObserver() {
+    if (!viewRoot || !window.MutationObserver) return;
+    EX_FIT_OBS = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].addedNodes && muts[i].addedNodes.length) { scheduleExcerptFit(); return; }
+      }
+    });
+    EX_FIT_OBS.observe(viewRoot, { childList: true, subtree: true });
+  }
 
   /* 화면에 보이는 날짜 글자를 모두 YYYY.MM.DD 하나로 맞춘다.
      (규칙 설명·수집 기록처럼 데이터에서 그대로 온 2026-01-01 표기까지 한 번에 바꾼다) */
@@ -3259,6 +3359,7 @@
     else viewDashboard();
     applyBasis();
     dotDates(viewRoot);
+    fitExcerptClamps(viewRoot);
     document.body.classList.remove("nav-open");
   }
 
@@ -3412,6 +3513,7 @@
   function init() {
     viewRoot = $("#viewRoot");
     bindChrome();
+    installExcerptFitObserver();
     load().then(function () {
       $("#loading").hidden = true;
       state.start = DATA_START; state.end = DATA_END;
@@ -3422,6 +3524,7 @@
       revealActivePreset();
       render();
       setTimeout(revealActivePreset, 120);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitExcerptClamps(viewRoot); });
     }).catch(function (err) {
       showLoadError(err);
     });
