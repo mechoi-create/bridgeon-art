@@ -1,0 +1,126 @@
+name: Search Insight 자동 수집
+
+# 매일 07:00(KST)에 네이버·유튜브에서 새 문서를 모아 data/ 파일을 갱신한다.
+# 매월 1일에는 지난달 뉴스를 '월별 기간 검색'으로 한 번 더 훑어 1,000건 한도로 빠진 기사를 보완한다.
+# 실행 결과(성공·실패·신규 건수·수집 방식)는 data/update_status.json 에 남고,
+# 사이트의 맨 위(실패 시 경고 띠)와 모든 화면 맨 아래(꼬리말), 데이터 관리 화면이 이 파일을 읽는다.
+#
+# 준비물(저장소 Settings → Secrets and variables → Actions → New repository secret):
+#   NAVER_CLIENT_ID / NAVER_CLIENT_SECRET (네이버 API HUB(NCP) 키)
+#   YOUTUBE_API_KEY (YouTube Data API v3 키)
+# 키 값은 코드·HTML·JSON 어디에도 저장하지 않고, 이 워크플로에서 환경변수로만 쓴다.
+
+on:
+  schedule:
+    - cron: '0 22 * * *'         # UTC 22:00 = KST 07:00
+  workflow_dispatch:              # 저장소 Actions 탭에서 손으로 실행
+    inputs:
+      backfill:
+        description: '월별 뉴스 보완(개월 수). 0이면 생략'
+        required: false
+        default: '0'
+      dates:
+        description: '기간 미확인 문서 날짜 확인까지 실행 (1 = 예)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: search-insight-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 필요한 패키지
+        run: pip install requests lxml
+
+      - name: 수집 실행
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          NAVER_API_MODE: apihub
+        run: |
+          set -e
+          ARGS=""
+          # 매월 1일 정기 실행이면 지난달 뉴스를 월별 검색으로 보완하고 날짜 확인도 돌린다.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Asia/Seoul date +%d)" = "01" ]; then
+            ARGS="--backfill 1 --dates"
+          fi
+          if [ -n "${{ github.event.inputs.backfill }}" ] && [ "${{ github.event.inputs.backfill }}" != "0" ]; then
+            ARGS="--backfill ${{ github.event.inputs.backfill }}"
+            if [ "${{ github.event.inputs.dates }}" = "1" ]; then ARGS="$ARGS --dates"; fi
+          fi
+          echo "실행 인자: $ARGS"
+          python search-insight/scripts/collect_update.py $ARGS
+
+      - name: 키 노출 검사 (HTML·JS·JSON에 인증 키가 없는지)
+        run: |
+          set +e
+          LEAK=0
+          for V in "${{ secrets.NAVER_CLIENT_ID }}" "${{ secrets.NAVER_CLIENT_SECRET }}" "${{ secrets.YOUTUBE_API_KEY }}"; do
+            if [ -n "$V" ] && grep -rIl -- "$V" search-insight --include='*.html' --include='*.js' --include='*.json' --include='*.css' --include='*.py' --include='*.yml'; then
+              LEAK=1
+            fi
+          done
+          if [ "$LEAK" = "1" ]; then echo "::error::인증 키가 저장소 파일에 들어 있습니다. 값을 지우고 Secrets로만 쓰세요."; exit 1; fi
+          echo "키 노출 없음"
+
+      - name: 실패 기록 남기기
+        if: failure()
+        run: |
+          python - <<'PY'
+          import json, datetime, pathlib
+          p = pathlib.Path("search-insight/data/update_status.json")
+          old = {}
+          if p.exists():
+              try: old = json.loads(p.read_text(encoding="utf-8"))
+              except Exception: old = {}
+          prev_success = (old.get("last_success_at") or old.get("last_success")
+                          or (old.get("at") if old.get("ok") is True else "") or "")
+          kst = datetime.timezone(datetime.timedelta(hours=9))
+          out = {
+              "ok": False,
+              "status": "failed",
+              "at": datetime.datetime.now(kst).strftime("%Y-%m-%d %H:%M"),
+              "last_success_at": prev_success,
+              "error": "GitHub Actions 실행 실패 — Actions 탭 로그 확인",
+              "auto": True,
+              "mode": "자동 수집(실패)",
+              "added": 0,
+              "added_dates": 0,
+              "added_news": 0,
+              "added_videos": 0,
+              "total": old.get("total", 0),
+              "warnings": [],
+              "note": "수집에 실패해 이전 데이터를 그대로 표시합니다.",
+          }
+          p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+          PY
+
+      - name: 데이터 커밋·푸시
+        if: always()          # 실패해도 '실패 기록'은 올려서 사이트 위쪽 경고가 뜨게 한다
+        run: |
+          git config user.name "search-insight-collector"
+          git config user.email "actions@users.noreply.github.com"
+          git add search-insight/data
+          if git diff --staged --quiet; then
+            echo "변경 없음 — 커밋 생략"
+          else
+            git commit -m "Search Insight 자동 수집: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+            git pull --rebase --autostash || true
+            git push
+          fi
