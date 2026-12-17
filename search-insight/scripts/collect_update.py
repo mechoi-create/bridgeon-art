@@ -372,6 +372,19 @@ def main():
                 dates_added = int(mm.group(1)) if mm else 0
             except Exception as e:  # noqa: BLE001
                 print("fill_dates 실패:", e)
+        # 화면의 수집 상태 안내문(meta.auto_update)도 자동 수집 기준으로 맞춘다.
+        # 이 값을 그대로 두면 '비밀 설정을 넣고 한 번 실행하기 전까지는 수동으로 표시합니다' 같은 옛 안내가 계속 보인다.
+        meta.update({"auto_update": {
+            **(meta.get("auto_update") or {}),
+            "enabled": True,
+            "status": "auto",
+            "last_mode": "자동 수집",
+            "last_success": started.strftime("%Y-%m-%d %H:%M"),
+            "last_added": len(new_items) + len(new_vids),
+            "collector": "search-insight/scripts/collect_update.py",
+            "workflow": ".github/workflows/update-search-insight.yml",
+            "note": "자동 수집이 켜져 있습니다. 매일 07:00(KST)에 네이버·유튜브에서 새 문서를 모아 이 화면의 숫자를 갱신합니다.",
+        }})
         # 화면이 읽는 파일이라 압축해 쓴다(줄바꿈만 늘려 파일이 1.5배로 커지면 첫 로딩이 느려진다).
         (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         status = {"ok": True, "status": "success", "at": started.strftime("%Y-%m-%d %H:%M"),
