@@ -6,7 +6,8 @@ name: Search Insight 자동 수집
 # 사이트의 맨 위(실패 시 경고 띠)와 모든 화면 맨 아래(꼬리말), 데이터 관리 화면이 이 파일을 읽는다.
 #
 # 준비물(저장소 Settings → Secrets and variables → Actions → New repository secret):
-#   NAVER_CLIENT_ID / NAVER_CLIENT_SECRET (네이버 API HUB(NCP) 키)
+#   NAVER_CLIENT_ID / NAVER_CLIENT_SECRET (네이버 API HUB(NCP) 검색·웹문서·블로그·뉴스 키)
+#   NAVER_CAFE_CLIENT_ID / NAVER_CAFE_CLIENT_SECRET (카페글 전용 앱 키 — API HUB에서 앱별로 따로 활성화됨)
 #   YOUTUBE_API_KEY (YouTube Data API v3 키)
 # 키 값은 코드·HTML·JSON 어디에도 저장하지 않고, 이 워크플로에서 환경변수로만 쓴다.
 
@@ -51,6 +52,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          NAVER_CAFE_CLIENT_ID: ${{ secrets.NAVER_CAFE_CLIENT_ID }}
+          NAVER_CAFE_CLIENT_SECRET: ${{ secrets.NAVER_CAFE_CLIENT_SECRET }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           NAVER_API_MODE: apihub
         run: |
@@ -71,7 +74,7 @@ jobs:
         run: |
           set +e
           LEAK=0
-          for V in "${{ secrets.NAVER_CLIENT_ID }}" "${{ secrets.NAVER_CLIENT_SECRET }}" "${{ secrets.YOUTUBE_API_KEY }}"; do
+          for V in "${{ secrets.NAVER_CLIENT_ID }}" "${{ secrets.NAVER_CLIENT_SECRET }}" "${{ secrets.NAVER_CAFE_CLIENT_ID }}" "${{ secrets.NAVER_CAFE_CLIENT_SECRET }}" "${{ secrets.YOUTUBE_API_KEY }}"; do
             if [ -n "$V" ] && grep -rIl -- "$V" search-insight --include='*.html' --include='*.js' --include='*.json' --include='*.css' --include='*.py' --include='*.yml'; then
               LEAK=1
             fi
