@@ -80,7 +80,12 @@ NAVER_BASE = {
 }
 
 
-def naver_headers():
+def naver_headers(source=""):
+    # 카페글은 네이버 API HUB에서 앱(Application)별로 따로 활성화돼 있어, 전용 키가 Secrets에 있으면 그것을 쓴다.
+    if NAVER_API_MODE != "developers" and source == "cafearticle" and os.environ.get("NAVER_CAFE_CLIENT_ID") \
+            and os.environ.get("NAVER_CAFE_CLIENT_SECRET"):
+        return {"X-NCP-APIGW-API-KEY-ID": os.environ["NAVER_CAFE_CLIENT_ID"],
+                "X-NCP-APIGW-API-KEY": os.environ["NAVER_CAFE_CLIENT_SECRET"]}
     if NAVER_API_MODE == "developers":
         return {"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
                 "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]}
@@ -92,7 +97,7 @@ def naver_search(keyword, source, start, sort="date"):
     q = urllib.parse.urlencode({"query": keyword, "display": DISPLAY, "start": start, "sort": sort})
     suffix = ".json" if NAVER_API_MODE == "developers" else ""
     url = f"{NAVER_BASE[NAVER_API_MODE]}{source}{suffix}?{q}"
-    return http_json(url, headers=naver_headers())
+    return http_json(url, headers=naver_headers(source))
 
 
 def collect_naver(existing_links, cutoff):
@@ -215,13 +220,23 @@ def collect_news_web_months(months, existing, log=print):
 
 
 def fetch_trend(start, end):
+    # 데이터랩(search-trend)은 한 번에 검색어 그룹을 5개까지만 받는다(6개 이상이면 400).
+    # 사이트가 지금까지 보여 주던 앞 5개 그룹으로 요청하고, 나머지 그룹은 다음 작업에서 별도 기준으로 맞춘다.
+    groups = CONFIG["naver"]["trend_groups"]
+    groups = groups[:5]
     body = json.dumps({
         "startDate": start, "endDate": end, "timeUnit": "date",
-        "keywordGroups": CONFIG["naver"]["trend_groups"],
+        "keywordGroups": groups,
     }, ensure_ascii=False).encode("utf-8")
-    res = http_json("https://openapi.naver.com/v1/datalab/search", data=body, method="POST",
-                    headers={"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
-                             "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]})
+    # 검색어 트렌드는 NAVER API HUB의 search-trend 경로를 쓴다(옛 openapi.naver.com은 HUB 키가 통하지 않는다).
+    if NAVER_API_MODE == "developers":
+        trend_url = "https://openapi.naver.com/v1/datalab/search"
+        trend_headers = {"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
+                         "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]}
+    else:
+        trend_url = "https://naverapihub.apigw.ntruss.com/search-trend/v1/search"
+        trend_headers = naver_headers()
+    res = http_json(trend_url, data=body, method="POST", headers=trend_headers)
     results = []
     for g in res.get("results") or []:
         results.append({
@@ -229,7 +244,8 @@ def fetch_trend(start, end):
             "keywords": g.get("keywords"),
             "data": [{"period": d["period"], "ratio": d["ratio"]} for d in (g.get("data") or [])],
         })
-    return {"ok": True, "results": results}
+    return {"ok": True, "range": [start, end], "results": results,
+            "note": "데이터랩은 요청 한 번에 검색어 그룹 5개까지 받아, 앞 5개 그룹으로 받았습니다."}
 
 
 def main():
@@ -299,16 +315,23 @@ def main():
         # 집계 갱신
         col = report.setdefault("collection", {})
         meta = report["meta"]
-        prog = {p["id"]: {"count": 0, "dated": 0, "nodate": 0} for p in report["programs"]}
         src_count = {}
         for it in items:
-            for pid in it["prog"]:
-                if pid in prog:
-                    prog[pid]["count"] += 1
-                    prog[pid]["dated" if it.get("d") else "nodate"] += 1
             src_count[it["src"]] = src_count.get(it["src"], 0) + 1
+        # 사업별 집계는 수동 전체 재구성(build_year.py)과 같은 규칙을 쓴다:
+        # 상위·영역은 하위 세부 사업 문서의 합집합(descendants)이다. 문서의 prog 태그만 세면 음악·미술 같은 영역이 0이 된다.
         for p in report["programs"]:
-            p.update(prog.get(p["id"], {"count": 0, "dated": 0, "nodate": 0}))
+            ds = C.descendants(p["id"])
+            arr = [it for it in items if ds & set(it.get("prog") or [])]
+            p.update({
+                "count": len(arr),
+                "dated": sum(1 for it in arr if it.get("d")),
+                "nodate": sum(1 for it in arr if not it.get("d")),
+                "ext_dated": sum(1 for it in arr if not it.get("own") and it.get("d")),
+                "own_dated": sum(1 for it in arr if it.get("own") and it.get("d")),
+                "nodate_ext": sum(1 for it in arr if not it.get("own") and not it.get("d")),
+                "nodate_own": sum(1 for it in arr if it.get("own") and not it.get("d")),
+            })
         ext = sum(1 for i in items if not i.get("own"))
         own = sum(1 for i in items if i.get("own"))
         ext_dated = sum(1 for i in items if not i.get("own") and i.get("d"))
@@ -349,7 +372,8 @@ def main():
                 dates_added = int(mm.group(1)) if mm else 0
             except Exception as e:  # noqa: BLE001
                 print("fill_dates 실패:", e)
-        (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        # 화면이 읽는 파일이라 압축해 쓴다(줄바꿈만 늘려 파일이 1.5배로 커지면 첫 로딩이 느려진다).
+        (DATA / "report.json").write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         status = {"ok": True, "status": "success", "at": started.strftime("%Y-%m-%d %H:%M"),
                   "last_success_at": started.strftime("%Y-%m-%d %H:%M"),
                   "added": len(new_items),
