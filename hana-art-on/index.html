@@ -213,7 +213,7 @@ button.go:disabled{opacity:.55}
 .recruitbar.closed{background:var(--warn); border-bottom-color:#8c1d18}
 .recruitbar[hidden]{display:none}
 .recruitbar .cd{font-variant-numeric:tabular-nums; font-weight:700}
-input.bad,select.bad,textarea.bad{border-color:var(--warn); box-shadow:0 0 0 3px rgba(179,38,30,.13)}
+input.bad,select.bad,textarea.bad,.field.bad input,.field.bad select,.field.bad textarea,.drop.bad{border-color:var(--warn)!important; box-shadow:0 0 0 3px rgba(179,38,30,.13)!important}
 .field.bad > label,.field.bad .label{color:var(--warn)}
 .choice.bad label{border-color:var(--warn)}
 .agree.bad{border-color:var(--warn)}
@@ -621,6 +621,7 @@ function bad(target, msg){
   const fld = target.closest(".field");
   const box = fld || target.closest(".choice") || target.closest(".agree") || target.closest(".drop") || target;
   box.classList.add("bad");
+  if(target.matches && target.matches("input,select,textarea")) target.classList.add("bad");
   const p = document.createElement("p");
   p.className = "ferr";
   p.textContent = msg;
