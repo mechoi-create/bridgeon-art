@@ -658,6 +658,7 @@ function renderSelbar() {
       <button onclick="logDialog('판매')">판매</button>
       <button onclick="logDialog('폐기')">폐기</button>
       <button onclick="openLabels([...sel])">라벨 인쇄</button>
+      <button onclick="openCaptions([...sel])">캡션 제작</button>
       <button onclick="catalogDialog()">도록</button>
       <button onclick="exportSelected()">목록 내보내기</button>
       ${[...sel].every(canCancel) ? '<button onclick="deleteSelected()">등록 취소</button>' : ''}
@@ -731,6 +732,7 @@ function workDialog(id) {
         <span class="muted">${w.라벨출력일 ? '라벨 ' + esc(w.라벨출력일) : '라벨 아직 안 뽑음'}</span>
         <label class="btn" style="margin-left:auto">사진 ${w.이미지URL ? '교체' : '등록'}<input type="file" accept="image/\x2a" style="display:none" onchange="replacePhoto('${id}',this)"></label>
         <button class="btn" onclick="openLabels(['${id}'])">라벨 인쇄</button>
+        <button class="btn" onclick="openCaptions(['${id}'])">캡션 제작</button>
         <button class="btn" onclick="changesDialog('${id}')">변경 기록</button>
         <button class="btn" onclick="toggleBasket('${id}')">${bk().ids.includes(id) ? '바구니에서 빼기' : '렌탈 바구니 담기'}</button></div>
       ${(() => { const m = w.상태 !== '폐기' ? missList(w) : []; return m.length ? `<div class="group" style="border-color:#f3b7b2;background:#fdf0ef;color:var(--warn);padding:8px 12px">빠진 정보: <b>${m.join(', ')}</b></div>` : ''; })()}` : ''}
@@ -1376,6 +1378,10 @@ async function printCatalog() {
 function openLabels(ids) {
   if (!ids.length) return;
   window.open(PAGES_BASE + 'labels.html?labels=' + encodeURIComponent(ids.join(',')), '_blank');
+}
+function openCaptions(ids) {
+  if (!ids.length) return;
+  window.open(PAGES_BASE + 'captions.html?ids=' + encodeURIComponent(ids.join(',')), '_blank');
 }
 
 // ── 입고 등록 ──
