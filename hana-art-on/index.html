@@ -134,6 +134,21 @@ input[type=text],input[type=date],input[type=email],input[type=tel],input[type=n
   width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--paper);
   border:1px solid var(--line); border-radius:10px; padding:11px 12px; outline:none;
 }
+/* 한 줄 입력칸 높이 통일 — 생년월일(date)도 iOS Safari·Android Chrome에서 같은 높이 */
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=number],.field input[type=date]{
+  height:48px; min-height:48px; line-height:1.5; padding:11px 12px;
+}
+.datebox{position:relative}
+.datebox input[type=date]{display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+  -webkit-appearance:none; appearance:none; padding:11px 12px; height:48px; min-height:48px; line-height:1.5}
+/* iOS Safari: 빈 날짜 칸의 값 영역이 0높이로 접히지 않게 */
+.datebox input[type=date]::-webkit-date-and-time-value{min-height:1.5em; text-align:left; margin:0}
+.datebox input[type=date]::-webkit-datetime-edit{padding:0}
+.datebox input[type=date].is-empty{color:transparent}
+.datebox input[type=date].is-empty:focus{color:var(--ink)}
+.datebox .dateph{position:absolute; left:13px; top:50%; transform:translateY(-50%);
+  font-size:15px; line-height:1; color:#7a8a86; pointer-events:none; white-space:nowrap}
+.datebox.has-value .dateph,.datebox:focus-within .dateph{display:none}
 input:focus,textarea:focus,select:focus{border-color:var(--teal); box-shadow:0 0 0 3px rgba(0,133,106,.14)}
 textarea{min-height:88px; resize:vertical}
 .row{display:grid; grid-template-columns:1fr; gap:12px}
@@ -181,8 +196,8 @@ textarea{min-height:88px; resize:vertical}
 
 .submitbar{
   position:fixed; left:0; right:0; bottom:0; z-index:20;
-  background:color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter:blur(10px); border-top:1px solid var(--line);
+  background:#fff;
+  border-top:1px solid var(--line);
   padding:12px 20px calc(12px + env(safe-area-inset-bottom));
 }
 .submitbar .inner{max-width:760px; margin:0 auto; display:flex; gap:10px; align-items:center}
@@ -219,6 +234,8 @@ button.go:disabled{opacity:.55}
 .recruitbar.closed{background:var(--warn); border-bottom-color:#8c1d18}
 .recruitbar[hidden]{display:none}
 .recruitbar .cd{font-variant-numeric:tabular-nums; font-weight:700}
+/* 상단 고정 배너 높이만큼 앵커 이동 여백 확보 */
+#apply{scroll-margin-top:calc(var(--recruitbar-h, 0px) + 12px)}
 input.bad,select.bad,textarea.bad,.field.bad input,.field.bad select,.field.bad textarea,.drop.bad{border-color:var(--warn)!important; box-shadow:0 0 0 3px rgba(179,38,30,.13)!important}
 .field.bad > label,.field.bad .label{color:var(--warn)}
 .choice.bad label{border-color:var(--warn)}
@@ -422,7 +439,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         <legend>1. 지원자 기본 정보</legend>
         <div class="row two">
           <div class="field"><label for="name">성명 <span class="req">*</span></label><input id="name" name="name" type="text" required autocomplete="name"></div>
-          <div class="field"><label for="birth">생년월일 <span class="req">*</span></label><input id="birth" name="birth" type="date" required></div>
+          <div class="field"><label for="birth">생년월일 <span class="req">*</span></label><div class="datebox is-empty"><input id="birth" name="birth" type="date" class="is-empty" required><span class="dateph" aria-hidden="true">연도-월-일</span></div></div>
         </div>
         <div class="row three">
           <div class="field"><label for="gender">성별 <span class="req">*</span></label>
@@ -595,7 +612,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     </div>
     <div class="field">
       <label for="lookupBirth">지원자(작가) 생년월일</label>
-      <input id="lookupBirth" type="date">
+      <div class="datebox is-empty"><input id="lookupBirth" type="date" class="is-empty"><span class="dateph" aria-hidden="true">연도-월-일</span></div>
     </div>
     <p class="lookup-err" id="lookupErr" role="alert"></p>
     <button type="button" class="lookup-go" id="lookupGo">확인</button>
@@ -640,6 +657,11 @@ const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월",
 const RECRUIT_START = "2027-01-11T00:00:00+09:00";
 const RECRUIT_END   = "2027-01-25T18:00:00+09:00";
 const CONTACT = "밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718";
+const SUBMIT_LABELS = {
+  open: "참여작가 지원서 최종 제출",
+  before: "접수 예정 · 2027. 1. 11.(월)부터 신청",
+  closed: "모집 마감"
+};
 
 /* 임시 저장(새로고침 대비) — 사진 파일은 저장하지 않습니다. */
 const DRAFT_KEY = "hana_on_draft_v1";
@@ -682,15 +704,25 @@ function lockForm(lock){
 
 function pad2(n){ return (n < 10 ? "0" : "") + n; }
 
+/* 고정 모집 안내 배너의 실제 높이를 재어 #apply 앵커 이동 여백에 반영 */
+function syncRecruitbarOffset(){
+  const bar = $("#recruitBar");
+  const h = (bar && !bar.hidden) ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty("--recruitbar-h", h + "px");
+}
+
 function updateRecruitBar(){
   const st = recruitStatus();
   const bar = $("#recruitBar");
   const btn = $("#submit");
   const busy = btn.dataset.busy === "1" || btn.dataset.done === "1";
 
+  if(!busy) btn.textContent = SUBMIT_LABELS[st] || SUBMIT_LABELS.open;
+
   if(st === "open"){
     bar.hidden = true;
     if(!busy){ lockForm(false); }
+    syncRecruitbarOffset();
     return;
   }
   bar.hidden = false;
@@ -710,12 +742,18 @@ function updateRecruitBar(){
     bar.innerHTML = "마감까지 <span class=\"cd\">" + txt + "</span> 남았습니다 · 마감 직후에는 접수가 되지 않습니다";
   }
   if(!busy) lockForm(st !== "closing");
+  syncRecruitbarOffset();
 }
 
 function startRecruitClock(){
   updateRecruitBar();
   const st = recruitStatus();
   setInterval(updateRecruitBar, 1000);
+  if("ResizeObserver" in window){
+    try{ new ResizeObserver(syncRecruitbarOffset).observe($("#recruitBar")); }catch(e){}
+  }
+  window.addEventListener("resize", syncRecruitbarOffset);
+  window.addEventListener("orientationchange", syncRecruitbarOffset);
 }
 
 /* ── 필수 항목 표시 ─────────────────────────────────────── */
@@ -1245,9 +1283,27 @@ $("#lookupPhone").addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.
   io.observe(target);
 })();
 
+/* 날짜 입력칸: 빈 값이면 형식 안내를 보여 주고, 값이 있으면 숨깁니다 */
+function syncDateBoxes(){
+  document.querySelectorAll(".datebox").forEach(box => {
+    const input = box.querySelector('input[type="date"]');
+    if(!input) return;
+    const has = !!input.value;
+    box.classList.toggle("is-empty", !has);
+    box.classList.toggle("has-value", has);
+    input.classList.toggle("is-empty", !has);
+  });
+}
+document.querySelectorAll('.datebox input[type="date"]').forEach(input => {
+  ["input","change"].forEach(ev => input.addEventListener(ev, syncDateBoxes));
+});
+window.addEventListener("pageshow", syncDateBoxes);
+
 /* 첫 화면 상태 */
+syncDateBoxes();
 syncResidency();
 restoreDraft();
+syncDateBoxes();
 startRecruitClock();
 </script>
 </body>
