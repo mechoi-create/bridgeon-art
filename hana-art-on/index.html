@@ -225,6 +225,34 @@ input.bad,select.bad,textarea.bad,.field.bad input,.field.bad select,.field.bad 
 #draftNote.show{display:block}
 #slowNote{display:none}
 #slowNote.show{display:block; color:var(--warn); font-weight:800}
+/* 좁은 화면에서 입력 칸이 카드를 벗어나지 않도록 */
+input,select,textarea{max-width:100%; min-width:0}
+.row > *,.field{min-width:0}
+input[type=date]{width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none}
+/* 첫 화면 버튼 */
+.hero-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
+.hero-actions a{flex:1 1 160px; text-align:center; text-decoration:none; font-weight:800; font-size:15.5px; border-radius:12px; padding:14px 16px; letter-spacing:-.01em}
+.hero-actions .go-apply{background:var(--teal); color:#fff}
+.hero-actions .go-call{background:var(--paper-2); color:var(--teal-deep); border:1.5px solid var(--teal)}
+@media (min-width:640px){ .hero-actions a{flex:0 0 auto; min-width:220px} }
+/* 고정 제출 버튼은 신청서 구간에서만 */
+.submitbar{transform:translateY(115%); visibility:hidden; transition:transform .22s ease, visibility .22s}
+.submitbar.show{transform:none; visibility:visible}
+/* 작품별 정보(작품명·재료·제작년도) */
+#thumbs{display:grid; grid-template-columns:1fr; gap:14px; margin-top:12px}
+#thumbs .t{width:100%; position:relative; border:1px solid var(--line); border-radius:12px; padding:10px; background:var(--paper-2)}
+#thumbs .t .ph{position:relative}
+#thumbs .t img{width:100%; height:auto; max-height:280px; object-fit:contain; border-radius:8px; border:1px solid var(--line); background:#fff; display:block}
+#thumbs .t .rm{position:absolute; top:-8px; right:-8px; width:26px; height:26px; border-radius:50%; border:0; padding:0; background:var(--warn); color:#fff; font-size:15px; line-height:1; cursor:pointer}
+.winfo{display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px}
+@media (min-width:560px){ .winfo{grid-template-columns:1.3fr 1.3fr .8fr} }
+.wf > span{display:block; font-size:12.4px; font-weight:700; color:var(--ink-2); margin-bottom:4px}
+.wf input{padding:9px 10px; font-size:14px}
+#workInfoNote{display:none; margin:8px 0 0; color:var(--teal-deep); font-size:12.8px; font-weight:700}
+#workInfoNote.show{display:block}
+.opt{display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--paper-2); border:1px solid var(--line); color:var(--ink-2); font-size:11.5px; font-weight:700; vertical-align:2px}
+.resid-hint{margin:0 0 16px; border:1px dashed var(--line); border-radius:var(--radius); padding:14px 16px; background:var(--paper-2); font-size:13.6px; color:var(--ink-2)}
+.resid-hint b{color:var(--ink)}
 footer{margin:44px 0 20px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); word-break:keep-all}
 footer b{color:var(--ink)}
 footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
@@ -251,6 +279,10 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
       <span>지원기간 2027년 2월~12월 (11개월)</span>
     </div>
     <p class="lead">하나카드와 신용카드사회공헌재단이 지원하고, 밀알복지재단이 운영하는 성인 발달장애인 미술지원사업으로, 전문 미술교육과 창작공간·전시 기회를 제공하여 예술적 재능을 펼치고 전문 미술작가로 성장할 수 있도록 지원합니다.</p>
+    <div class="hero-actions">
+      <a class="go-apply" href="#apply">온라인 신청하기</a>
+      <a class="go-call" href="tel:02-6411-3718">문의 전화 02-6411-3718</a>
+    </div>
   </header>
 
   <section>
@@ -308,7 +340,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     <div class="sec-head"><span class="num">04</span><h2>제출 서류</h2></div>
     <ul class="clean">
       <li><b>참가신청서·자기소개서</b> — 아래 온라인 양식에 직접 작성</li>
-      <li><b>포트폴리오 작품 사진</b> — 최신작 3~5점 (작품명·재료·제작년도 기재, JPG 장변 3,000px 이상)</li>
+      <li><b>포트폴리오 작품 사진</b> — 최신작 3~5점 (작품별 작품명·재료·제작년도 기재, JPG 장변 3,000px 이상 권장)</li>
       <li><b>장애인 복지카드 사본</b> — 장애유형이 보이는 면 <span style="display:inline-block">(주민등록번호 뒷자리 가림 처리)</span></li>
     </ul>
     <p class="note">* 허위사실을 기재하면 선정이 취소됩니다.</p>
@@ -401,27 +433,27 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
       <fieldset>
         <legend>4. 작가 소개</legend>
         <div class="field">
-          <label for="motive">사업 신청 동기 및 활동계획 <span class="hint">본 사업에 신청하게 된 이유와 사업 참여를 통해 이루고 싶은 목표를 작성해 주세요.</span></label>
+          <label for="motive">사업 신청 동기 및 활동계획 <span class="opt">선택</span> <span class="hint">본 사업에 신청하게 된 이유와 사업 참여를 통해 이루고 싶은 목표를 작성해 주세요.</span></label>
           <textarea id="motive" name="motive"></textarea>
         </div>
         <div class="field">
-          <label for="curWork">현재 창작활동 현황 <span class="hint">주요 작품 활동, 작업공간 및 창작활동 시간 등을 작성해 주세요.</span></label>
+          <label for="curWork">현재 창작활동 현황 <span class="opt">선택</span> <span class="hint">주요 작품 활동, 작업공간 및 창작활동 시간 등을 작성해 주세요.</span></label>
           <textarea id="curWork" name="curWork" style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="edu">미술교육 경험 <span class="hint">교육기관, 교육기간, 주요 교육내용 및 현재 교육 여부를 작성해 주세요.</span></label>
+          <label for="edu">미술교육 경험 <span class="opt">선택</span> <span class="hint">교육기관, 교육기간, 주요 교육내용 및 현재 교육 여부를 작성해 주세요.</span></label>
           <textarea id="edu" name="edu" style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="eduSupport">미술교육 지원사업 참여 이력 <span class="hint">기관 및 기업의 미술교육 지원사업에 참여한 경험이 있다면 작성해 주세요.</span></label>
+          <label for="eduSupport">미술교육 지원사업 참여 이력 <span class="opt">선택</span> <span class="hint">기관 및 기업의 미술교육 지원사업에 참여한 경험이 있다면 작성해 주세요.</span></label>
           <textarea id="eduSupport" name="eduSupport" style="min-height:64px"></textarea>
         </div>
         <div class="field">
-          <label for="artHistory">전시 및 주요 예술활동 이력 <span class="hint">전시 참여 및 주요 예술활동 경험을 작성해 주세요. 해당 이력이 없는 경우 ‘해당 없음’으로 작성해 주세요.</span></label>
+          <label for="artHistory">전시 및 주요 예술활동 이력 <span class="opt">선택</span> <span class="hint">전시 참여 및 주요 예술활동 경험을 작성해 주세요. 해당 이력이 없는 경우 ‘해당 없음’으로 작성해 주세요.</span></label>
           <textarea id="artHistory" name="artHistory" style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="needs">창작활동 시 어려운 점 및 필요한 지원 <span class="hint">현재 작품 활동을 하면서 겪고 있는 어려움과 본 사업을 통해 받고 싶은 지원을 작성해 주세요.</span></label>
+          <label for="needs">창작활동 시 어려운 점 및 필요한 지원 <span class="opt">선택</span> <span class="hint">현재 작품 활동을 하면서 겪고 있는 어려움과 본 사업을 통해 받고 싶은 지원을 작성해 주세요.</span></label>
           <textarea id="needs" name="needs" style="min-height:80px"></textarea>
         </div>
         <div class="field">
@@ -430,10 +462,12 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
           <textarea id="anote" name="anote" required style="min-height:150px" placeholder="예) 나는 사람들의 표정을 자주 그립니다. …"></textarea>
         </div>
         <div class="field">
-          <label for="comm">의사소통 방법 및 지원 필요사항 <span class="hint">면접 및 교육 진행 시 필요한 의사소통 방법과 지원사항을 작성해 주세요.</span></label>
+          <label for="comm">의사소통 방법 및 지원 필요사항 <span class="opt">선택</span> <span class="hint">면접 및 교육 진행 시 필요한 의사소통 방법과 지원사항을 작성해 주세요.</span></label>
           <textarea id="comm" name="comm" style="min-height:64px"></textarea>
         </div>
       </fieldset>
+
+      <div class="resid-hint" id="residPlaceholder"><b>5. 레지던시 창작공간 지원 신청서</b>(선택 시 표시)<br>위 3번에서 <b>레지던시 창작공간 지원</b>을 고르면 아래에 작성란이 나타납니다. 고르지 않으면 작성하지 않아도 됩니다.</div>
 
       <fieldset class="plan" id="residPlan">
         <legend>5. 레지던시 창작공간 지원 신청서 <span class="req">*</span></legend>
@@ -472,18 +506,20 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
       <fieldset>
         <legend>6. 포트폴리오 작품 사진 <span class="req">*</span> <span style="font-weight:500;font-size:13px;color:var(--ink-2)">(3~5점)</span></legend>
         <div class="drop">
-          <input id="works" name="works" type="file" accept="image/*" multiple>
-          <p class="note" style="margin-top:8px">사진은 한 장씩 골라도 됩니다. 고른 사진은 아래에 하나씩 쌓여요(최대 5점).<br>JPG 파일, 장변 3,000px 이상 권장.</p>
+          <input id="works" name="works" type="file" accept="image/*" multiple aria-label="+ 작품 사진 추가">
+          <p class="note" style="margin-top:8px">사진은 한 장씩 골라도 됩니다. 고른 사진은 아래에 하나씩 쌓여요(최대 5점).<br>JPG 파일, 장변 3,000px 이상 권장 (올리면 자동으로 줄여서 보냅니다).</p>
         </div>
         <div class="thumbs" id="thumbs"></div>
         <p class="note" id="thumbCount"></p>
+        <p class="note">사진마다 <b>작품명·재료·제작년도</b>를 적어 주세요. 사진을 빼면 그 작품 정보도 함께 지워집니다.</p>
+        <p id="workInfoNote"></p>
         <p id="photoErr"></p>
       </fieldset>
 
       <fieldset>
         <legend>7. 장애인 복지카드 사본 <span class="req">*</span></legend>
         <div class="drop">
-          <input id="card" name="card" type="file" accept="image/*">
+          <input id="card" name="card" type="file" accept="image/*" aria-label="+ 복지카드 사진 추가">
           <p class="note" style="margin-top:8px">장애유형이 보이는 면이 나오도록 찍어 주세요.</p>
           <p class="privacy">주민등록번호 뒷자리는 가리고 올려 주세요.</p>
         </div>
@@ -495,7 +531,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         <div class="agree">
           <h4>[필수] 개인정보 수집·이용 동의</h4>
           <p>· 수집 목적: 하나 아트 ON 참여작가 선발 심사, 선정 안내, 교육·전시 운영 및 결과보고<br>
-             · 수집 항목: 성명, 생년월일, 성별, 연락처, 이메일, 주소, 장애유형, 작품 이미지, 활동 이력<br>
+             · 수집 항목: 성명, 생년월일, 성별, 연락처, 주소, 장애유형, 작품 이미지, 작품 정보(작품명·재료·제작년도), 활동 이력, <b>보호자·활동지원사 성명·연락처·이메일</b>, <b>장애인 복지카드 사본(장애유형 확인용)</b><br>
              · 보유 기간: 사업 종료 후 1년 이내 파기 (관계 법령에 따라 보존이 필요한 경우 해당 기간까지)<br>
              · 동의를 거부할 권리가 있으나, 거부하면 선발 심사 참여가 제한됩니다.</p>
           <label class="yes"><input type="checkbox" id="agree1" required> 위 내용에 동의합니다</label>
@@ -527,7 +563,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
 
 <script>
 /* ─────────────────────────────────────────────────────────────
-   접수 주소(ENDPOINT): 구글 앱스스크립트 웹앱 주소를 여기에 넣으면
+   접수 주소(ENDPOINT): 구글 앱스크립트 웹앱 주소를 넣으면
    제출 내용이 구글시트·드라이브로 전송됩니다.
    비워 두면 "미리보기 모드"로 동작하고, 입력값은 이 브라우저에만 임시 저장됩니다.
    ───────────────────────────────────────────────────────────── */
@@ -572,6 +608,17 @@ function recruitStatus(now){
   return "open";
 }
 
+/* 모집기간이 아니면 입력 칸과 제출 버튼을 모두 막습니다. */
+function lockForm(lock){
+  form.querySelectorAll("input,select,textarea").forEach(el => {
+    if(el.dataset.keep === "1") return;
+    el.disabled = lock;
+  });
+  const btn = $("#submit");
+  btn.disabled = lock || btn.dataset.done === "1" || btn.dataset.busy === "1";
+  form.classList.toggle("locked", lock);
+}
+
 function pad2(n){ return (n < 10 ? "0" : "") + n; }
 
 function updateRecruitBar(){
@@ -582,7 +629,7 @@ function updateRecruitBar(){
 
   if(st === "open"){
     bar.hidden = true;
-    if(!busy){ btn.disabled = false; }
+    if(!busy){ lockForm(false); }
     return;
   }
   bar.hidden = false;
@@ -590,10 +637,8 @@ function updateRecruitBar(){
 
   if(st === "before"){
     bar.innerHTML = "모집 시작 전입니다 <span class=\"cd\">· 2027. 1. 11.(월) 00:00부터 신청할 수 있습니다</span>";
-    if(!busy) btn.disabled = true;
   }else if(st === "closed"){
     bar.innerHTML = "모집이 마감되었습니다 <span class=\"cd\">· 2027. 1. 25.(월) 18:00 마감</span>";
-    if(!busy) btn.disabled = true;
   }else{
     const left = Date.parse(RECRUIT_END) - Date.now();
     const total = Math.max(0, Math.floor(left / 1000));
@@ -602,12 +647,13 @@ function updateRecruitBar(){
     const s = total % 60;
     const txt = h > 0 ? (h + "시간 " + m + "분 " + s + "초") : (m + "분 " + s + "초");
     bar.innerHTML = "마감까지 <span class=\"cd\">" + txt + "</span> 남았습니다 · 마감 직후에는 접수가 되지 않습니다";
-    if(!busy) btn.disabled = false;
   }
+  if(!busy) lockForm(st !== "closing");
 }
 
 function startRecruitClock(){
   updateRecruitBar();
+  const st = recruitStatus();
   setInterval(updateRecruitBar, 1000);
 }
 
@@ -651,13 +697,14 @@ function syncResidency(){
   box.classList.toggle("show", on);
   box.querySelectorAll("[data-req]").forEach(el => { el.required = on; });
   if(!on) box.querySelectorAll("textarea").forEach(t => { t.value = ""; });
+  $("#residPlaceholder").hidden = on;
 }
 form.querySelectorAll('input[name="track"]').forEach(r => r.addEventListener("change", syncResidency));
 
 /* ── 임시 저장: 새로고침해도 글은 남고 사진은 남지 않습니다 ── */
 let draftTimer = null;
 function saveDraft(){
-  const d = {v:{}, t:[], m:{}, savedAt: new Date().toISOString()};
+  const d = {v:{}, t:[], m:{}, w:[], savedAt: new Date().toISOString()};
   DRAFT_FIELDS.forEach(id => {
     const el = document.getElementById(id);
     if(el && el.value) d.v[id] = el.value;
@@ -667,11 +714,14 @@ function saveDraft(){
     const t = document.querySelector('[data-month="' + m + '"]');
     if(t && t.value.trim()) d.m[m] = t.value;
   });
+  works.forEach(w => d.w.push({name:w.name, material:w.material, year:w.year}));
   try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){}
 }
 function scheduleDraftSave(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
 form.addEventListener("input", scheduleDraftSave);
 form.addEventListener("change", scheduleDraftSave);
+
+let pendingWorkInfo = [];   /* 새로고침 전에 적던 작품별 정보 — 사진을 다시 올리면 순서대로 채웁니다 */
 
 function restoreDraft(){
   let d = null;
@@ -689,12 +739,19 @@ function restoreDraft(){
     const t = document.querySelector('[data-month="' + m + '"]');
     if(t) t.value = d.m[m];
   });
+  const w = (d.w || []).filter(x => x && (x.name || x.material || x.year));
+  if(w.length){
+    pendingWorkInfo = w;
+    $("#workInfoNote").textContent = "이전에 적은 작품 정보 " + w.length + "건을 불러왔습니다. 사진을 다시 올리면 올린 순서대로 채워집니다.";
+    $("#workInfoNote").classList.add("show");
+  }
   const any = Object.keys(d.v || {}).length || (d.t || []).length || Object.keys(d.m || {}).length;
   if(any) $("#draftNote").classList.add("show");
 }
 
 /* ── 작품 사진: 한 장씩 골라 쌓기 (아이폰·안드로이드 공통) ── */
-const workFiles = [];        /* 고른 작품 사진 (최대 5장) */
+/* 작품 한 점 = 사진 + 작품명·재료·제작년도 */
+const works = [];
 const MAX_WORKS = 5;
 
 function isHeic(file){
@@ -712,31 +769,68 @@ function photoErr(msg){
 }
 function clearPhotoErr(){ const b = $("#photoErr"); b.textContent = ""; b.classList.remove("show"); }
 
+function addWork(file){
+  const w = {file: file, name: "", material: "", year: ""};
+  if(pendingWorkInfo.length){
+    const p = pendingWorkInfo.shift();
+    w.name = p.name || ""; w.material = p.material || ""; w.year = p.year || "";
+    if(!pendingWorkInfo.length) $("#workInfoNote").classList.remove("show");
+  }
+  works.push(w);
+}
+
 function renderThumbs(){
   const box = $("#thumbs");
   box.innerHTML = "";
-  workFiles.forEach((f, i) => {
+  works.forEach((w, i) => {
     const d = document.createElement("div");
     d.className = "t";
+    const head = document.createElement("div");
+    head.className = "ph";
     const img = document.createElement("img");
-    img.src = URL.createObjectURL(f);
+    img.src = URL.createObjectURL(w.file);
+    img.alt = "작품 사진 " + (i + 1);
     const rm = document.createElement("button");
-    rm.type = "button"; rm.className = "rm"; rm.textContent = "×"; rm.title = "이 사진 빼기";
-    rm.addEventListener("click", () => { workFiles.splice(i, 1); renderThumbs(); });
-    d.appendChild(img); d.appendChild(rm);
+    rm.type = "button"; rm.className = "rm"; rm.textContent = "×";
+    rm.title = "이 사진 빼기"; rm.setAttribute("aria-label", "작품 사진 " + (i + 1) + " 빼기");
+    rm.addEventListener("click", () => { works.splice(i, 1); renderThumbs(); saveDraft(); });
+    head.appendChild(img); head.appendChild(rm);
+
+    const info = document.createElement("div");
+    info.className = "winfo";
+    const mk = (key, ph, lbl) => {
+      const f = document.createElement("label");
+      f.className = "wf";
+      const s = document.createElement("span");
+      s.textContent = lbl;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = w[key] || "";
+      inp.placeholder = ph;
+      inp.setAttribute("aria-label", "작품 " + (i + 1) + " " + lbl);
+      inp.addEventListener("input", () => { w[key] = inp.value; scheduleDraftSave(); });
+      f.appendChild(s); f.appendChild(inp);
+      return f;
+    };
+    info.appendChild(mk("name", "예) 봄의 표정", "작품명"));
+    info.appendChild(mk("material", "예) 캔버스에 아크릴", "재료"));
+    info.appendChild(mk("year", "예) 2026", "제작년도"));
+
+    d.appendChild(head); d.appendChild(info);
     box.appendChild(d);
   });
-  $("#thumbCount").textContent = workFiles.length ? workFiles.length + "점 선택됨 (3~5점)" : "";
+  $("#thumbCount").textContent = works.length ? works.length + "점 선택됨 (3~5점)" : "";
 }
 
 $("#works").addEventListener("change", (e) => {
   clearPhotoErr();
   [...e.target.files].forEach(f => {
     if(isHeic(f)){ photoErr(HEIC_MSG); return; }
-    if(workFiles.length < MAX_WORKS) workFiles.push(f);
+    if(works.length < MAX_WORKS) addWork(f);
   });
   e.target.value = "";        /* 같은 사진을 다시 고를 수 있게 비움 */
   renderThumbs();
+  saveDraft();
 });
 $("#card").addEventListener("change", (e) => {
   clearPhotoErr();
@@ -786,8 +880,8 @@ function validate(){
                               emptyMonth + " 창작활동 계획을 적어 주세요.");
   }
 
-  if(workFiles.length < 3) return photoErr("포트폴리오 작품 사진을 3점 이상 올려 주세요.");
-  if(workFiles.length > 5) return photoErr("포트폴리오는 5점까지만 올려 주세요.");
+  if(works.length < 3) return photoErr("포트폴리오 작품 사진을 3점 이상 올려 주세요.");
+  if(works.length > 5) return photoErr("포트폴리오는 5점까지만 올려 주세요.");
   if(!$("#card").files.length) return photoErr("장애인 복지카드 사본을 올려 주세요.");
   if(!$("#agree1").checked) return bad($("#agree1"), "개인정보 수집·이용에 동의해 주세요.");
   return "";
@@ -818,6 +912,16 @@ function shrink(file, label, maxSide, quality){
     };
     img.src = url;
   });
+}
+
+function workInfoText(){
+  return works.map((w, i) => {
+    const bits = [];
+    if(w.name.trim()) bits.push("작품명: " + w.name.trim());
+    if(w.material.trim()) bits.push("재료: " + w.material.trim());
+    if(w.year.trim()) bits.push("제작년도: " + w.year.trim());
+    return bits.length ? ("작품 " + (i + 1) + " — " + bits.join(" / ")) : "";
+  }).filter(Boolean).join("\n");
 }
 
 function fields(){
@@ -858,6 +962,7 @@ function fields(){
     rMonthly: on ? monthly : "",
     rGoal: on ? $("#rGoal").value.trim() : "",
     promoAgree: $("#agree2").checked ? "동의" : "미동의",
+    workInfo: workInfoText(),
     pageUrl: location.href
   };
 }
@@ -891,7 +996,7 @@ async function send(payload){
 }
 
 async function buildImages(btn, f){
-  const picked = workFiles.slice();
+  const picked = works.map(w => w.file);
   const card = $("#card").files[0];
   const jobs = picked.map((file, i) => shrink(file, "작품" + (i + 1) + "_" + f.name));
   jobs.push(shrink(card, "복지카드_" + f.name));
@@ -925,6 +1030,7 @@ function showDone(out){
   $("#done").scrollIntoView({behavior:"smooth", block:"center"});
   const btn = $("#submit");
   btn.textContent = "접수 완료"; btn.disabled = true; btn.dataset.done = "1";
+  lockForm(true);
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
 }
 
@@ -935,6 +1041,7 @@ function showDup(out){
   $("#dup").scrollIntoView({behavior:"smooth", block:"center"});
   const btn = $("#submit");
   btn.textContent = "접수 완료"; btn.disabled = true; btn.dataset.done = "1";
+  lockForm(true);
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
 }
 
@@ -945,7 +1052,7 @@ function showFail(detail){
 }
 
 $("#submit").addEventListener("click", async () => {
-  if(recruitStatus() !== "open"){ updateRecruitBar(); return; }
+  if(recruitStatus() !== "open" && recruitStatus() !== "closing"){ updateRecruitBar(); return; }
   $("#fail").classList.remove("show");
   $("#done").classList.remove("show");
   $("#dup").classList.remove("show");
@@ -1001,6 +1108,18 @@ $("#submit").addEventListener("click", async () => {
   btn.dataset.busy = ""; btn.disabled = false;
   btn.textContent = "참여작가 지원서 최종 제출";
 });
+
+/* ── 고정 제출 바: 신청서 구간에 들어왔을 때만 보이게 ── */
+(function submitBarVisibility(){
+  const bar = document.querySelector(".submitbar");
+  const target = $("#apply");
+  if(!bar || !target) return;
+  if(!("IntersectionObserver" in window)){ bar.classList.add("show"); return; }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => bar.classList.toggle("show", e.isIntersecting));
+  }, {rootMargin: "0px 0px -30% 0px", threshold: 0});
+  io.observe(target);
+})();
 
 /* 첫 화면 상태 */
 syncResidency();
