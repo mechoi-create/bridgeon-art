@@ -368,7 +368,6 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         <div class="at">접수 시각 <span id="doneAt"></span></div>
       </div>
       <p style="margin:0 0 6px;font-size:14px;color:var(--ink-2)">접수번호를 꼭 적어 두세요. 문의하실 때 알려 주시면 빠르게 확인해 드립니다.</p>
-      <p style="margin:0 0 6px;font-size:14px;color:var(--ink-2)" id="doneMail">보호자·활동지원사 이메일로 접수 확인 메일을 보내 드립니다.</p>
       <p style="margin:0;font-size:13.5px;color:var(--ink-2)">작성하신 연락처로 서류 심사 결과를 개별 안내드립니다.</p>
     </div>
 
@@ -1023,9 +1022,6 @@ async function buildImages(btn, f){
 function showDone(out){
   $("#doneNo").textContent = out.receiptNo ? String(out.receiptNo) : "-";
   $("#doneAt").textContent = out.at ? out.at + " (한국시간)" : "";
-  $("#doneMail").textContent = (out.mail === "발송 완료")
-    ? "보호자·활동지원사 이메일로 접수 확인 메일을 보내 드렸습니다."
-    : "접수 확인 메일은 사무국에서 확인한 뒤 보내 드립니다.";
   $("#done").classList.add("show");
   $("#done").scrollIntoView({behavior:"smooth", block:"center"});
   const btn = $("#submit");
@@ -1100,7 +1096,7 @@ $("#submit").addEventListener("click", async () => {
   if(!out){
     const st = await checkStatus();
     if(st && st.found === true){
-      showDone({ receiptNo: st.receiptNo, at: st.at, mail: st.mail });
+      showDone({ receiptNo: st.receiptNo, at: st.at });
       return;
     }
   }
