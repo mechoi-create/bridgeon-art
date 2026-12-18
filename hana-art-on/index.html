@@ -405,7 +405,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
 
   <section id="apply">
     <div class="sec-head"><span class="num">06</span><h2>온라인 참가 신청서</h2></div>
-    <p style="font-size:14px;color:var(--ink-2);margin:0 0 14px">필수 항목(<span class="req">*</span>)을 모두 작성한 뒤 아래 <b>[참여작가 지원서 최종 제출]</b> 버튼을 눌러 주세요.<br><span style="font-size:13px">※ 마감 직전에는 접수가 몰릴 수 있으니 가급적 여유 있게 제출해 주세요.</span></p>
+    <p id="applyNotice" style="font-size:14px;color:var(--ink-2);margin:0 0 14px">필수 항목(<span class="req">*</span>)을 모두 작성한 뒤 아래 <b>[참여작가 지원서 최종 제출]</b> 버튼을 눌러 주세요.<br><span style="font-size:13px">※ 마감 직전에는 접수가 몰릴 수 있으니 가급적 여유 있게 제출해 주세요.</span></p>
 
     <div class="done" id="done">
       <h3>신청이 접수되었습니다</h3>
@@ -636,7 +636,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
   <div class="inner">
     <button class="go" id="submit" type="button">참여작가 지원서 최종 제출</button>
   </div>
-  <div class="inner" style="margin-top:6px"><span id="submitHint" style="font-size:12px;color:var(--ink-2)">사진 5장이면 보통 10~15초 걸립니다. 화면을 닫지 말아 주세요.<span id="slowNote"> 조금 더 걸리고 있습니다. 창을 닫지 마세요</span></span></div>
+  <div class="inner" id="submitHintRow" style="margin-top:6px"><span id="submitHint" style="font-size:12px;color:var(--ink-2)">사진 5장이면 보통 10~15초 걸립니다. 화면을 닫지 말아 주세요.<span id="slowNote"> 조금 더 걸리고 있습니다. 창을 닫지 마세요</span></span></div>
 </div>
 
 <script>
@@ -711,6 +711,25 @@ function syncRecruitbarOffset(){
   document.documentElement.style.setProperty("--recruitbar-h", h + "px");
 }
 
+const APPLY_NOTICE_OPEN = '필수 항목(<span class="req">*</span>)을 모두 작성한 뒤 아래 <b>[참여작가 지원서 최종 제출]</b> 버튼을 눌러 주세요.<br><span style="font-size:13px">※ 마감 직전에는 접수가 몰릴 수 있으니 가급적 여유 있게 제출해 주세요.</span>';
+
+function syncApplyNotice(st){
+  const notice = $("#applyNotice");
+  const group = st === "before" ? "before" : (st === "closed" ? "closed" : "open");
+  if(notice && notice.dataset.st !== group){
+    notice.dataset.st = group;
+    if(group === "before"){
+      notice.textContent = "모집 기간(2027. 1. 11.(월) ~ 1. 25.(월) 18:00)에 이 신청서를 작성해 제출할 수 있습니다.";
+    }else if(group === "closed"){
+      notice.textContent = "모집이 마감되었습니다.";
+    }else{
+      notice.innerHTML = APPLY_NOTICE_OPEN;
+    }
+  }
+  const hint = $("#submitHintRow");
+  if(hint) hint.style.display = (group === "open") ? "" : "none";
+}
+
 function updateRecruitBar(){
   const st = recruitStatus();
   const bar = $("#recruitBar");
@@ -718,6 +737,7 @@ function updateRecruitBar(){
   const busy = btn.dataset.busy === "1" || btn.dataset.done === "1";
 
   if(!busy) btn.textContent = SUBMIT_LABELS[st] || SUBMIT_LABELS.open;
+  syncApplyNotice(st);
 
   if(st === "open"){
     bar.hidden = true;
