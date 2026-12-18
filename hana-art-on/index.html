@@ -665,18 +665,10 @@ const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월",
 const RECRUIT_START = "2027-01-11T00:00:00+09:00";
 const RECRUIT_END   = "2027-01-25T18:00:00+09:00";
 /* ── 관리자 테스트 모드 ─────────────────────────────────────
-   URL에 ?test_key=<키> 가 정확히 있을 때만 켜집니다. (없거나 틀리면 평소처럼 모집기간 잠금)
-   모집 개시 전/당일에 테스트 모드를 막으려면 TEST_KEY를 빈 문자열 ""로 바꿔 다시 배포하세요.
-   서버(Code.deploy.gs)의 TEST_MODE_KEY도 함께 비워야 테스트 제출이 통과되지 않습니다. */
-const TEST_KEY = "hao2027_adm_8k298sgvdkg4xjqzuswy";
-const TEST_MODE = (() => {
-  if(!TEST_KEY) return false;
-  let k = "";
-  try{ k = new URLSearchParams(location.search).get("test_key") || ""; }catch(e){}
-  /* Apps Script /exec 페이지는 iframe 안이라 location.search가 비므로 doGet이 심어 준 값을 함께 본다 */
-  if(!k && window.__HAO_TEST_KEY__) k = String(window.__HAO_TEST_KEY__);
-  return k === TEST_KEY;
-})();
+   테스트 키를 폐기해 비워 두었습니다. TEST_MODE는 항상 false라서
+   ?test_key=… 로 들어와도 테스트 배너 없이 모집기간 잠금이 그대로 적용됩니다. */
+const TEST_KEY = "";
+const TEST_MODE = false;
 const CONTACT = "밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718";
 const SUBMIT_LABELS = {
   open: "참여작가 지원서 최종 제출",
