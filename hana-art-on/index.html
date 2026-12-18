@@ -291,7 +291,7 @@ input[type=date]{width:100%; max-width:100%; min-width:0; box-sizing:border-box;
 /* 고정 제출 버튼은 신청서 구간에서만 */
 .submitbar{transform:translateY(115%); visibility:hidden; transition:transform .22s ease, visibility .22s}
 .submitbar.show{transform:none; visibility:visible}
-/* 작품별 정보(작품명·재료·제작년도) */
+/* 작품별 정보(작품명·재료·제작년도·작품설명) */
 #thumbs{display:grid; grid-template-columns:1fr; gap:14px; margin-top:12px}
 #thumbs .t{width:100%; position:relative; border:1px solid var(--line); border-radius:12px; padding:10px; background:var(--paper-2)}
 #thumbs .t .ph{position:relative}
@@ -301,6 +301,9 @@ input[type=date]{width:100%; max-width:100%; min-width:0; box-sizing:border-box;
 @media (min-width:560px){ .winfo{grid-template-columns:1.3fr 1.3fr .8fr} }
 .wf > span{display:block; font-size:12.4px; font-weight:700; color:var(--ink-2); margin-bottom:4px}
 .wf input{padding:9px 10px; font-size:14px}
+.wf.wf-desc{grid-column:1 / -1}
+.wf textarea{display:block; width:100%; min-height:68px; height:68px; padding:9px 10px; font-size:14px; line-height:1.5; resize:vertical}
+.wf textarea::placeholder{color:#7a8a86}
 #workInfoNote{display:none; margin:8px 0 0; color:var(--teal-deep); font-size:12.8px; font-weight:700}
 #workInfoNote.show{display:block}
 .opt{display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--paper-2); border:1px solid var(--line); color:var(--ink-2); font-size:11.5px; font-weight:700; vertical-align:2px}
@@ -394,7 +397,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     <div class="sec-head"><span class="num">04</span><h2>제출 서류</h2></div>
     <ul class="clean">
       <li><b>참가신청서·자기소개서</b> — 아래 온라인 양식에 직접 작성</li>
-      <li><b>포트폴리오 작품 사진</b> — 최신작 3~5점 (작품별 작품명·재료·제작년도 기재, JPG 장변 3,000px 이상 권장)</li>
+      <li><b>포트폴리오 작품 사진</b> — 최신작 3~5점 (작품별 작품명·재료·제작년도·작품설명(선택) 기재, JPG 장변 3,000px 이상 권장)</li>
       <li><b>장애인 복지카드 사본</b> — 장애유형이 보이는 면 <span style="display:inline-block">(주민등록번호 뒷자리 가림 처리)</span></li>
     </ul>
     <p class="note">* 허위사실을 기재하면 선정이 취소됩니다.</p>
@@ -566,7 +569,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         </div>
         <div class="thumbs" id="thumbs"></div>
         <p class="note" id="thumbCount"></p>
-        <p class="note">사진을 올리면 아래에 <b>작품명·재료·제작년도</b> 입력 칸이 생깁니다. 사진을 빼면 그 작품 정보도 함께 지워집니다.</p>
+        <p class="note">사진을 올리면 아래에 <b>작품명·재료·제작년도·작품설명</b>을 적는 칸이 생깁니다. 사진을 빼면 그 작품 정보도 함께 지워집니다.</p>
         <p id="workInfoNote"></p>
         <p id="photoErr"></p>
       </fieldset>
@@ -586,7 +589,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         <div class="agree">
           <h4>[필수] 개인정보 수집·이용 동의</h4>
           <p>· 수집 목적: 하나 아트 ON 참여작가 선발 심사, 선정 안내, 교육·전시 운영 및 결과보고<br>
-             · 수집 항목: 성명, 생년월일, 성별, 연락처, 주소, 장애유형, 작품 이미지, 작품 정보(작품명·재료·제작년도), 활동 이력, <b>보호자·활동지원사 성명·연락처·이메일</b>, <b>장애인 복지카드 사본(장애유형 확인용)</b><br>
+             · 수집 항목: 성명, 생년월일, 성별, 연락처, 주소, 장애유형, 작품 이미지, 작품 정보(작품명·재료·제작년도·작품설명), 활동 이력, <b>보호자·활동지원사 성명·연락처·이메일</b>, <b>장애인 복지카드 사본(장애유형 확인용)</b><br>
              · 보유 기간: 사업 종료 후 1년 이내 파기 (관계 법령에 따라 보존이 필요한 경우 해당 기간까지)<br>
              · 동의를 거부할 권리가 있으나, 거부하면 선발 심사 참여가 제한됩니다.</p>
           <label class="yes"><input type="checkbox" id="agree1" required> 위 내용에 동의합니다</label>
@@ -847,7 +850,7 @@ function saveDraft(){
     const t = document.querySelector('[data-month="' + m + '"]');
     if(t && t.value.trim()) d.m[m] = t.value;
   });
-  works.forEach(w => d.w.push({name:w.name, material:w.material, year:w.year}));
+  works.forEach(w => d.w.push({name:w.name, material:w.material, year:w.year, desc:w.desc}));
   try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){}
 }
 function scheduleDraftSave(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
@@ -872,7 +875,7 @@ function restoreDraft(){
     const t = document.querySelector('[data-month="' + m + '"]');
     if(t) t.value = d.m[m];
   });
-  const w = (d.w || []).filter(x => x && (x.name || x.material || x.year));
+  const w = (d.w || []).filter(x => x && (x.name || x.material || x.year || x.desc));
   if(w.length){
     pendingWorkInfo = w;
     $("#workInfoNote").textContent = "이전에 적은 작품 정보 " + w.length + "건을 불러왔습니다. 사진을 다시 올리면 올린 순서대로 채워집니다.";
@@ -883,7 +886,7 @@ function restoreDraft(){
 }
 
 /* ── 작품 사진: 한 장씩 골라 쌓기 (아이폰·안드로이드 공통) ── */
-/* 작품 한 점 = 사진 + 작품명·재료·제작년도 */
+/* 작품 한 점 = 사진 + 작품명·재료·제작년도·작품설명(선택) */
 const works = [];
 const MAX_WORKS = 5;
 
@@ -903,10 +906,10 @@ function photoErr(msg){
 function clearPhotoErr(){ const b = $("#photoErr"); b.textContent = ""; b.classList.remove("show"); }
 
 function addWork(file){
-  const w = {file: file, name: "", material: "", year: ""};
+  const w = {file: file, name: "", material: "", year: "", desc: ""};
   if(pendingWorkInfo.length){
     const p = pendingWorkInfo.shift();
-    w.name = p.name || ""; w.material = p.material || ""; w.year = p.year || "";
+    w.name = p.name || ""; w.material = p.material || ""; w.year = p.year || ""; w.desc = p.desc || "";
     if(!pendingWorkInfo.length) $("#workInfoNote").classList.remove("show");
   }
   works.push(w);
@@ -948,6 +951,23 @@ function renderThumbs(){
     info.appendChild(mk("name", "예) 봄의 표정", "작품명"));
     info.appendChild(mk("material", "예) 캔버스에 아크릴", "재료"));
     info.appendChild(mk("year", "예) 2026", "제작년도"));
+
+    /* 작품설명 (선택) — 2~3줄 높이의 textarea, 비필수 */
+    const df = document.createElement("label");
+    df.className = "wf wf-desc";
+    const ds = document.createElement("span");
+    ds.textContent = "작품설명";
+    const opt = document.createElement("span");
+    opt.className = "opt"; opt.textContent = "선택";
+    ds.appendChild(opt);
+    const ta = document.createElement("textarea");
+    ta.rows = 2;
+    ta.value = w.desc || "";
+    ta.placeholder = "예) 작품의 주제나 작업 과정 등을 자유롭게 적어 주세요";
+    ta.setAttribute("aria-label", "작품 " + (i + 1) + " 작품설명 (선택)");
+    ta.addEventListener("input", () => { w.desc = ta.value; scheduleDraftSave(); });
+    df.appendChild(ds); df.appendChild(ta);
+    info.appendChild(df);
 
     d.appendChild(head); d.appendChild(info);
     box.appendChild(d);
@@ -1047,12 +1067,21 @@ function shrink(file, label, maxSide, quality){
   });
 }
 
+function workMetaList(){
+  return works.map(w => ({
+    name: String(w.name || "").trim(),
+    material: String(w.material || "").trim(),
+    year: String(w.year || "").trim(),
+    desc: String(w.desc || "").trim()
+  }));
+}
 function workInfoText(){
-  return works.map((w, i) => {
+  return workMetaList().map((w, i) => {
     const bits = [];
-    if(w.name.trim()) bits.push("작품명: " + w.name.trim());
-    if(w.material.trim()) bits.push("재료: " + w.material.trim());
-    if(w.year.trim()) bits.push("제작년도: " + w.year.trim());
+    if(w.name) bits.push("작품명: " + w.name);
+    if(w.material) bits.push("재료: " + w.material);
+    if(w.year) bits.push("제작년도: " + w.year);
+    if(w.desc) bits.push("작품설명: " + w.desc.replace(/\s*\n\s*/g, " "));
     return bits.length ? ("작품 " + (i + 1) + " — " + bits.join(" / ")) : "";
   }).filter(Boolean).join("\n");
 }
@@ -1097,6 +1126,7 @@ function fields(){
     rGoal: on ? $("#rGoal").value.trim() : "",
     promoAgree: $("#agree2").checked ? "동의" : "미동의",
     workInfo: workInfoText(),
+    worksMeta: workMetaList(),
     pageUrl: location.href
   };
 }
