@@ -195,6 +195,36 @@ button.go:disabled{opacity:.55}
 .done{display:none; border:1px solid var(--teal); border-radius:var(--radius); padding:20px; background:var(--paper-2)}
 .done.show{display:block}
 .done h3{font-size:18px; color:var(--teal-deep); margin-bottom:8px}
+.receipt{margin:12px 0 10px; padding:12px 14px; border:1px solid var(--teal); border-radius:10px; background:#fff; display:flex; flex-direction:column; gap:3px}
+.receipt .no{font-size:23px; font-weight:900; letter-spacing:.01em; color:var(--teal-deep); font-variant-numeric:tabular-nums}
+.receipt .at{font-size:13.5px; color:var(--ink-2)}
+.fail{display:none; border:1px solid var(--warn); border-radius:var(--radius); padding:18px; background:#fff6f5; margin:0 0 16px}
+.fail.show{display:block}
+.fail h3{font-size:17px; color:var(--warn); margin-bottom:8px}
+.fail p{margin:0 0 6px; font-size:14px}
+.fail .who{font-weight:800; color:var(--ink)}
+.fail small{color:var(--ink-2); font-size:12.4px; word-break:break-all}
+.recruitbar{
+  position:sticky; top:0; z-index:30; margin:0 -20px 4px; padding:11px 20px;
+  font-size:14px; font-weight:800; letter-spacing:-.01em; text-align:center;
+  background:var(--teal-deep); color:#fff; border-bottom:2px solid var(--teal-deep);
+}
+.recruitbar.before{background:var(--ink-2); border-bottom-color:var(--ink)}
+.recruitbar.closed{background:var(--warn); border-bottom-color:#8c1d18}
+.recruitbar[hidden]{display:none}
+.recruitbar .cd{font-variant-numeric:tabular-nums; font-weight:700}
+input.bad,select.bad,textarea.bad{border-color:var(--warn); box-shadow:0 0 0 3px rgba(179,38,30,.13)}
+.field.bad > label,.field.bad .label{color:var(--warn)}
+.choice.bad label{border-color:var(--warn)}
+.agree.bad{border-color:var(--warn)}
+.ferr{color:var(--warn); font-size:13px; font-weight:700; margin:6px 0 0}
+#photoErr{display:none; color:var(--warn); font-size:13.5px; font-weight:700; margin-top:8px}
+#photoErr.show{display:block}
+.privacy{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#fff4f2; border:1px solid #f2c9c3; color:#8c1d18; font-size:13.6px; font-weight:800}
+#draftNote{display:none; margin:0 0 12px; padding:9px 12px; border-radius:10px; background:var(--mint); color:var(--teal-deep); font-size:13.2px; font-weight:700}
+#draftNote.show{display:block}
+#slowNote{display:none}
+#slowNote.show{display:block; color:var(--warn); font-weight:800}
 footer{margin:44px 0 20px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); word-break:keep-all}
 footer b{color:var(--ink)}
 footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
@@ -202,6 +232,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
 </head>
 <body>
 <div class="wrap">
+  <div class="recruitbar" id="recruitBar" role="status" aria-live="polite" hidden></div>
 
   <header class="head">
     <div class="topbar">
@@ -300,8 +331,29 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
 
     <div class="done" id="done">
       <h3>신청이 접수되었습니다</h3>
-      <p style="margin:0;font-size:14px;color:var(--ink-2)">작성하신 연락처로 서류 심사 결과를 개별 안내드립니다.</p>
+      <div class="receipt">
+        <div class="no" id="doneNo">-</div>
+        <div class="at">접수 시각 <span id="doneAt"></span></div>
+      </div>
+      <p style="margin:0 0 6px;font-size:14px;color:var(--ink-2)">접수번호를 꼭 적어 두세요. 문의하실 때 알려 주시면 빠르게 확인해 드립니다.</p>
+      <p style="margin:0 0 6px;font-size:14px;color:var(--ink-2)" id="doneMail">보호자·활동지원사 이메일로 접수 확인 메일을 보내 드립니다.</p>
+      <p style="margin:0;font-size:13.5px;color:var(--ink-2)">작성하신 연락처로 서류 심사 결과를 개별 안내드립니다.</p>
     </div>
+
+    <div class="fail" id="dup">
+      <h3>이미 접수된 신청입니다</h3>
+      <p id="dupMsg"></p>
+      <p class="who" style="margin-top:8px">문의 밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718</p>
+    </div>
+
+    <div class="fail" id="fail">
+      <h3>전송 결과를 확인하지 못했습니다. 중복 제출하지 말고 문의해 주세요</h3>
+      <p class="who">밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718</p>
+      <p style="margin-top:6px">문의하실 때 접수 여부를 확인해 드리니, 아래 내용을 그대로 두고 화면을 닫아 주세요.</p>
+      <small id="failDetail"></small>
+    </div>
+
+    <p id="draftNote">작성 중이던 내용을 불러왔습니다. (사진은 저장되지 않아 다시 올려 주셔야 합니다)</p>
 
     <form id="form" novalidate>
       <fieldset>
@@ -425,13 +477,15 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
         </div>
         <div class="thumbs" id="thumbs"></div>
         <p class="note" id="thumbCount"></p>
+        <p id="photoErr"></p>
       </fieldset>
 
       <fieldset>
         <legend>7. 장애인 복지카드 사본 <span class="req">*</span></legend>
         <div class="drop">
           <input id="card" name="card" type="file" accept="image/*">
-          <p class="note" style="margin-top:8px">장애유형이 보이는 면. 주민등록번호 뒷자리는 가려 주세요.</p>
+          <p class="note" style="margin-top:8px">장애유형이 보이는 면이 나오도록 찍어 주세요.</p>
+          <p class="privacy">주민등록번호 뒷자리는 가리고 올려 주세요.</p>
         </div>
         <div class="thumbs" id="cardThumb"></div>
       </fieldset>
@@ -468,7 +522,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
   <div class="inner">
     <button class="go" id="submit" type="button">참여작가 지원서 최종 제출</button>
   </div>
-  <div class="inner" style="margin-top:6px"><span id="submitHint" style="font-size:12px;color:var(--ink-2)">사진 5장이면 보통 10~15초 걸립니다. 화면을 닫지 말아 주세요.</span></div>
+  <div class="inner" style="margin-top:6px"><span id="submitHint" style="font-size:12px;color:var(--ink-2)">사진 5장이면 보통 10~15초 걸립니다. 화면을 닫지 말아 주세요.<span id="slowNote"> 조금 더 걸리고 있습니다. 창을 닫지 마세요</span></span></div>
 </div>
 
 <script>
@@ -481,18 +535,103 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbwQrjdRwP5ethyNbfW0cAU
 
 const $ = (s) => document.querySelector(s);
 const form = $("#form");
-const err = $("#err");
 const MAX_SIDE = 1600;   // 사진 긴 변 최대 길이(px)
 const QUALITY  = 0.82;   // JPEG 품질
 const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
 
+/* 모집기간 — 한국시간(KST) 기준 고정값. 기기 시계의 시간대와 무관하게 계산합니다. */
+const RECRUIT_START = "2027-01-11T00:00:00+09:00";
+const RECRUIT_END   = "2027-01-25T18:00:00+09:00";
+const CONTACT = "밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718";
+
+/* 임시 저장(새로고침 대비) — 사진 파일은 저장하지 않습니다. */
+const DRAFT_KEY = "hana_on_draft_v1";
+const DRAFT_FIELDS = ["name","birth","gender","disability","org","addr","phone",
+                      "gname","grel","gphone","gemail",
+                      "motive","curWork","edu","eduSupport","artHistory","needs","anote","comm",
+                      "rMotive","rEnv","rTheme","rUse","rGoal"];
+
+/* 이번 제출을 가리키는 고유값 — 응답을 못 받아도 서버에 접수됐는지 확인할 때 씁니다. */
+const SID = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+
+const HEIC_MSG = "사진 형식을 JPG로 바꿔 다시 올려 주세요.";
+
 function showError(msg){
+  const err = $("#err");
   err.textContent = msg;
   err.classList.add("show");
   err.scrollIntoView({behavior:"smooth", block:"center"});
 }
 
-/* ── 수상 내역 (여러 건) ───────────────────────────────── */
+/* ── 모집기간 처리 ───────────────────────────────────────── */
+function recruitStatus(now){
+  const t = (now || Date.now());
+  if(t < Date.parse(RECRUIT_START)) return "before";
+  if(t >= Date.parse(RECRUIT_END)) return "closed";
+  if(t >= Date.parse(RECRUIT_END) - 3600 * 1000) return "closing";
+  return "open";
+}
+
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+function updateRecruitBar(){
+  const st = recruitStatus();
+  const bar = $("#recruitBar");
+  const btn = $("#submit");
+  const busy = btn.dataset.busy === "1" || btn.dataset.done === "1";
+
+  if(st === "open"){
+    bar.hidden = true;
+    if(!busy){ btn.disabled = false; }
+    return;
+  }
+  bar.hidden = false;
+  bar.className = "recruitbar " + st;
+
+  if(st === "before"){
+    bar.innerHTML = "모집 시작 전입니다 <span class=\"cd\">· 2027. 1. 11.(월) 00:00부터 신청할 수 있습니다</span>";
+    if(!busy) btn.disabled = true;
+  }else if(st === "closed"){
+    bar.innerHTML = "모집이 마감되었습니다 <span class=\"cd\">· 2027. 1. 25.(월) 18:00 마감</span>";
+    if(!busy) btn.disabled = true;
+  }else{
+    const left = Date.parse(RECRUIT_END) - Date.now();
+    const total = Math.max(0, Math.floor(left / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const txt = h > 0 ? (h + "시간 " + m + "분 " + s + "초") : (m + "분 " + s + "초");
+    bar.innerHTML = "마감까지 <span class=\"cd\">" + txt + "</span> 남았습니다 · 마감 직후에는 접수가 되지 않습니다";
+    if(!busy) btn.disabled = false;
+  }
+}
+
+function startRecruitClock(){
+  updateRecruitBar();
+  setInterval(updateRecruitBar, 1000);
+}
+
+/* ── 필수 항목 표시 ─────────────────────────────────────── */
+function clearBad(){
+  document.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
+  document.querySelectorAll(".ferr").forEach(el => el.remove());
+}
+function bad(target, msg){
+  if(!target) return msg;
+  const fld = target.closest(".field");
+  const box = fld || target.closest(".choice") || target.closest(".agree") || target.closest(".drop") || target;
+  box.classList.add("bad");
+  const p = document.createElement("p");
+  p.className = "ferr";
+  p.textContent = msg;
+  (fld || box).appendChild(p);
+  box.scrollIntoView({behavior:"smooth", block:"center"});
+  const focusable = target.matches && target.matches("input,select,textarea")
+    ? target : (box.querySelector("input,select,textarea"));
+  if(focusable){ try{ setTimeout(() => focusable.focus({preventScroll:true}), 320); }catch(e){} }
+  return msg;
+}
+
 /* ── 월별 창작활동 계획 ───────────────────────────────── */
 (function buildMonths(){
   const box = $("#months");
@@ -514,9 +653,63 @@ function syncResidency(){
 }
 form.querySelectorAll('input[name="track"]').forEach(r => r.addEventListener("change", syncResidency));
 
+/* ── 임시 저장: 새로고침해도 글은 남고 사진은 남지 않습니다 ── */
+let draftTimer = null;
+function saveDraft(){
+  const d = {v:{}, t:[], m:{}, savedAt: new Date().toISOString()};
+  DRAFT_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.value) d.v[id] = el.value;
+  });
+  form.querySelectorAll('input[name="track"]:checked').forEach(el => d.t.push(el.value));
+  MONTHS.forEach(m => {
+    const t = document.querySelector('[data-month="' + m + '"]');
+    if(t && t.value.trim()) d.m[m] = t.value;
+  });
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){}
+}
+function scheduleDraftSave(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
+form.addEventListener("input", scheduleDraftSave);
+form.addEventListener("change", scheduleDraftSave);
+
+function restoreDraft(){
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); }catch(e){ d = null; }
+  if(!d) return;
+  if((d.t || []).length){
+    form.querySelectorAll('input[name="track"]').forEach(el => { el.checked = d.t.indexOf(el.value) >= 0; });
+  }
+  syncResidency();
+  Object.keys(d.v || {}).forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = d.v[id];
+  });
+  Object.keys(d.m || {}).forEach(m => {
+    const t = document.querySelector('[data-month="' + m + '"]');
+    if(t) t.value = d.m[m];
+  });
+  const any = Object.keys(d.v || {}).length || (d.t || []).length || Object.keys(d.m || {}).length;
+  if(any) $("#draftNote").classList.add("show");
+}
+
 /* ── 작품 사진: 한 장씩 골라 쌓기 (아이폰·안드로이드 공통) ── */
 const workFiles = [];        /* 고른 작품 사진 (최대 5장) */
 const MAX_WORKS = 5;
+
+function isHeic(file){
+  const n = String((file && file.name) || "").toLowerCase();
+  const t = String((file && file.type) || "").toLowerCase();
+  return /\.(heic|heif)$/.test(n) || t === "image/heic" || t === "image/heif" ||
+         t === "image/heic-sequence" || t === "image/heif-sequence";
+}
+function photoErr(msg){
+  const box = $("#photoErr");
+  box.textContent = msg;
+  box.classList.add("show");
+  box.scrollIntoView({behavior:"smooth", block:"center"});
+  return msg;
+}
+function clearPhotoErr(){ const b = $("#photoErr"); b.textContent = ""; b.classList.remove("show"); }
 
 function renderThumbs(){
   const box = $("#thumbs");
@@ -536,58 +729,66 @@ function renderThumbs(){
 }
 
 $("#works").addEventListener("change", (e) => {
+  clearPhotoErr();
   [...e.target.files].forEach(f => {
+    if(isHeic(f)){ photoErr(HEIC_MSG); return; }
     if(workFiles.length < MAX_WORKS) workFiles.push(f);
   });
   e.target.value = "";        /* 같은 사진을 다시 고를 수 있게 비움 */
   renderThumbs();
 });
 $("#card").addEventListener("change", (e) => {
+  clearPhotoErr();
   const box = $("#cardThumb"); box.innerHTML = "";
-  const f = e.target.files[0]; if(!f) return;
+  const f = e.target.files[0];
+  if(!f) return;
+  if(isHeic(f)){ e.target.value = ""; photoErr(HEIC_MSG); return; }
   const img = document.createElement("img");
   img.src = URL.createObjectURL(f); box.appendChild(img);
 });
 
 /* ── 검증 ─────────────────────────────────────────────── */
 function validate(){
-  err.classList.remove("show");
+  clearBad();
+  clearPhotoErr();
   const email = $("#gemail").value.trim();
-  if(!$("#name").value.trim()) return "성명을 입력해 주세요.";
-  if(!$("#birth").value) return "생년월일을 선택해 주세요.";
-  if(!$("#gender").value) return "성별을 선택해 주세요.";
-  if(!$("#disability").value) return "장애유형을 선택해 주세요.";
-  if(!$("#addr").value.trim()) return "주소를 입력해 주세요.";
-  if(!$("#phone").value.trim()) return "지원자 연락처를 입력해 주세요.";
-  if(!email) return "보호자·활동지원사 이메일을 입력해 주세요.";
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return "이메일 주소 형식을 확인해 주세요.";
-  if(!$("#gname").value.trim() || !$("#grel").value.trim() || !$("#gphone").value.trim())
-    return "보호자·활동지원사 성명, 관계, 연락처를 모두 입력해 주세요.";
-  if(!form.querySelectorAll('input[name="track"]:checked').length) return "신청 분야를 골라 주세요.";
+  if(!$("#name").value.trim()) return bad($("#name"), "성명을 입력해 주세요.");
+  if(!$("#birth").value) return bad($("#birth"), "생년월일을 선택해 주세요.");
+  if(!$("#gender").value) return bad($("#gender"), "성별을 선택해 주세요.");
+  if(!$("#disability").value) return bad($("#disability"), "장애유형을 선택해 주세요.");
+  if(!$("#addr").value.trim()) return bad($("#addr"), "주소를 입력해 주세요.");
+  if(!$("#phone").value.trim()) return bad($("#phone"), "지원자 연락처를 입력해 주세요.");
+  if(!$("#gname").value.trim()) return bad($("#gname"), "보호자·활동지원사 성명을 입력해 주세요.");
+  if(!$("#grel").value.trim()) return bad($("#grel"), "보호자·활동지원사와의 관계를 입력해 주세요.");
+  if(!$("#gphone").value.trim()) return bad($("#gphone"), "보호자·활동지원사 연락처를 입력해 주세요.");
+  if(!email) return bad($("#gemail"), "보호자·활동지원사 이메일을 입력해 주세요.");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return bad($("#gemail"), "이메일 주소 형식을 확인해 주세요.");
+  if(!form.querySelectorAll('input[name="track"]:checked').length)
+    return bad(form.querySelector(".choice"), "신청 분야를 골라 주세요.");
 
   const note = $("#anote").value.trim();
-  if(!note) return "작가노트를 적어 주세요.";
+  if(!note) return bad($("#anote"), "작가노트를 적어 주세요.");
   const lines = note.split("\n").filter(s => s.trim().length).length;
-  if(lines < 5 && note.length < 120) return "작가노트는 최소 5줄 이상 적어 주세요.";
+  if(lines < 5 && note.length < 120) return bad($("#anote"), "작가노트는 최소 5줄 이상 적어 주세요.");
 
   if($("#trackRes").checked){
     for(const [id, label] of [["rMotive","① 신청 동기"],["rEnv","② 현재 작업환경"],
                               ["rTheme","③ 창작활동 계획"],["rUse","④ 창작공간 이용계획"],
                               ["rGoal","⑥ 레지던시 활동을 통해 이루고 싶은 목표"]]){
-      if(!$("#" + id).value.trim()) return "레지던시 창작공간 지원 신청서의 '" + label + "'를 적어 주세요.";
+      if(!$("#" + id).value.trim()) return bad($("#" + id), "‘" + label + "’를 적어 주세요.");
     }
     const emptyMonth = MONTHS.find(m => {
       const t = document.querySelector('[data-month="' + m + '"]');
       return !t.value.trim();
     });
-    if(emptyMonth) return "월별 창작활동 계획 중 " + emptyMonth + " 계획이 비어 있습니다.";
+    if(emptyMonth) return bad(document.querySelector('[data-month="' + emptyMonth + '"]'),
+                              emptyMonth + " 창작활동 계획을 적어 주세요.");
   }
 
-  const works = workFiles;
-  if(works.length < 3) return "포트폴리오 작품 사진을 3점 이상 올려 주세요.";
-  if(works.length > 5) return "포트폴리오는 5점까지만 올려 주세요.";
-  if(!$("#card").files.length) return "장애인 복지카드 사본을 올려 주세요.";
-  if(!$("#agree1").checked) return "개인정보 수집·이용에 동의해 주세요.";
+  if(workFiles.length < 3) return photoErr("포트폴리오 작품 사진을 3점 이상 올려 주세요.");
+  if(workFiles.length > 5) return photoErr("포트폴리오는 5점까지만 올려 주세요.");
+  if(!$("#card").files.length) return photoErr("장애인 복지카드 사본을 올려 주세요.");
+  if(!$("#agree1").checked) return bad($("#agree1"), "개인정보 수집·이용에 동의해 주세요.");
   return "";
 }
 
@@ -610,7 +811,10 @@ function shrink(file, label, maxSide, quality){
       const data = c.toDataURL("image/jpeg", Q).split(",")[1];
       resolve({ name: label + ".jpg", mime: "image/jpeg", data: data });
     };
-    img.onerror = reject;
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(isHeic(file) ? HEIC_MSG : "사진을 읽지 못했습니다. JPG로 저장해 다시 올려 주세요."));
+    };
     img.src = url;
   });
 }
@@ -625,7 +829,7 @@ function fields(){
   const on = $("#trackRes").checked;
   const residency = on ? "신청함" : "신청하지 않음";
 
-  const f = {
+  return {
     name: $("#name").value.trim(),
     birth: $("#birth").value,
     gender: $("#gender").value,
@@ -655,21 +859,41 @@ function fields(){
     promoAgree: $("#agree2").checked ? "동의" : "미동의",
     pageUrl: location.href
   };
-  return f;
 }
 
-$("#submit").addEventListener("click", async () => {
-  const problem = validate();
-  if(problem){ showError(problem); return; }
-  const btn = $("#submit");
-  btn.disabled = true; btn.textContent = "사진을 정리하는 중…";
+/* ── 전송: 서버가 ok:true 로 확인해 준 경우에만 접수 완료로 봅니다 ── */
+async function postJSON(body){
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body),
+    redirect: "follow"
+  });
+  const text = await res.text();
+  try{ return JSON.parse(text); }catch(e){ return null; }
+}
+async function checkStatus(){
+  if(!ENDPOINT) return null;
+  try{ return await postJSON({ action: "status", sid: SID }); }catch(e){ return null; }
+}
+async function send(payload){
+  if(window.google && google.script && google.script.run){
+    try{
+      const out = await new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveApplication(payload);
+      });
+      if(out && typeof out === "object") return out;
+    }catch(e){ /* 아래 fetch 경로로 한 번 더 시도합니다 */ }
+  }
+  if(!ENDPOINT) return { ok:false, message:"접수 주소가 설정되지 않았습니다." };
+  return await postJSON(payload);
+}
 
-  const f = fields();
+async function buildImages(btn, f){
   const picked = workFiles.slice();
-
-  /* 사진은 한 장씩 줄이지 않고 동시에 줄입니다 (아이폰에서 20초 넘게 걸리던 부분) */
+  const card = $("#card").files[0];
   const jobs = picked.map((file, i) => shrink(file, "작품" + (i + 1) + "_" + f.name));
-  jobs.push(shrink($("#card").files[0], "복지카드_" + f.name));
+  jobs.push(shrink(card, "복지카드_" + f.name));
   let doneCount = 0;
   btn.textContent = "사진 정리 중… (0/" + jobs.length + ")";
   let images = await Promise.all(jobs.map(p => p.then(v => {
@@ -679,74 +903,108 @@ $("#submit").addEventListener("click", async () => {
   })));
 
   /* 합계가 너무 크면 한 단계 더 줄여서 보냅니다 (전송 한도 대비) */
-  let total = images.reduce((n, im) => n + im.data.length, 0);
+  const total = images.reduce((n, im) => n + im.data.length, 0);
   if(total > 6 * 1000 * 1000){
     btn.textContent = "사진을 조금 더 줄이는 중…";
-    const smaller = await Promise.all([
+    images = await Promise.all([
       ...picked.map((file, i) => shrink(file, "작품" + (i + 1) + "_" + f.name, 1100, 0.7)),
-      shrink($("#card").files[0], "복지카드_" + f.name, 1100, 0.7)
+      shrink(card, "복지카드_" + f.name, 1100, 0.7)
     ]);
-    images = smaller;
+  }
+  return images;
+}
+
+function showDone(out){
+  $("#doneNo").textContent = out.receiptNo ? String(out.receiptNo) : "-";
+  $("#doneAt").textContent = out.at ? out.at + " (한국시간)" : "";
+  $("#doneMail").textContent = (out.mail === "발송 완료")
+    ? "보호자·활동지원사 이메일로 접수 확인 메일을 보내 드렸습니다."
+    : "접수 확인 메일은 사무국에서 확인한 뒤 보내 드립니다.";
+  $("#done").classList.add("show");
+  $("#done").scrollIntoView({behavior:"smooth", block:"center"});
+  const btn = $("#submit");
+  btn.textContent = "접수 완료"; btn.disabled = true; btn.dataset.done = "1";
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
+
+function showDup(out){
+  $("#dupMsg").textContent = (out.message || "이미 접수된 신청입니다.") +
+    (out.receiptNo ? " (접수번호 " + out.receiptNo + (out.at ? " · " + out.at : "") + ")" : "");
+  $("#dup").classList.add("show");
+  $("#dup").scrollIntoView({behavior:"smooth", block:"center"});
+  const btn = $("#submit");
+  btn.textContent = "접수 완료"; btn.disabled = true; btn.dataset.done = "1";
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+}
+
+function showFail(detail){
+  $("#failDetail").textContent = detail ? "(" + detail + ")" : "";
+  $("#fail").classList.add("show");
+  $("#fail").scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+$("#submit").addEventListener("click", async () => {
+  if(recruitStatus() !== "open"){ updateRecruitBar(); return; }
+  $("#fail").classList.remove("show");
+  $("#done").classList.remove("show");
+  $("#dup").classList.remove("show");
+  $("#slowNote").classList.remove("show");
+
+  const problem = validate();
+  if(problem) return;
+
+  const btn = $("#submit");
+  if(btn.dataset.busy === "1") return;
+  btn.dataset.busy = "1";
+  btn.disabled = true;
+
+  const f = fields();
+  let images;
+  try{
+    images = await buildImages(btn, f);
+  }catch(e){
+    btn.dataset.busy = ""; btn.disabled = false;
+    btn.textContent = "참여작가 지원서 최종 제출";
+    photoErr((e && e.message) || HEIC_MSG);
+    return;
   }
 
   /* 전송 중에는 버튼에 경과 시간을 보여 줍니다 (멈춘 게 아니라는 걸 알 수 있게) */
   let secs = 0;
-  const tick = setInterval(() => { secs += 2; btn.textContent = "보내는 중… " + secs + "초"; }, 2000);
+  const tick = setInterval(() => {
+    secs += 2;
+    if(btn.dataset.done !== "1") btn.textContent = "보내는 중… " + secs + "초";
+    if(secs >= 60) $("#slowNote").classList.add("show");
+  }, 2000);
 
+  let out = null;
   try{
-    if(window.google && google.script && google.script.run){
-      /* 앱스크립트가 이 페이지를 직접 띄우는 경우: 서버 함수를 그대로 호출 */
-      btn.textContent = "보내는 중…";
-      let out = null;
-      try{
-        out = await new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            .saveApplication({ fields: f, images: images });
-        });
-      }catch(err){
-        out = null;   /* 실패하면 아래 fetch 경로로 한 번 더 시도합니다 */
-      }
-      if(out && out.ok === false) throw new Error(out.message || "접수 처리에 실패했습니다.");
-      if(!out && ENDPOINT){
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ fields: f, images: images })
-        });
-        const alt = await res.json().catch(() => null);
-        if(alt && alt.ok === false) throw new Error(alt.message || "접수 처리에 실패했습니다.");
-      }
-    } else if(ENDPOINT){
-      btn.textContent = "보내는 중…";
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ fields: f, images: images })
-      });
-      let out = null;
-      try { out = await res.json(); } catch(e){ /* 응답을 못 읽어도 접수는 된 경우가 있음 */ }
-      if(out && out.ok === false) throw new Error(out.message || "접수 처리에 실패했습니다.");
-    } else {
-      btn.textContent = "전송 중…";
-      const plain = Object.assign({}, f, { images: images.length });
-      try{ localStorage.setItem("hana_on_last_apply", JSON.stringify(plain)); }catch(e){}
-      await new Promise(r => setTimeout(r, 500));
-    }
-    $("#done").classList.add("show");
-    $("#done").scrollIntoView({behavior:"smooth", block:"center"});
-    btn.textContent = "접수 완료";
-    clearInterval(tick);
+    out = await send({ fields: f, images: images, sid: SID });
   }catch(e){
-    clearInterval(tick);
-    btn.disabled = false; btn.textContent = "참여작가 지원서 최종 제출";
-    showError("전송에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+    out = null;
   }
+  clearInterval(tick);
+
+  if(out && out.ok === true){ showDone(out); return; }
+  if(out && out.duplicate === true){ showDup(out); return; }
+
+  /* 서버 응답을 읽지 못했을 때: 이 제출(SID)이 접수됐는지 서버에 한 번 더 확인합니다 */
+  if(!out){
+    const st = await checkStatus();
+    if(st && st.found === true){
+      showDone({ receiptNo: st.receiptNo, at: st.at, mail: st.mail });
+      return;
+    }
+  }
+  showFail((out && out.message) || "");
+  btn.dataset.busy = ""; btn.disabled = false;
+  btn.textContent = "참여작가 지원서 최종 제출";
 });
 
 /* 첫 화면 상태 */
 syncResidency();
+restoreDraft();
+startRecruitClock();
 </script>
 </body>
 </html>
