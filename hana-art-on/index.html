@@ -195,9 +195,15 @@ button.go:disabled{opacity:.55}
 .done{display:none; border:1px solid var(--teal); border-radius:var(--radius); padding:20px; background:var(--paper-2)}
 .done.show{display:block}
 .done h3{font-size:18px; color:var(--teal-deep); margin-bottom:8px}
-.receipt{margin:12px 0 10px; padding:12px 14px; border:1px solid var(--teal); border-radius:10px; background:#fff; display:flex; flex-direction:column; gap:3px}
-.receipt .no{font-size:23px; font-weight:900; letter-spacing:.01em; color:var(--teal-deep); font-variant-numeric:tabular-nums}
-.receipt .at{font-size:13.5px; color:var(--ink-2)}
+.receipt{margin:12px 0 12px; padding:14px 16px; border:1.5px solid var(--teal); border-radius:12px; background:#fff; display:flex; flex-direction:column; gap:9px}
+.receipt .rline{display:flex; flex-direction:column; gap:1px}
+.receipt .rline span{font-size:12.6px; font-weight:700; color:var(--ink-2)}
+.receipt .rline strong{font-size:25px; font-weight:900; letter-spacing:-.02em; color:var(--ink); line-height:1.25}
+.receipt .rline.rname strong{font-size:29px; color:var(--teal-deep)}
+.receipt .rno{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; padding-top:9px; border-top:1px solid var(--line); margin-top:1px}
+.receipt .rno > span:first-child{font-size:12.6px; font-weight:700; color:var(--ink-2)}
+.receipt .no{font-size:19px; font-weight:900; letter-spacing:.01em; color:var(--teal-deep); font-variant-numeric:tabular-nums}
+.done .capture{margin:0 0 6px; padding:10px 12px; border-radius:10px; background:#fff; border:1px solid var(--line); font-size:14px; font-weight:700; color:var(--ink)}
 .fail{display:none; border:1px solid var(--warn); border-radius:var(--radius); padding:18px; background:#fff6f5; margin:0 0 16px}
 .fail.show{display:block}
 .fail h3{font-size:17px; color:var(--warn); margin-bottom:8px}
@@ -231,10 +237,33 @@ input,select,textarea{max-width:100%; min-width:0}
 input[type=date]{width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none}
 /* 첫 화면 버튼 */
 .hero-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px}
-.hero-actions a{flex:1 1 160px; text-align:center; text-decoration:none; font-weight:800; font-size:15.5px; border-radius:12px; padding:14px 16px; letter-spacing:-.01em}
-.hero-actions .go-apply{background:var(--teal); color:#fff}
+.hero-actions a,.hero-actions button{flex:1 1 160px; text-align:center; text-decoration:none; font:inherit; font-weight:800; font-size:15.5px; border-radius:12px; padding:14px 16px; letter-spacing:-.01em; cursor:pointer}
+.hero-actions .go-apply{background:var(--teal); color:#fff; border:0}
+.hero-actions .go-check{background:#fff; color:var(--teal-deep); border:1.5px solid var(--teal-deep)}
 .hero-actions .go-call{background:var(--paper-2); color:var(--teal-deep); border:1.5px solid var(--teal)}
-@media (min-width:640px){ .hero-actions a{flex:0 0 auto; min-width:220px} }
+@media (min-width:640px){ .hero-actions a,.hero-actions button{flex:0 0 auto; min-width:200px} }
+/* 접수 확인(조회) 모달 — 모집기간 잠금과 무관하게 항상 사용할 수 있습니다 */
+.lookup{position:fixed; inset:0; z-index:60; background:rgba(20,25,24,.55); display:flex; align-items:flex-start; justify-content:center; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y:auto}
+.lookup[hidden]{display:none}
+.lookup-box{position:relative; width:100%; max-width:420px; margin:auto 0; background:var(--paper); border-radius:16px; padding:22px 20px 20px; box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.lookup-box h3{font-size:20px; font-weight:800; color:var(--teal-deep); margin:0 0 6px}
+.lookup-close{position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:0; background:var(--paper-2); color:var(--ink-2); font-size:20px; line-height:1; cursor:pointer}
+.lookup-lead{margin:0 0 12px; font-size:13.6px; color:var(--ink-2)}
+.lookup-err{color:var(--warn); font-size:13.4px; font-weight:700; margin:0 0 8px}
+.lookup-go{width:100%; font:inherit; font-weight:800; font-size:16px; color:#fff; background:var(--teal); border:0; border-radius:12px; padding:14px 16px; cursor:pointer; margin-top:4px}
+.lookup-go:disabled{opacity:.6}
+.lookup-res{margin-top:14px}
+.lookup-found{border:1.5px solid var(--teal); border-radius:12px; background:var(--paper-2); padding:14px 16px}
+.lk-badge{display:inline-block; background:var(--teal); color:#fff; font-weight:800; font-size:14px; border-radius:999px; padding:4px 12px; margin-bottom:10px}
+.lk-facts{margin:0}
+.lk-facts > div{display:flex; flex-direction:column; gap:1px; margin:8px 0 0}
+.lk-facts dt{font-size:12.4px; font-weight:700; color:var(--ink-2)}
+.lk-facts dd{margin:0; font-size:19px; font-weight:900; letter-spacing:-.02em; color:var(--ink); line-height:1.3}
+.lookup-none{border:1px solid var(--line); border-radius:12px; background:var(--paper-2); padding:14px 16px; font-size:14px}
+.lookup-none p{margin:0 0 6px}
+.lookup-none .lk-tel{margin:4px 0 0; font-weight:800; font-size:18px}
+.lookup-none .lk-tel a{color:var(--teal-deep)}
+#dupMsg{white-space:pre-line}
 /* 고정 제출 버튼은 신청서 구간에서만 */
 .submitbar{transform:translateY(115%); visibility:hidden; transition:transform .22s ease, visibility .22s}
 .submitbar.show{transform:none; visibility:visible}
@@ -281,6 +310,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     <p class="lead">하나카드와 신용카드사회공헌재단이 지원하고, 밀알복지재단이 운영하는 성인 발달장애인 미술지원사업으로, 전문 미술교육과 창작공간·전시 기회를 제공하여 예술적 재능을 펼치고 전문 미술작가로 성장할 수 있도록 지원합니다.</p>
     <div class="hero-actions">
       <a class="go-apply" href="#apply">온라인 신청하기</a>
+      <button type="button" class="go-check" id="openLookup">접수 확인</button>
       <a class="go-call" href="tel:02-6411-3718">문의 전화 02-6411-3718</a>
     </div>
   </header>
@@ -364,23 +394,25 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     <div class="done" id="done">
       <h3>신청이 접수되었습니다</h3>
       <div class="receipt">
-        <div class="no" id="doneNo">-</div>
-        <div class="at">접수 시각 <span id="doneAt"></span></div>
+        <div class="rline rname"><span>신청자</span><strong id="doneName">-</strong></div>
+        <div class="rline rtrack"><span>신청 분야</span><strong id="doneTrack">-</strong></div>
+        <div class="rline rat"><span>접수 시각</span><strong id="doneAt">-</strong></div>
+        <div class="rno"><span>접수번호</span><span class="no" id="doneNo">-</span></div>
       </div>
-      <p style="margin:0 0 6px;font-size:14px;color:var(--ink-2)">접수번호를 꼭 적어 두세요. 문의하실 때 알려 주시면 빠르게 확인해 드립니다.</p>
+      <p class="capture" id="doneCapture">이 화면을 캡처해 보관하세요. 접수 여부는 사이트 상단 '접수 확인'에서 보호자 핸드폰번호와 지원자 생년월일로 조회할 수 있습니다.</p>
       <p style="margin:0;font-size:13.5px;color:var(--ink-2)">작성하신 연락처로 서류 심사 결과를 개별 안내드립니다.</p>
     </div>
 
     <div class="fail" id="dup">
-      <h3>이미 접수된 신청입니다</h3>
+      <h3>이미 접수되었습니다</h3>
       <p id="dupMsg"></p>
-      <p class="who" style="margin-top:8px">문의 밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718</p>
+      <p class="who" style="margin-top:8px">문의 밀알복지재단 문화예술센터 최미은 간사 · <a href="tel:02-6411-3718">02-6411-3718</a></p>
     </div>
 
     <div class="fail" id="fail">
-      <h3>전송 결과를 확인하지 못했습니다. 중복 제출하지 말고 문의해 주세요</h3>
-      <p class="who">밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718</p>
-      <p style="margin-top:6px">문의하실 때 접수 여부를 확인해 드리니, 아래 내용을 그대로 두고 화면을 닫아 주세요.</p>
+      <h3>전송 결과를 확인하지 못했습니다</h3>
+      <p style="margin-top:6px">잠시 후 아래 <b>[참여작가 지원서 최종 제출]</b> 버튼을 다시 눌러 재시도하거나, 밀알복지재단 문화예술센터로 문의해 주세요.</p>
+      <p class="who">밀알복지재단 문화예술센터 최미은 간사 · <a href="tel:02-6411-3718">02-6411-3718</a></p>
       <small id="failDetail"></small>
     </div>
 
@@ -551,6 +583,37 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
     <p><b>문의</b> 밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718</p>
     <p class="orgs"><span>지원 하나카드 · 신용카드사회공헌재단</span><span>주관 사회복지법인 밀알복지재단</span></p>
   </footer>
+</div>
+
+<div class="lookup" id="lookup" hidden>
+  <div class="lookup-box" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
+    <button type="button" class="lookup-close" id="lookupClose" aria-label="닫기">×</button>
+    <h3 id="lookupTitle">접수 확인</h3>
+    <p class="lookup-lead">신청하실 때 입력한 <b>보호자 핸드폰번호</b>와 <b>지원자(작가) 생년월일</b>로 접수 여부를 조회할 수 있습니다.</p>
+    <div class="field">
+      <label for="lookupPhone">보호자 핸드폰번호</label>
+      <input id="lookupPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
+    </div>
+    <div class="field">
+      <label for="lookupBirth">지원자(작가) 생년월일</label>
+      <input id="lookupBirth" type="date">
+    </div>
+    <p class="lookup-err" id="lookupErr" role="alert"></p>
+    <button type="button" class="lookup-go" id="lookupGo">확인</button>
+    <div class="lookup-res" id="lookupRes" hidden>
+      <div class="lookup-found" id="lookupFound" hidden>
+        <div class="lk-badge">접수 완료</div>
+        <dl class="lk-facts">
+          <div><dt>접수 시각</dt><dd id="lkAt">-</dd></div>
+          <div><dt>신청 분야</dt><dd id="lkTrack">-</dd></div>
+        </dl>
+      </div>
+      <div class="lookup-none" id="lookupNone" hidden>
+        <p>접수 기록이 없습니다. 입력 정보를 확인하거나 문의해 주세요</p>
+        <p class="lk-tel"><a href="tel:02-6411-3718">02-6411-3718</a></p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="submitbar">
@@ -942,6 +1005,7 @@ function fields(){
     addr: $("#addr").value.trim(),
     phone: $("#phone").value.trim(),
     email: $("#gemail").value.trim(),
+    gphone: $("#gphone").value.trim(),
     guardian: [$("#gname").value.trim(), $("#grel").value.trim(),
                $("#gphone").value.trim(), $("#gemail").value.trim()].join(" / "),
     track: tracks.length === 2 ? "두 분야 모두 (교육·레지던시)" : (tracks[0] || ""),
@@ -1020,8 +1084,10 @@ async function buildImages(btn, f){
 }
 
 function showDone(out){
+  $("#doneName").textContent = out.name ? String(out.name) : "-";
+  $("#doneTrack").textContent = out.track ? String(out.track) : "-";
+  $("#doneAt").textContent = out.at ? out.at + " (한국시간)" : "-";
   $("#doneNo").textContent = out.receiptNo ? String(out.receiptNo) : "-";
-  $("#doneAt").textContent = out.at ? out.at + " (한국시간)" : "";
   $("#done").classList.add("show");
   $("#done").scrollIntoView({behavior:"smooth", block:"center"});
   const btn = $("#submit");
@@ -1031,8 +1097,8 @@ function showDone(out){
 }
 
 function showDup(out){
-  $("#dupMsg").textContent = (out.message || "이미 접수된 신청입니다.") +
-    (out.receiptNo ? " (접수번호 " + out.receiptNo + (out.at ? " · " + out.at : "") + ")" : "");
+  const msg = String(out.message || "이미 접수되었습니다. 수정이 필요한 경우 밀알복지재단 문화예술센터(02-6411-3718)로 문의해 주세요.");
+  $("#dupMsg").textContent = msg.replace(/^이미 접수되었습니다\.\s*/, "");
   $("#dup").classList.add("show");
   $("#dup").scrollIntoView({behavior:"smooth", block:"center"});
   const btn = $("#submit");
@@ -1096,7 +1162,7 @@ $("#submit").addEventListener("click", async () => {
   if(!out){
     const st = await checkStatus();
     if(st && st.found === true){
-      showDone({ receiptNo: st.receiptNo, at: st.at });
+      showDone({ receiptNo: st.receiptNo, at: st.at, name: st.name, track: st.track });
       return;
     }
   }
@@ -1104,6 +1170,69 @@ $("#submit").addEventListener("click", async () => {
   btn.dataset.busy = ""; btn.disabled = false;
   btn.textContent = "참여작가 지원서 최종 제출";
 });
+
+/* ── 접수 확인(조회) — 모집기간과 관계없이 항상 사용할 수 있습니다 ── */
+function openLookup(){
+  const box = $("#lookup");
+  box.hidden = false;
+  $("#lookupErr").textContent = "";
+  $("#lookupRes").hidden = true;
+  $("#lookupFound").hidden = true;
+  $("#lookupNone").hidden = true;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => { try{ $("#lookupPhone").focus({preventScroll:true}); }catch(e){} }, 40);
+}
+function closeLookup(){
+  $("#lookup").hidden = true;
+  document.body.style.overflow = "";
+}
+async function lookupServer(phone, birth){
+  if(window.google && google.script && google.script.run){
+    try{
+      const out = await new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).lookupApplication(phone, birth);
+      });
+      if(out && typeof out === "object") return out;
+    }catch(e){ /* 아래 fetch 경로로 한 번 더 시도합니다 */ }
+  }
+  if(!ENDPOINT) return { ok:false, message:"접수 주소가 설정되지 않았습니다." };
+  return await postJSON({ action: "lookup", phone: phone, birth: birth });
+}
+async function runLookup(){
+  const phone = $("#lookupPhone").value.trim();
+  const birth = $("#lookupBirth").value;
+  const err = $("#lookupErr");
+  err.textContent = "";
+  $("#lookupRes").hidden = true;
+  $("#lookupFound").hidden = true;
+  $("#lookupNone").hidden = true;
+  if(!String(phone).replace(/[^0-9]/g, "")){ err.textContent = "보호자 핸드폰번호를 입력해 주세요."; $("#lookupPhone").focus(); return; }
+  if(!birth){ err.textContent = "지원자(작가) 생년월일을 선택해 주세요."; $("#lookupBirth").focus(); return; }
+  const btn = $("#lookupGo");
+  if(btn.dataset.busy === "1") return;
+  btn.dataset.busy = "1"; btn.disabled = true; btn.textContent = "확인 중…";
+  let out = null;
+  try{ out = await lookupServer(phone, birth); }catch(e){ out = null; }
+  btn.dataset.busy = ""; btn.disabled = false; btn.textContent = "확인";
+  if(!out || out.ok !== true){
+    err.textContent = "조회하지 못했습니다. 잠시 후 다시 시도하시거나 02-6411-3718로 문의해 주세요.";
+    return;
+  }
+  if(out.found === true){
+    $("#lkAt").textContent = out.at ? String(out.at) : "-";
+    $("#lkTrack").textContent = out.track ? String(out.track) : "-";
+    $("#lookupFound").hidden = false;
+  }else{
+    $("#lookupNone").hidden = false;
+  }
+  $("#lookupRes").hidden = false;
+}
+$("#openLookup").addEventListener("click", openLookup);
+$("#lookupClose").addEventListener("click", closeLookup);
+$("#lookupGo").addEventListener("click", runLookup);
+$("#lookup").addEventListener("click", (e) => { if(e.target === $("#lookup")) closeLookup(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && !$("#lookup").hidden) closeLookup(); });
+$("#lookupPhone").addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); runLookup(); } });
 
 /* ── 고정 제출 바: 신청서 구간에 들어왔을 때만 보이게 ── */
 (function submitBarVisibility(){
