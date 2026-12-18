@@ -1357,6 +1357,25 @@
       n: orgs.length, hhi: hhi };
   }
 
+  /* 협력 포트폴리오 다변화 제안: 상위 3개 기관 비중이 50%를 넘을 때만 나온다(50% 이하면 표시하지 않음). */
+  var ORG_TOP3_THRESHOLD = 50;
+  function orgDiversify(oc) {
+    if (!oc || oc.s3 == null || isNaN(oc.s3)) return null;
+    if (!(oc.s3 > ORG_TOP3_THRESHOLD)) return null;
+    var names = (oc.top3 || []).map(function (o) { return o.name; }).join(" · ");
+    return {
+      share: oc.s3, names: names,
+      text: "상위 3개 기관이 전체의 <b>" + pct1(oc.s3) + "</b>를 차지합니다. 소수 협력기관에 홍보가 집중되어 있으니, 다른 협력기관의 결과보고와 보도자료를 늘려 포트폴리오를 다변화하는 것이 좋습니다."
+    };
+  }
+  /* 집중도 카드·핵심 결론·규칙 기반 요약이 같은 문장을 쓰도록 한 곳에서 만든다. */
+  function diversifyHTML(dv, cls) {
+    if (!dv) return "";
+    return '<div class="concadvice' + (cls ? " " + cls : "") + '" data-advice="diversify" role="note">' +
+      '<span class="kbadge teal">제안</span><span class="tx">' + dv.text + '</span>' +
+      (dv.names ? '<span class="mini">상위 3개: ' + esc(dv.names) + '</span>' : '') + '</div>';
+  }
+
   /* 자체 홍보 전환(게시일 전 7일 → +7일 → +8~14일). 종합 대시보드와 외부 반응 화면이 같은 함수를 쓴다. */
   function promoStats(start, end) {
     var promoAll = ITEMS.filter(function (i) {
@@ -1484,7 +1503,9 @@
         "외부 언급 <b>" + num(ext.length) + "건</b> 중 <b>" + esc(oc.top1.name) + " " + num(oc.top1.count) + "건(" + pct1(oc.s1) + ")</b>·<b>" +
         esc(oc.top3[1] ? oc.top3[1].name : "-") + " " + num(oc.top3[1] ? oc.top3[1].count : 0) + "건</b>·<b>" +
         esc(oc.top3[2] ? oc.top3[2].name : "-") + " " + num(oc.top3[2] ? oc.top3[2].count : 0) + "건</b>이 함께 나온 문서가 <b>" + pct1(oc.s3) +
-        "</b>를 차지해, 소수 협력기관에 홍보가 집중되어 있습니다."));
+        "</b>를 차지해, " + (oc.s3 > ORG_TOP3_THRESHOLD
+          ? "소수 협력기관에 홍보가 집중되어 있습니다."
+          : "여러 협력기관에 비교적 고르게 나뉘어 있습니다(상위 3개가 50% 이하).")));
     }
 
     /* 해석: 문서가 많은 채널과 반응이 좋은 채널은 다르다 */
@@ -1504,6 +1525,9 @@
 
     var lows = programStats(s.ext).filter(function (p) { return p.count > 0 && p.id !== "exhibit" && p.id !== "other" && p.id !== "edu"; })
       .sort(function (a, b) { return a.count - b.count; }).slice(0, 2);
+    var dvs = orgDiversify(oc);
+    if (dvs) sug.push(ins("협력기관 다변화", dvs.text +
+      (dvs.names ? " 상위 3개는 <b>" + esc(dvs.names) + "</b>입니다" : "") + "(제안)."));
     if (lows.length) sug.push(ins("언급 적은 사업",
       lows.map(function (p) { return "<b>" + esc(p.name) + "</b> " + num(p.count) + "건"; }).join(", ") +
       " — 사업 소개·모집 공고·현장 사진을 외부 채널에 배포하면 검색 노출이 늘어납니다(제안)."));
@@ -1843,6 +1867,7 @@
           '<p class="tx">' + kbadge("행동") + l.act + '</p>' +
           (l.link ? '<a href="' + l.link + '">' + l.linkText + '</a>' : '') + '</div></li>';
       }).join("") + '</ol>' +
+      diversifyHTML(orgDiversify(orgConcentration(orgStats(ext), extN)), "sumadvice") +
       '<div class="sumfoot">근거 수치는 모두 <b>조회 기간(' + ymd(state.start) + '~' + ymd(state.end) + ') 안의 날짜 확인 문서</b> 기준입니다. ' +
       '기간 미확인(참고) 문서와 자체 홍보는 각 문장에 적은 대로 따로 셉니다.</div></div>';
   }
@@ -1927,15 +1952,20 @@
 
   /* ───────────── v4.3.0: 인사이트 카드 ───────────── */
 
-  /* #9 기간 미확인·수집 한계 고정 한 줄 */
+  /* #9 기간 미확인·수집 한계 — 화면 상단 고정 줄. 휴대폰에서는 한 줄로 접히고 펼칠 수 있다. */
   function dataLimitStrip(s) {
     var nd = s.nodateExt.length, ndOwn = s.nodateOwn.length, pool = s.ext.length + nd;
-    return '<div class="datastrip" id="dataLimitStrip" role="note">' +
+    var sum = shareStr(nd, pool);
+    return '<div class="datastrip' + (state.dsOpen ? " open" : "") + '" id="dataLimitStrip" role="note">' +
+      '<button class="ds-toggle" type="button" aria-expanded="' + (state.dsOpen ? "true" : "false") + '" aria-controls="dsBody">' +
       '<span class="ic" aria-hidden="true">!</span>' +
-      '<span><b>기간 미확인</b> 외부 <b>' + num(nd) + '건</b>/외부 수집 ' + num(pool) + '건(' + shareStr(nd, pool) + ') · 자체 <b>' + num(ndOwn) + '건</b> — 대표 숫자 제외</span>' +
+      '<span class="ds-sum"><b>수집 한계</b> 기간 미확인 ' + sum + ' · 1~10월 기사 일부 수집</span>' +
+      '<span class="car" aria-hidden="true">▾</span></button>' +
+      '<div class="ds-body" id="dsBody">' +
+      '<span><b>기간 미확인</b> 외부 <b>' + num(nd) + '건</b>/외부 수집 ' + num(pool) + '건(' + sum + ') · 자체 <b>' + num(ndOwn) + '건</b> — 대표 숫자 제외</span>' +
       '<span class="sep" aria-hidden="true">|</span>' +
       '<span><b>수집 한계</b> 1~10월 기사 일부 수집(검색어당 1,000건) · 웹문서·카페글 날짜 없음</span>' +
-      '<a href="#/data">데이터 관리에서 자세히 →</a></div>';
+      '<a href="#/data">데이터 관리에서 자세히 →</a></div></div>';
   }
 
   /* #2 사업별 언급량 — 전분기 증감·비중 변화, 전년은 실제 보유 데이터 기준 표기 */
@@ -2042,6 +2072,7 @@
       '<div class="cc"><span class="lb">상위 3개 기관</span><b>' + pct1(oc.s3) + '</b><span class="sm">' + esc(oc.top3.map(function (o) { return o.name; }).join(" · ")) + '</span></div>' +
       '<div class="cc"><span class="lb">상위 5개 기관</span><b>' + pct1(oc.s5) + '</b><span class="sm">함께 언급 ' + num(oc.n) + '곳 중</span></div>' +
       '</div>' +
+      diversifyHTML(orgDiversify(oc)) +
       bars +
       '<p class="note">※ 비중의 분모는 이 기간 <b>외부 언급 ' + num(s.ext.length) + '건</b>입니다. 한 문서에 여러 기관이 함께 나오면 기관마다 각각 세므로 합계는 100%를 넘을 수 있습니다. ' +
       '집중도는 상위 1·3·5개 기관이 외부 언급에서 차지하는 비율로 읽습니다. 협력 확인 기관은 사용자가 확인한 <b>' + num(confirmedTotal()) + '곳</b>입니다.</p></div>';
@@ -3780,6 +3811,7 @@
     progMeta: progMeta, progHas: progHas, descOf: descOf, isMatchable: isMatchable, zeroLabel: zeroLabel, progRows: progRows,
     tagChannel: tagChannel, itemCard: itemCard, listBlock: listBlock, hbars: hbars,
     confirmedNames: confirmedNames, cleanText: cleanText, cleanExcerpt: cleanExcerpt, excerptHTML: excerptHTML,
+    orgConcentration: orgConcentration, orgDiversify: orgDiversify, ORG_TOP3_THRESHOLD: ORG_TOP3_THRESHOLD, syncStickTop: syncStickTop,
     cleanTitle: cleanTitle, titleOf: titleOf, dedupeByTitle: dedupeByTitle, titleGroups: titleGroups, mediaLabel: mediaLabel, outletName: outletName, repDoc: repDoc, repDocPick: repDocPick, repRelatedBadge: repRelatedBadge, clampText: clampText,
     stackBar: stackBar, kpiCard: kpiCard, empty: empty, drawBars: drawBars, drawTimeline: drawTimeline,
     COLORS: COLORS, SRC_COLOR: SRC_COLOR, hostOf: hostOf, dadd: dadd, DATA_START: function () { return DATA_START; },
@@ -3928,6 +3960,7 @@
     fitExcerptClamps(viewRoot);
     foldAll();
     renderFooter(ci);
+    syncStickTop();
     document.body.classList.remove("nav-open");
   }
 
@@ -3978,6 +4011,15 @@
     }).join("");
   }
 
+  /* 상단 고정 요소(topbar·filterbar)의 실제 높이를 재서 고정 수집 한계 줄의 top을 맞춘다.
+     화면 폭·기간 상세 펼침에 따라 높이가 달라지므로 CSS에 숫자를 박지 않는다. */
+  function syncStickTop() {
+    var tb = $(".topbar"), fb = $(".filterbar"), h = 0;
+    if (tb) h += tb.getBoundingClientRect().height;
+    if (fb && fb.getClientRects().length) h += fb.getBoundingClientRect().height;
+    document.documentElement.style.setProperty("--stick-top", (Math.round(h * 10) / 10) + "px");
+  }
+
   function bindChrome() {
     buildMobileNav();
     setupHScroll($("#mnav"));
@@ -3986,7 +4028,23 @@
     if (fbT) fbT.addEventListener("click", function () {
       var open = document.body.classList.toggle("fb-open");
       fbT.setAttribute("aria-expanded", open ? "true" : "false");
+      syncStickTop();
     });
+    /* 수집 한계 줄: 휴대폰에서는 한 줄로 접혀 있고, 누르면 펼쳐진다(PC는 항상 펼침). */
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".ds-toggle") : null;
+      if (!t) return;
+      var box = t.closest(".datastrip");
+      if (!box) return;
+      state.dsOpen = box.classList.toggle("open");
+      t.setAttribute("aria-expanded", state.dsOpen ? "true" : "false");
+      syncStickTop();
+    });
+    syncStickTop();
+    if (window.ResizeObserver) {
+      var stickRO = new ResizeObserver(function () { syncStickTop(); });
+      [$(".topbar"), $(".filterbar")].forEach(function (el) { if (el) stickRO.observe(el); });
+    }
     /* 드로어(햄버거 메뉴) 닫기 — X 버튼·바깥(백드롭) 클릭·Esc·메뉴 선택 모두 같은 함수를 쓴다. */
     function closeNav() {
       document.body.classList.remove("nav-open");
@@ -4073,7 +4131,7 @@
     var rz = null;
     window.addEventListener("resize", function () {
       clearTimeout(rz);
-      rz = setTimeout(function () { if (R) render(); }, 180);
+      rz = setTimeout(function () { syncStickTop(); if (R) render(); }, 180);
     });
     window.addEventListener("afterprint", function () { document.body.classList.remove("print-report"); });
   }
