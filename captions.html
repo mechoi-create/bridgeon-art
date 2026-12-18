@@ -132,7 +132,7 @@ function capSize(raw) {
   let s = String(raw == null ? '' : raw).trim();
   if (!s) return '';
   s = s.replace(/(\d\.?)\s*[xX×]\s*(?=\d)/g, (m, a) => a + ' × '); // 41.6x54.3 → 41.6 × 54.3 / 70.x41.5 → 70. × 41.5
-  if (!/cm/i.test(s) && /\d/.test(s)) s = /\)$/.test(s) ? s.replace(/\)$/, 'cm)') : s + 'cm';
+  if (!/cm/i.test(s) && s.indexOf('×') >= 0) s = /\)$/.test(s) ? s.replace(/\)$/, 'cm)') : s + 'cm'; // '4절지' 같은 호칭에는 붙이지 않음
   return s;
 }
 function capYear(raw) {
