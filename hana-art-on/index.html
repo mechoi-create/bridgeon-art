@@ -234,6 +234,13 @@ button.go:disabled{opacity:.55}
 .recruitbar.closed{background:var(--warn); border-bottom-color:#8c1d18}
 .recruitbar[hidden]{display:none}
 .recruitbar .cd{font-variant-numeric:tabular-nums; font-weight:700}
+/* 관리자 테스트 모드 상단 고정 배너 (URL에 정확한 test_key가 있을 때만 표시) */
+.testbar{position:fixed; top:0; left:0; right:0; z-index:40; padding:10px 14px; text-align:center;
+  font-size:14px; font-weight:800; letter-spacing:-.01em; color:#fff; background:#5b21b6;
+  border-bottom:2px solid #3b147a; box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.testbar[hidden]{display:none}
+body.test-mode{padding-top:var(--testbar-h, 44px)}
+body.test-mode #apply{scroll-margin-top:calc(var(--testbar-h, 44px) + 12px)}
 /* 상단 고정 배너 높이만큼 앵커 이동 여백 확보 */
 #apply{scroll-margin-top:calc(var(--recruitbar-h, 0px) + 12px)}
 input.bad,select.bad,textarea.bad,.field.bad input,.field.bad select,.field.bad textarea,.drop.bad{border-color:var(--warn)!important; box-shadow:0 0 0 3px rgba(179,38,30,.13)!important}
@@ -306,6 +313,7 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
 </head>
 <body>
 <div class="wrap">
+  <div class="testbar" id="testBar" role="status" aria-live="polite" hidden>테스트 모드입니다. 실제 접수가 아닙니다</div>
   <div class="recruitbar" id="recruitBar" role="status" aria-live="polite" hidden></div>
 
   <header class="head">
@@ -656,6 +664,19 @@ const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월",
 /* 모집기간 — 한국시간(KST) 기준 고정값. 기기 시계의 시간대와 무관하게 계산합니다. */
 const RECRUIT_START = "2027-01-11T00:00:00+09:00";
 const RECRUIT_END   = "2027-01-25T18:00:00+09:00";
+/* ── 관리자 테스트 모드 ─────────────────────────────────────
+   URL에 ?test_key=<키> 가 정확히 있을 때만 켜집니다. (없거나 틀리면 평소처럼 모집기간 잠금)
+   모집 개시 전/당일에 테스트 모드를 막으려면 TEST_KEY를 빈 문자열 ""로 바꿔 다시 배포하세요.
+   서버(Code.deploy.gs)의 TEST_MODE_KEY도 함께 비워야 테스트 제출이 통과되지 않습니다. */
+const TEST_KEY = "hao2027_adm_8k298sgvdkg4xjqzuswy";
+const TEST_MODE = (() => {
+  if(!TEST_KEY) return false;
+  let k = "";
+  try{ k = new URLSearchParams(location.search).get("test_key") || ""; }catch(e){}
+  /* Apps Script /exec 페이지는 iframe 안이라 location.search가 비므로 doGet이 심어 준 값을 함께 본다 */
+  if(!k && window.__HAO_TEST_KEY__) k = String(window.__HAO_TEST_KEY__);
+  return k === TEST_KEY;
+})();
 const CONTACT = "밀알복지재단 문화예술센터 최미은 간사 · 02-6411-3718";
 const SUBMIT_LABELS = {
   open: "참여작가 지원서 최종 제출",
@@ -684,6 +705,7 @@ function showError(msg){
 
 /* ── 모집기간 처리 ───────────────────────────────────────── */
 function recruitStatus(now){
+  if(TEST_MODE) return "open";   /* 관리자 테스트 모드: 모집 시작 전에도 실제 모집 기간처럼 입력·제출할 수 있습니다 */
   const t = (now || Date.now());
   if(t < Date.parse(RECRUIT_START)) return "before";
   if(t >= Date.parse(RECRUIT_END)) return "closed";
@@ -1206,7 +1228,9 @@ $("#submit").addEventListener("click", async () => {
 
   let out = null;
   try{
-    out = await send({ fields: f, images: images, sid: SID });
+    const payload = { fields: f, images: images, sid: SID };
+    if(TEST_MODE) payload.testKey = TEST_KEY;
+    out = await send(payload);
   }catch(e){
     out = null;
   }
@@ -1319,11 +1343,26 @@ document.querySelectorAll('.datebox input[type="date"]').forEach(input => {
 });
 window.addEventListener("pageshow", syncDateBoxes);
 
+/* 관리자 테스트 모드 배너 — 화면 맨 위에 계속 고정 표시 */
+function setupTestBar(){
+  if(!TEST_MODE) return;
+  const bar = $("#testBar");
+  document.body.classList.add("test-mode");
+  if(!bar) return;
+  bar.hidden = false;
+  const sync = () => document.documentElement.style.setProperty("--testbar-h", Math.ceil(bar.getBoundingClientRect().height) + "px");
+  sync();
+  window.addEventListener("resize", sync);
+  window.addEventListener("orientationchange", sync);
+  if("ResizeObserver" in window){ try{ new ResizeObserver(sync).observe(bar); }catch(e){} }
+}
+
 /* 첫 화면 상태 */
 syncDateBoxes();
 syncResidency();
 restoreDraft();
 syncDateBoxes();
+setupTestBar();
 startRecruitClock();
 </script>
 </body>
