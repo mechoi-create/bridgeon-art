@@ -261,6 +261,9 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
 /* 주간보고 미리보기 */
 .weekly-preview{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:#f8fbfa;border:1px solid #d5e2dd;border-radius:11px;padding:12px 13px;max-height:52vh;overflow:auto}
+.weekly-scope-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 5px}
+.weekly-scope.seg button{padding:7px 12px;white-space:nowrap}
+.weekly-scope-note{margin:0 0 9px;font-size:11.5px;line-height:1.45;color:var(--muted)}
 
 /* 첨부파일 */
 .attach-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
@@ -806,8 +809,45 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     return '- ' + (isDirective(it) ? '📌 ' : '') + (cat ? '[' + cat + '] ' : '') + title
       + (ds ? ' (' + ds + ')' : '') + ' / 담당: ' + (ownerName(it.owner) || '미정');
   }
-  function weeklyReportText() {
+  /* 주간보고 기간 기준: 완료·확인 완료는 기본으로 최근 7일(Asia/Seoul, 오늘 포함 7일) 내 updated_at만 포함 */
+  function seoulDateShift(days) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(todaySeoulStr());
+    if (!m) return todaySeoulStr();
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function weeklyCutoffStr() { return seoulDateShift(-6); }
+  function itemUpdatedDate(it) {
+    var m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(String((it && it.updated_at) || '').trim());
+    if (!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+  function weeklyReportData(includeAllDone) {
     var items = (state.data && state.data.items) || [];
+    var cutoff = weeklyCutoffStr();
+    var oldDoneCount = 0, included = [];
+    items.forEach(function (it) {
+      var done = isDoneStatus(it.status);
+      var d = itemUpdatedDate(it);
+      var recentDone = done && !!d && d >= cutoff;
+      var oldDone = done && !recentDone;
+      if (oldDone) oldDoneCount++;
+      if (!oldDone || includeAllDone) included.push(it);
+    });
+    return {
+      includeAllDone: !!includeAllDone,
+      cutoff: cutoff,
+      today: todaySeoulStr(),
+      total: items.length,
+      included: included,
+      includedCount: included.length,
+      oldDoneCount: oldDoneCount,
+      text: weeklyReportText(included, !!includeAllDone)
+    };
+  }
+  function weeklyReportText(items, includeAllDone) {
+    items = items || [];
     var groups = [
       { title: '진행 중', test: function (s) { return s === '진행 중'; } },
       { title: '확인 요청', test: function (s) { return s === '확인 요청'; } },
@@ -815,7 +855,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       { title: '대기', test: function (s) { return s === '대기'; } },
       { title: '완료 · 확인 완료', test: function (s) { return s === '완료' || s === '확인 완료'; } }
     ];
-    var lines = ['[밀알문화예술센터 미술팀 주간업무 현황] (' + todayStr() + ')'];
+    var lines = ['[밀알문화예술센터 미술팀 주간업무 현황] (' + todaySeoulStr() + ' · 완료: ' + (includeAllDone ? '전체' : '최근 7일') + ')'];
     var seen = {};
     groups.forEach(function (g) {
       var gItems = sortedItems(items.filter(function (it) { return g.test(it.status); }));
@@ -830,16 +870,31 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     }
     return lines.join('\n');
   }
-  function weeklyModalHtml(text) {
+  function weeklyModalHtml(m) {
+    var data = weeklyReportData(!!(m && m.includeAllDone));
+    var recentOn = !data.includeAllDone;
+    var hint = (m && m.justRecopied)
+      ? '기준을 바꿔 아래 내용을 다시 클립보드에 복사했습니다. 카톡이나 보고서에 그대로 붙여넣어 보세요.'
+      : '아래 내용이 클립보드에 복사되었습니다. 카톡이나 보고서에 그대로 붙여넣어 보세요.';
+    var note = recentOn
+      ? ('지난 완료 ' + data.oldDoneCount + '건 제외 · 최근 7일(' + data.cutoff + '~' + data.today + ') 완료분만')
+      : ('지난 완료 ' + data.oldDoneCount + '건 포함 · 완료 전체 보기');
     return ''
       + '<div class="backdrop" data-action="close-modal">'
       +  '<div class="modal" role="dialog" aria-modal="true" aria-label="주간보고용 요약">'
       +   '<div class="modal-head"><h2>📝 주간보고용 요약</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
       +   '<div class="modal-body">'
-      +     '<p class="hint" style="margin:0 0 8px">아래 내용이 클립보드에 복사되었습니다. 카톡이나 보고서에 그대로 붙여넣어 보세요.</p>'
-      +     '<pre class="weekly-preview" id="weekly-preview">' + esc(text) + '</pre>'
+      +     '<p class="hint" id="weekly-copied-hint" style="margin:0 0 8px">' + esc(hint) + '</p>'
+      +     '<div class="weekly-scope-row">'
+      +       '<div class="seg weekly-scope" role="group" aria-label="완료 업무 포함 기준">'
+      +         '<button type="button" class="' + (recentOn ? 'on' : '') + '" data-action="weekly-scope" data-scope="recent" aria-pressed="' + (recentOn ? 'true' : 'false') + '">최근 7일 완료만</button>'
+      +         '<button type="button" class="' + (!recentOn ? 'on' : '') + '" data-action="weekly-scope" data-scope="all" aria-pressed="' + (!recentOn ? 'true' : 'false') + '">전체 완료 포함</button>'
+      +       '</div>'
+      +     '</div>'
+      +     '<p class="weekly-scope-note" id="weekly-scope-note">' + esc(note) + '</p>'
+      +     '<pre class="weekly-preview" id="weekly-preview">' + esc(data.text) + '</pre>'
       +   '</div>'
-      +   '<div class="modal-foot"><span class="hint">' + ((state.data && state.data.items) || []).length + '건 기준</span>'
+      +   '<div class="modal-foot"><span class="hint" id="weekly-count">포함 ' + data.includedCount + '건 · 전체 ' + data.total + '건</span>'
       +     '<div class="right"><button type="button" class="btn" data-action="copy-weekly-again">📋 다시 복사</button>'
       +     '<button type="button" class="btn primary" data-action="close-modal">닫기</button></div></div>'
       +  '</div>'
@@ -1233,7 +1288,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         html = linkFormHtml(lk, false);
       } else html = linkFormHtml(null, true);
     } else if (m.type === 'weekly') {
-      html = weeklyModalHtml(m.text || '');
+      html = weeklyModalHtml(m);
     } else if (m.type === 'name') {
       html = nameModalHtml();
     } else if (m.type === 'item-new') {
@@ -1657,15 +1712,27 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       return;
     }
     if (act === 'copy-weekly') {
-      var wtext = weeklyReportText();
-      var okw = await copyText(wtext);
+      var wdata = weeklyReportData(false);
+      var okw = await copyText(wdata.text);
       toast(okw ? '주간보고용 요약을 복사했어요! 카톡·보고서에 붙여넣어 보세요.' : '복사하지 못했어요. 미리보기 내용을 직접 선택해 복사해 주세요.', !okw);
-      openModal({ type: 'weekly', text: wtext });
+      openModal({ type: 'weekly', includeAllDone: false, justRecopied: false });
+      return;
+    }
+    if (act === 'weekly-scope') {
+      if (!state.modal || state.modal.type !== 'weekly') return;
+      var wantAll = el.getAttribute('data-scope') === 'all';
+      if (!!state.modal.includeAllDone === wantAll) return;
+      state.modal.includeAllDone = wantAll;
+      var wd3 = weeklyReportData(wantAll);
+      var okw3 = await copyText(wd3.text);
+      state.modal.justRecopied = okw3;
+      renderModal();
+      toast(okw3 ? (wantAll ? '전체 완료 포함으로 바꾸고 다시 복사했어요!' : '최근 7일 완료만으로 바꾸고 다시 복사했어요!') : '기준을 바꿨어요. 📋 다시 복사로 복사해 주세요.', !okw3);
       return;
     }
     if (act === 'copy-weekly-again') {
       if (!state.modal || state.modal.type !== 'weekly') return;
-      var okw2 = await copyText(state.modal.text || '');
+      var okw2 = await copyText(weeklyReportData(!!state.modal.includeAllDone).text);
       toast(okw2 ? '주간보고용 요약을 다시 복사했어요!' : '복사하지 못했어요.', !okw2);
       return;
     }
