@@ -55,7 +55,7 @@ body.modal-open{overflow:hidden}
 .gate-foot{margin:18px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
 
 /* ───────── 상단 헤더 ───────── */
-.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:30;background:#ffffff;border-bottom:1px solid var(--line)}
 .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px;min-height:58px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -69,7 +69,7 @@ body.modal-open{overflow:hidden}
 #nameLabel{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ───────── 탭 ───────── */
-.tabs-wrap{position:sticky;top:58px;z-index:25;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs-wrap{position:sticky;top:58px;z-index:25;background:#ffffff;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-top:6px;padding-bottom:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:10px 12px 11px;font-size:14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;border-radius:8px 8px 0 0}
@@ -84,7 +84,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.fchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.fchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap}
 .fchip b{font-weight:800;color:var(--ink)}
 .fchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .fchip.on b{color:#fff}
@@ -172,8 +172,13 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .modal-body{padding:15px 16px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .modal-body label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px;letter-spacing:.01em}
 .field{margin-bottom:12px}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.input,.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=url],.modal-body input[type=password],.modal-body input:not([type]),.modal-body select,.modal-body textarea{width:100%;min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+.field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.field-row > *{min-width:0}
+.input,.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=url],.modal-body input[type=password],.modal-body input:not([type]),.modal-body select,.modal-body textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+.modal-body input[type=date]{display:block;-webkit-appearance:none;appearance:none;text-align:left}
+.modal-body input[type=date]::-webkit-date-and-time-value{text-align:left}
+.modal-body select{text-overflow:ellipsis}
+.modal-body input[type=date],.modal-body select{height:44px;line-height:1.3}
 .modal-body textarea{resize:vertical;line-height:1.55}
 .modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,110,.13)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -216,10 +221,15 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .pill-btn{padding:6px 9px;font-size:12px}
   #nameLabel{max-width:64px}
   .tabs-wrap{top:54px}
-  .tab{font-size:13px;padding:9px 10px 10px}
+  .tabs{gap:2px}
+  .tab{flex:1 1 auto;justify-content:center;gap:2px;min-width:0;padding:9px 3px 10px;font-size:11.5px;letter-spacing:-.03em}
+  .tab-count{min-width:16px;height:17px;padding:0 4px;font-size:10.5px}
+  .chips{gap:4px;flex-wrap:nowrap}
+  .fchip{gap:3px;padding:5px 8px;font-size:11.5px}
+  .fchip .dot{width:6px;height:6px}
   .grid,.links-grid{grid-template-columns:1fr}
   .item-card h3,.report-head-main h3,.link-main h3{font-size:15.5px}
-  .field-row{grid-template-columns:1fr 1fr}
+  .field-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .backdrop{align-items:flex-end;padding:0}
   .modal{max-height:92vh;border-radius:18px 18px 0 0;max-width:100%}
   .modal-body{padding:14px 14px 16px}
@@ -229,6 +239,14 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .report-body{padding:2px 13px 13px}
   .date-badge{flex-basis:48px;width:48px;height:48px}
   .date-badge b{font-size:14px}
+}
+@media (max-width:380px){
+  .tabs{padding-left:8px;padding-right:8px}
+  .tab{font-size:11px;padding:9px 3px 10px;gap:2px}
+  .tab-count{min-width:16px;height:16px;padding:0 3px;font-size:10px}
+  .chips{gap:3px}
+  .fchip{gap:2px;padding:5px 7px;font-size:11px}
+  .fchip .dot{width:5px;height:5px}
 }
 @media (max-width:360px){
   .field-row{grid-template-columns:1fr}
@@ -774,7 +792,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '<div class="field"><label for="mr-topic">안건</label><input type="text" id="mr-topic" maxlength="140" placeholder="예) 하나아트 ON 2027 사업계획서·공간계약 품의" value="' + esc(x.topic) + '" data-autofocus></div>'
       +     '<div class="field"><label for="mr-options">검토안 (1·2안)</label><textarea id="mr-options" rows="4" placeholder="1안) …&#10;2안) …">' + esc(x.options) + '</textarea></div>'
       +     '<div class="field"><label for="mr-decision">팀장님 결정사항</label><textarea id="mr-decision" rows="4" placeholder="결정된 내용·지시 사항을 적어 주세요">' + esc(x.decision) + '</textarea></div>'
-      +     '<div class="field" style="max-width:240px"><label for="mr-author">작성자</label><input type="text" id="mr-author" maxlength="40" value="' + esc(x.author || state.user) + '"></div>'
+      +     '<div class="field"><label for="mr-author">작성자</label><input type="text" id="mr-author" maxlength="40" value="' + esc(x.author || state.user) + '"></div>'
       +   '</div>'
       +   '<div class="modal-foot"><span class="hint">' + (isNew ? '추가하면 목록 맨 위에 표시됩니다.' : '수정 ' + esc(x.updated_at || '')) + '</span>'
       +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
