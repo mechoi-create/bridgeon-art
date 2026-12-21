@@ -489,30 +489,30 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
       </fieldset>
 
       <fieldset>
-        <legend>4. 작가 소개</legend>
+        <legend>4. 작가 소개 <span class="req">*</span></legend>
         <div class="field">
-          <label for="motive">사업 신청 동기 및 활동계획 <span class="opt">선택</span> <span class="hint">본 사업에 신청하게 된 이유와 사업 참여를 통해 이루고 싶은 목표를 작성해 주세요.</span></label>
-          <textarea id="motive" name="motive"></textarea>
+          <label for="motive">사업 신청 동기 및 활동계획 <span class="req">*</span> <span class="hint">본 사업에 신청하게 된 이유와 사업 참여를 통해 이루고 싶은 목표를 작성해 주세요.</span></label>
+          <textarea id="motive" name="motive" required></textarea>
         </div>
         <div class="field">
-          <label for="curWork">현재 창작활동 현황 <span class="opt">선택</span> <span class="hint">주요 작품 활동, 작업공간 및 창작활동 시간 등을 작성해 주세요.</span></label>
-          <textarea id="curWork" name="curWork" style="min-height:80px"></textarea>
+          <label for="curWork">현재 창작활동 현황 <span class="req">*</span> <span class="hint">주요 작품 활동, 작업공간 및 창작활동 시간 등을 작성해 주세요.</span></label>
+          <textarea id="curWork" name="curWork" required style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="edu">미술교육 경험 <span class="opt">선택</span> <span class="hint">교육기관, 교육기간, 주요 교육내용 및 현재 교육 여부를 작성해 주세요.</span></label>
-          <textarea id="edu" name="edu" style="min-height:80px"></textarea>
+          <label for="edu">미술교육 경험 <span class="req">*</span> <span class="hint">교육기관, 교육기간, 주요 교육내용 및 현재 교육 여부를 작성해 주세요.</span></label>
+          <textarea id="edu" name="edu" required style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="eduSupport">미술교육 지원사업 참여 이력 <span class="opt">선택</span> <span class="hint">기관 및 기업의 미술교육 지원사업에 참여한 경험이 있다면 작성해 주세요.</span></label>
-          <textarea id="eduSupport" name="eduSupport" style="min-height:64px"></textarea>
+          <label for="eduSupport">미술교육 지원사업 참여 이력 <span class="req">*</span> <span class="hint">기관 및 기업의 미술교육 지원사업에 참여한 경험이 있다면 작성해 주세요.</span></label>
+          <textarea id="eduSupport" name="eduSupport" required style="min-height:64px"></textarea>
         </div>
         <div class="field">
-          <label for="artHistory">전시 및 주요 예술활동 이력 <span class="opt">선택</span> <span class="hint">전시 참여 및 주요 예술활동 경험을 작성해 주세요. 해당 이력이 없는 경우 ‘해당 없음’으로 작성해 주세요.</span></label>
-          <textarea id="artHistory" name="artHistory" style="min-height:80px"></textarea>
+          <label for="artHistory">전시 및 주요 예술활동 이력 <span class="req">*</span> <span class="hint">전시 참여 및 주요 예술활동 경험을 작성해 주세요. 해당 이력이 없는 경우 ‘해당 없음’으로 작성해 주세요.</span></label>
+          <textarea id="artHistory" name="artHistory" required style="min-height:80px"></textarea>
         </div>
         <div class="field">
-          <label for="needs">창작활동 시 어려운 점 및 필요한 지원 <span class="opt">선택</span> <span class="hint">현재 작품 활동을 하면서 겪고 있는 어려움과 본 사업을 통해 받고 싶은 지원을 작성해 주세요.</span></label>
-          <textarea id="needs" name="needs" style="min-height:80px"></textarea>
+          <label for="needs">창작활동 시 어려운 점 및 필요한 지원 <span class="req">*</span> <span class="hint">현재 작품 활동을 하면서 겪고 있는 어려움과 본 사업을 통해 받고 싶은 지원을 작성해 주세요.</span></label>
+          <textarea id="needs" name="needs" required style="min-height:80px"></textarea>
         </div>
         <div class="field">
           <label for="anote">작가노트 <span class="req">*</span>
@@ -520,8 +520,8 @@ footer .orgs{display:flex; flex-wrap:wrap; gap:4px 10px; margin:6px 0 0}
           <textarea id="anote" name="anote" required style="min-height:150px" placeholder="예) 나는 사람들의 표정을 자주 그립니다. …"></textarea>
         </div>
         <div class="field">
-          <label for="comm">의사소통 방법 및 지원 필요사항 <span class="opt">선택</span> <span class="hint">면접 및 교육 진행 시 필요한 의사소통 방법과 지원사항을 작성해 주세요.</span></label>
-          <textarea id="comm" name="comm" style="min-height:64px"></textarea>
+          <label for="comm">의사소통 방법 및 지원 필요사항 <span class="req">*</span> <span class="hint">면접 및 교육 진행 시 필요한 의사소통 방법과 지원사항을 작성해 주세요.</span></label>
+          <textarea id="comm" name="comm" required style="min-height:64px"></textarea>
         </div>
       </fieldset>
 
@@ -1014,10 +1014,18 @@ function validate(){
   if(!form.querySelectorAll('input[name="track"]:checked').length)
     return bad(form.querySelector(".choice"), "신청 분야를 골라 주세요.");
 
+  for(const [id, label] of [["motive","사업 신청 동기 및 활동계획"],["curWork","현재 창작활동 현황"],
+                            ["edu","미술교육 경험"],["eduSupport","미술교육 지원사업 참여 이력"],
+                            ["artHistory","전시 및 주요 예술활동 이력"],["needs","창작활동 시 어려운 점 및 필요한 지원"]]){
+    if(!$("#" + id).value.trim()) return bad($("#" + id), "‘" + label + "’을 입력해 주세요.");
+  }
+
   const note = $("#anote").value.trim();
   if(!note) return bad($("#anote"), "작가노트를 적어 주세요.");
   const lines = note.split("\n").filter(s => s.trim().length).length;
   if(lines < 5 && note.length < 120) return bad($("#anote"), "작가노트는 최소 5줄 이상 적어 주세요.");
+
+  if(!$("#comm").value.trim()) return bad($("#comm"), "‘의사소통 방법 및 지원 필요사항’을 입력해 주세요.");
 
   if($("#trackRes").checked){
     for(const [id, label] of [["rMotive","① 신청 동기"],["rEnv","② 현재 작업환경"],
