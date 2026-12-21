@@ -203,6 +203,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
 .hint{font-size:11.5px;color:var(--muted)}
 .due-hint{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.field-head label{margin:0 !important}
+.auto-title-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;border:1px solid #bfe0d5;background:var(--mint);color:var(--teal-deep);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap}
+.auto-title-btn:hover{border-color:var(--teal);background:#d7ede5}
+.cat-custom{margin-top:6px}
 .divider{border:0;border-top:1px solid #e7efec;margin:16px 0 13px}
 .section-title{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:14px;font-weight:800}
 .section-title .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mint);color:var(--teal-deep);font-size:11.5px;font-weight:800}
@@ -364,6 +369,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var NAME_PRESETS = ['최미은 간사', '명상우 팀장', '김한솔 대리'];
   var LEGACY_DEFAULT_USER = '최미은';
   var TABS = ['items', 'reports', 'links'];
+  var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온', 'KAC아트라운지', '일반'];
+  var CUSTOM_CATEGORY = '__custom__';
   var storedUser = getStore(USER_STORE);
   if (storedUser === LEGACY_DEFAULT_USER) { storedUser = DEFAULT_USER; setStore(USER_STORE, storedUser); }
 
@@ -530,12 +537,14 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
   function restoreItemFields(f) {
     if (!f) return;
-    var map = { 'ei-title': f.title, 'ei-owner': f.owner, 'ei-category': f.category, 'ei-due': f.due, 'ei-summary': f.summary };
+    var map = { 'ei-title': f.title, 'ei-owner': f.owner, 'ei-due': f.due, 'ei-summary': f.summary };
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el && map[id] !== undefined) el.value = map[id];
     });
+    setCategoryField('ei', f.category);
     syncDueHint(document.getElementById('ei-due'));
+    updateAutoTitle('ei');
   }
   function toastTooBig(f) {
     toast('「' + f.name + '」 파일은 ' + fmtSize(f.size) + '로 10MB를 넘어 첨부할 수 없습니다. 10MB 이하 파일만 올려 주세요.', true);
@@ -660,6 +669,157 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function findItem(id) { return (state.data.items || []).filter(function (x) { return x.id === id; })[0] || null; }
   function findReport(id) { return (state.data.reports || []).filter(function (x) { return x.id === id; })[0] || null; }
   function findLink(id) { return (state.data.links || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  /* ═════════ 분류 드롭다운·제목 자동 생성 ═════════ */
+  function allCategories() {
+    var seen = {}, out = [];
+    function add(c) {
+      c = String(c == null ? '' : c).replace(/\s+/g, ' ').trim();
+      if (!c || seen[c]) return;
+      seen[c] = 1; out.push(c);
+    }
+    DEFAULT_CATEGORIES.forEach(add);
+    var extra = [];
+    (state.data && state.data.items || []).forEach(function (it) {
+      var c = String(it.category || '').replace(/\s+/g, ' ').trim();
+      if (c && !seen[c] && extra.indexOf(c) < 0) extra.push(c);
+    });
+    extra.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    extra.forEach(add);
+    return out;
+  }
+  function categoryOptionsHtml(current) {
+    var cur = String(current == null ? '' : current).replace(/\s+/g, ' ').trim();
+    var cats = allCategories();
+    if (cur && cats.indexOf(cur) < 0) cats.push(cur);
+    var html = '<option value="">분류 선택 (선택 안 함)</option>';
+    cats.forEach(function (c) {
+      html += '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>';
+    });
+    html += '<option value="' + CUSTOM_CATEGORY + '">+ 새 분류 직접 입력</option>';
+    return html;
+  }
+  function firstLineText(s) {
+    var lines = String(s == null ? '' : s).split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var t = lines[i].replace(/\s+/g, ' ').trim();
+      if (t) return t;
+    }
+    return '';
+  }
+  function cleanSummaryLine(s) {
+    var t = firstLineText(s);
+    t = t.replace(/^[-•·*]\s*/, '').replace(/^\d+[.)]\s*/, '').replace(/[.,;:]+$/, '').trim();
+    if (t.length > 30) t = t.slice(0, 29).trim() + '…';
+    return t;
+  }
+  function fileBaseName(name) {
+    var n = String(name || '').replace(/\s+/g, ' ').trim();
+    var m = /^(.*)\.[A-Za-z0-9]{1,5}$/.exec(n);
+    if (m && m[1].trim()) n = m[1].trim();
+    return n.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function compactText(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function buildAutoTitle(category, summary, fileName, status) {
+    var cat = String(category == null ? '' : category).replace(/\s+/g, ' ').trim();
+    var content = cleanSummaryLine(summary);
+    var base = '';
+    if (content) {
+      base = content;
+      if (cat && cat !== '일반' && compactText(content).indexOf(compactText(cat)) < 0) base = cat + ' ' + content;
+    } else if (fileName) {
+      var fb = fileBaseName(fileName);
+      if (!fb) return '';
+      if (fb.length > 40) fb = fb.slice(0, 39).trim() + '…';
+      base = fb;
+      if (cat && cat !== '일반' && compactText(base).indexOf(compactText(cat)) < 0) base = cat + ' ' + fb;
+    } else {
+      return '';
+    }
+    if (status === '확인 요청' && base.indexOf('확인 요청') < 0) base += ' 확인 요청';
+    if (base.length > 120) base = base.slice(0, 120).trim();
+    return base;
+  }
+  function modalScope() {
+    if (!state.modal) return '';
+    if (state.modal.type === 'item-new') return 'ni';
+    if (state.modal.type === 'item') return 'ei';
+    return '';
+  }
+  function categoryFieldValue(scope) {
+    var sel = document.getElementById(scope + '-category');
+    if (!sel) return '';
+    if (sel.value === CUSTOM_CATEGORY) {
+      var ci = document.getElementById(scope + '-category-custom');
+      return ci ? String(ci.value || '').replace(/\s+/g, ' ').trim() : '';
+    }
+    return sel.value || '';
+  }
+  function setCategoryField(scope, category) {
+    var sel = document.getElementById(scope + '-category');
+    var ci = document.getElementById(scope + '-category-custom');
+    if (!sel) return;
+    var v = String(category == null ? '' : category).replace(/\s+/g, ' ').trim();
+    var exists = false;
+    if (v) { for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === v) { exists = true; break; } } }
+    if (exists) {
+      sel.value = v;
+      if (ci) { ci.value = ''; ci.hidden = true; }
+    } else if (v) {
+      sel.value = CUSTOM_CATEGORY;
+      if (ci) { ci.value = v; ci.hidden = false; }
+    } else {
+      sel.value = '';
+      if (ci) { ci.value = ''; ci.hidden = true; }
+    }
+  }
+  function syncCustomCategory(scope) {
+    var sel = document.getElementById(scope + '-category');
+    var ci = document.getElementById(scope + '-category-custom');
+    if (!sel || !ci) return;
+    var custom = sel.value === CUSTOM_CATEGORY;
+    ci.hidden = !custom;
+    if (custom) { try { ci.focus(); } catch (e) {} }
+  }
+  function modalStatusValue(scope, override) {
+    if (override) return override;
+    if (scope === 'ni') {
+      var on = document.querySelector('#ni-seg button.on');
+      return on ? on.getAttribute('data-status') : '대기';
+    }
+    if (scope === 'ei' && state.modal && state.modal.id) {
+      var it = findItem(state.modal.id);
+      return it ? it.status : '';
+    }
+    return '';
+  }
+  function modalPrimeFile(scope) {
+    if (scope === 'ni') return (state.pendingFiles && state.pendingFiles.length) ? (state.pendingFiles[0].name || '') : '';
+    if (scope === 'ei' && state.modal && state.modal.id) {
+      var it = findItem(state.modal.id);
+      var atts = (it && it.attachments) || [];
+      return atts.length ? (atts[0].name || '') : '';
+    }
+    return '';
+  }
+  function updateAutoTitle(scope, opts) {
+    var m = state.modal;
+    if (!m || !scope) return '';
+    opts = opts || {};
+    if (opts.force) m.manualTitle = false;
+    var rec = buildAutoTitle(categoryFieldValue(scope), val(scope + '-summary'), modalPrimeFile(scope), modalStatusValue(scope, opts.status));
+    var input = document.getElementById(scope + '-title');
+    if (m.manualTitle) return '';
+    if (input) {
+      if (rec) input.value = rec;
+      else if (!opts.force) input.value = '';
+      if (!input.value) {
+        var cat = categoryFieldValue(scope);
+        input.setAttribute('placeholder', cat && cat !== '일반' ? ('예) ' + cat + ' 업무 제목') : '예) KAC아트라운지 성과공유회 ppt자료 검토');
+      }
+    }
+    return rec;
+  }
 
   /* ═════════ 렌더 ═════════ */
   function render() {
@@ -849,7 +1009,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     $('#modalRoot').innerHTML = '';
     document.body.classList.remove('modal-open');
   }
-  function openModal(m) { state.modal = m; renderModal(); }
+  function openModal(m) {
+    if (m && m.type === 'item-new' && m.manualTitle === undefined) m.manualTitle = false;
+    state.modal = m; renderModal();
+  }
 
   function renderModal() {
     var root = $('#modalRoot');
@@ -858,6 +1021,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (m.type === 'item') {
       var it = findItem(m.id);
       if (!it) { closeModal(); return; }
+      if (m.manualTitle === undefined) {
+        var att0 = (it.attachments && it.attachments.length) ? (it.attachments[0].name || '') : '';
+        var rec0 = buildAutoTitle(it.category, it.summary, att0, it.status);
+        m.manualTitle = !!(it.title && rec0 !== it.title);
+      }
       html = itemModalHtml(it);
     } else if (m.type === 'report') {
       if (m.id) {
@@ -874,9 +1042,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     } else if (m.type === 'name') {
       html = nameModalHtml();
     } else if (m.type === 'item-new') {
+      if (m.manualTitle === undefined) m.manualTitle = false;
       html = itemNewModalHtml();
     }
     root.innerHTML = html;
+    if (m.type === 'item' || m.type === 'item-new') updateAutoTitle(m.type === 'item' ? 'ei' : 'ni');
     document.body.classList.add('modal-open');
     var first = root.querySelector('[data-autofocus]');
     if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 40);
@@ -903,11 +1073,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '<button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button>'
       +   '</div>'
       +   '<div class="modal-body">'
-      +     '<div class="field"><label for="ei-title">제목</label><input type="text" id="ei-title" maxlength="120" value="' + esc(it.title) + '" data-autofocus></div>'
+      +     '<div class="field"><div class="field-head"><label for="ei-title">제목</label><button type="button" class="auto-title-btn" data-action="auto-title" data-scope="ei">✨ 자동 추천</button></div><input type="text" id="ei-title" maxlength="120" value="' + esc(it.title) + '" placeholder="예) KAC아트라운지 성과공유회 ppt자료 검토" data-autofocus></div>'
       +     '<div class="field"><label>상태 <span style="font-weight:600;color:var(--muted)">(누르면 바로 저장)</span></label><div class="seg' + '">' + seg + '</div></div>'
       +     '<div class="field field-row">'
       +       '<div><label for="ei-owner">담당자</label><input type="text" id="ei-owner" maxlength="40" value="' + esc(it.owner) + '"></div>'
-      +       '<div><label for="ei-category">분류</label><input type="text" id="ei-category" maxlength="40" value="' + esc(it.category) + '" list="catList"><datalist id="catList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="일반"></datalist></div>'
+      +       '<div><label for="ei-category">분류</label><select id="ei-category">' + categoryOptionsHtml(it.category) + '</select><input type="text" id="ei-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ei-due">마감일</label><input type="date" id="ei-due" value="' + esc(it.due || '') + '"><p class="due-hint" id="ei-due-hint"' + (it.due ? ' hidden' : '') + '>마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
       +     '<div class="field"><label for="ei-summary">내용</label><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
@@ -997,11 +1167,20 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   /* ═════════ 폼 읽기 ═════════ */
   function val(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
   function itemFields() {
-    return { title: val('ei-title'), owner: val('ei-owner'), category: val('ei-category'), due: val('ei-due'), summary: val('ei-summary') };
+    return { title: val('ei-title'), owner: val('ei-owner'), category: categoryFieldValue('ei'), due: val('ei-due'), summary: val('ei-summary') };
+  }
+  function customCategoryMissing(scope) {
+    var sel = document.getElementById(scope + '-category');
+    if (!sel || sel.value !== CUSTOM_CATEGORY || categoryFieldValue(scope)) return false;
+    toast('새 분류 이름을 입력해 주세요.', true);
+    var ci = document.getElementById(scope + '-category-custom');
+    if (ci) { try { ci.focus(); } catch (e) {} }
+    return true;
   }
 
   /* ═════════ 동작 ═════════ */
   async function doSaveItem(id) {
+    if (customCategoryMissing('ei')) return;
     var f = itemFields();
     if (!f.title) { toast('제목을 입력해 주세요.', true); try { $('#ei-title').focus(); } catch (e) {} return; }
     try {
@@ -1011,6 +1190,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     } catch (e) { handleErr(e); }
   }
   async function doSetItemStatus(id, status) {
+    if (customCategoryMissing('ei')) return;
+    if (state.modal && state.modal.type === 'item' && !state.modal.manualTitle) updateAutoTitle('ei', { status: status });
     var f = itemFields(); f.status = status;
     if (!f.title) { toast('제목을 입력해 주세요.', true); return; }
     try {
@@ -1149,16 +1330,19 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     });
     var mount = document.getElementById('ni-attach-list');
     if (mount) mount.innerHTML = pendingFilesHtml();
+    updateAutoTitle('ni');
   }
 
   async function doCreateItem(btn) {
+    if (state.modal && !state.modal.manualTitle) updateAutoTitle('ni');
+    if (customCategoryMissing('ni')) return;
     var title = val('ni-title');
     if (!title) { toast('제목을 입력해 주세요.', true); try { $('#ni-title').focus(); } catch (e) {} return; }
     var active = document.querySelector('#ni-seg button.on');
     var payload = {
       title: title,
       owner: val('ni-owner') || state.user,
-      category: val('ni-category'),
+      category: categoryFieldValue('ni'),
       status: active ? active.getAttribute('data-status') : '대기',
       due: val('ni-due'),
       summary: val('ni-summary')
@@ -1222,7 +1406,15 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (act === 'tab') { setTab(el.getAttribute('data-tab')); return; }
     if (act === 'chip-status') { state.fStatus = el.getAttribute('data-status') || '전체'; renderMain(); return; }
     if (act === 'retry-load') { state.loadError = ''; state.data = null; loadBoard(true); return; }
-    if (act === 'new-item') { state.pendingFiles = []; openModal({ type: 'item-new' }); return; }
+    if (act === 'new-item') { state.pendingFiles = []; openModal({ type: 'item-new', manualTitle: false }); return; }
+    if (act === 'auto-title') {
+      var scope = el.getAttribute('data-scope') || modalScope();
+      if (!scope) return;
+      var rec = updateAutoTitle(scope, { force: true });
+      if (rec) { var ti = document.getElementById(scope + '-title'); if (ti) { try { ti.focus(); } catch (e) {} } }
+      else toast('내용이나 첨부파일을 넣으면 제목을 추천해 드립니다.');
+      return;
+    }
     if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
     if (act === 'save-item') { await doSaveItem(id); return; }
     if (act === 'set-item-status') { await doSetItemStatus(id, el.getAttribute('data-status')); return; }
@@ -1234,6 +1426,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       if (!isNaN(idx) && idx >= 0 && idx < state.pendingFiles.length) state.pendingFiles.splice(idx, 1);
       var pm = document.getElementById('ni-attach-list');
       if (pm) pm.innerHTML = pendingFilesHtml();
+      updateAutoTitle('ni');
       return;
     }
     if (act === 'new-report') { openModal({ type: 'report' }); return; }
@@ -1251,6 +1444,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (act === 'new-item-status') {
       var seg = el.parentNode;
       if (seg) { var btns = seg.querySelectorAll('button'); for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === el); }
+      updateAutoTitle('ni');
       return;
     }
     if (act === 'create-item') { await doCreateItem(el); return; }
@@ -1267,12 +1461,18 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
   document.addEventListener('input', function (ev) {
     var t = ev.target;
-    if (t && (t.id === 'ni-due' || t.id === 'ei-due')) syncDueHint(t);
+    if (!t || !t.id) return;
+    if (t.id === 'ni-due' || t.id === 'ei-due') syncDueHint(t);
+    if (t.id === 'ni-title' || t.id === 'ei-title') { if (state.modal) state.modal.manualTitle = true; return; }
+    if (t.id === 'ni-summary' || t.id === 'ni-category-custom') { updateAutoTitle('ni'); return; }
+    if (t.id === 'ei-summary' || t.id === 'ei-category-custom') { updateAutoTitle('ei'); return; }
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'ni-due' || t.id === 'ei-due') syncDueHint(t);
+    if (t.id === 'ni-category') { syncCustomCategory('ni'); updateAutoTitle('ni'); return; }
+    if (t.id === 'ei-category') { syncCustomCategory('ei'); updateAutoTitle('ei'); return; }
     if (t.id === 'ownerFilter') { state.fOwner = t.value || '전체'; renderMain(); }
     if (t.id === 'statusFilter') { state.fStatus = t.value || '전체'; renderMain(); }
     if (t.id === 'ei-attach-input') { handleDetailFiles(t); return; }
@@ -1297,11 +1497,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +  '<div class="modal" role="dialog" aria-modal="true" aria-label="새 업무 등록">'
       +   '<div class="modal-head"><h2>＋ 새 업무 등록</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
       +   '<div class="modal-body">'
-      +     '<div class="field"><label for="ni-title">제목</label><input type="text" id="ni-title" maxlength="120" placeholder="예) 2027 참여작가 면접 일정 조율" data-autofocus></div>'
+      +     '<div class="field"><div class="field-head"><label for="ni-title">제목</label><button type="button" class="auto-title-btn" data-action="auto-title" data-scope="ni">✨ 자동 추천</button></div><input type="text" id="ni-title" maxlength="120" placeholder="예) KAC아트라운지 성과공유회 ppt자료 검토" data-autofocus><p class="hint" style="margin:5px 0 0">내용·분류·첨부파일을 넣으면 제목이 자동으로 채워집니다.</p></div>'
       +     '<div class="field"><label>상태</label><div class="seg" id="ni-seg">' + seg + '</div></div>'
       +     '<div class="field field-row">'
       +       '<div><label for="ni-owner">담당자</label><input type="text" id="ni-owner" maxlength="40" value="' + esc(state.user) + '"></div>'
-      +       '<div><label for="ni-category">분류</label><input type="text" id="ni-category" maxlength="40" placeholder="예) 하나아트 ON" list="catList2"><datalist id="catList2"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="일반"></datalist></div>'
+      +       '<div><label for="ni-category">분류</label><select id="ni-category">' + categoryOptionsHtml('') + '</select><input type="text" id="ni-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ni-due">마감일 (선택)</label><input type="date" id="ni-due"><p class="due-hint" id="ni-due-hint">마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
       +     '<div class="field"><label for="ni-summary">내용 (선택)</label><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
