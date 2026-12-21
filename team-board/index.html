@@ -369,7 +369,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var NAME_PRESETS = ['최미은 간사', '명상우 팀장', '김한솔 대리'];
   var LEGACY_DEFAULT_USER = '최미은';
   var TABS = ['items', 'reports', 'links'];
-  var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온', 'KAC아트라운지', '일반'];
+  var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온아르떼', 'KAC아트라운지', '봄 프로젝트', '열음', '아슈리온코리아', '말라위', 'IBK 드림윙즈', '고용연계', '일반'];
   var CUSTOM_CATEGORY = '__custom__';
   var storedUser = getStore(USER_STORE);
   if (storedUser === LEGACY_DEFAULT_USER) { storedUser = DEFAULT_USER; setStore(USER_STORE, storedUser); }
@@ -1134,7 +1134,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +   '<div class="modal-head"><h2>' + (isNew ? '🔗 링크 추가' : '🔗 링크 수정') + '</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
       +   '<div class="modal-body">'
       +     '<div class="field"><label for="ml-title">자료 이름</label><input type="text" id="ml-title" maxlength="100" placeholder="예) 하나아트 ON 참여작가 신청 사이트" value="' + esc(x.title) + '" data-autofocus></div>'
-      +     '<div class="field"><label for="ml-category">분류</label><input type="text" id="ml-category" maxlength="40" placeholder="예) 하나아트 ON · 설명회 · 브릿지온 · 내부 운영" value="' + esc(x.category) + '" list="linkCatList"><datalist id="linkCatList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="공용"></datalist></div>'
+      +     '<div class="field"><label for="ml-category">분류</label><input type="text" id="ml-category" maxlength="40" placeholder="예) 하나아트 ON · 설명회 · 브릿지온아르떼 · 내부 운영" value="' + esc(x.category) + '" list="linkCatList"><datalist id="linkCatList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온아르떼"><option value="내부 운영"><option value="공용"></datalist></div>'
       +     '<div class="field"><label for="ml-url">링크 주소 (URL)</label><input type="url" id="ml-url" maxlength="500" placeholder="https://…" value="' + esc(x.url) + '" inputmode="url" autocapitalize="off" spellcheck="false"></div>'
       +     '<div class="field"><label for="ml-note">메모</label><textarea id="ml-note" rows="3" placeholder="어떤 자료인지 간단히 적어 주세요">' + esc(x.note) + '</textarea></div>'
       +   '</div>'
