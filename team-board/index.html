@@ -92,6 +92,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .fchip.on b{color:#fff}
 .fchip .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .filter-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2374827e' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;border-radius:10px;padding:8px 30px 8px 11px;font-size:13px;font-weight:600;max-width:100%}
+.status-ratio{flex:0 0 100%;display:flex;gap:2px;width:100%;height:8px;border-radius:999px;overflow:hidden;background:#eef3f1;margin:0 0 2px}
+.status-ratio .ratio-seg{display:block;height:100%;min-width:3px;border-radius:999px}
 .helper{font-size:12.5px;color:var(--muted);margin:0 0 12px}
 
 /* 카드 그리드 */
@@ -233,6 +235,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .field-head label{margin:0 !important}
 .auto-title-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;border:1px solid #bfe0d5;background:var(--mint);color:var(--teal-deep);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap}
 .auto-title-btn:hover{border-color:var(--teal);background:#d7ede5}
+.auto-title-btn[disabled]{opacity:.62;cursor:default}
+.field-tools{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.undo-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;border:1px solid #dfd3b8;background:#fbf7ee;color:#7a5b1f;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;line-height:1.5;white-space:nowrap}
+.undo-btn:hover{border-color:#c2a25a}
+.undo-btn[hidden]{display:none}
 .cat-custom{margin-top:6px}
 .divider{border:0;border-top:1px solid #e7efec;margin:16px 0 13px}
 .section-title{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:14px;font-weight:800}
@@ -328,10 +335,16 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .tabs{gap:2px}
   .tab{flex:1 1 auto;justify-content:center;gap:2px;min-width:0;padding:9px 3px 10px;font-size:11.5px;letter-spacing:-.03em}
   .tab-count{min-width:16px;height:17px;padding:0 4px;font-size:10.5px}
+  main{padding-top:12px}
+  .toolbar{gap:6px;margin-bottom:10px}
+  .toolbar-right{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%}
+  .toolbar-right .filter-select{width:100%;min-width:0;padding:7px 24px 7px 9px;font-size:12px;border-radius:9px;background-position:right 8px center}
+  .toolbar-right .btn{width:100%;padding:7px 8px;font-size:12px;border-radius:9px;gap:4px}
   .chips{gap:4px;flex-wrap:wrap}
   .fchip{gap:3px;padding:5px 8px;font-size:11.5px}
   .fchip .dot{width:6px;height:6px}
   .grid,.links-grid{grid-template-columns:1fr}
+  .grid{gap:10px}
   .item-card h3,.report-head-main h3,.link-main h3{font-size:15.5px}
   .field-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .backdrop{align-items:flex-end;padding:0}
@@ -348,7 +361,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .date-badge{flex-basis:48px;width:48px;height:48px}
   .modal-foot{flex-wrap:wrap}
   .modal-foot .right{flex-wrap:wrap;justify-content:flex-end}
-  .dir-panel{padding:12px 11px 12px}
+  .dir-panel{padding:12px 11px 12px;margin-bottom:10px}
   .dir-head .dir-sub{flex-basis:100%}
   .date-badge b{font-size:14px}
 }
@@ -378,9 +391,9 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       <label for="gateName">내 이름 <span style="font-weight:600;color:var(--muted)">(작성자·댓글에 표시)</span></label>
       <input id="gateName" type="text" maxlength="40" autocomplete="name" placeholder="예: 최미은 간사" value="최미은 간사">
       <div class="name-presets" id="gatePresets">
-        <button type="button" data-preset="최미은 간사">최미은 간사</button>
         <button type="button" data-preset="명상우 팀장">명상우 팀장</button>
         <button type="button" data-preset="김한솔 대리">김한솔 대리</button>
+        <button type="button" data-preset="최미은 간사">최미은 간사</button>
       </div>
       <div id="gateErr" class="gate-err" role="alert"></div>
       <button type="submit" class="btn primary big" id="gateBtn">보드 들어가기</button>
@@ -432,7 +445,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '재검토', '확인 완료', '완료'];
   var REPORT_STATUSES = ['보고 예정', '확인 중', '확정'];
   var DEFAULT_USER = '최미은 간사';
-  var NAME_PRESETS = ['최미은 간사', '명상우 팀장', '김한솔 대리'];
+  var NAME_PRESETS = ['명상우 팀장', '김한솔 대리', '최미은 간사'];
   var LEGACY_DEFAULT_USER = '최미은';
   var TABS = ['items', 'reports', 'links'];
   var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온아르떼', 'KAC아트라운지', '봄 프로젝트', '열음', '아슈리온코리아', '말라위', 'IBK 드림윙즈', '고용연계', '일반'];
@@ -823,13 +836,22 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     });
   }
   function ownerName(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function ownerOrder_(o) {
+    // 팀원 순서는 항상 팀장 → 대리 → 간사(NAME_PRESETS 순서), 그 밖의 이름은 뒤에 가나다순
+    var i = NAME_PRESETS.indexOf(o);
+    return i < 0 ? NAME_PRESETS.length : i;
+  }
   function owners() {
     var set = {}, out = [];
     (state.data.items || []).forEach(function (it) {
       var o = ownerName(it.owner);
       if (o && !set[o]) { set[o] = 1; out.push(o); }
     });
-    return out.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    return out.sort(function (a, b) {
+      var ra = ownerOrder_(a), rb = ownerOrder_(b);
+      if (ra !== rb) return ra - rb;
+      return a.localeCompare(b, 'ko');
+    });
   }
   function sortedReports() {
     return (state.data.reports || []).slice().sort(function (a, b) {
@@ -1157,6 +1179,61 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     return rec;
   }
 
+  /* ═════════ 업무용 문구 정리(✨ Gemini) ═════════ */
+  function clearPolishUndo(scope) {
+    if (!state.modal) return;
+    if (state.modal.polishScope && state.modal.polishScope !== scope) return;
+    state.modal.polishOriginal = undefined;
+    state.modal.polishScope = '';
+    var undo = document.getElementById(scope + '-polish-undo');
+    if (undo) undo.hidden = true;
+  }
+  async function doPolishText(el) {
+    var scope = el.getAttribute('data-scope') || modalScope();
+    if (!scope || !state.modal) return;
+    var ta = document.getElementById(scope + '-summary');
+    if (!ta) return;
+    var raw = String(ta.value || '').trim();
+    if (!raw) { toast('정리할 내용을 먼저 입력해 주세요.'); try { ta.focus(); } catch (e) {} return; }
+    var btn = document.getElementById(scope + '-polish-btn');
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = '정리 중…'; }
+    try {
+      var res = await apiPost('polishText', { text: raw, title: val(scope + '-title') });
+      var polished = String((res && res.text) || '').trim();
+      if (!polished) throw new Error('문구를 정리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      var taNow = document.getElementById(scope + '-summary');
+      if (!state.modal || !taNow) return;
+      if (state.modal.polishScope !== scope || state.modal.polishOriginal === undefined) {
+        state.modal.polishOriginal = taNow.value;
+        state.modal.polishScope = scope;
+      }
+      taNow.value = polished;
+      var undo = document.getElementById(scope + '-polish-undo');
+      if (undo) undo.hidden = false;
+      updateAutoTitle(scope);
+      toast('업무용 문구로 정리했습니다. 확인 후 저장해 주세요.');
+    } catch (e) {
+      toast((e && e.message) || '문구를 정리하지 못했습니다. 잠시 후 다시 시도해 주세요.', true);
+    } finally {
+      var b = document.getElementById(scope + '-polish-btn');
+      if (b) { b.disabled = false; b.textContent = '✨ 업무용 정리'; }
+    }
+  }
+  function doPolishUndo(el) {
+    var scope = el.getAttribute('data-scope') || modalScope();
+    if (!scope || !state.modal) return;
+    var ta = document.getElementById(scope + '-summary');
+    if (!ta || state.modal.polishOriginal === undefined) return;
+    ta.value = state.modal.polishOriginal;
+    state.modal.polishOriginal = undefined;
+    state.modal.polishScope = '';
+    var undo = document.getElementById(scope + '-polish-undo');
+    if (undo) undo.hidden = true;
+    updateAutoTitle(scope);
+    toast('정리 전 원문으로 되돌렸습니다.');
+  }
+
   /* ═════════ 렌더 ═════════ */
   function render() {
     renderChrome();
@@ -1204,6 +1281,28 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
 
   /* ── 진행 현황 ── */
+  function statusRatioHtml(items) {
+    var list = items || [];
+    var total = list.length;
+    if (!total) return '';
+    var groups = [
+      { label: '대기', statuses: ['대기'], color: '#9aa7a2' },
+      { label: '진행 중', statuses: ['진행 중'], color: '#008c6e' },
+      { label: '확인 요청', statuses: ['확인 요청'], color: '#e0a800' },
+      { label: '재검토', statuses: ['재검토'], color: '#c0431f' },
+      { label: '확인 완료·완료', statuses: ['확인 완료', '완료'], color: '#3b74d6' }
+    ];
+    var parts = [], desc = [];
+    groups.forEach(function (g) {
+      var n = list.filter(function (it) { return g.statuses.indexOf(it.status) >= 0; }).length;
+      if (!n) return;
+      var pct = Math.round(n / total * 100);
+      parts.push('<span class="ratio-seg" style="flex:' + n + ' 1 0%;background:' + g.color + '" title="' + esc(g.label) + ' ' + n + '건 (' + pct + '%)"></span>');
+      desc.push(g.label + ' ' + n + '건');
+    });
+    if (!parts.length) return '';
+    return '<div class="status-ratio" role="img" aria-label="전체 업무 ' + total + '건 상태 비율: ' + esc(desc.join(', ')) + '">' + parts.join('') + '</div>';
+  }
   function renderItems() {
     var items = state.data.items || [];
     var ownerList = owners();
@@ -1236,8 +1335,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         + '<div class="grid">' + pinned.map(itemCardHtml).join('') + '</div>'
         + '</section>'
       : '';
+    var ratioHtml = statusRatioHtml(items);
     return ''
       + '<div class="toolbar">'
+      +   ratioHtml
       +   '<div class="toolbar-left"><div class="chips">' + chipHtml + '</div></div>'
       +   '<div class="toolbar-right">'
       +     '<select class="filter-select" id="ownerFilter" aria-label="담당자 필터">' + ownerOpts + '</select>'
@@ -1426,6 +1527,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     var root = $('#modalRoot');
     if (!state.modal) { root.innerHTML = ''; document.body.classList.remove('modal-open'); return; }
     var m = state.modal, html = '';
+    m.polishOriginal = undefined; m.polishScope = '';
     if (m.type === 'item') {
       var it = findItem(m.id);
       if (!it) { closeModal(); return; }
@@ -1506,7 +1608,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +       '<div><label for="ei-category">분류</label><select id="ei-category">' + categoryOptionsHtml(it.category) + '</select><input type="text" id="ei-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ei-due">마감일</label><input type="date" id="ei-due" value="' + esc(it.due || '') + '"><p class="due-hint" id="ei-due-hint"' + (it.due ? ' hidden' : '') + '>마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
-      +     '<div class="field"><label for="ei-summary">내용</label><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
+      +     '<div class="field"><div class="field-head"><label for="ei-summary">내용</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ei-polish-btn" data-action="polish-text" data-scope="ei">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ei-polish-undo" data-action="polish-undo" data-scope="ei" hidden>되돌리기</button></span></div><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
       +     '<div class="field" id="ei-attach-field">'
       +       '<label>📎 첨부파일 <span id="ei-attach-count" style="font-weight:800;color:var(--teal-deep)">' + attachments.length + '</span></label>'
       +       '<div class="attach-list" id="ei-attach-list">' + attachListHtml(it) + '</div>'
@@ -1870,6 +1972,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       else toast('내용이나 첨부파일을 넣으면 제목을 추천해 드립니다.');
       return;
     }
+    if (act === 'polish-text') { await doPolishText(el); return; }
+    if (act === 'polish-undo') { doPolishUndo(el); return; }
     if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
     if (act === 'copy-item-kakao') {
       var itc = findItem(id);
@@ -1988,8 +2092,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (!t || !t.id) return;
     if (t.id === 'ni-due' || t.id === 'ei-due') syncDueHint(t);
     if (t.id === 'ni-title' || t.id === 'ei-title') { if (state.modal) state.modal.manualTitle = true; return; }
-    if (t.id === 'ni-summary' || t.id === 'ni-category-custom') { updateAutoTitle('ni'); return; }
-    if (t.id === 'ei-summary' || t.id === 'ei-category-custom') { updateAutoTitle('ei'); return; }
+    if (t.id === 'ni-summary') { clearPolishUndo('ni'); updateAutoTitle('ni'); return; }
+    if (t.id === 'ei-summary') { clearPolishUndo('ei'); updateAutoTitle('ei'); return; }
+    if (t.id === 'ni-category-custom') { updateAutoTitle('ni'); return; }
+    if (t.id === 'ei-category-custom') { updateAutoTitle('ei'); return; }
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target;
@@ -2034,7 +2140,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +       '<div><label for="ni-category">분류</label><select id="ni-category">' + categoryOptionsHtml('') + '</select><input type="text" id="ni-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ni-due">마감일 (선택)</label><input type="date" id="ni-due"><p class="due-hint" id="ni-due-hint">마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
-      +     '<div class="field"><label for="ni-summary">내용 (선택)</label><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
+      +     '<div class="field"><div class="field-head"><label for="ni-summary">내용 (선택)</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ni-polish-btn" data-action="polish-text" data-scope="ni">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ni-polish-undo" data-action="polish-undo" data-scope="ni" hidden>되돌리기</button></span></div><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
       +     '<div class="field" id="ni-attach-field">'
       +       '<label>📎 첨부파일 <span style="font-weight:600;color:var(--muted)">(선택)</span></label>'
       +       '<div class="attach-list" id="ni-attach-list">' + pendingFilesHtml() + '</div>'
