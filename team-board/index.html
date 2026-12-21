@@ -103,6 +103,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .st-dae{background:var(--grey-bg);color:var(--grey)}
 .st-jin{background:var(--mint);color:var(--teal-deep)}
 .st-hwa{background:var(--amber-bg);color:var(--amber)}
+.st-jae{background:#c0431f;color:#fff}
+.st-hwak{background:#097a5c;color:#fff}
 .st-wan{background:var(--blue-bg);color:var(--blue)}
 .rs-ye{background:var(--amber-bg);color:var(--amber)}
 .rs-jung{background:var(--mint);color:var(--teal-deep)}
@@ -223,6 +225,19 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .comment-form textarea{margin-bottom:8px}
 .comment-form{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 
+/* 팀장님 검토 박스 (확인 요청 상태일 때만 표시) */
+.review-box{margin:0 0 14px;background:#fff8f1;border:1px solid #f2cdb0;border-left:4px solid #d9672a;border-radius:12px;padding:12px 13px 13px}
+.review-box h4{margin:0 0 4px;font-size:13.5px;font-weight:800;color:#9a4110;letter-spacing:-.01em}
+.review-box .review-sub{margin:0 0 8px;font-size:12px;color:var(--sub);line-height:1.45}
+.modal-body .review-box textarea{width:100%;border:1px solid #eac6a6;border-radius:10px;padding:9px 11px;background:#fff;font-size:13.5px;line-height:1.5;resize:vertical}
+.modal-body .review-box textarea:focus{border-color:#d9672a;box-shadow:0 0 0 3px rgba(217,103,42,.16)}
+.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.review-actions .btn{flex:1 1 130px;min-width:0;padding:10px 12px}
+.btn.review-ok{background:#097a5c;border-color:#097a5c;color:#fff}
+.btn.review-ok:hover{background:#076349;border-color:#076349}
+.btn.review-no{background:#fff;border-color:#e2a283;color:#a8381a}
+.btn.review-no:hover{background:#fff1e9;border-color:#c0431f}
+
 /* 첨부파일 */
 .attach-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .attach-item{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);background:#f8fbfa;border-radius:10px;padding:7px 8px 7px 10px}
@@ -266,7 +281,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .tabs{gap:2px}
   .tab{flex:1 1 auto;justify-content:center;gap:2px;min-width:0;padding:9px 3px 10px;font-size:11.5px;letter-spacing:-.03em}
   .tab-count{min-width:16px;height:17px;padding:0 4px;font-size:10.5px}
-  .chips{gap:4px;flex-wrap:nowrap}
+  .chips{gap:4px;flex-wrap:wrap}
   .fchip{gap:3px;padding:5px 8px;font-size:11.5px}
   .fchip .dot{width:6px;height:6px}
   .grid,.links-grid{grid-template-columns:1fr}
@@ -363,7 +378,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var API_URL = 'https://script.google.com/macros/s/AKfycbzNAQiSmdQ6BWggrl3sn_IAR7qtBv64MPu6O_1udqdQM5oN4W0tPnb1dArsHvFBJl_5/exec';
   var KEY_STORE = 'team_board_key_v1';
   var USER_STORE = 'team_board_user_v1';
-  var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '완료'];
+  var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '재검토', '확인 완료', '완료'];
   var REPORT_STATUSES = ['보고 예정', '확인 중', '확정'];
   var DEFAULT_USER = '최미은 간사';
   var NAME_PRESETS = ['최미은 간사', '명상우 팀장', '김한솔 대리'];
@@ -426,7 +441,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     return { label: 'D+' + (-diff), cls: 'over' };
   }
   function statusClass(s) {
-    return { '대기': 'st-dae', '진행 중': 'st-jin', '확인 요청': 'st-hwa', '완료': 'st-wan' }[s] || 'st-dae';
+    return { '대기': 'st-dae', '진행 중': 'st-jin', '확인 요청': 'st-hwa', '재검토': 'st-jae', '확인 완료': 'st-hwak', '완료': 'st-wan' }[s] || 'st-dae';
   }
   function reportStatusClass(s) {
     return { '보고 예정': 'rs-ye', '확인 중': 'rs-jung', '확정': 'rs-hwak' }[s] || 'rs-ye';
@@ -641,7 +656,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
   /* ═════════ 정렬·필터 ═════════ */
   function sortedItems(list) {
-    var rank = { '진행 중': 0, '확인 요청': 1, '대기': 2, '완료': 3 };
+    var rank = { '진행 중': 0, '재검토': 1, '확인 요청': 2, '대기': 3, '확인 완료': 4, '완료': 5 };
     return (list || []).slice().sort(function (a, b) {
       var ra = rank[a.status] == null ? 9 : rank[a.status], rb = rank[b.status] == null ? 9 : rank[b.status];
       if (ra !== rb) return ra - rb;
@@ -859,7 +874,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     var byOwner = state.fOwner === '전체' ? items : items.filter(function (it) { return ownerName(it.owner) === state.fOwner; });
     var counts = { '전체': byOwner.length };
     ITEM_STATUSES.forEach(function (s) { counts[s] = byOwner.filter(function (it) { return it.status === s; }).length; });
-    var dots = { '진행 중': '#008c6e', '확인 요청': '#e0a800', '대기': '#8a9a94', '완료': '#4a6cb5' };
+    var dots = { '진행 중': '#008c6e', '확인 요청': '#e0a800', '재검토': '#c0431f', '확인 완료': '#097a5c', '대기': '#8a9a94', '완료': '#4a6cb5' };
     var chipHtml = '<button type="button" class="fchip' + (state.fStatus === '전체' ? ' on' : '') + '" data-action="chip-status" data-status="전체">전체 <b>' + counts['전체'] + '</b></button>';
     ITEM_STATUSES.forEach(function (s) {
       chipHtml += '<button type="button" class="fchip' + (state.fStatus === s ? ' on' : '') + '" data-action="chip-status" data-status="' + esc(s) + '"><span class="dot" style="background:' + dots[s] + '"></span>' + esc(s) + ' <b>' + (counts[s] || 0) + '</b></button>';
@@ -929,7 +944,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     return ''
       + '<section class="wait-panel" aria-label="결정 대기 중인 업무">'
       +   '<div class="wait-head"><h2>결정 대기 중인 업무 <span class="count">' + waiting.length + '</span></h2>'
-      +     '<span class="wait-sub">상태가 「확인 요청」인 업무입니다. 항목을 누르면 업무 상세가 열립니다.</span></div>'
+      +     '<span class="wait-sub">상태가 「확인 요청」인 업무입니다. 항목을 누르면 상세에서 확인 완료·재검토를 바로 처리합니다.</span></div>'
       +   '<div class="wait-list">' + rows + '</div>'
       + '</section>';
   }
@@ -1052,6 +1067,20 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 40);
   }
 
+  function reviewBoxHtml(it) {
+    if (!it || it.status !== '확인 요청') return '';
+    return ''
+      + '<div class="review-box" id="ei-review-box" aria-label="팀장님 검토">'
+      +   '<h4>📢 팀장님 검토</h4>'
+      +   '<p class="review-sub">의견이나 재검토 사유를 적고 아래 버튼을 누르면 상태가 바뀌고 댓글에 자동으로 남습니다.</p>'
+      +   '<textarea id="ei-review-memo" rows="2" maxlength="1000" placeholder="확인 의견이나 재검토 사유를 적어 주세요"></textarea>'
+      +   '<div class="review-actions">'
+      +     '<button type="button" class="btn review-ok" data-action="review-item" data-id="' + esc(it.id) + '" data-status="확인 완료">✅ 확인 완료</button>'
+      +     '<button type="button" class="btn review-no" data-action="review-item" data-id="' + esc(it.id) + '" data-status="재검토">🔁 재검토 요청</button>'
+      +   '</div>'
+      + '</div>';
+  }
+
   function itemModalHtml(it) {
     var seg = ITEM_STATUSES.map(function (s) {
       return '<button type="button" class="' + (it.status === s ? 'on' : '') + '" data-action="set-item-status" data-id="' + esc(it.id) + '" data-status="' + esc(s) + '">' + esc(s) + '</button>';
@@ -1075,6 +1104,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +   '<div class="modal-body">'
       +     '<div class="field"><div class="field-head"><label for="ei-title">제목</label><button type="button" class="auto-title-btn" data-action="auto-title" data-scope="ei">✨ 자동 추천</button></div><input type="text" id="ei-title" maxlength="120" value="' + esc(it.title) + '" placeholder="예) KAC아트라운지 성과공유회 ppt자료 검토" data-autofocus></div>'
       +     '<div class="field"><label>상태 <span style="font-weight:600;color:var(--muted)">(누르면 바로 저장)</span></label><div class="seg' + '">' + seg + '</div></div>'
+      +     reviewBoxHtml(it)
       +     '<div class="field field-row">'
       +       '<div><label for="ei-owner">담당자</label><input type="text" id="ei-owner" maxlength="40" value="' + esc(it.owner) + '"></div>'
       +       '<div><label for="ei-category">분류</label><select id="ei-category">' + categoryOptionsHtml(it.category) + '</select><input type="text" id="ei-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
@@ -1199,6 +1229,18 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       toast('상태를 「' + status + '」(으)로 바꿨습니다.');
       await reload(); renderModal();
     } catch (e) { handleErr(e); }
+  }
+  async function doReviewItem(id, status, btn) {
+    if (status !== '확인 완료' && status !== '재검토') return;
+    var memoEl = document.getElementById('ei-review-memo');
+    var memo = memoEl ? String(memoEl.value || '').trim() : '';
+    if (btn) btn.disabled = true;
+    try {
+      await apiPost('reviewItem', { id: id, status: status, memo: memo, author: state.user });
+      toast(status === '확인 완료' ? '✅ 확인 완료로 처리했습니다.' : '🔁 재검토를 요청했습니다.');
+      await reload();
+      renderModal();
+    } catch (e) { handleErr(e); if (btn) btn.disabled = false; }
   }
   async function doAddComment(id) {
     var el = document.getElementById('ci-text');
@@ -1418,6 +1460,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
     if (act === 'save-item') { await doSaveItem(id); return; }
     if (act === 'set-item-status') { await doSetItemStatus(id, el.getAttribute('data-status')); return; }
+    if (act === 'review-item') { await doReviewItem(id, el.getAttribute('data-status'), el); return; }
     if (act === 'add-comment') { await doAddComment(id); return; }
     if (act === 'delete-item') { await doDeleteItem(id); return; }
     if (act === 'delete-attachment') { await doDeleteAttachment(id, el.getAttribute('data-file-id')); return; }
