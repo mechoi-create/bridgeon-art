@@ -199,7 +199,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .field{margin-bottom:12px}
 .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .field-row > *{min-width:0}
-.input,.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=url],.modal-body input[type=password],.modal-body input:not([type]),.modal-body select,.modal-body textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+.input,.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=url],.modal-body input:not([type]),.modal-body select,.modal-body textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
 .modal-body input[type=date]{display:block;-webkit-appearance:none;appearance:none;text-align:left}
 .modal-body input[type=date]::-webkit-date-and-time-value{text-align:left}
 .modal-body select{text-overflow:ellipsis}
@@ -366,8 +366,6 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         <button type="button" data-preset="명상우 팀장">명상우 팀장</button>
         <button type="button" data-preset="김한솔 대리">김한솔 대리</button>
       </div>
-      <label for="gatePwd">팀 입장 비밀번호</label>
-      <input id="gatePwd" type="password" autocomplete="off" placeholder="팀 비밀번호를 입력해 주세요">
       <div id="gateErr" class="gate-err" role="alert"></div>
       <button type="submit" class="btn primary big" id="gateBtn">보드 들어가기</button>
     </form>
@@ -412,6 +410,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   /* ═════════ 설정 ═════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbzNAQiSmdQ6BWggrl3sn_IAR7qtBv64MPu6O_1udqdQM5oN4W0tPnb1dArsHvFBJl_5/exec';
   var KEY_STORE = 'team_board_key_v1';
+  var ENTERED_STORE = 'team_board_entered_v1';
   var USER_STORE = 'team_board_user_v1';
   var CACHE_STORE = 'team_board_cache_v1';
   var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '재검토', '확인 완료', '완료'];
@@ -425,10 +424,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var BOARD_URL = 'https://mechoi-create.github.io/bridgeon-art/team-board/';
   var storedUser = getStore(USER_STORE);
   if (storedUser === LEGACY_DEFAULT_USER) { storedUser = DEFAULT_USER; setStore(USER_STORE, storedUser); }
+  var entered = getStore(ENTERED_STORE) === '1' || !!getStore(KEY_STORE);
+  if (entered) { setStore(ENTERED_STORE, '1'); delStore(KEY_STORE); }
 
   /* ═════════ 상태 ═════════ */
   var state = {
-    key: getStore(KEY_STORE) || '',
     user: storedUser || DEFAULT_USER,
     data: null,
     tab: 'items',
@@ -555,11 +555,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
   /* ═════════ 서버 통신 (JSONP + POST) ═════════ */
   var cbSeq = 0;
-  function jsonp(api, args, keyOverride) {
+  function jsonp(api, args) {
     return new Promise(function (resolve, reject) {
       var cb = 'tb_cb_' + (++cbSeq) + '_' + Date.now().toString(36);
-      var key = keyOverride !== undefined ? keyOverride : state.key;
-      var url = API_URL + '?api=' + encodeURIComponent(api) + '&key=' + encodeURIComponent(key)
+      var url = API_URL + '?api=' + encodeURIComponent(api)
         + '&user=' + encodeURIComponent(state.user)
         + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&cb=' + cb;
       var s = document.createElement('script');
@@ -581,7 +580,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     });
   }
   async function apiPost(action, payload, opts) {
-    var body = { action: action, key: state.key, user: state.user, payload: payload || {} };
+    var body = { action: action, user: state.user, payload: payload || {} };
     try {
       var res = await fetch(API_URL, {
         method: 'POST',
@@ -679,13 +678,6 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
   function handleErr(e) {
     var msg = (e && e.message) || '오류가 발생했습니다.';
-    if (e && e.api && /비밀번호/.test(msg)) {
-      state.key = ''; delStore(KEY_STORE);
-      state.data = null; state.lastFingerprint = '';
-      clearBoardCache();
-      showGate('비밀번호가 맞지 않습니다. 다시 입력해 주세요.');
-      return;
-    }
     toast(msg, true);
   }
 
@@ -722,8 +714,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     var nameInput = $('#gateName');
     nameInput.value = state.user || DEFAULT_USER;
     $('#gateErr').textContent = message || '';
-    $('#gatePwd').value = '';
-    setTimeout(function () { try { $('#gatePwd').focus(); } catch (e) {} }, 60);
+    setTimeout(function () { try { nameInput.focus(); } catch (e) {} }, 60);
   }
   function showApp() {
     $('#gate').hidden = true;
@@ -738,25 +729,21 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   async function submitGate(ev) {
     if (ev) ev.preventDefault();
     var name = ($('#gateName').value || '').trim().slice(0, 40) || DEFAULT_USER;
-    var pwd = ($('#gatePwd').value || '').trim();
     var errEl = $('#gateErr');
-    if (!pwd) { errEl.textContent = '팀 입장 비밀번호를 입력해 주세요.'; $('#gatePwd').focus(); return; }
     var btn = $('#gateBtn');
-    btn.disabled = true; btn.textContent = '확인 중…';
+    btn.disabled = true; btn.textContent = '들어가는 중…';
     errEl.textContent = '';
     try {
-      // 입장 시 ping + getBoard 2회 왕복 대신 getBoard 1회로 인증과 데이터 로드를 함께 끝낸다.
-      var data = await jsonp('getBoard', [], pwd);
-      state.key = pwd; state.user = name;
+      // 이름만 확인하고 getBoard 1회로 데이터를 받아 바로 입장한다.
+      state.user = name;
+      var data = await jsonp('getBoard', []);
       state.loading = false;
-      setStore(KEY_STORE, pwd); setStore(USER_STORE, name);
+      setStore(ENTERED_STORE, '1'); setStore(USER_STORE, name); delStore(KEY_STORE);
       applyBoardData(data);
       showApp();
       render();
     } catch (e) {
-      errEl.textContent = (e && e.api) ? '비밀번호가 맞지 않습니다.' : ((e && e.message) || '연결하지 못했습니다.');
-      $('#gatePwd').value = '';
-      try { $('#gatePwd').focus(); } catch (e2) {}
+      errEl.textContent = (e && e.message) || '연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
     } finally {
       btn.disabled = false; btn.textContent = '보드 들어가기';
     }
@@ -789,8 +776,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     } catch (e) {
       state.loading = false;
       setSyncUI(false);
-      var authErr = !!(e && e.api && /비밀번호/.test(e.message || ''));
-      if (!authErr && !state.data) state.loadError = (e && e.message) || '불러오지 못했습니다.';
+      if (!state.data) state.loadError = (e && e.message) || '불러오지 못했습니다.';
       handleErr(e);
       if (!state.data) render();
       return false;
@@ -1693,7 +1679,6 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
           if (cnt) cnt.textContent = String(list.length);
         }
       } catch (e) {
-        if (e && e.api && /비밀번호/.test(e.message || '')) { handleErr(e); return; }
         fails.push(f.name + ': ' + ((e && e.message) || '업로드 실패'));
       }
     }
@@ -1992,7 +1977,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       if (tb) new ResizeObserver(syncStickyTop).observe(tb);
     }
     window.addEventListener('resize', syncStickyTop);
-    if (state.key) {
+    if (getStore(ENTERED_STORE) === '1') {
       var cached = readBoardCache();
       if (cached) {
         // 재방문: 캐시로 즉시 렌더한 뒤, 서버 동기화는 백그라운드에서 처리한다.
