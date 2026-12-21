@@ -182,7 +182,23 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .link-main h3 .arrow{color:var(--teal);font-size:13px;margin-left:3px}
 .link-main .note{margin:0;font-size:13px;color:var(--sub);white-space:pre-wrap}
 .link-main .url{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
-.link-actions{display:flex;gap:4px;justify-content:flex-end;padding:0 10px 10px}
+.link-actions{display:flex;align-items:center;gap:4px;justify-content:flex-end;flex-wrap:wrap;padding:0 10px 10px}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--teal-deep);text-decoration:none;white-space:nowrap;line-height:1.4}
+.link-btn:hover{border-color:var(--teal);background:#f6faf8}
+.link-btn.copy{color:var(--sub)}
+.link-btn.copy:hover{color:var(--teal-deep)}
+.link-main.unc{cursor:default}
+.link-main .url.unc{white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--sub);line-height:1.5}
+.memo-card{margin-bottom:14px;padding:15px 16px 13px;border-left:4px solid var(--teal);background:linear-gradient(180deg,#f6fcf9 0%,#ffffff 70%)}
+.memo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.memo-head h2{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--teal-deep)}
+.memo-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;color:var(--ink)}
+.memo-text.empty{color:var(--muted);font-size:13.5px}
+.memo-foot{margin-top:10px;font-size:11.5px;color:var(--muted);border-top:1px dashed #e2ebe8;padding-top:8px}
+.memo-hint{margin:0 0 7px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.memo-edit textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical;outline:none}
+.memo-edit textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,110,.13)}
+.memo-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
 .icon-btn{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 7px;font-size:13px;line-height:1;color:var(--muted)}
 .icon-btn:hover{background:#f0f5f3;border-color:var(--line);color:var(--teal-deep)}
 
@@ -435,6 +451,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     fStatus: '전체',
     fOwner: '전체',
     modal: null,
+    memoEditing: false,
     pendingFiles: [],
     expandedReports: {},
     reportInit: false,
@@ -457,18 +474,27 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   /* ═════════ 보드 데이터 로컬 캐시 (localStorage · 재방문 즉시 렌더) ═════════ */
+  function normalizeMemo(m) {
+    m = m || {};
+    return {
+      text: String(m.text == null ? '' : m.text),
+      updated_at: String(m.updated_at == null ? '' : m.updated_at),
+      updated_by: String(m.updated_by == null ? '' : m.updated_by)
+    };
+  }
   function normalizeBoard(data) {
     data = data || {};
     return {
       items: Array.isArray(data.items) ? data.items : [],
       reports: Array.isArray(data.reports) ? data.reports : [],
       links: Array.isArray(data.links) ? data.links : [],
+      memo: normalizeMemo(data.memo),
       serverTime: data.serverTime || ''
     };
   }
   function boardFingerprint(data) {
     data = data || {};
-    return JSON.stringify({ items: data.items || [], reports: data.reports || [], links: data.links || [] });
+    return JSON.stringify({ items: data.items || [], reports: data.reports || [], links: data.links || [], memo: normalizeMemo(data.memo) });
   }
   function readBoardCache() {
     var raw = getStore(CACHE_STORE);
@@ -1153,6 +1179,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function renderAfterBackgroundChange() {
     // 열린 모달(입력 중인 폼)은 건드리지 않고 뒤의 목록·카운트만 부드럽게 갱신한다.
     if (state.modal) { renderChrome(); renderMain(); return; }
+    // 공통 메모를 입력 중이면 그 textarea 를 날리지 않도록 뒤의 목록을 건드리지 않는다.
+    if (state.memoEditing && state.tab === 'links') { renderChrome(); return; }
     render();
     var main = $('#main');
     if (main) {
@@ -1315,33 +1343,71 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
 
   /* ── 공유 링크 ── */
+  function isUncPath(u) { return /^\\\\/.test(String(u || '').trim()); }
+  function isWebUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
+  function linkHostText(u) {
+    u = String(u || '').trim();
+    if (isUncPath(u)) return u;
+    try {
+      var url = new URL(u);
+      var p = url.pathname;
+      return url.hostname + (p && p !== '/' ? p : '');
+    } catch (e) { return u; }
+  }
+  function renderMemoCard() {
+    var m = normalizeMemo(state.data && state.data.memo);
+    var hasText = !!String(m.text || '').trim();
+    var editing = !!state.memoEditing;
+    var head = '<div class="memo-head"><h2>📌 팀 공통 메모</h2>'
+      + (editing ? '' : '<button type="button" class="mini-btn" data-action="edit-memo">수정</button>') + '</div>';
+    if (editing) {
+      return '<section class="card memo-card" id="teamMemoCard" aria-label="팀 공통 메모">'
+        + head
+        + '<p class="memo-hint">팀원 누구나 수정·저장할 수 있습니다. 저장하면 모두에게 바로 보입니다.</p>'
+        + '<div class="memo-edit"><textarea id="memoInput" rows="6" maxlength="8000" aria-label="팀 공통 메모 내용" data-autofocus>' + esc(m.text || '') + '</textarea>'
+        + '<div class="memo-actions"><button type="button" class="btn" data-action="cancel-memo">취소</button>'
+        + '<button type="button" class="btn primary" id="memoSaveBtn" data-action="save-memo">저장</button></div></div>'
+        + '</section>';
+    }
+    var body = hasText
+      ? '<p class="memo-text" id="memoText">' + esc(m.text) + '</p>'
+      : '<p class="memo-text empty" id="memoText">아직 공통 메모가 없습니다. 「수정」을 눌러 팀 공통 메모를 적어 보세요.</p>';
+    var foot = (m.updated_at || m.updated_by)
+      ? '<div class="memo-foot" id="memoMeta">수정 ' + esc(m.updated_at || '-') + ' · ' + esc(m.updated_by || '-') + '</div>'
+      : '';
+    return '<section class="card memo-card" id="teamMemoCard" aria-label="팀 공통 메모">' + head + body + foot + '</section>';
+  }
   function renderLinks() {
     var list = state.data.links || [];
+    var memoHtml = renderMemoCard();
     var top = '<div class="toolbar">'
-      + '<div class="helper" style="margin:0">팀에서 함께 쓰는 사이트와 자료 링크입니다. 카드를 누르면 새 탭으로 열립니다.</div>'
+      + '<div class="helper" style="margin:0">팀에서 함께 쓰는 사이트와 자료 링크입니다. 웹 링크는 카드를 누르면 새 탭으로 열리고, 사내 공유폴더 경로는 「경로 복사」로 복사합니다.</div>'
       + '<button class="btn primary" type="button" data-action="new-link">＋ 링크 추가</button>'
       + '</div>';
     if (!list.length) {
-      return top + '<div class="empty"><b>등록된 공유 링크가 없습니다</b>＋ 링크 추가로 팀 공용 링크를 올려 보세요.</div>';
+      return memoHtml + top + '<div class="empty"><b>등록된 공유 링크가 없습니다</b>＋ 링크 추가로 팀 공용 링크를 올려 보세요.</div>';
     }
     var cards = list.map(function (l) {
-      var host = '';
-      try { host = new URL(l.url).hostname + (function () { var p = new URL(l.url).pathname; return p && p !== '/' ? p : ''; })(); } catch (e) { host = l.url || ''; }
-      return ''
-        + '<div class="link-card card">'
-        +   '<a class="link-main" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">'
-        +     (l.category ? '<div class="card-top"><span class="chip">' + esc(l.category) + '</span></div>' : '')
-        +     '<h3>' + esc(l.title) + '<span class="arrow" aria-hidden="true">↗</span></h3>'
-        +     (l.note ? '<p class="note">' + esc(l.note) + '</p>' : '')
-        +     '<span class="url">' + esc(host) + '</span>'
-        +   '</a>'
-        +   '<div class="link-actions">'
-        +     '<button type="button" class="icon-btn" data-action="edit-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 수정" title="수정">✏️</button>'
-        +     '<button type="button" class="icon-btn" data-action="delete-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 삭제" title="삭제">🗑</button>'
-        +   '</div>'
+      var unc = isUncPath(l.url);
+      var web = isWebUrl(l.url);
+      var topRow = (l.category ? '<span class="chip">' + esc(l.category) + '</span>' : '')
+        + (unc ? '<span class="chip">사내 공유폴더</span>' : '');
+      var body = (topRow ? '<div class="card-top">' + topRow + '</div>' : '')
+        + '<h3>' + esc(l.title) + (web ? '<span class="arrow" aria-hidden="true">↗</span>' : '') + '</h3>'
+        + (l.note ? '<p class="note">' + esc(l.note) + '</p>' : '')
+        + '<span class="url' + (unc ? ' unc' : '') + '" title="' + esc(l.url) + '">' + esc(linkHostText(l.url)) + '</span>';
+      var main = web
+        ? '<a class="link-main" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>'
+        : '<div class="link-main unc">' + body + '</div>';
+      var acts = '<div class="link-actions">'
+        + (web ? '<a class="link-btn" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(l.title) + ' 열기">열기</a>' : '')
+        + '<button type="button" class="link-btn copy" data-action="copy-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + (unc ? ' 경로 복사' : ' 링크 주소 복사') + '">' + (unc ? '경로 복사' : '복사') + '</button>'
+        + '<button type="button" class="icon-btn" data-action="edit-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 수정" title="수정">✏️</button>'
+        + '<button type="button" class="icon-btn" data-action="delete-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 삭제" title="삭제">🗑</button>'
         + '</div>';
+      return '<div class="link-card card">' + main + acts + '</div>';
     }).join('');
-    return top + '<div class="links-grid">' + cards + '</div>';
+    return memoHtml + top + '<div class="links-grid">' + cards + '</div>';
   }
 
   /* ═════════ 모달 ═════════ */
@@ -1496,10 +1562,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +   '<div class="modal-body">'
       +     '<div class="field"><label for="ml-title">자료 이름</label><input type="text" id="ml-title" maxlength="100" placeholder="예) 하나아트 ON 참여작가 신청 사이트" value="' + esc(x.title) + '" data-autofocus></div>'
       +     '<div class="field"><label for="ml-category">분류</label><input type="text" id="ml-category" maxlength="40" placeholder="예) 하나아트 ON · 설명회 · 브릿지온아르떼 · 내부 운영" value="' + esc(x.category) + '" list="linkCatList"><datalist id="linkCatList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온아르떼"><option value="내부 운영"><option value="공용"></datalist></div>'
-      +     '<div class="field"><label for="ml-url">링크 주소 (URL)</label><input type="url" id="ml-url" maxlength="500" placeholder="https://…" value="' + esc(x.url) + '" inputmode="url" autocapitalize="off" spellcheck="false"></div>'
+      +     '<div class="field"><label for="ml-url">링크 주소 (URL) 또는 사내 공유폴더 경로</label><input type="text" id="ml-url" maxlength="500" placeholder="https://… 또는 \\\\10.15.10.31\\…" value="' + esc(x.url) + '" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off"></div>'
       +     '<div class="field"><label for="ml-note">메모</label><textarea id="ml-note" rows="3" placeholder="어떤 자료인지 간단히 적어 주세요">' + esc(x.note) + '</textarea></div>'
       +   '</div>'
-      +   '<div class="modal-foot"><span class="hint">카드를 누르면 새 탭으로 열립니다.</span>'
+      +   '<div class="modal-foot"><span class="hint">웹 링크는 「열기」로 새 탭에 열리고, \\\\ 로 시작하는 사내 경로는 「경로 복사」로 복사합니다.</span>'
       +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
       +     '<button type="button" class="btn primary" data-action="save-link" data-id="' + esc(x.id || '') + '">' + (isNew ? '링크 추가' : '수정 저장') + '</button></div></div>'
       +  '</div>'
@@ -1620,6 +1686,19 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       else { await apiPost('addLink', f); toast('링크를 추가했습니다.'); }
       closeModal(); await reload();
     } catch (e) { handleErr(e); }
+  }
+  async function doSaveMemo(btn) {
+    var el = document.getElementById('memoInput');
+    var text = el ? String(el.value || '').replace(/\r\n/g, '\n') : '';
+    if (btn) btn.disabled = true;
+    try {
+      var saved = await apiPost('saveMemo', { text: text });
+      if (saved && state.data) { state.data.memo = normalizeMemo(saved); saveBoardCache(state.data); }
+      state.memoEditing = false;
+      toast('팀 공통 메모를 저장했습니다.');
+      await reload();
+      render();
+    } catch (e) { handleErr(e); if (btn) btn.disabled = false; }
   }
   async function doDeleteLink(id) {
     var l = findLink(id);
@@ -1762,6 +1841,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function setTab(tab) {
     if (TABS.indexOf(tab) < 0) return;
     hideToast(true);
+    state.memoEditing = false;
     state.tab = tab;
     try { history.replaceState(null, '', '#' + tab); } catch (e) { location.hash = tab; }
     render();
@@ -1869,6 +1949,22 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (act === 'edit-link') { openModal({ type: 'link', id: id }); return; }
     if (act === 'delete-link') { await doDeleteLink(id); return; }
     if (act === 'save-link') { await doSaveLink(id); return; }
+    if (act === 'copy-link') {
+      var lkc = findLink(id);
+      if (!lkc) return;
+      var okc2 = await copyText(lkc.url);
+      if (isUncPath(lkc.url)) toast(okc2 ? '사내 경로를 복사했어요! 탐색기 주소 창에 붙여넣어 여세요.' : '복사하지 못했어요. 주소를 직접 선택해 복사해 주세요.', !okc2);
+      else toast(okc2 ? '링크 주소를 복사했어요! 카톡·메일 등에 붙여넣어 보세요.' : '복사하지 못했어요. 잠시 후 다시 시도해 주세요.', !okc2);
+      return;
+    }
+    if (act === 'edit-memo') {
+      state.memoEditing = true; renderMain();
+      var memoEl = document.getElementById('memoInput');
+      if (memoEl) { try { memoEl.focus(); memoEl.setSelectionRange(memoEl.value.length, memoEl.value.length); } catch (e) {} }
+      return;
+    }
+    if (act === 'cancel-memo') { state.memoEditing = false; renderMain(); return; }
+    if (act === 'save-memo') { await doSaveMemo(el); return; }
     if (act === 'new-item-status') {
       var seg = el.parentNode;
       if (seg) { var btns = seg.querySelectorAll('button'); for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === el); }
