@@ -217,6 +217,27 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .empty-comments{margin:0 0 12px;font-size:13px;color:var(--muted);background:#f8fbfa;border:1px dashed var(--line);border-radius:10px;padding:13px;text-align:center}
 .comment-form textarea{margin-bottom:8px}
 .comment-form{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+
+/* 첨부파일 */
+.attach-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.attach-item{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);background:#f8fbfa;border-radius:10px;padding:7px 8px 7px 10px}
+.attach-main{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;text-decoration:none;color:var(--ink)}
+.attach-icon{flex:0 0 auto;font-size:16px;line-height:1}
+.attach-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.attach-name{display:block;min-width:0;font-size:13px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attach-main:hover .attach-name{color:var(--teal-deep);text-decoration:underline}
+.attach-meta{display:block;font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attach-dl,.attach-del{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;line-height:1;color:var(--sub);text-decoration:none;cursor:pointer}
+.attach-dl:hover{border-color:var(--teal);color:var(--teal-deep)}
+.attach-del{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg);font-size:16px;font-weight:700}
+.attach-del:hover{background:#ffe8e4}
+.attach-empty{margin:0 0 8px;font-size:12.5px;color:var(--muted);background:#f8fbfa;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.attach-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.modal-body label.attach-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:0;white-space:nowrap;cursor:pointer}
+.modal-body label.attach-btn:hover{border-color:#b9cdc6;background:#fafcfb}
+.file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.attach-progress{margin:7px 0 0;font-size:12px;line-height:1.45;font-weight:700;color:var(--teal-deep)}
+.attach-badge{font-weight:800;color:var(--teal-deep)}
 .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;border-top:1px solid #e7efec;background:#fbfdfc}
 .modal-foot .right{display:flex;gap:8px}
 
@@ -253,6 +274,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .modal-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
   .report-head{padding:12px 13px;gap:10px}
   .report-body{padding:2px 13px 13px}
+  .attach-item{padding:7px 7px 7px 9px;gap:5px}
+  .attach-name{font-size:12.5px}
+  .attach-meta{font-size:10.5px}
+  .attach-dl,.attach-del{width:26px;height:26px}
   .date-badge{flex-basis:48px;width:48px;height:48px}
   .date-badge b{font-size:14px}
 }
@@ -351,11 +376,13 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     fStatus: '전체',
     fOwner: '전체',
     modal: null,
+    pendingFiles: [],
     expandedReports: {},
     reportInit: false,
     loading: false,
     loadError: ''
   };
+  var MAX_FILE_BYTES = 10 * 1024 * 1024;
 
   var $ = function (s) { return document.querySelector(s); };
 
@@ -425,7 +452,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       document.head.appendChild(s);
     });
   }
-  async function apiPost(action, payload) {
+  async function apiPost(action, payload, opts) {
     var body = { action: action, key: state.key, user: state.user, payload: payload || {} };
     try {
       var res = await fetch(API_URL, {
@@ -441,8 +468,77 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       var err = new Error((j && j.error) || '요청을 처리하지 못했습니다.'); err.api = true; throw err;
     } catch (e) {
       if (e && e.api) throw e;
+      if (opts && opts.noFallback) {
+        if (e && e.message === 'no-json') throw new Error('서버 응답을 해석하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        throw e;
+      }
       return await jsonp(action, [payload || {}]);
     }
+  }
+
+  /* ═════════ 첨부파일 도우미 ═════════ */
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return (n < 10240 ? (n / 1024).toFixed(1) : Math.round(n / 1024)) + 'KB';
+    return (n / 1048576).toFixed(1) + 'MB';
+  }
+  function fileIcon(name, mime) {
+    var ext = (String(name || '').split('.').pop() || '').toLowerCase();
+    var m = String(mime || '').toLowerCase();
+    if (m.indexOf('image/') === 0 || /^(png|jpe?g|gif|webp|heic|bmp|svg)$/.test(ext)) return '🖼️';
+    if (m === 'application/pdf' || ext === 'pdf') return '📕';
+    if (/^(xlsx|xls|csv|numbers)$/.test(ext) || m.indexOf('spreadsheet') >= 0 || m.indexOf('excel') >= 0) return '📊';
+    if (/^(hwp|hwpx|docx?|txt|md|pptx?|key)$/.test(ext) || m.indexOf('document') >= 0 || m.indexOf('word') >= 0 || m.indexOf('text/') === 0) return '📝';
+    return '📎';
+  }
+  function attachListHtml(it) {
+    var list = (it && it.attachments) || [];
+    if (!list.length) return '<p class="attach-empty">아직 첨부된 파일이 없습니다.</p>';
+    return list.map(function (a) {
+      var name = a.name || '첨부파일';
+      return '<div class="attach-item">'
+        + '<a class="attach-main" href="' + esc(a.url || '#') + '" target="_blank" rel="noopener noreferrer" title="' + esc(name) + ' 새 탭으로 열기">'
+        +   '<span class="attach-icon" aria-hidden="true">' + fileIcon(name, a.mimeType) + '</span>'
+        +   '<span class="attach-info"><span class="attach-name">' + esc(name) + '</span>'
+        +     '<span class="attach-meta">' + esc(fmtSize(a.size)) + (a.uploaded_at ? ' · ' + esc(a.uploaded_at) : '') + (a.uploaded_by ? ' · ' + esc(a.uploaded_by) : '') + '</span></span>'
+        + '</a>'
+        + '<a class="attach-dl" href="' + esc(a.downloadUrl || a.url || '#') + '" target="_blank" rel="noopener noreferrer" title="다운로드" aria-label="' + esc(name) + ' 다운로드">⬇</a>'
+        + '<button type="button" class="attach-del" data-action="delete-attachment" data-id="' + esc(it.id) + '" data-file-id="' + esc(a.id) + '" aria-label="' + esc(name) + ' 첨부 삭제" title="삭제">×</button>'
+        + '</div>';
+    }).join('');
+  }
+  function pendingFilesHtml() {
+    var list = state.pendingFiles || [];
+    if (!list.length) return '<p class="attach-empty">아직 선택한 파일이 없습니다.</p>';
+    return list.map(function (f, i) {
+      return '<div class="attach-item">'
+        + '<span class="attach-main"><span class="attach-icon" aria-hidden="true">' + fileIcon(f.name, f.type) + '</span>'
+        +   '<span class="attach-info"><span class="attach-name">' + esc(f.name) + '</span>'
+        +     '<span class="attach-meta">' + esc(fmtSize(f.size)) + ' · 업무 등록 후 업로드</span></span></span>'
+        + '<button type="button" class="attach-del" data-action="remove-pending-file" data-idx="' + i + '" aria-label="' + esc(f.name) + ' 선택 취소" title="선택 취소">×</button>'
+        + '</div>';
+    }).join('');
+  }
+  function readFileAsDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(new Error('파일을 읽지 못했습니다: ' + file.name)); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function restoreItemFields(f) {
+    if (!f) return;
+    var map = { 'ei-title': f.title, 'ei-owner': f.owner, 'ei-category': f.category, 'ei-due': f.due, 'ei-summary': f.summary };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && map[id] !== undefined) el.value = map[id];
+    });
+    syncDueHint(document.getElementById('ei-due'));
+  }
+  function toastTooBig(f) {
+    toast('「' + f.name + '」 파일은 ' + fmtSize(f.size) + '로 10MB를 넘어 첨부할 수 없습니다. 10MB 이하 파일만 올려 주세요.', true);
   }
 
   function handleErr(e) {
@@ -633,6 +729,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function itemCardHtml(it) {
     var dd = dday(it.due);
     var commentCount = (it.comments || []).length;
+    var attachCount = (it.attachments || []).length;
     return ''
       + '<article class="card item-card" tabindex="0" role="button" data-action="open-item" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 상세 보기">'
       +   '<div class="card-top"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>'
@@ -645,6 +742,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
           ? '<span class="due-chip ' + (it.status === '완료' ? '' : (dd ? dd.cls : '')) + '">📅 ' + esc(it.due) + (dd && it.status !== '완료' ? ' · ' + dd.label : '') + '</span>'
           : '<span class="due-none">📅 마감일 없음</span>')
       +     '<span>💬 ' + commentCount + '</span>'
+      +     (attachCount ? '<span class="attach-badge">📎 ' + attachCount + '</span>' : '')
       +   '</div>'
       +   '<div class="card-foot"><span>수정 ' + esc(it.updated_at || '-') + '</span><span>' + esc(it.updated_by || '') + '</span></div>'
       + '</article>';
@@ -746,6 +844,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
   /* ═════════ 모달 ═════════ */
   function closeModal() {
+    if (state.modal && state.modal.type === 'item-new') state.pendingFiles = [];
     state.modal = null;
     $('#modalRoot').innerHTML = '';
     document.body.classList.remove('modal-open');
@@ -788,6 +887,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       return '<button type="button" class="' + (it.status === s ? 'on' : '') + '" data-action="set-item-status" data-id="' + esc(it.id) + '" data-status="' + esc(s) + '">' + esc(s) + '</button>';
     }).join('');
     var comments = it.comments || [];
+    var attachments = it.attachments || [];
     var commentHtml = comments.length
       ? comments.map(function (c) {
           return '<div class="comment"><div class="avatar">' + esc(String(c.author || '?').slice(0, 1)) + '</div>'
@@ -811,6 +911,12 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ei-due">마감일</label><input type="date" id="ei-due" value="' + esc(it.due || '') + '"><p class="due-hint" id="ei-due-hint"' + (it.due ? ' hidden' : '') + '>마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
       +     '<div class="field"><label for="ei-summary">내용</label><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
+      +     '<div class="field" id="ei-attach-field">'
+      +       '<label>📎 첨부파일 <span id="ei-attach-count" style="font-weight:800;color:var(--teal-deep)">' + attachments.length + '</span></label>'
+      +       '<div class="attach-list" id="ei-attach-list">' + attachListHtml(it) + '</div>'
+      +       '<div class="attach-bar"><label class="btn attach-btn">＋ 파일 첨부<input type="file" id="ei-attach-input" class="file-input" multiple></label><span class="hint">PDF·HWP·이미지 등 · 1개 10MB 이하</span></div>'
+      +       '<p class="attach-progress" id="ei-attach-progress" hidden></p>'
+      +     '</div>'
       +     '<div class="save-row"><button type="button" class="btn primary" data-action="save-item" data-id="' + esc(it.id) + '">변경사항 저장</button><span class="hint">마지막 수정 ' + esc(it.updated_at || '-') + ' · ' + esc(it.updated_by || '-') + '</span></div>'
       +     '<hr class="divider">'
       +     '<h4 class="section-title">💬 보고·피드백 댓글 <span class="count">' + comments.length + '</span></h4>'
@@ -970,6 +1076,81 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       toast('링크를 삭제했습니다.'); await reload();
     } catch (e) { handleErr(e); }
   }
+  async function doDeleteAttachment(itemId, fileId) {
+    var it = findItem(itemId);
+    if (!it) return;
+    var att = (it.attachments || []).filter(function (a) { return a.id === fileId; })[0];
+    var name = att ? (att.name || '첨부파일') : '첨부파일';
+    if (!window.confirm('「' + name + '」 첨부파일을 삭제할까요?\n파일은 Drive 휴지통으로 이동하며 되돌릴 수 없습니다.')) return;
+    var edited = itemFields();
+    try {
+      await apiPost('deleteAttachment', { itemId: itemId, fileId: fileId });
+      toast('첨부파일을 삭제했습니다.');
+      await reload();
+      restoreItemFields(edited);
+    } catch (e) { handleErr(e); }
+  }
+
+  async function handleDetailFiles(input) {
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    if (!files.length || !state.modal || state.modal.type !== 'item') return;
+    var itemId = state.modal.id;
+    var okFiles = [];
+    files.forEach(function (f) {
+      if (f.size > MAX_FILE_BYTES) toastTooBig(f);
+      else if (!f.size) toast('「' + f.name + '」 파일이 비어 있어 첨부할 수 없습니다.', true);
+      else okFiles.push(f);
+    });
+    if (!okFiles.length) return;
+    var prog = document.getElementById('ei-attach-progress');
+    var inputEl = document.getElementById('ei-attach-input');
+    if (inputEl) inputEl.disabled = true;
+    var okCount = 0, fails = [];
+    for (var i = 0; i < okFiles.length; i++) {
+      var f = okFiles[i];
+      if (prog) { prog.hidden = false; prog.textContent = '업로드 중… (' + (i + 1) + '/' + okFiles.length + ') ' + f.name; }
+      try {
+        var dataUrl = await readFileAsDataURL(f);
+        var base64 = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
+        var list = await apiPost('uploadAttachment', { itemId: itemId, fileName: f.name, mimeType: f.type || 'application/octet-stream', base64: base64 }, { noFallback: true });
+        okCount++;
+        var cur = findItem(itemId);
+        if (cur && Array.isArray(list)) {
+          cur.attachments = list;
+          var mount = document.getElementById('ei-attach-list');
+          var cnt = document.getElementById('ei-attach-count');
+          if (mount && document.body.contains(mount)) mount.innerHTML = attachListHtml(cur);
+          if (cnt) cnt.textContent = String(list.length);
+        }
+      } catch (e) {
+        if (e && e.api && /비밀번호/.test(e.message || '')) { handleErr(e); return; }
+        fails.push(f.name + ': ' + ((e && e.message) || '업로드 실패'));
+      }
+    }
+    if (inputEl) inputEl.disabled = false;
+    if (prog) prog.hidden = true;
+    var edited = itemFields();
+    await reload();
+    restoreItemFields(edited);
+    if (!fails.length) toast('첨부파일 ' + okCount + '개를 올렸습니다.');
+    else if (okCount) toast('첨부 ' + okCount + '개는 올라갔고 ' + fails.length + '개는 실패했습니다: ' + fails[0], true);
+    else toast('첨부파일 업로드에 실패했습니다: ' + fails[0], true);
+  }
+
+  function handlePendingFiles(input) {
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    if (!files.length) return;
+    files.forEach(function (f) {
+      if (f.size > MAX_FILE_BYTES) toastTooBig(f);
+      else if (!f.size) toast('「' + f.name + '」 파일이 비어 있어 첨부할 수 없습니다.', true);
+      else state.pendingFiles.push(f);
+    });
+    var mount = document.getElementById('ni-attach-list');
+    if (mount) mount.innerHTML = pendingFilesHtml();
+  }
+
   async function doCreateItem(btn) {
     var title = val('ni-title');
     if (!title) { toast('제목을 입력해 주세요.', true); try { $('#ni-title').focus(); } catch (e) {} return; }
@@ -983,10 +1164,36 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       summary: val('ni-summary')
     };
     btn.disabled = true; var oldText = btn.textContent; btn.textContent = '등록 중…';
+    var created = null;
     try {
-      await apiPost('addItem', payload);
-      closeModal(); toast('새 업무를 등록했습니다.'); await reload();
-    } catch (e) { handleErr(e); btn.disabled = false; btn.textContent = oldText; }
+      created = await apiPost('addItem', payload);
+    } catch (e) {
+      handleErr(e); btn.disabled = false; btn.textContent = oldText; return;
+    }
+    var pending = state.pendingFiles.slice();
+    if (pending.length) {
+      var okCount = 0, fails = [];
+      for (var i = 0; i < pending.length; i++) {
+        btn.textContent = '첨부 업로드 중… (' + (i + 1) + '/' + pending.length + ')';
+        var prog = document.getElementById('ni-attach-progress');
+        if (prog) { prog.hidden = false; prog.textContent = '업로드 중… (' + (i + 1) + '/' + pending.length + ') ' + pending[i].name; }
+        try {
+          var dataUrl = await readFileAsDataURL(pending[i]);
+          var base64 = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
+          await apiPost('uploadAttachment', { itemId: created.id, fileName: pending[i].name, mimeType: pending[i].type || 'application/octet-stream', base64: base64 }, { noFallback: true });
+          okCount++;
+        } catch (e) { fails.push(pending[i].name + ': ' + ((e && e.message) || '업로드 실패')); }
+      }
+      state.pendingFiles = [];
+      closeModal();
+      await reload();
+      if (!fails.length) toast('새 업무를 등록하고 첨부파일 ' + okCount + '개를 올렸습니다.');
+      else if (okCount) toast('업무는 등록되었고 첨부 ' + okCount + '개만 올라갔습니다. 실패: ' + fails[0], true);
+      else toast('업무는 등록되었지만 첨부파일 업로드에 실패했습니다: ' + fails[0], true);
+      return;
+    }
+    state.pendingFiles = [];
+    closeModal(); toast('새 업무를 등록했습니다.'); await reload();
   }
 
   function doSaveName() {
@@ -1015,12 +1222,20 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (act === 'tab') { setTab(el.getAttribute('data-tab')); return; }
     if (act === 'chip-status') { state.fStatus = el.getAttribute('data-status') || '전체'; renderMain(); return; }
     if (act === 'retry-load') { state.loadError = ''; state.data = null; loadBoard(true); return; }
-    if (act === 'new-item') { openModal({ type: 'item-new' }); return; }
+    if (act === 'new-item') { state.pendingFiles = []; openModal({ type: 'item-new' }); return; }
     if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
     if (act === 'save-item') { await doSaveItem(id); return; }
     if (act === 'set-item-status') { await doSetItemStatus(id, el.getAttribute('data-status')); return; }
     if (act === 'add-comment') { await doAddComment(id); return; }
     if (act === 'delete-item') { await doDeleteItem(id); return; }
+    if (act === 'delete-attachment') { await doDeleteAttachment(id, el.getAttribute('data-file-id')); return; }
+    if (act === 'remove-pending-file') {
+      var idx = parseInt(el.getAttribute('data-idx'), 10);
+      if (!isNaN(idx) && idx >= 0 && idx < state.pendingFiles.length) state.pendingFiles.splice(idx, 1);
+      var pm = document.getElementById('ni-attach-list');
+      if (pm) pm.innerHTML = pendingFilesHtml();
+      return;
+    }
     if (act === 'new-report') { openModal({ type: 'report' }); return; }
     if (act === 'edit-report') { openModal({ type: 'report', id: id }); return; }
     if (act === 'toggle-report') {
@@ -1060,6 +1275,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (t.id === 'ni-due' || t.id === 'ei-due') syncDueHint(t);
     if (t.id === 'ownerFilter') { state.fOwner = t.value || '전체'; renderMain(); }
     if (t.id === 'statusFilter') { state.fStatus = t.value || '전체'; renderMain(); }
+    if (t.id === 'ei-attach-input') { handleDetailFiles(t); return; }
+    if (t.id === 'ni-attach-input') { handlePendingFiles(t); return; }
   });
 
   document.addEventListener('keydown', function (ev) {
@@ -1088,6 +1305,12 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ni-due">마감일 (선택)</label><input type="date" id="ni-due"><p class="due-hint" id="ni-due-hint">마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
       +     '<div class="field"><label for="ni-summary">내용 (선택)</label><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
+      +     '<div class="field" id="ni-attach-field">'
+      +       '<label>📎 첨부파일 <span style="font-weight:600;color:var(--muted)">(선택)</span></label>'
+      +       '<div class="attach-list" id="ni-attach-list">' + pendingFilesHtml() + '</div>'
+      +       '<div class="attach-bar"><label class="btn attach-btn">＋ 파일 선택<input type="file" id="ni-attach-input" class="file-input" multiple></label><span class="hint">업무 등록 후 함께 업로드 · 1개 10MB 이하</span></div>'
+      +       '<p class="attach-progress" id="ni-attach-progress" hidden></p>'
+      +     '</div>'
       +   '</div>'
       +   '<div class="modal-foot"><span class="hint">등록하면 진행 현황 목록에 바로 추가됩니다.</span>'
       +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
