@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>미술팀 소통·보고 보드 | 밀알문화예술센터</title>
+<meta name="description" content="밀알복지재단 밀알문화예술센터 미술팀 내부 소통·보고 보드">
+<meta property="og:title" content="밀알문화예술센터 미술팀 소통·보고 보드">
+<meta property="og:description" content="팀장님 보고·결정 기록과 미술팀 업무 진행 현황을 한 곳에서 공유합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mechoi-create.github.io/bridgeon-art/team-board/">
+<meta name="theme-color" content="#008c6e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23008c6e'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --teal:#008c6e; --teal-deep:#006e56; --mint:#e3f3ed; --ink:#141918; --sub:#42514d; --muted:#74827e;
+  --line:#d5e2dd; --paper:#ffffff; --bg:#f4f7f6; --danger:#b3261e; --danger-bg:#fff4f2; --danger-line:#f2c9c3;
+  --amber:#8f5600; --amber-bg:#fff1d6; --blue:#2f4f8f; --blue-bg:#e5edfb; --grey-bg:#edf1f0; --grey:#56655f;
+  --radius:14px; --shadow:0 1px 2px rgba(20,25,24,.04), 0 6px 18px rgba(20,25,24,.05);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal-deep)}
+[hidden]{display:none !important}
+body.modal-open{overflow:hidden}
+
+/* ───────── 공통 레이아웃 ───────── */
+.wrap{max-width:1120px;margin:0 auto;padding-left:16px;padding-right:16px}
+
+/* ───────── 입장 게이트 ───────── */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;background:linear-gradient(180deg,#eef7f3 0%,#f4f7f6 55%)}
+.gate-card{width:100%;max-width:430px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px 26px 24px;box-shadow:0 12px 34px rgba(20,25,24,.08)}
+.gate-mark{width:48px;height:48px;border-radius:14px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px}
+.gate-card h1{font-size:21px;line-height:1.35;margin:0 0 8px;letter-spacing:-.02em}
+.gate-sub{margin:0 0 22px;color:var(--sub);font-size:13.5px}
+.gate-card label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.gate-card input{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 13px;font-size:16px;background:#fff;outline:none}
+.gate-card input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,110,.13)}
+.name-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.name-presets button{border:1px solid var(--line);background:#f8fbfa;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.name-presets button:hover{border-color:var(--teal);color:var(--teal-deep)}
+.gate-err{min-height:20px;margin-top:10px;font-size:13px;color:var(--danger);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
+.btn:hover{border-color:#b9cdc6;background:#fafcfb}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep)}
+.btn.danger{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.btn.big{width:100%;padding:13px 16px;font-size:15.5px;border-radius:12px;margin-top:16px}
+.btn:disabled{opacity:.55;cursor:default}
+.gate-foot{margin:18px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* ───────── 상단 헤더 ───────── */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand h1{margin:0;font-size:16.5px;line-height:1.3;letter-spacing:-.02em;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pill-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.pill-btn:hover{border-color:var(--teal);color:var(--teal-deep)}
+.pill-btn .rf-icon{display:inline-block;font-size:14px;line-height:1}
+.pill-btn.spinning .rf-icon{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#nameLabel{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ───────── 탭 ───────── */
+.tabs-wrap{position:sticky;top:58px;z-index:25;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-top:6px;padding-bottom:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:10px 12px 11px;font-size:14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--teal-deep);background:#f6faf8}
+.tab.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e9f1ee;color:var(--teal-deep);font-size:11.5px;font-weight:800}
+.tab.on .tab-count{background:var(--mint)}
+
+/* ───────── 본문 ───────── */
+main{padding-top:16px;padding-bottom:48px;min-height:60vh}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.fchip b{font-weight:800;color:var(--ink)}
+.fchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.fchip.on b{color:#fff}
+.fchip .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.filter-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2374827e' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;border-radius:10px;padding:8px 30px 8px 11px;font-size:13px;font-weight:600;max-width:100%}
+.helper{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+
+/* 카드 그리드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px 13px;box-shadow:var(--shadow);min-width:0}
+.item-card{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;display:flex;flex-direction:column;gap:8px}
+.item-card:hover{border-color:#9ec9bc;transform:translateY(-1px);box-shadow:0 8px 24px rgba(20,25,24,.08)}
+.item-card:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
+.st-dae{background:var(--grey-bg);color:var(--grey)}
+.st-jin{background:var(--mint);color:var(--teal-deep)}
+.st-hwa{background:var(--amber-bg);color:var(--amber)}
+.st-wan{background:var(--blue-bg);color:var(--blue)}
+.rs-ye{background:var(--amber-bg);color:var(--amber)}
+.rs-jung{background:var(--mint);color:var(--teal-deep)}
+.rs-hwak{background:var(--teal);color:#fff}
+.chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:var(--sub);background:#f0f4f3;border:1px solid var(--line);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.item-card h3{margin:0;font-size:16px;line-height:1.4;letter-spacing:-.01em;font-weight:800}
+.summary{margin:0;color:var(--sub);font-size:13.5px;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:auto;padding-top:2px}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.due-chip{font-weight:700;color:var(--teal-deep)}
+.due-chip.soon{color:var(--amber)}
+.due-chip.over{color:var(--danger)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);border-top:1px dashed #e2ebe8;padding-top:8px}
+.empty{background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty b{display:block;color:var(--sub);font-size:14.5px;margin-bottom:4px}
+.loading-box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:40px 18px;text-align:center;color:var(--muted);font-size:13.5px}
+.spinner{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--teal);border-radius:50%;margin:0 auto 10px;animation:spin .8s linear infinite}
+
+/* 보고·결정 아코디언 */
+.report-list{display:flex;flex-direction:column;gap:10px}
+.report-card{padding:0;overflow:hidden}
+.report-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:14px 16px;min-width:0}
+.report-head:hover{background:#f8fbfa}
+.date-badge{flex:0 0 54px;width:54px;height:54px;border-radius:12px;background:var(--mint);color:var(--teal-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-weight:800}
+.date-badge b{font-size:15.5px}
+.date-badge span{font-size:10px;font-weight:700;opacity:.75;margin-top:2px}
+.report-head-main{flex:1 1 auto;min-width:0}
+.report-head-main h3{margin:0;font-size:16px;line-height:1.4;font-weight:800;letter-spacing:-.01em}
+.report-sub{margin-top:3px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:0 0 auto;color:var(--muted);font-size:15px;transition:transform .18s}
+.report-card.open .chev{transform:rotate(180deg)}
+.report-body{padding:2px 16px 14px;border-top:1px solid #e7efec}
+.block{margin-top:12px}
+.block h4,.decision-box h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.pre{white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--ink);margin:0}
+.block .pre{background:#f8fbfa;border:1px solid #e3ede9;border-radius:10px;padding:11px 12px}
+.decision-box{margin-top:12px;background:var(--mint);border:1px solid #bfe0d5;border-radius:12px;padding:11px 13px}
+.decision-box h4{color:var(--teal-deep)}
+.decision-box .pre{font-weight:700;color:#0e2e27}
+.report-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:var(--muted)}
+.report-foot .acts{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.mini-btn:hover{border-color:var(--teal);color:var(--teal-deep)}
+.mini-btn.danger{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+
+/* 공유 링크 */
+.links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.link-card{padding:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s,transform .15s}
+.link-card:hover{border-color:#9ec9bc;transform:translateY(-1px);box-shadow:0 8px 24px rgba(20,25,24,.08)}
+.link-main{display:flex;flex-direction:column;gap:7px;padding:15px 16px 13px;text-decoration:none;color:inherit;min-width:0;flex:1 1 auto}
+.link-main h3{margin:0;font-size:16px;font-weight:800;line-height:1.4;color:var(--ink);letter-spacing:-.01em}
+.link-main h3 .arrow{color:var(--teal);font-size:13px;margin-left:3px}
+.link-main .note{margin:0;font-size:13px;color:var(--sub);white-space:pre-wrap}
+.link-main .url{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.link-actions{display:flex;gap:4px;justify-content:flex-end;padding:0 10px 10px}
+.icon-btn{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 7px;font-size:13px;line-height:1;color:var(--muted)}
+.icon-btn:hover{background:#f0f5f3;border-color:var(--line);color:var(--teal-deep)}
+
+/* ───────── 모달 ───────── */
+.backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,25,22,.46);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .14s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:560px;max-height:90vh;background:var(--paper);border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;animation:pop .16s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:1px solid #e7efec}
+.modal-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.modal-head .head-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.modal-body{padding:15px 16px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-body label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px;letter-spacing:.01em}
+.field{margin-bottom:12px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.input,.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=url],.modal-body input[type=password],.modal-body input:not([type]),.modal-body select,.modal-body textarea{width:100%;min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none}
+.modal-body textarea{resize:vertical;line-height:1.55}
+.modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,110,.13)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.seg button:hover{border-color:var(--teal);color:var(--teal-deep)}
+.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+.hint{font-size:11.5px;color:var(--muted)}
+.divider{border:0;border-top:1px solid #e7efec;margin:16px 0 13px}
+.section-title{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:14px;font-weight:800}
+.section-title .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mint);color:var(--teal-deep);font-size:11.5px;font-weight:800}
+.comments{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.comment{display:flex;gap:9px;align-items:flex-start}
+.avatar{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--teal-deep);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}
+.c-body{flex:1 1 auto;min-width:0;background:#f8fbfa;border:1px solid #e3ede9;border-radius:10px;padding:8px 11px}
+.c-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;line-height:1.3;margin-bottom:2px}
+.c-head b{font-weight:800;color:var(--ink)}
+.c-head span{color:var(--muted);font-size:11px}
+.c-text{font-size:13.5px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+.empty-comments{margin:0 0 12px;font-size:13px;color:var(--muted);background:#f8fbfa;border:1px dashed var(--line);border-radius:10px;padding:13px;text-align:center}
+.comment-form textarea{margin-bottom:8px}
+.comment-form{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;border-top:1px solid #e7efec;background:#fbfdfc}
+.modal-foot .right{display:flex;gap:8px}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:80;background:#1d2b27;color:#fff;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8c1d18}
+
+.foot{max-width:1120px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color:var(--muted);text-align:center}
+
+/* ───────── 모바일 ───────── */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .wrap{padding-left:13px;padding-right:13px}
+  .topbar-in{min-height:54px;padding-top:8px;padding-bottom:8px}
+  .brand h1{font-size:14.5px;line-height:1.32}
+  .brand-mark{width:30px;height:30px;flex-basis:30px;font-size:16px;border-radius:9px}
+  .pill-btn{padding:6px 9px;font-size:12px}
+  #nameLabel{max-width:64px}
+  .tabs-wrap{top:54px}
+  .tab{font-size:13px;padding:9px 10px 10px}
+  .grid,.links-grid{grid-template-columns:1fr}
+  .item-card h3,.report-head-main h3,.link-main h3{font-size:15.5px}
+  .field-row{grid-template-columns:1fr 1fr}
+  .backdrop{align-items:flex-end;padding:0}
+  .modal{max-height:92vh;border-radius:18px 18px 0 0;max-width:100%}
+  .modal-body{padding:14px 14px 16px}
+  .modal-head{padding:13px 14px 11px}
+  .modal-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .report-head{padding:12px 13px;gap:10px}
+  .report-body{padding:2px 13px 13px}
+  .date-badge{flex-basis:48px;width:48px;height:48px}
+  .date-badge b{font-size:14px}
+}
+@media (max-width:360px){
+  .field-row{grid-template-columns:1fr}
+  .brand h1{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═════════ 입장 게이트 ═════════ -->
+<section id="gate" class="gate" aria-label="보드 입장">
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true">📋</div>
+    <h1>밀알문화예술센터<br>미술팀 소통·보고 보드</h1>
+    <p class="gate-sub">팀장님 보고·결정 기록과 미술팀 업무 진행 현황을 한 곳에서 공유합니다.</p>
+    <form id="gateForm" novalidate>
+      <label for="gateName">내 이름 <span style="font-weight:600;color:var(--muted)">(작성자·댓글에 표시)</span></label>
+      <input id="gateName" type="text" maxlength="40" autocomplete="name" placeholder="예: 최미은">
+      <div class="name-presets" id="gatePresets">
+        <button type="button" data-preset="최미은">최미은</button>
+        <button type="button" data-preset="명상우 팀장">명상우 팀장</button>
+        <button type="button" data-preset="팀원">팀원</button>
+      </div>
+      <label for="gatePwd">팀 입장 비밀번호</label>
+      <input id="gatePwd" type="password" autocomplete="off" placeholder="팀 비밀번호를 입력해 주세요">
+      <div id="gateErr" class="gate-err" role="alert"></div>
+      <button type="submit" class="btn primary big" id="gateBtn">보드 들어가기</button>
+    </form>
+    <p class="gate-foot">밀알복지재단 밀알문화예술센터 미술팀 내부 공유용 · 검색 엔진에 노출되지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ═════════ 보드 앱 ═════════ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">📋</span>
+        <h1>밀알문화예술센터 미술팀 소통·보고 보드</h1>
+      </div>
+      <div class="top-actions">
+        <button id="nameBtn" class="pill-btn" type="button" title="내 이름 바꾸기">👤 <span id="nameLabel">최미은</span></button>
+        <button id="refreshBtn" class="pill-btn" type="button" title="새로고침"><span class="rf-icon" aria-hidden="true">↻</span><span class="rf-text">새로고침</span></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="보드 탭">
+    <div class="wrap tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-action="tab" data-tab="items">📋 진행 현황 <span class="tab-count" id="cntItems">0</span></button>
+      <button class="tab" type="button" role="tab" data-action="tab" data-tab="reports">📢 팀장님 보고·결정 <span class="tab-count" id="cntReports">0</span></button>
+      <button class="tab" type="button" role="tab" data-action="tab" data-tab="links">🔗 공유 자료·링크 <span class="tab-count" id="cntLinks">0</span></button>
+    </div>
+  </nav>
+
+  <main class="wrap" id="main" aria-live="polite"></main>
+  <footer class="foot">밀알복지재단 밀알문화예술센터 미술팀 · 내부 공유용 보드</footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═════════ 설정 ═════════ */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzNAQiSmdQ6BWggrl3sn_IAR7qtBv64MPu6O_1udqdQM5oN4W0tPnb1dArsHvFBJl_5/exec';
+  var KEY_STORE = 'team_board_key_v1';
+  var USER_STORE = 'team_board_user_v1';
+  var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '완료'];
+  var REPORT_STATUSES = ['보고 예정', '확인 중', '확정'];
+  var DEFAULT_USER = '최미은';
+  var NAME_PRESETS = ['최미은', '명상우 팀장', '팀원'];
+  var TABS = ['items', 'reports', 'links'];
+
+  /* ═════════ 상태 ═════════ */
+  var state = {
+    key: getStore(KEY_STORE) || '',
+    user: getStore(USER_STORE) || DEFAULT_USER,
+    data: null,
+    tab: 'items',
+    fStatus: '전체',
+    fOwner: '전체',
+    modal: null,
+    expandedReports: {},
+    reportInit: false,
+    loading: false,
+    loadError: ''
+  };
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getStore(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function delStore(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function todayStr() {
+    var d = new Date();
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var day = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function dateBadge(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+    if (!m) return { big: esc(dateStr || '날짜'), small: '' };
+    var months = ['', '1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+    return { big: (m[2].replace(/^0/, '')) + '.' + m[3], small: m[1] };
+  }
+  function dday(due) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(due || ''));
+    if (!m) return null;
+    var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var target = new Date(+m[1], +m[2] - 1, +m[3]);
+    var diff = Math.round((target - today) / 86400000);
+    if (isNaN(diff)) return null;
+    if (diff === 0) return { label: 'D-DAY', cls: 'soon' };
+    if (diff > 0) return { label: 'D-' + diff, cls: diff <= 7 ? 'soon' : '' };
+    return { label: 'D+' + (-diff), cls: 'over' };
+  }
+  function statusClass(s) {
+    return { '대기': 'st-dae', '진행 중': 'st-jin', '확인 요청': 'st-hwa', '완료': 'st-wan' }[s] || 'st-dae';
+  }
+  function reportStatusClass(s) {
+    return { '보고 예정': 'rs-ye', '확인 중': 'rs-jung', '확정': 'rs-hwak' }[s] || 'rs-ye';
+  }
+
+  /* ═════════ 서버 통신 (JSONP + POST) ═════════ */
+  var cbSeq = 0;
+  function jsonp(api, args, keyOverride) {
+    return new Promise(function (resolve, reject) {
+      var cb = 'tb_cb_' + (++cbSeq) + '_' + Date.now().toString(36);
+      var key = keyOverride !== undefined ? keyOverride : state.key;
+      var url = API_URL + '?api=' + encodeURIComponent(api) + '&key=' + encodeURIComponent(key)
+        + '&user=' + encodeURIComponent(state.user)
+        + '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&cb=' + cb;
+      var s = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { finish(); reject(new Error('서버 응답이 없습니다. 잠시 후 다시 시도해 주세요.')); }, 35000);
+      function finish() {
+        if (done) return; done = true; clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function (j) {
+        finish();
+        if (j && j.ok) resolve(j.data);
+        else { var err = new Error((j && j.error) || '요청을 처리하지 못했습니다.'); err.api = true; reject(err); }
+      };
+      s.onerror = function () { finish(); reject(new Error('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.')); };
+      s.src = url;
+      document.head.appendChild(s);
+    });
+  }
+  async function apiPost(action, payload) {
+    var body = { action: action, key: state.key, user: state.user, payload: payload || {} };
+    try {
+      var res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+      var txt = await res.text();
+      var j;
+      try { j = JSON.parse(txt); } catch (e) { throw new Error('no-json'); }
+      if (j && j.ok) return j.data;
+      var err = new Error((j && j.error) || '요청을 처리하지 못했습니다.'); err.api = true; throw err;
+    } catch (e) {
+      if (e && e.api) throw e;
+      return await jsonp(action, [payload || {}]);
+    }
+  }
+
+  function handleErr(e) {
+    var msg = (e && e.message) || '오류가 발생했습니다.';
+    if (e && e.api && /비밀번호/.test(msg)) {
+      state.key = ''; delStore(KEY_STORE);
+      showGate('비밀번호가 맞지 않습니다. 다시 입력해 주세요.');
+      return;
+    }
+    toast(msg, true);
+  }
+
+  /* ═════════ 토스트 ═════════ */
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+  }
+
+  /* ═════════ 게이트 ═════════ */
+  function showGate(message) {
+    $('#app').hidden = true;
+    $('#gate').hidden = false;
+    closeModal();
+    var nameInput = $('#gateName');
+    if (!nameInput.value) nameInput.value = state.user || DEFAULT_USER;
+    $('#gateErr').textContent = message || '';
+    $('#gatePwd').value = '';
+    setTimeout(function () { try { $('#gatePwd').focus(); } catch (e) {} }, 60);
+  }
+  function showApp() {
+    $('#gate').hidden = true;
+    $('#app').hidden = false;
+  }
+  async function submitGate(ev) {
+    if (ev) ev.preventDefault();
+    var name = ($('#gateName').value || '').trim().slice(0, 40) || DEFAULT_USER;
+    var pwd = ($('#gatePwd').value || '').trim();
+    var errEl = $('#gateErr');
+    if (!pwd) { errEl.textContent = '팀 입장 비밀번호를 입력해 주세요.'; $('#gatePwd').focus(); return; }
+    var btn = $('#gateBtn');
+    btn.disabled = true; btn.textContent = '확인 중…';
+    errEl.textContent = '';
+    try {
+      await jsonp('ping', [], pwd);
+      state.key = pwd; state.user = name;
+      setStore(KEY_STORE, pwd); setStore(USER_STORE, name);
+      showApp();
+      await loadBoard(true);
+    } catch (e) {
+      errEl.textContent = (e && e.api) ? '비밀번호가 맞지 않습니다.' : ((e && e.message) || '연결하지 못했습니다.');
+      $('#gatePwd').value = '';
+      try { $('#gatePwd').focus(); } catch (e2) {}
+    } finally {
+      btn.disabled = false; btn.textContent = '보드 들어가기';
+    }
+  }
+
+  /* ═════════ 데이터 불러오기 ═════════ */
+  async function loadBoard(initial) {
+    var btn = $('#refreshBtn');
+    if (btn) btn.classList.add('spinning');
+    if (initial && !state.data) { state.loading = true; render(); }
+    try {
+      var data = await jsonp('getBoard', []);
+      state.data = data || { items: [], reports: [], links: [] };
+      state.loadError = '';
+      if (!state.reportInit) {
+        var rs = sortedReports();
+        if (rs.length) state.expandedReports[rs[0].id] = true;
+        state.reportInit = true;
+      }
+    } catch (e) {
+      if (!e.api) state.loadError = e.message || '불러오지 못했습니다.';
+      handleErr(e);
+    }
+    state.loading = false;
+    if (btn) btn.classList.remove('spinning');
+    render();
+  }
+  async function reload() { await loadBoard(false); }
+
+  /* ═════════ 정렬·필터 ═════════ */
+  function sortedItems(list) {
+    var rank = { '진행 중': 0, '확인 요청': 1, '대기': 2, '완료': 3 };
+    return (list || []).slice().sort(function (a, b) {
+      var ra = rank[a.status] == null ? 9 : rank[a.status], rb = rank[b.status] == null ? 9 : rank[b.status];
+      if (ra !== rb) return ra - rb;
+      if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+      if (a.due && !b.due) return -1;
+      if (!a.due && b.due) return 1;
+      return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+    });
+  }
+  function owners() {
+    var set = {}, out = [];
+    (state.data.items || []).forEach(function (it) { if (it.owner && !set[it.owner]) { set[it.owner] = 1; out.push(it.owner); } });
+    return out.sort();
+  }
+  function sortedReports() {
+    return (state.data.reports || []).slice().sort(function (a, b) {
+      if (a.date !== b.date) return String(b.date || '').localeCompare(String(a.date || ''));
+      return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+  }
+  function findItem(id) { return (state.data.items || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function findReport(id) { return (state.data.reports || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function findLink(id) { return (state.data.links || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  /* ═════════ 렌더 ═════════ */
+  function render() {
+    var label = $('#nameLabel');
+    if (label) label.textContent = state.user || DEFAULT_USER;
+    var d = state.data || { items: [], reports: [], links: [] };
+    $('#cntItems').textContent = (d.items || []).length;
+    $('#cntReports').textContent = (d.reports || []).length;
+    $('#cntLinks').textContent = (d.links || []).length;
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === state.tab);
+      tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-tab') === state.tab ? 'true' : 'false');
+    }
+    renderMain();
+    renderModal();
+  }
+
+  function renderMain() {
+    var main = $('#main');
+    if (!state.data) {
+      main.innerHTML = state.loadError
+        ? '<div class="empty"><b>보드를 불러오지 못했습니다</b>' + esc(state.loadError) + '<div style="margin-top:12px"><button class="btn" type="button" data-action="retry-load">다시 시도</button></div></div>'
+        : '<div class="loading-box"><div class="spinner"></div>보드를 불러오는 중…</div>';
+      return;
+    }
+    if (state.tab === 'reports') { main.innerHTML = renderReports(); return; }
+    if (state.tab === 'links') { main.innerHTML = renderLinks(); return; }
+    main.innerHTML = renderItems();
+  }
+
+  /* ── 진행 현황 ── */
+  function renderItems() {
+    var items = state.data.items || [];
+    var byOwner = state.fOwner === '전체' ? items : items.filter(function (it) { return it.owner === state.fOwner; });
+    var counts = { '전체': byOwner.length };
+    ITEM_STATUSES.forEach(function (s) { counts[s] = byOwner.filter(function (it) { return it.status === s; }).length; });
+    var dots = { '진행 중': '#008c6e', '확인 요청': '#e0a800', '대기': '#8a9a94', '완료': '#4a6cb5' };
+    var chipHtml = '<button type="button" class="fchip' + (state.fStatus === '전체' ? ' on' : '') + '" data-action="chip-status" data-status="전체">전체 <b>' + counts['전체'] + '</b></button>';
+    ITEM_STATUSES.forEach(function (s) {
+      chipHtml += '<button type="button" class="fchip' + (state.fStatus === s ? ' on' : '') + '" data-action="chip-status" data-status="' + esc(s) + '"><span class="dot" style="background:' + dots[s] + '"></span>' + esc(s) + ' <b>' + (counts[s] || 0) + '</b></button>';
+    });
+    var ownerOpts = '<option value="전체">담당자: 전체</option>' + owners().map(function (o) {
+      return '<option value="' + esc(o) + '"' + (state.fOwner === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join('');
+    var statusOpts = '<option value="전체">상태: 전체</option>' + ITEM_STATUSES.map(function (s) {
+      return '<option value="' + esc(s) + '"' + (state.fStatus === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+    }).join('');
+
+    var list = sortedItems(byOwner.filter(function (it) { return state.fStatus === '전체' || it.status === state.fStatus; }));
+    var cards = list.map(itemCardHtml).join('');
+    return ''
+      + '<div class="toolbar">'
+      +   '<div class="toolbar-left"><div class="chips">' + chipHtml + '</div></div>'
+      +   '<div class="toolbar-right">'
+      +     '<select class="filter-select" id="ownerFilter" aria-label="담당자 필터">' + ownerOpts + '</select>'
+      +     '<select class="filter-select" id="statusFilter" aria-label="상태 필터">' + statusOpts + '</select>'
+      +     '<button class="btn primary" type="button" data-action="new-item">＋ 새 업무 등록</button>'
+      +   '</div>'
+      + '</div>'
+      + (list.length ? '<div class="grid">' + cards + '</div>'
+          : '<div class="empty"><b>조건에 맞는 업무가 없습니다</b>' + (items.length ? '필터를 바꾸거나 <b style="display:inline">＋ 새 업무 등록</b>으로 업무를 추가해 보세요.' : '＋ 새 업무 등록으로 첫 업무를 추가해 보세요.') + '</div>');
+  }
+
+  function itemCardHtml(it) {
+    var dd = dday(it.due);
+    var commentCount = (it.comments || []).length;
+    return ''
+      + '<article class="card item-card" tabindex="0" role="button" data-action="open-item" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 상세 보기">'
+      +   '<div class="card-top"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>'
+      +     (it.category ? '<span class="chip">' + esc(it.category) + '</span>' : '') + '</div>'
+      +   '<h3>' + esc(it.title) + '</h3>'
+      +   (it.summary ? '<p class="summary">' + esc(it.summary) + '</p>' : '')
+      +   '<div class="meta">'
+      +     (it.owner ? '<span>👤 ' + esc(it.owner) + '</span>' : '')
+      +     (it.due ? '<span class="due-chip ' + (dd ? dd.cls : '') + '">📅 ' + esc(it.due) + (dd ? ' · ' + dd.label : '') + '</span>' : '')
+      +     '<span>💬 ' + commentCount + '</span>'
+      +   '</div>'
+      +   '<div class="card-foot"><span>수정 ' + esc(it.updated_at || '-') + '</span><span>' + esc(it.updated_by || '') + '</span></div>'
+      + '</article>';
+  }
+
+  /* ── 보고·결정 ── */
+  function renderReports() {
+    var list = sortedReports();
+    if (!list.length) {
+      return '<div class="toolbar"><div class="helper" style="margin:0">팀장님께 보고한 안건과 결정사항을 날짜별로 남겨 둡니다.</div><button class="btn primary" type="button" data-action="new-report">＋ 새 보고 기록</button></div>'
+        + '<div class="empty"><b>아직 보고·결정 기록이 없습니다</b>＋ 새 보고 기록으로 첫 안건을 남겨 보세요.</div>';
+    }
+    var cards = list.map(function (r) {
+      var open = !!state.expandedReports[r.id];
+      var db = dateBadge(r.date);
+      var firstLine = String(r.decision || '').replace(/\s+/g, ' ').trim();
+      if (firstLine.length > 70) firstLine = firstLine.slice(0, 70) + '…';
+      return ''
+        + '<article class="card report-card' + (open ? ' open' : '') + '" data-id="' + esc(r.id) + '">'
+        +   '<button type="button" class="report-head" data-action="toggle-report" data-id="' + esc(r.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        +     '<span class="date-badge"><b>' + db.big + '</b><span>' + db.small + '</span></span>'
+        +     '<span class="report-head-main"><h3>' + esc(r.topic) + '</h3>'
+        +       '<span class="report-sub">' + (r.decision ? '결정: ' + esc(firstLine) : '아직 결정사항이 기록되지 않았습니다') + '</span></span>'
+        +     '<span class="badge ' + reportStatusClass(r.status) + '">' + esc(r.status) + '</span>'
+        +     '<span class="chev" aria-hidden="true">▾</span>'
+        +   '</button>'
+        +   (open ? ''
+        +     '<div class="report-body">'
+        +       '<div class="block"><h4>검토안 (1·2안)</h4>' + (r.options ? '<div class="pre">' + esc(r.options) + '</div>' : '<div class="pre" style="color:var(--muted)">검토안이 기록되지 않았습니다.</div>') + '</div>'
+        +       '<div class="decision-box"><h4>📌 팀장님 결정사항</h4>' + (r.decision ? '<div class="pre">' + esc(r.decision) + '</div>' : '<div class="pre" style="color:var(--muted);font-weight:600">아직 기록되지 않았습니다. 수정을 눌러 결정사항을 적어 주세요.</div>') + '</div>'
+        +       '<div class="report-foot"><span>작성 ' + esc(r.author || '-') + ' · 수정 ' + esc(r.updated_at || '-') + '</span>'
+        +         '<span class="acts"><button type="button" class="mini-btn" data-action="edit-report" data-id="' + esc(r.id) + '">수정</button>'
+        +         '<button type="button" class="mini-btn danger" data-action="delete-report" data-id="' + esc(r.id) + '">삭제</button></span></div>'
+        +     '</div>' : '')
+        + '</article>';
+    }).join('');
+    return ''
+      + '<div class="toolbar">'
+      +   '<div class="helper" style="margin:0">팀장님께 보고한 안건과 결정사항을 날짜별로 기록합니다. 카드를 누르면 내용이 펼쳐집니다.</div>'
+      +   '<button class="btn primary" type="button" data-action="new-report">＋ 새 보고 기록</button>'
+      + '</div>'
+      + '<div class="report-list">' + cards + '</div>';
+  }
+
+  /* ── 공유 링크 ── */
+  function renderLinks() {
+    var list = state.data.links || [];
+    var top = '<div class="toolbar">'
+      + '<div class="helper" style="margin:0">팀에서 함께 쓰는 사이트와 자료 링크입니다. 카드를 누르면 새 탭으로 열립니다.</div>'
+      + '<button class="btn primary" type="button" data-action="new-link">＋ 링크 추가</button>'
+      + '</div>';
+    if (!list.length) {
+      return top + '<div class="empty"><b>등록된 공유 링크가 없습니다</b>＋ 링크 추가로 팀 공용 링크를 올려 보세요.</div>';
+    }
+    var cards = list.map(function (l) {
+      var host = '';
+      try { host = new URL(l.url).hostname + (function () { var p = new URL(l.url).pathname; return p && p !== '/' ? p : ''; })(); } catch (e) { host = l.url || ''; }
+      return ''
+        + '<div class="link-card card">'
+        +   '<a class="link-main" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">'
+        +     (l.category ? '<div class="card-top"><span class="chip">' + esc(l.category) + '</span></div>' : '')
+        +     '<h3>' + esc(l.title) + '<span class="arrow" aria-hidden="true">↗</span></h3>'
+        +     (l.note ? '<p class="note">' + esc(l.note) + '</p>' : '')
+        +     '<span class="url">' + esc(host) + '</span>'
+        +   '</a>'
+        +   '<div class="link-actions">'
+        +     '<button type="button" class="icon-btn" data-action="edit-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 수정" title="수정">✏️</button>'
+        +     '<button type="button" class="icon-btn" data-action="delete-link" data-id="' + esc(l.id) + '" aria-label="' + esc(l.title) + ' 링크 삭제" title="삭제">🗑</button>'
+        +   '</div>'
+        + '</div>';
+    }).join('');
+    return top + '<div class="links-grid">' + cards + '</div>';
+  }
+
+  /* ═════════ 모달 ═════════ */
+  function closeModal() {
+    state.modal = null;
+    $('#modalRoot').innerHTML = '';
+    document.body.classList.remove('modal-open');
+  }
+  function openModal(m) { state.modal = m; renderModal(); }
+
+  function renderModal() {
+    var root = $('#modalRoot');
+    if (!state.modal) { root.innerHTML = ''; document.body.classList.remove('modal-open'); return; }
+    var m = state.modal, html = '';
+    if (m.type === 'item') {
+      var it = findItem(m.id);
+      if (!it) { closeModal(); return; }
+      html = itemModalHtml(it);
+    } else if (m.type === 'report') {
+      if (m.id) {
+        var rep = findReport(m.id);
+        if (!rep) { closeModal(); return; }
+        html = reportFormHtml(rep, false);
+      } else html = reportFormHtml(null, true);
+    } else if (m.type === 'link') {
+      if (m.id) {
+        var lk = findLink(m.id);
+        if (!lk) { closeModal(); return; }
+        html = linkFormHtml(lk, false);
+      } else html = linkFormHtml(null, true);
+    } else if (m.type === 'name') {
+      html = nameModalHtml();
+    } else if (m.type === 'item-new') {
+      html = itemNewModalHtml();
+    }
+    root.innerHTML = html;
+    document.body.classList.add('modal-open');
+    var first = root.querySelector('[data-autofocus]');
+    if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 40);
+  }
+
+  function itemModalHtml(it) {
+    var seg = ITEM_STATUSES.map(function (s) {
+      return '<button type="button" class="' + (it.status === s ? 'on' : '') + '" data-action="set-item-status" data-id="' + esc(it.id) + '" data-status="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+    var comments = it.comments || [];
+    var commentHtml = comments.length
+      ? comments.map(function (c) {
+          return '<div class="comment"><div class="avatar">' + esc(String(c.author || '?').slice(0, 1)) + '</div>'
+            + '<div class="c-body"><div class="c-head"><b>' + esc(c.author || '') + '</b><span>' + esc(c.at || '') + '</span></div>'
+            + '<div class="c-text">' + esc(c.text || '') + '</div></div></div>';
+        }).join('')
+      : '<p class="empty-comments">아직 댓글이 없습니다. 첫 보고나 피드백을 남겨 보세요.</p>';
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" role="dialog" aria-modal="true" aria-label="업무 상세">'
+      +   '<div class="modal-head">'
+      +     '<div class="head-tags"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>' + (it.category ? '<span class="chip">' + esc(it.category) + '</span>' : '') + '<span class="hint">' + esc(it.id) + '</span></div>'
+      +     '<button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button>'
+      +   '</div>'
+      +   '<div class="modal-body">'
+      +     '<div class="field"><label for="ei-title">제목</label><input type="text" id="ei-title" maxlength="120" value="' + esc(it.title) + '" data-autofocus></div>'
+      +     '<div class="field"><label>상태 <span style="font-weight:600;color:var(--muted)">(누르면 바로 저장)</span></label><div class="seg' + '">' + seg + '</div></div>'
+      +     '<div class="field field-row">'
+      +       '<div><label for="ei-owner">담당자</label><input type="text" id="ei-owner" maxlength="40" value="' + esc(it.owner) + '"></div>'
+      +       '<div><label for="ei-category">분류</label><input type="text" id="ei-category" maxlength="40" value="' + esc(it.category) + '" list="catList"><datalist id="catList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="일반"></datalist></div>'
+      +     '</div>'
+      +     '<div class="field" style="max-width:220px"><label for="ei-due">마감일</label><input type="date" id="ei-due" value="' + esc(it.due || '') + '"></div>'
+      +     '<div class="field"><label for="ei-summary">내용</label><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
+      +     '<div class="save-row"><button type="button" class="btn primary" data-action="save-item" data-id="' + esc(it.id) + '">변경사항 저장</button><span class="hint">마지막 수정 ' + esc(it.updated_at || '-') + ' · ' + esc(it.updated_by || '-') + '</span></div>'
+      +     '<hr class="divider">'
+      +     '<h4 class="section-title">💬 보고·피드백 댓글 <span class="count">' + comments.length + '</span></h4>'
+      +     '<div class="comments">' + commentHtml + '</div>'
+      +     '<div class="comment-form"><textarea id="ci-text" rows="3" placeholder="' + esc(state.user) + ' 이름으로 보고나 피드백을 남겨 주세요"></textarea>'
+      +     '<button type="button" class="btn primary" data-action="add-comment" data-id="' + esc(it.id) + '">댓글 등록</button></div>'
+      +   '</div>'
+      +   '<div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="' + esc(it.id) + '">업무 삭제</button>'
+      +     '<div class="right"><button type="button" class="btn" data-action="close-modal">닫기</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
+
+  function reportFormHtml(r, isNew) {
+    var x = r || { date: todayStr(), topic: '', options: '', decision: '', status: '보고 예정', author: state.user };
+    var opts = REPORT_STATUSES.map(function (s) {
+      return '<option value="' + esc(s) + '"' + (x.status === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+    }).join('');
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" role="dialog" aria-modal="true" aria-label="' + (isNew ? '새 보고 기록' : '보고 기록 수정') + '">'
+      +   '<div class="modal-head"><h2>' + (isNew ? '📢 새 보고 기록' : '📢 보고 기록 수정') + '</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      +   '<div class="modal-body">'
+      +     '<div class="field field-row">'
+      +       '<div><label for="mr-date">날짜</label><input type="date" id="mr-date" value="' + esc(x.date) + '"></div>'
+      +       '<div><label for="mr-status">상태</label><select id="mr-status">' + opts + '</select></div>'
+      +     '</div>'
+      +     '<div class="field"><label for="mr-topic">안건</label><input type="text" id="mr-topic" maxlength="140" placeholder="예) 하나아트 ON 2027 사업계획서·공간계약 품의" value="' + esc(x.topic) + '" data-autofocus></div>'
+      +     '<div class="field"><label for="mr-options">검토안 (1·2안)</label><textarea id="mr-options" rows="4" placeholder="1안) …&#10;2안) …">' + esc(x.options) + '</textarea></div>'
+      +     '<div class="field"><label for="mr-decision">팀장님 결정사항</label><textarea id="mr-decision" rows="4" placeholder="결정된 내용·지시 사항을 적어 주세요">' + esc(x.decision) + '</textarea></div>'
+      +     '<div class="field" style="max-width:240px"><label for="mr-author">작성자</label><input type="text" id="mr-author" maxlength="40" value="' + esc(x.author || state.user) + '"></div>'
+      +   '</div>'
+      +   '<div class="modal-foot"><span class="hint">' + (isNew ? '추가하면 목록 맨 위에 표시됩니다.' : '수정 ' + esc(x.updated_at || '')) + '</span>'
+      +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
+      +     '<button type="button" class="btn primary" data-action="save-report" data-id="' + esc(x.id || '') + '">' + (isNew ? '기록 추가' : '수정 저장') + '</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
+
+  function linkFormHtml(l, isNew) {
+    var x = l || { title: '', category: '', url: '', note: '' };
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" role="dialog" aria-modal="true" aria-label="' + (isNew ? '링크 추가' : '링크 수정') + '">'
+      +   '<div class="modal-head"><h2>' + (isNew ? '🔗 링크 추가' : '🔗 링크 수정') + '</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      +   '<div class="modal-body">'
+      +     '<div class="field"><label for="ml-title">자료 이름</label><input type="text" id="ml-title" maxlength="100" placeholder="예) 하나아트 ON 참여작가 신청 사이트" value="' + esc(x.title) + '" data-autofocus></div>'
+      +     '<div class="field"><label for="ml-category">분류</label><input type="text" id="ml-category" maxlength="40" placeholder="예) 하나아트 ON · 설명회 · 브릿지온 · 내부 운영" value="' + esc(x.category) + '" list="linkCatList"><datalist id="linkCatList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="공용"></datalist></div>'
+      +     '<div class="field"><label for="ml-url">링크 주소 (URL)</label><input type="url" id="ml-url" maxlength="500" placeholder="https://…" value="' + esc(x.url) + '" inputmode="url" autocapitalize="off" spellcheck="false"></div>'
+      +     '<div class="field"><label for="ml-note">메모</label><textarea id="ml-note" rows="3" placeholder="어떤 자료인지 간단히 적어 주세요">' + esc(x.note) + '</textarea></div>'
+      +   '</div>'
+      +   '<div class="modal-foot"><span class="hint">카드를 누르면 새 탭으로 열립니다.</span>'
+      +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
+      +     '<button type="button" class="btn primary" data-action="save-link" data-id="' + esc(x.id || '') + '">' + (isNew ? '링크 추가' : '수정 저장') + '</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
+
+  function nameModalHtml() {
+    var presets = NAME_PRESETS.map(function (n) {
+      return '<button type="button" data-action="name-preset" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join('');
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" style="max-width:420px" role="dialog" aria-modal="true" aria-label="내 이름 설정">'
+      +   '<div class="modal-head"><h2>👤 내 이름 설정</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      +   '<div class="modal-body">'
+      +     '<div class="field"><label for="nm-name">이름</label><input type="text" id="nm-name" maxlength="40" value="' + esc(state.user) + '" data-autofocus></div>'
+      +     '<div class="name-presets">' + presets + '</div>'
+      +     '<p class="hint" style="margin:12px 0 0">새 업무의 담당자·작성자, 댓글 작성자, 보고 기록 작성자에 이 이름이 자동으로 들어갑니다. 이 기기에만 기억됩니다.</p>'
+      +   '</div>'
+      +   '<div class="modal-foot"><span class="hint"></span><div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
+      +   '<button type="button" class="btn primary" data-action="save-name">저장</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
+
+  /* ═════════ 폼 읽기 ═════════ */
+  function val(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+  function itemFields() {
+    return { title: val('ei-title'), owner: val('ei-owner'), category: val('ei-category'), due: val('ei-due'), summary: val('ei-summary') };
+  }
+
+  /* ═════════ 동작 ═════════ */
+  async function doSaveItem(id) {
+    var f = itemFields();
+    if (!f.title) { toast('제목을 입력해 주세요.', true); try { $('#ei-title').focus(); } catch (e) {} return; }
+    try {
+      await apiPost('updateItem', { id: id, fields: f });
+      toast('변경사항을 저장했습니다.');
+      await reload(); renderModal();
+    } catch (e) { handleErr(e); }
+  }
+  async function doSetItemStatus(id, status) {
+    var f = itemFields(); f.status = status;
+    if (!f.title) { toast('제목을 입력해 주세요.', true); return; }
+    try {
+      await apiPost('updateItem', { id: id, fields: f });
+      toast('상태를 「' + status + '」(으)로 바꿨습니다.');
+      await reload(); renderModal();
+    } catch (e) { handleErr(e); }
+  }
+  async function doAddComment(id) {
+    var el = document.getElementById('ci-text');
+    var text = el ? String(el.value || '').trim() : '';
+    if (!text) { toast('댓글 내용을 입력해 주세요.', true); if (el) el.focus(); return; }
+    try {
+      await apiPost('addComment', { id: id, text: text, author: state.user });
+      toast('댓글을 등록했습니다.');
+      await reload(); renderModal();
+    } catch (e) { handleErr(e); }
+  }
+  async function doDeleteItem(id) {
+    var it = findItem(id);
+    if (!it) return;
+    if (!window.confirm('「' + it.title + '」 업무를 삭제할까요?\n댓글도 함께 삭제되며 되돌릴 수 없습니다.')) return;
+    try {
+      await apiPost('deleteItem', { id: id });
+      closeModal(); toast('업무를 삭제했습니다.'); await reload();
+    } catch (e) { handleErr(e); }
+  }
+  async function doSaveReport(id) {
+    var f = { date: val('mr-date'), topic: val('mr-topic'), options: document.getElementById('mr-options').value, decision: document.getElementById('mr-decision').value, status: val('mr-status'), author: val('mr-author') };
+    if (!f.topic) { toast('안건을 입력해 주세요.', true); try { $('#mr-topic').focus(); } catch (e) {} return; }
+    if (!f.date) f.date = todayStr();
+    try {
+      if (id) { await apiPost('updateReport', { id: id, fields: f }); toast('보고 기록을 수정했습니다.'); state.expandedReports[id] = true; }
+      else { var created = await apiPost('addReport', f); toast('새 보고 기록을 추가했습니다.'); if (created && created.id) state.expandedReports[created.id] = true; }
+      closeModal(); await reload();
+    } catch (e) { handleErr(e); }
+  }
+  async function doDeleteReport(id) {
+    var r = findReport(id);
+    if (!r) return;
+    if (!window.confirm('「' + r.topic + '」 보고 기록을 삭제할까요?\n되돌릴 수 없습니다.')) return;
+    try {
+      await apiPost('deleteReport', { id: id });
+      toast('보고 기록을 삭제했습니다.'); await reload();
+    } catch (e) { handleErr(e); }
+  }
+  async function doSaveLink(id) {
+    var f = { title: val('ml-title'), category: val('ml-category'), url: val('ml-url'), note: document.getElementById('ml-note').value };
+    if (!f.title) { toast('자료 이름을 입력해 주세요.', true); try { $('#ml-title').focus(); } catch (e) {} return; }
+    if (!f.url) { toast('링크 주소를 입력해 주세요.', true); try { $('#ml-url').focus(); } catch (e) {} return; }
+    try {
+      if (id) { await apiPost('updateLink', { id: id, fields: f }); toast('링크를 수정했습니다.'); }
+      else { await apiPost('addLink', f); toast('링크를 추가했습니다.'); }
+      closeModal(); await reload();
+    } catch (e) { handleErr(e); }
+  }
+  async function doDeleteLink(id) {
+    var l = findLink(id);
+    if (!l) return;
+    if (!window.confirm('「' + l.title + '」 링크를 삭제할까요?')) return;
+    try {
+      await apiPost('deleteLink', { id: id });
+      toast('링크를 삭제했습니다.'); await reload();
+    } catch (e) { handleErr(e); }
+  }
+  async function doCreateItem(btn) {
+    var title = val('ni-title');
+    if (!title) { toast('제목을 입력해 주세요.', true); try { $('#ni-title').focus(); } catch (e) {} return; }
+    var active = document.querySelector('#ni-seg button.on');
+    var payload = {
+      title: title,
+      owner: val('ni-owner') || state.user,
+      category: val('ni-category'),
+      status: active ? active.getAttribute('data-status') : '대기',
+      due: val('ni-due'),
+      summary: val('ni-summary')
+    };
+    btn.disabled = true; var oldText = btn.textContent; btn.textContent = '등록 중…';
+    try {
+      await apiPost('addItem', payload);
+      closeModal(); toast('새 업무를 등록했습니다.'); await reload();
+    } catch (e) { handleErr(e); btn.disabled = false; btn.textContent = oldText; }
+  }
+
+  function doSaveName() {
+    var name = val('nm-name').slice(0, 40) || DEFAULT_USER;
+    state.user = name; setStore(USER_STORE, name);
+    closeModal(); render(); toast('내 이름을 「' + name + '」(으)로 설정했습니다.');
+  }
+  function setTab(tab) {
+    if (TABS.indexOf(tab) < 0) return;
+    state.tab = tab;
+    try { history.replaceState(null, '', '#' + tab); } catch (e) { location.hash = tab; }
+    render();
+  }
+
+  /* ═════════ 이벤트 ═════════ */
+  document.addEventListener('click', async function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-action]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-action');
+    var id = el.getAttribute('data-id');
+
+    if (act === 'close-modal') {
+      if (el.classList.contains('backdrop') && ev.target !== el) return;
+      closeModal(); return;
+    }
+    if (act === 'tab') { setTab(el.getAttribute('data-tab')); return; }
+    if (act === 'chip-status') { state.fStatus = el.getAttribute('data-status') || '전체'; renderMain(); return; }
+    if (act === 'retry-load') { state.loadError = ''; state.data = null; loadBoard(true); return; }
+    if (act === 'new-item') { openModal({ type: 'item-new' }); return; }
+    if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
+    if (act === 'save-item') { await doSaveItem(id); return; }
+    if (act === 'set-item-status') { await doSetItemStatus(id, el.getAttribute('data-status')); return; }
+    if (act === 'add-comment') { await doAddComment(id); return; }
+    if (act === 'delete-item') { await doDeleteItem(id); return; }
+    if (act === 'new-report') { openModal({ type: 'report' }); return; }
+    if (act === 'edit-report') { openModal({ type: 'report', id: id }); return; }
+    if (act === 'toggle-report') {
+      if (state.expandedReports[id]) delete state.expandedReports[id]; else state.expandedReports[id] = true;
+      renderMain(); return;
+    }
+    if (act === 'delete-report') { await doDeleteReport(id); return; }
+    if (act === 'save-report') { await doSaveReport(id); return; }
+    if (act === 'new-link') { openModal({ type: 'link' }); return; }
+    if (act === 'edit-link') { openModal({ type: 'link', id: id }); return; }
+    if (act === 'delete-link') { await doDeleteLink(id); return; }
+    if (act === 'save-link') { await doSaveLink(id); return; }
+    if (act === 'new-item-status') {
+      var seg = el.parentNode;
+      if (seg) { var btns = seg.querySelectorAll('button'); for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i] === el); }
+      return;
+    }
+    if (act === 'create-item') { await doCreateItem(el); return; }
+    if (act === 'name-preset') {
+      var inp = document.getElementById('nm-name'); if (inp) { inp.value = el.getAttribute('data-name') || ''; inp.focus(); } return;
+    }
+    if (act === 'save-name') { doSaveName(); return; }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'ownerFilter') { state.fOwner = t.value || '전체'; renderMain(); }
+    if (t.id === 'statusFilter') { state.fStatus = t.value || '전체'; renderMain(); }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && state.modal) { closeModal(); return; }
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute('data-action') === 'open-item') { ev.preventDefault(); t.click(); }
+    }
+  });
+
+  /* 신규 업무 모달은 첫 필드가 비어 있으므로 itemModalHtml 대신 별도 템플릿 사용 */
+  function itemNewModalHtml() {
+    var seg = ITEM_STATUSES.map(function (s) {
+      return '<button type="button" class="' + (s === '대기' ? 'on' : '') + '" data-action="new-item-status" data-status="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" role="dialog" aria-modal="true" aria-label="새 업무 등록">'
+      +   '<div class="modal-head"><h2>＋ 새 업무 등록</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      +   '<div class="modal-body">'
+      +     '<div class="field"><label for="ni-title">제목</label><input type="text" id="ni-title" maxlength="120" placeholder="예) 2027 참여작가 면접 일정 조율" data-autofocus></div>'
+      +     '<div class="field"><label>상태</label><div class="seg" id="ni-seg">' + seg + '</div></div>'
+      +     '<div class="field field-row">'
+      +       '<div><label for="ni-owner">담당자</label><input type="text" id="ni-owner" maxlength="40" value="' + esc(state.user) + '"></div>'
+      +       '<div><label for="ni-category">분류</label><input type="text" id="ni-category" maxlength="40" placeholder="하나아트 ON · 설명회 · 브릿지온 · 일반" list="catList2"><datalist id="catList2"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온"><option value="내부 운영"><option value="일반"></datalist></div>'
+      +     '</div>'
+      +     '<div class="field" style="max-width:220px"><label for="ni-due">마감일 (선택)</label><input type="date" id="ni-due"></div>'
+      +     '<div class="field"><label for="ni-summary">내용 (선택)</label><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
+      +   '</div>'
+      +   '<div class="modal-foot"><span class="hint">등록하면 진행 현황 목록에 바로 추가됩니다.</span>'
+      +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
+      +     '<button type="button" class="btn primary" data-action="create-item">업무 등록</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
+  /* 게이트 폼 */
+  $('#gateForm').addEventListener('submit', submitGate);
+  $('#gatePresets').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-preset]');
+    if (b) $('#gateName').value = b.getAttribute('data-preset');
+  });
+  $('#refreshBtn').addEventListener('click', async function () {
+    await loadBoard(false);
+    if (state.data) toast('최신 내용으로 새로고침했습니다.');
+  });
+  $('#nameBtn').addEventListener('click', function () { openModal({ type: 'name' }); });
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace('#', '');
+    if (TABS.indexOf(h) >= 0 && h !== state.tab) { state.tab = h; render(); }
+  });
+
+  /* ═════════ 시작 ═════════ */
+  function init() {
+    var h = (location.hash || '').replace('#', '');
+    if (TABS.indexOf(h) >= 0) state.tab = h;
+    if (state.key) { showApp(); loadBoard(true); }
+    else { showGate(''); }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
