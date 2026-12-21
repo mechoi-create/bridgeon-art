@@ -241,7 +241,7 @@ window.addEventListener('error', ev => {
 });
 let D = { works: [], logs: [], today: '' }, W = {}, tab = 'home';
 const sel = new Set(), selLog = new Set();
-const F = { frame: '', lkind: '', q: '', kind: '원작', artist: '', status: '', lq: '', ltype: '', open: false, sblank: false };
+const F = { frame: '', lkind: '', q: '', kind: '원작', artist: '', status: '', lq: '', ltype: '', open: false, sblank: false, ret: false };
 const PRICE_BASIS = ['확정', '가격표 기준', '15호 중간값', '평가서 공통표', '말라위 도록', '기타'];
 // 판매 기록에서 비어 있는 정보 (판매처·날짜·금액)
 const saleBlanks = l => l.유형 !== '판매' ? [] : [!String(l.기관 || '').trim() && '판매처', !/^\d{4}-\d{2}-\d{2}$/.test(String(l.시작일 || '')) && '날짜', !(Number(l.금액) > 0) && '금액'].filter(Boolean);
@@ -531,7 +531,7 @@ async function changesDialog(id) {
   busy(false);
 }
 function goSaleBlanks() {
-  F.sblank = true; F.ltype = ''; F.lq = ''; F.open = false; tab = 'logs';
+  F.sblank = true; F.ltype = ''; F.lq = ''; F.open = false; F.ret = false; tab = 'logs';
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'logs'));
   render();
 }
@@ -679,6 +679,7 @@ function renderLogs() {
     const w = W[l.작품ID] || {};
     return (!F.lkind || w.구분 === F.lkind) && (!F.ltype || l.유형 === F.ltype) &&
       (!F.open || (['렌탈', '전시'].includes(l.유형) && !l.반납일)) &&
+      (!F.ret || (['렌탈', '전시'].includes(l.유형) && Boolean(String(l.반납일 || '').trim()))) &&
       (!F.sblank || saleBlanks(l).length) &&
       (!q || [l.기록ID, l.기관, l.비고, w.작품명, w.작가명].join(' ').toLowerCase().includes(q));
   }).sort((a, b) => String(b.시작일).localeCompare(String(a.시작일)) || String(b.기록ID).localeCompare(String(a.기록ID)));
@@ -688,6 +689,7 @@ function renderLogs() {
       <select id="lk">${opts(['원작', '모작'], F.lkind, '원작·모작 전체')}</select>
       <select id="lt">${opts(['렌탈', '전시', '판매', '폐기'], F.ltype, '유형 전체')}</select>
       <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lo" ${F.open ? 'checked' : ''}> 아직 안 돌아온 것만</label>
+      <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lret" ${F.ret ? 'checked' : ''}> 반납 완료만</label>
       <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="lsb" ${F.sblank ? 'checked' : ''}> 판매 정보 빈칸만</label>
     </div>
     ${F.sblank ? '<div class="muted" style="margin-bottom:6px">작품명을 눌러 판매처·날짜·금액을 채우세요. 모르는 값은 비고에 \'확인 불가\'로 남겨 두면 나중에 구분하기 쉽습니다.</div>' : ''}
@@ -709,8 +711,9 @@ function renderLogs() {
   bindSearch('lq', 'lq');
   $('#lk').onchange = e => { F.lkind = e.target.value; render(); };
   $('#lt').onchange = e => { F.ltype = e.target.value; render(); };
-  $('#lo').onchange = e => { F.open = e.target.checked; render(); };
-  $('#lsb').onchange = e => { F.sblank = e.target.checked; if (F.sblank) F.ltype = ''; render(); };
+  $('#lo').onchange = e => { F.open = e.target.checked; if (F.open) F.ret = false; render(); };
+  $('#lret').onchange = e => { F.ret = e.target.checked; if (F.ret) { F.open = false; F.sblank = false; } render(); };
+  $('#lsb').onchange = e => { F.sblank = e.target.checked; if (F.sblank) { F.ltype = ''; F.ret = false; } render(); };
 }
 
 // ── 모달 ──
