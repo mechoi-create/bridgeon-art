@@ -238,6 +238,26 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .btn.review-no{background:#fff;border-color:#e2a283;color:#a8381a}
 .btn.review-no:hover{background:#fff1e9;border-color:#c0431f}
 
+/* 팀장님 지시사항(고정) */
+.badge.dir-badge{background:#006e56;color:#fff}
+.dir-panel{background:#f6fcf9;border:1px solid #9fd8c6;border-left:4px solid var(--teal);border-radius:var(--radius);padding:13px 15px 15px;margin-bottom:14px;box-shadow:var(--shadow)}
+.dir-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dir-head h2{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--teal-deep)}
+.dir-head .count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mint);border:1px solid #bfe0d5;color:var(--teal-deep);font-size:11.5px;font-weight:800}
+.dir-head .dir-sub{font-size:12px;color:var(--muted)}
+.item-card.directive{border-color:#8fd3bf;border-left:4px solid var(--teal);background:linear-gradient(180deg,#f3fbf8 0%,#ffffff 65%)}
+.dir-panel .item-card{background:#fff}
+.modal-body label.dir-check{display:flex;align-items:flex-start;gap:9px;margin:0;border:1px solid #bfe0d5;background:#f2faf6;border-radius:11px;padding:10px 12px;font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:0;cursor:pointer}
+.modal-body label.dir-check:hover{border-color:var(--teal)}
+.modal-body label.dir-check.on{border-color:var(--teal);background:#e6f5ee}
+.modal-body label.dir-check input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;flex:0 0 18px;accent-color:var(--teal)}
+.dir-check-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dir-check-text b{font-size:13.5px;font-weight:800;color:var(--teal-deep);line-height:1.4}
+.dir-check-text small{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45}
+
+/* 주간보고 미리보기 */
+.weekly-preview{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:#f8fbfa;border:1px solid #d5e2dd;border-radius:11px;padding:12px 13px;max-height:52vh;overflow:auto}
+
 /* 첨부파일 */
 .attach-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .attach-item{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);background:#f8fbfa;border-radius:10px;padding:7px 8px 7px 10px}
@@ -299,6 +319,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   .attach-meta{font-size:10.5px}
   .attach-dl,.attach-del{width:26px;height:26px}
   .date-badge{flex-basis:48px;width:48px;height:48px}
+  .modal-foot{flex-wrap:wrap}
+  .modal-foot .right{flex-wrap:wrap;justify-content:flex-end}
+  .dir-panel{padding:12px 11px 12px}
+  .dir-head .dir-sub{flex-basis:100%}
   .date-badge b{font-size:14px}
 }
 @media (max-width:380px){
@@ -386,6 +410,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var TABS = ['items', 'reports', 'links'];
   var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온아르떼', 'KAC아트라운지', '봄 프로젝트', '열음', '아슈리온코리아', '말라위', 'IBK 드림윙즈', '고용연계', '일반'];
   var CUSTOM_CATEGORY = '__custom__';
+  var BOARD_URL = 'https://mechoi-create.github.io/bridgeon-art/team-board/';
   var storedUser = getStore(USER_STORE);
   if (storedUser === LEGACY_DEFAULT_USER) { storedUser = DEFAULT_USER; setStore(USER_STORE, storedUser); }
 
@@ -557,6 +582,12 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       var el = document.getElementById(id);
       if (el && map[id] !== undefined) el.value = map[id];
     });
+    var dEl = document.getElementById('ei-directive');
+    if (dEl && f.is_directive !== undefined) {
+      dEl.checked = !!f.is_directive;
+      var dl = dEl.closest ? dEl.closest('.dir-check') : null;
+      if (dl) dl.classList.toggle('on', dEl.checked);
+    }
     setCategoryField('ei', f.category);
     syncDueHint(document.getElementById('ei-due'));
     updateAutoTitle('ei');
@@ -684,6 +715,102 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   function findItem(id) { return (state.data.items || []).filter(function (x) { return x.id === id; })[0] || null; }
   function findReport(id) { return (state.data.reports || []).filter(function (x) { return x.id === id; })[0] || null; }
   function findLink(id) { return (state.data.links || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  /* ═════════ 팀장님 지시사항·카톡 복사·주간보고 ═════════ */
+  function isDirective(it) {
+    if (!it) return false;
+    var v = it.is_directive;
+    return v === true || v === 'true' || v === 'TRUE' || v === 'Y' || v === '1';
+  }
+  function isDoneStatus(s) { return s === '완료' || s === '확인 완료'; }
+  function newDirectiveDefault() { return /팀장/.test(String(state.user || '')); }
+  function checked(id) { var el = document.getElementById(id); return !!(el && el.checked); }
+  function dirCheckHtml(scope, isOn, hint) {
+    return '<div class="field"><label class="dir-check' + (isOn ? ' on' : '') + '" for="' + scope + '-directive">'
+      + '<input type="checkbox" id="' + scope + '-directive"' + (isOn ? ' checked' : '') + '>'
+      + '<span class="dir-check-text"><b>📌 팀장님 지시사항으로 고정</b>'
+      + '<small>' + esc(hint || '체크하고 저장하면 진행 현황 맨 위에 고정됩니다. 완료되면 고정이 자동 해제됩니다.') + '</small></span></label></div>';
+  }
+  function legacyCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* 아래 예전 방식으로 다시 시도 */ }
+    return legacyCopyText(text);
+  }
+  function itemKakaoText(it) {
+    var owner = ownerName(it.owner) || '담당 미정';
+    var meta = '담당: ' + owner + (it.due ? ' · 마감: ' + it.due : '');
+    var title = String(it.title || '').replace(/\s+/g, ' ').trim();
+    return (isDirective(it) ? '📌 ' : '') + '[' + (it.status || '') + '] ' + title + ' (' + meta + ')\n' + BOARD_URL;
+  }
+  function reportKakaoText(r) {
+    var summary = String(r.decision || '').replace(/\s+/g, ' ').trim();
+    if (summary.length > 100) summary = summary.slice(0, 99).trim() + '…';
+    if (!summary) summary = '결정사항 미기록';
+    var topic = String(r.topic || '').replace(/\s+/g, ' ').trim();
+    return '[팀장님 보고·결정] ' + topic + ' (' + (r.status || '') + ')\n' + summary + '\n' + BOARD_URL;
+  }
+  function dueShort(due) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(due || ''));
+    return m ? ('~' + m[2] + '-' + m[3]) : '';
+  }
+  function weeklyItemLine(it) {
+    var title = String(it.title || '').replace(/\s+/g, ' ').trim();
+    var cat = String(it.category || '').replace(/\s+/g, ' ').trim();
+    var ds = dueShort(it.due);
+    return '- ' + (isDirective(it) ? '📌 ' : '') + (cat ? '[' + cat + '] ' : '') + title
+      + (ds ? ' (' + ds + ')' : '') + ' / 담당: ' + (ownerName(it.owner) || '미정');
+  }
+  function weeklyReportText() {
+    var items = (state.data && state.data.items) || [];
+    var groups = [
+      { title: '진행 중', test: function (s) { return s === '진행 중'; } },
+      { title: '확인 요청', test: function (s) { return s === '확인 요청'; } },
+      { title: '재검토', test: function (s) { return s === '재검토'; } },
+      { title: '대기', test: function (s) { return s === '대기'; } },
+      { title: '완료 · 확인 완료', test: function (s) { return s === '완료' || s === '확인 완료'; } }
+    ];
+    var lines = ['[밀알문화예술센터 미술팀 주간업무 현황] (' + todayStr() + ')'];
+    var seen = {};
+    groups.forEach(function (g) {
+      var gItems = sortedItems(items.filter(function (it) { return g.test(it.status); }));
+      if (!gItems.length) return;
+      lines.push('■ ' + g.title + ' (' + gItems.length + '건)');
+      gItems.forEach(function (it) { seen[it.id] = 1; lines.push(weeklyItemLine(it)); });
+    });
+    var rest = sortedItems(items.filter(function (it) { return !seen[it.id]; }));
+    if (rest.length) {
+      lines.push('■ 기타 (' + rest.length + '건)');
+      rest.forEach(function (it) { lines.push(weeklyItemLine(it)); });
+    }
+    return lines.join('\n');
+  }
+  function weeklyModalHtml(text) {
+    return ''
+      + '<div class="backdrop" data-action="close-modal">'
+      +  '<div class="modal" role="dialog" aria-modal="true" aria-label="주간보고용 요약">'
+      +   '<div class="modal-head"><h2>📝 주간보고용 요약</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      +   '<div class="modal-body">'
+      +     '<p class="hint" style="margin:0 0 8px">아래 내용이 클립보드에 복사되었습니다. 카톡이나 보고서에 그대로 붙여넣어 보세요.</p>'
+      +     '<pre class="weekly-preview" id="weekly-preview">' + esc(text) + '</pre>'
+      +   '</div>'
+      +   '<div class="modal-foot"><span class="hint">' + ((state.data && state.data.items) || []).length + '건 기준</span>'
+      +     '<div class="right"><button type="button" class="btn" data-action="copy-weekly-again">📋 다시 복사</button>'
+      +     '<button type="button" class="btn primary" data-action="close-modal">닫기</button></div></div>'
+      +  '</div>'
+      + '</div>';
+  }
 
   /* ═════════ 분류 드롭다운·제목 자동 생성 ═════════ */
   function allCategories() {
@@ -887,27 +1014,42 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     }).join('');
 
     var list = sortedItems(byOwner.filter(function (it) { return state.fStatus === '전체' || it.status === state.fStatus; }));
-    var cards = list.map(itemCardHtml).join('');
+    var pinned = list.filter(function (it) { return isDirective(it) && !isDoneStatus(it.status); });
+    var pinnedIds = {};
+    pinned.forEach(function (it) { pinnedIds[it.id] = 1; });
+    var rest = list.filter(function (it) { return !pinnedIds[it.id]; });
+    var cards = rest.map(itemCardHtml).join('');
+    var pinnedHtml = pinned.length
+      ? '<section class="dir-panel" aria-label="팀장님 지시사항">'
+        + '<div class="dir-head"><h2>📌 팀장님 지시사항 <span class="count">' + pinned.length + '</span></h2>'
+        + '<span class="dir-sub">완료 전까지 맨 위에 고정됩니다. 카드를 누르면 상세에서 상태·댓글·첨부를 그대로 처리합니다.</span></div>'
+        + '<div class="grid">' + pinned.map(itemCardHtml).join('') + '</div>'
+        + '</section>'
+      : '';
     return ''
       + '<div class="toolbar">'
       +   '<div class="toolbar-left"><div class="chips">' + chipHtml + '</div></div>'
       +   '<div class="toolbar-right">'
       +     '<select class="filter-select" id="ownerFilter" aria-label="담당자 필터">' + ownerOpts + '</select>'
       +     '<select class="filter-select" id="statusFilter" aria-label="상태 필터">' + statusOpts + '</select>'
+      +     '<button class="btn" type="button" data-action="copy-weekly">📝 주간보고 복사</button>'
       +     '<button class="btn primary" type="button" data-action="new-item">＋ 새 업무 등록</button>'
       +   '</div>'
       + '</div>'
-      + (list.length ? '<div class="grid">' + cards + '</div>'
-          : '<div class="empty"><b>조건에 맞는 업무가 없습니다</b>' + (items.length ? '필터를 바꾸거나 <b style="display:inline">＋ 새 업무 등록</b>으로 업무를 추가해 보세요.' : '＋ 새 업무 등록으로 첫 업무를 추가해 보세요.') + '</div>');
+      + pinnedHtml
+      + (rest.length ? '<div class="grid">' + cards + '</div>'
+          : (pinned.length ? '' : '<div class="empty"><b>조건에 맞는 업무가 없습니다</b>' + (items.length ? '필터를 바꾸거나 <b style="display:inline">＋ 새 업무 등록</b>으로 업무를 추가해 보세요.' : '＋ 새 업무 등록으로 첫 업무를 추가해 보세요.') + '</div>'));
   }
 
   function itemCardHtml(it) {
     var dd = dday(it.due);
     var commentCount = (it.comments || []).length;
     var attachCount = (it.attachments || []).length;
+    var dir = isDirective(it);
     return ''
-      + '<article class="card item-card" tabindex="0" role="button" data-action="open-item" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 상세 보기">'
+      + '<article class="card item-card' + (dir ? ' directive' : '') + '" tabindex="0" role="button" data-action="open-item" data-id="' + esc(it.id) + '" aria-label="' + esc(it.title) + ' 상세 보기">'
       +   '<div class="card-top"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>'
+      +     (dir ? '<span class="badge dir-badge">📌 팀장님 지시</span>' : '')
       +     (it.category ? '<span class="chip">' + esc(it.category) + '</span>' : '') + '</div>'
       +   '<h3>' + esc(it.title) + '</h3>'
       +   (it.summary ? '<p class="summary">' + esc(it.summary) + '</p>' : '')
@@ -974,7 +1116,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         +       '<div class="block"><h4>검토안 (1·2안)</h4>' + (r.options ? '<div class="pre">' + esc(r.options) + '</div>' : '<div class="pre" style="color:var(--muted)">검토안이 기록되지 않았습니다.</div>') + '</div>'
         +       '<div class="decision-box"><h4>📌 팀장님 결정사항</h4>' + (r.decision ? '<div class="pre">' + esc(r.decision) + '</div>' : '<div class="pre" style="color:var(--muted);font-weight:600">아직 기록되지 않았습니다. 수정을 눌러 결정사항을 적어 주세요.</div>') + '</div>'
         +       '<div class="report-foot"><span>작성 ' + esc(r.author || '-') + ' · 수정 ' + esc(r.updated_at || '-') + '</span>'
-        +         '<span class="acts"><button type="button" class="mini-btn" data-action="edit-report" data-id="' + esc(r.id) + '">수정</button>'
+        +         '<span class="acts"><button type="button" class="mini-btn" data-action="copy-report-kakao" data-id="' + esc(r.id) + '">📋 카톡 복사</button>'
+        +         '<button type="button" class="mini-btn" data-action="edit-report" data-id="' + esc(r.id) + '">수정</button>'
         +         '<button type="button" class="mini-btn danger" data-action="delete-report" data-id="' + esc(r.id) + '">삭제</button></span></div>'
         +     '</div>' : '')
         + '</article>';
@@ -1054,6 +1197,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         if (!lk) { closeModal(); return; }
         html = linkFormHtml(lk, false);
       } else html = linkFormHtml(null, true);
+    } else if (m.type === 'weekly') {
+      html = weeklyModalHtml(m.text || '');
     } else if (m.type === 'name') {
       html = nameModalHtml();
     } else if (m.type === 'item-new') {
@@ -1098,12 +1243,13 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       + '<div class="backdrop" data-action="close-modal">'
       +  '<div class="modal" role="dialog" aria-modal="true" aria-label="업무 상세">'
       +   '<div class="modal-head">'
-      +     '<div class="head-tags"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>' + (it.category ? '<span class="chip">' + esc(it.category) + '</span>' : '') + '<span class="hint">' + esc(it.id) + '</span></div>'
+      +     '<div class="head-tags"><span class="badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>' + (isDirective(it) ? '<span class="badge dir-badge">📌 팀장님 지시</span>' : '') + (it.category ? '<span class="chip">' + esc(it.category) + '</span>' : '') + '<span class="hint">' + esc(it.id) + '</span></div>'
       +     '<button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button>'
       +   '</div>'
       +   '<div class="modal-body">'
       +     '<div class="field"><div class="field-head"><label for="ei-title">제목</label><button type="button" class="auto-title-btn" data-action="auto-title" data-scope="ei">✨ 자동 추천</button></div><input type="text" id="ei-title" maxlength="120" value="' + esc(it.title) + '" placeholder="예) KAC아트라운지 성과공유회 ppt자료 검토" data-autofocus></div>'
       +     '<div class="field"><label>상태 <span style="font-weight:600;color:var(--muted)">(누르면 바로 저장)</span></label><div class="seg' + '">' + seg + '</div></div>'
+      +     dirCheckHtml('ei', isDirective(it))
       +     reviewBoxHtml(it)
       +     '<div class="field field-row">'
       +       '<div><label for="ei-owner">담당자</label><input type="text" id="ei-owner" maxlength="40" value="' + esc(it.owner) + '"></div>'
@@ -1125,7 +1271,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '<button type="button" class="btn primary" data-action="add-comment" data-id="' + esc(it.id) + '">댓글 등록</button></div>'
       +   '</div>'
       +   '<div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="' + esc(it.id) + '">업무 삭제</button>'
-      +     '<div class="right"><button type="button" class="btn" data-action="close-modal">닫기</button></div></div>'
+      +     '<div class="right"><button type="button" class="btn" data-action="copy-item-kakao" data-id="' + esc(it.id) + '">📋 카톡 알림 복사</button>'
+      +     '<button type="button" class="btn" data-action="close-modal">닫기</button></div></div>'
       +  '</div>'
       + '</div>';
   }
@@ -1197,7 +1344,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   /* ═════════ 폼 읽기 ═════════ */
   function val(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
   function itemFields() {
-    return { title: val('ei-title'), owner: val('ei-owner'), category: categoryFieldValue('ei'), due: val('ei-due'), summary: val('ei-summary') };
+    return { title: val('ei-title'), owner: val('ei-owner'), category: categoryFieldValue('ei'), due: val('ei-due'), summary: val('ei-summary'), is_directive: checked('ei-directive') };
   }
   function customCategoryMissing(scope) {
     var sel = document.getElementById(scope + '-category');
@@ -1387,7 +1534,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       category: categoryFieldValue('ni'),
       status: active ? active.getAttribute('data-status') : '대기',
       due: val('ni-due'),
-      summary: val('ni-summary')
+      summary: val('ni-summary'),
+      is_directive: checked('ni-directive')
     };
     btn.disabled = true; var oldText = btn.textContent; btn.textContent = '등록 중…';
     var created = null;
@@ -1458,6 +1606,33 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       return;
     }
     if (act === 'open-item') { openModal({ type: 'item', id: id }); return; }
+    if (act === 'copy-item-kakao') {
+      var itc = findItem(id);
+      if (!itc) return;
+      var okc = await copyText(itemKakaoText(itc));
+      toast(okc ? '카톡에 붙여넣기 좋게 복사했어요!' : '복사하지 못했어요. 잠시 후 다시 시도해 주세요.', !okc);
+      return;
+    }
+    if (act === 'copy-report-kakao') {
+      var rc = findReport(id);
+      if (!rc) return;
+      var okr = await copyText(reportKakaoText(rc));
+      toast(okr ? '카톡에 붙여넣기 좋게 복사했어요!' : '복사하지 못했어요. 잠시 후 다시 시도해 주세요.', !okr);
+      return;
+    }
+    if (act === 'copy-weekly') {
+      var wtext = weeklyReportText();
+      var okw = await copyText(wtext);
+      toast(okw ? '주간보고용 요약을 복사했어요! 카톡·보고서에 붙여넣어 보세요.' : '복사하지 못했어요. 미리보기 내용을 직접 선택해 복사해 주세요.', !okw);
+      openModal({ type: 'weekly', text: wtext });
+      return;
+    }
+    if (act === 'copy-weekly-again') {
+      if (!state.modal || state.modal.type !== 'weekly') return;
+      var okw2 = await copyText(state.modal.text || '');
+      toast(okw2 ? '주간보고용 요약을 다시 복사했어요!' : '복사하지 못했어요.', !okw2);
+      return;
+    }
     if (act === 'save-item') { await doSaveItem(id); return; }
     if (act === 'set-item-status') { await doSetItemStatus(id, el.getAttribute('data-status')); return; }
     if (act === 'review-item') { await doReviewItem(id, el.getAttribute('data-status'), el); return; }
@@ -1514,6 +1689,11 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'ni-due' || t.id === 'ei-due') syncDueHint(t);
+    if (t.id === 'ei-directive' || t.id === 'ni-directive') {
+      var dl = t.closest ? t.closest('.dir-check') : null;
+      if (dl) dl.classList.toggle('on', !!t.checked);
+      return;
+    }
     if (t.id === 'ni-category') { syncCustomCategory('ni'); updateAutoTitle('ni'); return; }
     if (t.id === 'ei-category') { syncCustomCategory('ei'); updateAutoTitle('ei'); return; }
     if (t.id === 'ownerFilter') { state.fOwner = t.value || '전체'; renderMain(); }
@@ -1542,6 +1722,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +   '<div class="modal-body">'
       +     '<div class="field"><div class="field-head"><label for="ni-title">제목</label><button type="button" class="auto-title-btn" data-action="auto-title" data-scope="ni">✨ 자동 추천</button></div><input type="text" id="ni-title" maxlength="120" placeholder="예) KAC아트라운지 성과공유회 ppt자료 검토" data-autofocus><p class="hint" style="margin:5px 0 0">내용·분류·첨부파일을 넣으면 제목이 자동으로 채워집니다.</p></div>'
       +     '<div class="field"><label>상태</label><div class="seg" id="ni-seg">' + seg + '</div></div>'
+      +     dirCheckHtml('ni', newDirectiveDefault(), '체크하면 진행 현황 맨 위에 고정됩니다. 완료되면 고정이 자동 해제됩니다.' + (newDirectiveDefault() ? ' (팀장님 이름으로 등록할 때 기본 체크)' : ''))
       +     '<div class="field field-row">'
       +       '<div><label for="ni-owner">담당자</label><input type="text" id="ni-owner" maxlength="40" value="' + esc(state.user) + '"></div>'
       +       '<div><label for="ni-category">분류</label><select id="ni-category">' + categoryOptionsHtml('') + '</select><input type="text" id="ni-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
