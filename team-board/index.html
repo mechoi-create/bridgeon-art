@@ -389,7 +389,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     <p class="gate-sub">팀장님 보고·결정 기록과 미술팀 업무 진행 현황을 한 곳에서 공유합니다.</p>
     <form id="gateForm" novalidate>
       <label for="gateName">내 이름 <span style="font-weight:600;color:var(--muted)">(작성자·댓글에 표시)</span></label>
-      <input id="gateName" type="text" maxlength="40" autocomplete="name" placeholder="예: 최미은 간사" value="최미은 간사">
+      <input id="gateName" type="text" maxlength="40" autocomplete="name" placeholder="본인 이름을 선택하거나 입력">
       <div class="name-presets" id="gatePresets">
         <button type="button" data-preset="명상우 팀장">명상우 팀장</button>
         <button type="button" data-preset="김한솔 대리">김한솔 대리</button>
@@ -411,7 +411,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         <h1>밀알문화예술센터 미술팀 소통·보고 보드</h1>
       </div>
       <div class="top-actions">
-        <button id="nameBtn" class="pill-btn" type="button" title="내 이름 바꾸기">👤 <span id="nameLabel">최미은 간사</span></button>
+        <button id="nameBtn" class="pill-btn" type="button" title="내 이름 바꾸기">👤 <span id="nameLabel">이름 선택</span></button>
         <button id="refreshBtn" class="pill-btn" type="button" title="새로고침"><span class="rf-icon" aria-hidden="true">↻</span><span class="rf-text">새로고침</span></button>
       </div>
     </div>
@@ -444,21 +444,45 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   var CACHE_STORE = 'team_board_cache_v1';
   var ITEM_STATUSES = ['대기', '진행 중', '확인 요청', '재검토', '확인 완료', '완료'];
   var REPORT_STATUSES = ['보고 예정', '확인 중', '확정'];
-  var DEFAULT_USER = '최미은 간사';
   var NAME_PRESETS = ['명상우 팀장', '김한솔 대리', '최미은 간사'];
+  var USER_ALIASES = {
+    '명상우': '명상우 팀장', '명상우 팀장': '명상우 팀장',
+    '김한솔': '김한솔 대리', '김한솔 대리': '김한솔 대리',
+    '최미은': '최미은 간사', '최미은 간사': '최미은 간사'
+  };
   var LEGACY_DEFAULT_USER = '최미은';
   var TABS = ['items', 'reports', 'links'];
   var DEFAULT_CATEGORIES = ['하나아트 ON', '설명회', '브릿지온아르떼', 'KAC아트라운지', '봄 프로젝트', '열음', '아슈리온코리아', '말라위', 'IBK 드림윙즈', '고용연계', '일반'];
   var CUSTOM_CATEGORY = '__custom__';
   var BOARD_URL = 'https://mechoi-create.github.io/bridgeon-art/team-board/';
+  // 개인별 이름 정규화: ?user=명상우 같은 짧은 이름도 팀원 프리셋 전체 이름으로 맞춘다. 그 밖의 값은 다듬어 최대 40자.
+  function normalizeUserId(raw) {
+    var v = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 40);
+    return USER_ALIASES[v] || v;
+  }
   var storedUser = getStore(USER_STORE);
-  if (storedUser === LEGACY_DEFAULT_USER) { storedUser = DEFAULT_USER; setStore(USER_STORE, storedUser); }
+  if (storedUser === LEGACY_DEFAULT_USER) { storedUser = '최미은 간사'; setStore(USER_STORE, storedUser); }
+  // 개인별 전용 링크(?user=이름): 저장된 이름이 달라도 새 이름으로 덮어쓰고 게이트 없이 바로 입장한다.
+  var queryUser = '';
+  try { queryUser = normalizeUserId(new URLSearchParams(location.search || '').get('user')); } catch (e) { queryUser = ''; }
+  if (queryUser) {
+    storedUser = queryUser;
+    setStore(USER_STORE, storedUser);
+    setStore(ENTERED_STORE, '1');
+    delStore(KEY_STORE);
+    try {
+      var cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete('user');
+      var cleanQs = cleanUrl.searchParams.toString();
+      history.replaceState(null, '', cleanUrl.pathname + (cleanQs ? '?' + cleanQs : '') + cleanUrl.hash);
+    } catch (e) {}
+  }
   var entered = getStore(ENTERED_STORE) === '1' || !!getStore(KEY_STORE);
   if (entered) { setStore(ENTERED_STORE, '1'); delStore(KEY_STORE); }
 
   /* ═════════ 상태 ═════════ */
   var state = {
-    user: storedUser || DEFAULT_USER,
+    user: storedUser || '',
     data: null,
     tab: 'items',
     fStatus: '전체',
@@ -751,7 +775,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     $('#gate').hidden = false;
     closeModal();
     var nameInput = $('#gateName');
-    nameInput.value = state.user || DEFAULT_USER;
+    nameInput.value = state.user || '';
     $('#gateErr').textContent = message || '';
     setTimeout(function () { try { nameInput.focus(); } catch (e) {} }, 60);
   }
@@ -767,8 +791,13 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
   async function submitGate(ev) {
     if (ev) ev.preventDefault();
-    var name = ($('#gateName').value || '').trim().slice(0, 40) || DEFAULT_USER;
+    var name = normalizeUserId($('#gateName').value);
     var errEl = $('#gateErr');
+    if (!name) {
+      errEl.textContent = '본인 이름을 선택해 주세요.';
+      try { $('#gateName').focus(); } catch (e) {}
+      return;
+    }
     var btn = $('#gateBtn');
     btn.disabled = true; btn.textContent = '들어가는 중…';
     errEl.textContent = '';
@@ -1010,7 +1039,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     return '- ' + (isDirective(it) ? '📌 ' : '') + (cat ? '[' + cat + '] ' : '') + title
       + (ds ? ' (' + ds + ')' : '') + (withOwner ? ' / 담당: ' + (ownerName(it.owner) || '미정') : '');
   }
-  function myOwnerName() { return ownerName(state.user || DEFAULT_USER); }
+  function myOwnerName() { return ownerName(state.user); }
   /* 주간보고 기간 기준: 완료·확인 완료는 기본으로 최근 7일(Asia/Seoul, 오늘 포함 7일) 내 updated_at만 포함 */
   function seoulDateShift(days) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(todaySeoulStr());
@@ -1333,7 +1362,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
   function renderChrome() {
     var label = $('#nameLabel');
-    if (label) label.textContent = state.user || DEFAULT_USER;
+    if (label) label.textContent = state.user || '이름 선택';
     var d = state.data || { items: [], reports: [], links: [] };
     $('#cntItems').textContent = (d.items || []).length;
     $('#cntReports').textContent = (d.reports || []).length;
@@ -2027,7 +2056,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
 
   function doSaveName() {
-    var name = val('nm-name').slice(0, 40) || DEFAULT_USER;
+    var name = normalizeUserId(val('nm-name'));
+    if (!name) { toast('본인 이름을 선택해 주세요.', true); try { $('#nm-name').focus(); } catch (e) {} return; }
     state.user = name; setStore(USER_STORE, name);
     closeModal(); render(); toast('내 이름을 「' + name + '」(으)로 설정했습니다.');
   }
