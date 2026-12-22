@@ -23,6 +23,8 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}
+/* 입력칸은 어떤 브라우저·인앱 웹뷰에서도 텍스트 선택과 길게 눌러 붙여넣기 메뉴가 열리도록 허용 */
+input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text !important;-moz-user-select:text !important;user-select:text !important;-webkit-touch-callout:default !important}
 button{cursor:pointer}
 a{color:var(--teal-deep)}
 [hidden]{display:none !important}
@@ -174,6 +176,12 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .mini-btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--sub)}
 .mini-btn:hover{border-color:var(--teal);color:var(--teal-deep)}
 .mini-btn.danger{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.paste-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid #bfe0d5;background:#f2faf6;color:var(--teal-deep);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
+.paste-btn:hover{border-color:var(--teal);background:#e3f3ed}
+.paste-btn:active{transform:translateY(1px)}
+.ta-tools{display:flex;justify-content:flex-end;margin:5px 0 0}
+.comment-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%}
+.comment-actions .paste-btn{padding:9px 12px;font-size:13px;border-radius:10px}
 
 /* 공유 링크 */
 .links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
@@ -200,7 +208,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .memo-hint{margin:0 0 7px;font-size:11.5px;line-height:1.45;color:var(--muted)}
 .memo-edit textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical;outline:none}
 .memo-edit textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,110,.13)}
-.memo-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+.memo-actions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px}
 .icon-btn{border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 7px;font-size:13px;line-height:1;color:var(--muted)}
 .icon-btn:hover{background:#f0f5f3;border-color:var(--line);color:var(--teal-deep)}
 
@@ -212,7 +220,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 12px;border-bottom:1px solid #e7efec}
 .modal-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
 .modal-head .head-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.modal-body{padding:15px 16px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-body{padding:15px 16px 16px;overflow-y:auto;overscroll-behavior:contain}
 .modal-body label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px;letter-spacing:.01em}
 .field{margin-bottom:12px}
 .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
@@ -326,6 +334,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 @media (max-width:640px){
   body{font-size:14.5px}
   .wrap{padding-left:13px;padding-right:13px}
+  /* iOS Safari는 16px 미만 입력칸에 포커스하면 화면을 확대해 커서·붙여넣기 메뉴가 어긋난다 */
+  input,textarea{font-size:16px !important}
   .topbar-in{min-height:54px;padding-top:8px;padding-bottom:8px}
   .brand h1{font-size:14.5px;line-height:1.32}
   .brand-mark{width:30px;height:30px;flex-basis:30px;font-size:16px;border-radius:9px}
@@ -1015,6 +1025,63 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     } catch (e) { /* 아래 예전 방식으로 다시 시도 */ }
     return legacyCopyText(text);
   }
+  /* ═════════ 입력칸 붙여넣기 허용 보강 (iOS Safari · 카톡/인앱 웹뷰) ═════════ */
+  function isTextInputEl(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA') return true;
+    if (tag === 'INPUT') {
+      var type = String(el.type || 'text').toLowerCase();
+      return ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'color', 'date'].indexOf(type) < 0;
+    }
+    return false;
+  }
+  function normalizePastedText(el, text) {
+    var t = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    if (el && String(el.tagName || '').toUpperCase() === 'INPUT') t = t.replace(/\n+/g, ' ');
+    return t;
+  }
+  function insertIntoField(el, text) {
+    if (!el || !text) return false;
+    if (el.isContentEditable) {
+      try { el.focus(); document.execCommand('insertText', false, text); return true; } catch (e) { return false; }
+    }
+    var v = String(el.value == null ? '' : el.value);
+    var s = typeof el.selectionStart === 'number' ? el.selectionStart : v.length;
+    var e = typeof el.selectionEnd === 'number' ? el.selectionEnd : v.length;
+    if (s > e) { s = v.length; e = v.length; }
+    var next = v.slice(0, s) + text + v.slice(e);
+    var max = parseInt(el.getAttribute && el.getAttribute('maxlength'), 10);
+    if (!isNaN(max) && max >= 0 && next.length > max) next = next.slice(0, max);
+    el.value = next;
+    var pos = Math.min(s + text.length, next.length);
+    try { el.setSelectionRange(pos, pos); } catch (err) {}
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (err) {}
+    return true;
+  }
+  async function doPasteToField(targetId) {
+    var el = targetId ? document.getElementById(targetId) : null;
+    if (!el) return;
+    var text = '';
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) text = await navigator.clipboard.readText();
+    } catch (e) { text = ''; }
+    if (!text) {
+      toast('클립보드 내용을 읽지 못했어요. 입력칸을 길게 눌러 「붙여넣기」를 선택해 주세요.', true);
+      try { el.focus(); } catch (e) {}
+      return;
+    }
+    text = normalizePastedText(el, text);
+    var wasFocused = document.activeElement === el;
+    try { el.focus(); } catch (e) {}
+    if (!wasFocused) {
+      var len = String(el.value || '').length;
+      try { el.setSelectionRange(len, len); } catch (e) {}
+    }
+    if (insertIntoField(el, text)) toast('붙여넣었습니다.');
+    else toast('붙여넣지 못했어요. 입력칸을 길게 눌러 「붙여넣기」를 선택해 주세요.', true);
+  }
   function itemKakaoText(it) {
     var owner = ownerName(it.owner) || '담당 미정';
     var meta = '담당: ' + owner + (it.due ? ' · 마감: ' + it.due : '');
@@ -1586,7 +1653,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
         + head
         + '<p class="memo-hint">팀원 누구나 수정·저장할 수 있습니다. 저장하면 모두에게 바로 보입니다.</p>'
         + '<div class="memo-edit"><textarea id="memoInput" rows="6" maxlength="8000" aria-label="팀 공통 메모 내용" data-autofocus>' + esc(m.text || '') + '</textarea>'
-        + '<div class="memo-actions"><button type="button" class="btn" data-action="cancel-memo">취소</button>'
+        + '<div class="memo-actions"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="memoInput">📋 붙여넣기</button><button type="button" class="btn" data-action="cancel-memo">취소</button>'
         + '<button type="button" class="btn primary" id="memoSaveBtn" data-action="save-memo">저장</button></div></div>'
         + '</section>';
     }
@@ -1691,6 +1758,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +   '<h4>📢 팀장님 검토</h4>'
       +   '<p class="review-sub">의견이나 재검토 사유를 적고 아래 버튼을 누르면 상태가 바뀌고 댓글에 자동으로 남습니다.</p>'
       +   '<textarea id="ei-review-memo" rows="2" maxlength="1000" placeholder="확인 의견이나 재검토 사유를 적어 주세요"></textarea>'
+      +   '<div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="ei-review-memo">📋 붙여넣기</button></div>'
       +   '<div class="review-actions">'
       +     '<button type="button" class="btn review-ok" data-action="review-item" data-id="' + esc(it.id) + '" data-status="확인 완료">✅ 확인 완료</button>'
       +     '<button type="button" class="btn review-no" data-action="review-item" data-id="' + esc(it.id) + '" data-status="재검토">🔁 재검토 요청</button>'
@@ -1728,7 +1796,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +       '<div><label for="ei-category">분류</label><select id="ei-category">' + categoryOptionsHtml(it.category) + '</select><input type="text" id="ei-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ei-due">마감일</label><input type="date" id="ei-due" value="' + esc(it.due || '') + '"><p class="due-hint" id="ei-due-hint"' + (it.due ? ' hidden' : '') + '>마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
-      +     '<div class="field"><div class="field-head"><label for="ei-summary">내용</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ei-polish-btn" data-action="polish-text" data-scope="ei">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ei-polish-undo" data-action="polish-undo" data-scope="ei" hidden>되돌리기</button></span></div><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea></div>'
+      +     '<div class="field"><div class="field-head"><label for="ei-summary">내용</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ei-polish-btn" data-action="polish-text" data-scope="ei">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ei-polish-undo" data-action="polish-undo" data-scope="ei" hidden>되돌리기</button></span></div><textarea id="ei-summary" rows="4" placeholder="진행 내용·요청 사항을 적어 주세요">' + esc(it.summary) + '</textarea><div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="ei-summary">📋 붙여넣기</button></div></div>'
       +     '<div class="field" id="ei-attach-field">'
       +       '<label>📎 첨부파일 <span id="ei-attach-count" style="font-weight:800;color:var(--teal-deep)">' + attachments.length + '</span></label>'
       +       '<div class="attach-list" id="ei-attach-list">' + attachListHtml(it) + '</div>'
@@ -1740,7 +1808,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '<h4 class="section-title">💬 보고·피드백 댓글 <span class="count">' + comments.length + '</span></h4>'
       +     '<div class="comments">' + commentHtml + '</div>'
       +     '<div class="comment-form"><textarea id="ci-text" rows="3" placeholder="' + esc(state.user) + ' 이름으로 보고나 피드백을 남겨 주세요"></textarea>'
-      +     '<button type="button" class="btn primary" data-action="add-comment" data-id="' + esc(it.id) + '">댓글 등록</button></div>'
+      +     '<div class="comment-actions"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="ci-text">📋 붙여넣기</button>'
+      +     '<button type="button" class="btn primary" data-action="add-comment" data-id="' + esc(it.id) + '">댓글 등록</button></div></div>'
       +   '</div>'
       +   '<div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="' + esc(it.id) + '">업무 삭제</button>'
       +     '<div class="right"><button type="button" class="btn" data-action="copy-item-kakao" data-id="' + esc(it.id) + '">📋 카톡 알림 복사</button>'
@@ -1764,8 +1833,8 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +       '<div><label for="mr-status">상태</label><select id="mr-status">' + opts + '</select></div>'
       +     '</div>'
       +     '<div class="field"><label for="mr-topic">안건</label><input type="text" id="mr-topic" maxlength="140" placeholder="예) 하나아트 ON 2027 사업계획서·공간계약 품의" value="' + esc(x.topic) + '" data-autofocus></div>'
-      +     '<div class="field"><label for="mr-options">검토안 (1·2안)</label><textarea id="mr-options" rows="4" placeholder="1안) …&#10;2안) …">' + esc(x.options) + '</textarea></div>'
-      +     '<div class="field"><label for="mr-decision">팀장님 결정사항</label><textarea id="mr-decision" rows="4" placeholder="결정된 내용·지시 사항을 적어 주세요">' + esc(x.decision) + '</textarea></div>'
+      +     '<div class="field"><label for="mr-options">검토안 (1·2안)</label><textarea id="mr-options" rows="4" placeholder="1안) …&#10;2안) …">' + esc(x.options) + '</textarea><div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="mr-options">📋 붙여넣기</button></div></div>'
+      +     '<div class="field"><label for="mr-decision">팀장님 결정사항</label><textarea id="mr-decision" rows="4" placeholder="결정된 내용·지시 사항을 적어 주세요">' + esc(x.decision) + '</textarea><div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="mr-decision">📋 붙여넣기</button></div></div>'
       +     '<div class="field"><label for="mr-author">작성자</label><input type="text" id="mr-author" maxlength="40" value="' + esc(x.author || state.user) + '"></div>'
       +   '</div>'
       +   '<div class="modal-foot"><span class="hint">' + (isNew ? '추가하면 목록 맨 위에 표시됩니다.' : '수정 ' + esc(x.updated_at || '')) + '</span>'
@@ -1785,7 +1854,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +     '<div class="field"><label for="ml-title">자료 이름</label><input type="text" id="ml-title" maxlength="100" placeholder="예) 하나아트 ON 참여작가 신청 사이트" value="' + esc(x.title) + '" data-autofocus></div>'
       +     '<div class="field"><label for="ml-category">분류</label><input type="text" id="ml-category" maxlength="40" placeholder="예) 하나아트 ON · 설명회 · 브릿지온아르떼 · 내부 운영" value="' + esc(x.category) + '" list="linkCatList"><datalist id="linkCatList"><option value="하나아트 ON"><option value="설명회"><option value="브릿지온아르떼"><option value="내부 운영"><option value="공용"></datalist></div>'
       +     '<div class="field"><label for="ml-url">링크 주소 (URL) 또는 사내 공유폴더 경로</label><input type="text" id="ml-url" maxlength="500" placeholder="https://… 또는 \\\\10.15.10.31\\…" value="' + esc(x.url) + '" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off"></div>'
-      +     '<div class="field"><label for="ml-note">메모</label><textarea id="ml-note" rows="3" placeholder="어떤 자료인지 간단히 적어 주세요">' + esc(x.note) + '</textarea></div>'
+      +     '<div class="field"><label for="ml-note">메모</label><textarea id="ml-note" rows="3" placeholder="어떤 자료인지 간단히 적어 주세요">' + esc(x.note) + '</textarea><div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="ml-note">📋 붙여넣기</button></div></div>'
       +   '</div>'
       +   '<div class="modal-foot"><span class="hint">웹 링크는 「열기」로 새 탭에 열리고, \\\\ 로 시작하는 사내 경로는 「경로 복사」로 복사합니다.</span>'
       +     '<div class="right"><button type="button" class="btn" data-action="close-modal">취소</button>'
@@ -2071,6 +2140,17 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   }
 
   /* ═════════ 이벤트 ═════════ */
+  /* 모달 바깥(백드롭)을 눌렀을 때만 닫는다. 입력칸에서 글을 선택하다 바깥에서 손을 떼도 닫히지 않게 한다. */
+  var backdropDownHit = false;
+  function markBackdropDown(ev) {
+    backdropDownHit = !!(ev.target && ev.target.classList && ev.target.classList.contains('backdrop'));
+  }
+  document.addEventListener('pointerdown', markBackdropDown, true);
+  document.addEventListener('mousedown', markBackdropDown, true);
+  /* 붙여넣기 버튼을 눌러도 입력칸의 커서 위치가 유지되도록 포커스를 빼앗지 않는다. */
+  document.addEventListener('mousedown', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-action="paste-clipboard"]')) ev.preventDefault();
+  });
   document.addEventListener('click', async function (ev) {
     var el = ev.target.closest ? ev.target.closest('[data-action]') : null;
     if (!el) return;
@@ -2078,9 +2158,10 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     var id = el.getAttribute('data-id');
 
     if (act === 'close-modal') {
-      if (el.classList.contains('backdrop') && ev.target !== el) return;
+      if (el.classList.contains('backdrop') && (ev.target !== el || !backdropDownHit)) return;
       closeModal(); return;
     }
+    if (act === 'paste-clipboard') { await doPasteToField(el.getAttribute('data-target')); return; }
     if (act === 'tab') { setTab(el.getAttribute('data-tab')); return; }
     if (act === 'chip-status') { state.fStatus = el.getAttribute('data-status') || '전체'; renderMain(); return; }
     if (act === 'retry-load') { state.loadError = ''; state.data = null; loadBoard(true); return; }
@@ -2235,10 +2316,38 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     if (t.id === 'ni-attach-input') { handlePendingFiles(t); return; }
   });
 
+  /* 붙여넣기(paste) 이벤트: 브라우저 기본 붙여넣기를 막지 않는다.
+     일부 인앱 웹뷰에서 기본 붙여넣기가 실행되지 않고 값이 그대로이면 클립보드 글자를 직접 넣어 준다. */
+  document.addEventListener('paste', function (ev) {
+    var t = ev.target;
+    if (!isTextInputEl(t)) return;
+    if (ev.defaultPrevented) return;
+    var cd = ev.clipboardData || window.clipboardData;
+    var text = '';
+    try { text = cd ? (cd.getData('text/plain') || cd.getData('Text') || '') : ''; } catch (e) { text = ''; }
+    if (!text) return;
+    text = normalizePastedText(t, text);
+    var before = String(t.value == null ? '' : t.value);
+    var s0 = typeof t.selectionStart === 'number' ? t.selectionStart : null;
+    var e0 = typeof t.selectionEnd === 'number' ? t.selectionEnd : null;
+    setTimeout(function () {
+      if (!document.body.contains(t)) return;
+      if (String(t.value == null ? '' : t.value) !== before) return;
+      if (t.isContentEditable) {
+        try { t.focus(); document.execCommand('insertText', false, text); } catch (e) {}
+        return;
+      }
+      if (s0 != null && e0 != null) { try { t.setSelectionRange(s0, e0); } catch (e) {} }
+      if (insertIntoField(t, text)) toast('붙여넣었습니다.');
+    }, 0);
+  }, true);
+
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && state.modal) { closeModal(); return; }
+    var t = ev.target;
+    // 입력칸 안의 키 입력(붙여넣기 단축키 Ctrl/Cmd+V 포함)은 가로채지 않는다.
+    if (isTextInputEl(t)) return;
     if (ev.key === 'Enter' || ev.key === ' ') {
-      var t = ev.target;
       if (t && t.getAttribute && t.getAttribute('data-action') === 'open-item') { ev.preventDefault(); t.click(); }
     }
   });
@@ -2261,7 +2370,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       +       '<div><label for="ni-category">분류</label><select id="ni-category">' + categoryOptionsHtml('') + '</select><input type="text" id="ni-category-custom" class="cat-custom" maxlength="40" placeholder="새 분류 이름 입력" hidden></div>'
       +     '</div>'
       +     '<div class="field" style="max-width:330px"><label for="ni-due">마감일 (선택)</label><input type="date" id="ni-due"><p class="due-hint" id="ni-due-hint">마감일을 넣으면 D-day로 관리할 수 있습니다</p></div>'
-      +     '<div class="field"><div class="field-head"><label for="ni-summary">내용 (선택)</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ni-polish-btn" data-action="polish-text" data-scope="ni">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ni-polish-undo" data-action="polish-undo" data-scope="ni" hidden>되돌리기</button></span></div><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea></div>'
+      +     '<div class="field"><div class="field-head"><label for="ni-summary">내용 (선택)</label><span class="field-tools"><button type="button" class="auto-title-btn" id="ni-polish-btn" data-action="polish-text" data-scope="ni">✨ 업무용 정리</button><button type="button" class="undo-btn" id="ni-polish-undo" data-action="polish-undo" data-scope="ni" hidden>되돌리기</button></span></div><textarea id="ni-summary" rows="4" placeholder="업무 내용·요청 사항을 적어 주세요"></textarea><div class="ta-tools"><button type="button" class="paste-btn" data-action="paste-clipboard" data-target="ni-summary">📋 붙여넣기</button></div></div>'
       +     '<div class="field" id="ni-attach-field">'
       +       '<label>📎 첨부파일 <span style="font-weight:600;color:var(--muted)">(선택)</span></label>'
       +       '<div class="attach-list" id="ni-attach-list">' + pendingFilesHtml() + '</div>'
