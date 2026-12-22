@@ -779,6 +779,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
       state.loading = false;
       setStore(ENTERED_STORE, '1'); setStore(USER_STORE, name); delStore(KEY_STORE);
       applyBoardData(data);
+      lastCheckAt = Date.now();
       showApp();
       render();
     } catch (e) {
@@ -791,6 +792,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
   /* ═════════ 데이터 불러오기 ═════════ */
   async function loadBoard(initial) {
     var hadData = !!state.data;
+    lastCheckAt = Date.now();
     setSyncUI(true);
     if (initial && !hadData) { state.loading = true; render(); }
     try {
@@ -822,6 +824,95 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
     }
   }
   async function reload() { await loadBoard(false); }
+
+  /* ═════════ 백그라운드 자동 동기화 (30초 주기 · 화면 복귀 시) ═════════ */
+  var SILENT_INTERVAL_MS = 30000;
+  var SILENT_MIN_GAP_MS = 5000;
+  var SILENT_TOAST_MS = 2000;
+  var silentTimer = null;
+  var silentInFlight = false;
+  var lastCheckAt = 0;
+
+  function hasOpenModal() {
+    var root = $('#modalRoot');
+    return !!(state.modal) || !!(root && root.children.length);
+  }
+  function isGateOpen() {
+    var gate = $('#gate');
+    var app = $('#app');
+    return !!(gate && !gate.hidden) || !app || !!app.hidden;
+  }
+  function isEditingField() {
+    var el = document.activeElement;
+    if (!el || el === document.body) return false;
+    if (el.isContentEditable) return true;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA') return true;
+    if (tag === 'INPUT') {
+      var type = String(el.type || 'text').toLowerCase();
+      return ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'color'].indexOf(type) < 0;
+    }
+    return false;
+  }
+  function canSilentRefresh() {
+    if (document.hidden) return false;
+    if (state.loading || state.syncing || silentInFlight) return false;
+    if (!state.data) return false;
+    if (isGateOpen()) return false;
+    if (hasOpenModal() || state.memoEditing) return false;
+    if (isEditingField()) return false;
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('#modalRoot')) return false;
+    return true;
+  }
+  function quietToast(msg) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, SILENT_TOAST_MS);
+  }
+  async function silentRefresh() {
+    var now = Date.now();
+    if (now - lastCheckAt < SILENT_MIN_GAP_MS) return false;
+    if (!canSilentRefresh()) return false;
+    lastCheckAt = now;
+    silentInFlight = true;
+    var next;
+    try {
+      var data = await jsonp('getBoard', []);
+      next = normalizeBoard(data);
+    } catch (e) {
+      silentInFlight = false;
+      return false; // 네트워크 오류는 조용히 무시한다(오류 팝업·기존 화면 유지).
+    }
+    silentInFlight = false;
+    var fp = boardFingerprint(next);
+    if (fp === state.lastFingerprint) return false;
+    // 응답을 기다리는 사이에 모달을 열거나 입력을 시작했으면 덮어쓰지 않는다.
+    if (hasOpenModal() || state.memoEditing || isEditingField()) return false;
+    state.data = next;
+    state.lastFingerprint = fp;
+    state.loadError = '';
+    if (!state.reportInit) {
+      var rs = sortedReports();
+      if (rs.length) state.expandedReports[rs[0].id] = true;
+      state.reportInit = true;
+    }
+    saveBoardCache(state.data);
+    renderAfterBackgroundChange();
+    quietToast('새 변경사항이 반영됐어요');
+    return true;
+  }
+  function startSilentSync() {
+    if (silentTimer) return;
+    silentTimer = setInterval(function () { silentRefresh(); }, SILENT_INTERVAL_MS);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) silentRefresh();
+  });
+  window.addEventListener('focus', function () { silentRefresh(); });
 
   /* ═════════ 정렬·필터 ═════════ */
   function sortedItems(list) {
@@ -2172,6 +2263,7 @@ main{padding-top:16px;padding-bottom:48px;min-height:60vh}
 
   /* ═════════ 시작 ═════════ */
   function init() {
+    startSilentSync();
     var h = (location.hash || '').replace('#', '');
     if (TABS.indexOf(h) >= 0) state.tab = h;
     if (window.ResizeObserver) {
