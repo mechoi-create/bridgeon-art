@@ -1,13 +1,13 @@
 {
  "ok": true,
  "status": "success",
- "at": "2026-12-27 07:25",
- "last_success_at": "2026-12-27 07:25",
- "added": 9,
+ "at": "2026-12-28 07:27",
+ "last_success_at": "2026-12-28 07:27",
+ "added": 11,
  "added_dates": 0,
  "added_news": 0,
  "added_videos": 0,
- "total": 3271,
+ "total": 3282,
  "mode": "자동 수집",
  "auto": true,
  "warnings": []
