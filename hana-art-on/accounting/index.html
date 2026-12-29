@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>하나 아트 ON 회계·정산 | 2027 예산 · 현금출납부 · 증빙 체크리스트</title>
+<meta name="description" content="2027 하나 아트 ON 회계·정산 도우미 — 3억 원 예산 집행 현황, 간이 현금출납부, 신용카드사회공헌재단 사업수행 업무가이드(2026.3. 개정) 증빙 체크리스트, 원천징수·예산변경 계산기, 분기보고·정산 가이드">
+<meta name="theme-color" content="#047857">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ctext x='32' y='45' font-size='34' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'%3E%ED%9A%8C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --emerald:#047857; --emerald-600:#059669; --emerald-700:#065F46; --emerald-50:#ECFDF5; --emerald-100:#D1FAE5; --emerald-200:#A7F3D0;
+  --border:#E5E7EB; --border-2:#D1D5DB; --ink:#111827; --ink-2:#374151; --muted:#6B7280; --muted-2:#9CA3AF;
+  --bg:#F8FAFC; --card:#FFFFFF; --danger:#DC2626; --danger-bg:#FEF2F2; --warn:#B45309; --warn-bg:#FFFBEB;
+  --radius:16px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.55;
+  word-break:keep-all; overflow-wrap:anywhere; -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none !important}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+input,textarea{-webkit-user-select:text;user-select:text}
+a{color:inherit}
+h1,h2,h3,h4,p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 상단 바 ── */
+.topbar{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1080px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:10px; min-width:0; flex:0 1 auto}
+.brand-logo{flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:var(--emerald); color:#fff; font-weight:800; font-size:17px; display:grid; place-items:center; letter-spacing:-.02em}
+.brand-text{min-width:0}
+.pill-row{display:flex; gap:5px; flex-wrap:wrap}
+.pill{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; line-height:1; padding:4px 7px; border-radius:999px; white-space:nowrap}
+.pill-green{background:var(--emerald-50); color:var(--emerald); border:1px solid var(--emerald-100)}
+.pill-grey{background:#F3F4F6; color:var(--muted); border:1px solid var(--border)}
+.brand-title{font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.3; white-space:nowrap}
+.qlinks{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-left:auto; max-width:100%; padding:2px 0; -webkit-overflow-scrolling:touch}
+.qlinks::-webkit-scrollbar{display:none}
+.qlink{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--ink-2); text-decoration:none; padding:7px 10px; border:1px solid var(--border); border-radius:999px; background:#fff; white-space:nowrap}
+.qlink:hover{border-color:var(--emerald-200); background:var(--emerald-50); color:var(--emerald)}
+@media (max-width:640px){
+  .topbar-inner{padding:8px 14px}
+  .brand-logo{width:30px; height:30px; font-size:15px}
+  .brand-title{font-size:15px}
+  .qlinks{margin-left:0; width:100%; order:3}
+}
+
+/* ── 레이아웃 ── */
+.wrap{max-width:1080px; margin:0 auto; padding:16px 16px 56px}
+@media(min-width:760px){ .wrap{padding:20px 24px 64px} }
+.page-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 16px; margin:6px 0 14px}
+.page-head h1{font-size:clamp(22px,5vw,28px); font-weight:800; letter-spacing:-.03em; line-height:1.25}
+.page-head p{font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5}
+.page-head p b{color:var(--ink-2)}
+.priority{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:11.5px; font-weight:700; background:#fff; border:1px solid var(--emerald-100); border-radius:10px; padding:7px 10px; color:var(--ink-2); line-height:1.45}
+.priority b{color:var(--emerald)}
+
+/* ── 탭 ── */
+.tabs{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; margin:0 -2px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+@media(min-width:900px){ .tabs{flex-wrap:wrap; overflow-x:visible} }
+.tab{flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:700; color:var(--ink-2); white-space:nowrap; line-height:1.3; transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.tab:hover{border-color:var(--emerald-200); background:var(--emerald-50)}
+.tab.active{background:var(--emerald); border-color:var(--emerald); color:#fff; box-shadow:0 4px 12px rgba(4,120,87,.22)}
+
+/* ── 카드 ── */
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:0 1px 2px rgba(15,23,42,.03); min-width:0}
+@media(min-width:760px){ .card{padding:22px} }
+.card + .card{margin-top:14px}
+.card-head{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px 12px; margin-bottom:12px}
+.card-title{font-size:16px; font-weight:800; letter-spacing:-.02em; line-height:1.35}
+.card-sub{font-size:12px; color:var(--muted); margin-top:2px; line-height:1.45}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:#fff; color:var(--ink-2); border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; line-height:1.25; white-space:nowrap; transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--border-2); background:#F9FAFB}
+.btn-primary{background:var(--emerald); border-color:var(--emerald); color:#fff}
+.btn-primary:hover{background:var(--emerald-700); border-color:var(--emerald-700)}
+.btn-sm{padding:6px 10px; font-size:12px; border-radius:8px}
+.btn-danger{color:var(--danger); border-color:#FECACA}
+.btn-row{display:flex; flex-wrap:wrap; gap:8px}
+
+/* ── 배지 ── */
+.badge{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; padding:3px 7px; border-radius:999px; line-height:1; white-space:nowrap}
+.badge-green{background:var(--emerald-50); color:var(--emerald); border:1px solid var(--emerald-100)}
+.badge-amber{background:#FEF3C7; color:#92400E; border:1px solid #FDE68A}
+.badge-red{background:#FEE2E2; color:#B91C1C; border:1px solid #FECACA}
+.badge-grey{background:#F3F4F6; color:var(--muted); border:1px solid var(--border)}
+.badge-blue{background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE}
+
+/* ── KPI ── */
+.kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+@media(min-width:900px){ .kpis{grid-template-columns:repeat(5,minmax(0,1fr))} }
+.kpi{background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; min-width:0}
+.kpi .k-label{font-size:11.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:4px; flex-wrap:wrap}
+.kpi .k-value{font-size:clamp(17px,3.6vw,22px); font-weight:800; letter-spacing:-.03em; margin-top:6px; line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.kpi .k-sub{font-size:11px; color:var(--muted); margin-top:5px; line-height:1.45}
+.kpi.k-emerald{background:var(--emerald-50); border-color:var(--emerald-200)}
+.kpi.k-emerald .k-value{color:var(--emerald)}
+.kpi.k-wide{grid-column:span 2}
+@media(min-width:900px){ .kpi.k-wide{grid-column:span 1} }
+
+/* ── 예산 진행 막대 ── */
+.budget-group{border:1px solid var(--border); border-radius:14px; overflow:hidden}
+.budget-group + .budget-group{margin-top:12px}
+.bg-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:10px 14px; background:var(--emerald-50); border-bottom:1px solid var(--emerald-100)}
+.bg-head.op{background:#F8FAFC; border-color:var(--border)}
+.bg-head .bg-name{font-size:13.5px; font-weight:800}
+.bg-head .bg-nums{font-size:11.5px; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.cat{padding:12px 14px; border-top:1px solid var(--border)}
+.cat:first-child{border-top:0}
+.cat-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.cat-name{font-size:13.5px; font-weight:700; line-height:1.35; min-width:0}
+.cat-name .sub{display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:1px; line-height:1.45}
+.cat-pct{font-size:12px; font-weight:800; color:var(--emerald); font-variant-numeric:tabular-nums; white-space:nowrap}
+.cat-pct.warn{color:#B45309}
+.cat-pct.over{color:var(--danger)}
+.bar{height:8px; background:#EEF2F6; border-radius:999px; overflow:hidden; margin:8px 0 7px}
+.bar > i{display:block; height:100%; background:var(--emerald); border-radius:999px; transition:width .3s}
+.bar > i.warn{background:#D97706}
+.bar > i.over{background:var(--danger)}
+.cat-meta{display:flex; flex-wrap:wrap; gap:1px 12px; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.cat-meta b{color:var(--ink-2); font-weight:700}
+
+/* ── 알림 ── */
+.alerts{display:grid; grid-template-columns:1fr; gap:10px}
+@media(min-width:760px){ .alerts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.alert{display:flex; gap:10px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:#fff; min-width:0}
+.alert .a-ico{flex:0 0 auto; font-size:16px; line-height:1.25}
+.alert .a-body{min-width:0}
+.alert .a-title{font-size:12.8px; font-weight:800; line-height:1.4; display:flex; align-items:center; gap:5px 6px; flex-wrap:wrap}
+.alert .a-text{font-size:11.8px; color:var(--ink-2); line-height:1.55; margin-top:3px}
+.alert .a-text b{color:var(--ink)}
+.alert.warn{border-color:#FDE68A; background:var(--warn-bg)}
+.alert.danger{border-color:#FECACA; background:var(--danger-bg)}
+.alert.ok{border-color:var(--emerald-200); background:var(--emerald-50)}
+
+/* ── 폼 ── */
+.form-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.f{display:flex; flex-direction:column; gap:4px; min-width:0}
+.f-1,.f-2,.f-3,.f-4,.f-5,.f-6{grid-column:span 2}
+.f-1{grid-column:span 1}
+@media(min-width:760px){
+  .form-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .f-1{grid-column:span 1} .f-2{grid-column:span 2} .f-3{grid-column:span 3} .f-4{grid-column:span 4} .f-5{grid-column:span 5} .f-6{grid-column:span 6}
+}
+.f label{font-size:11px; font-weight:700; color:var(--muted)}
+.input,.select,textarea.input{width:100%; height:40px; border:1px solid var(--border-2); border-radius:10px; padding:0 10px; background:#fff; font-size:13.5px; font-weight:600; color:var(--ink); outline:none; min-width:0}
+.select{padding-right:6px}
+textarea.input{height:auto; min-height:40px; padding:9px 10px; line-height:1.5; resize:vertical}
+.input:focus,.select:focus,textarea.input:focus{border-color:var(--emerald-600); box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+.input:disabled,.select:disabled{background:#F3F4F6; color:var(--muted)}
+.checkbox{display:flex; align-items:flex-start; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink-2); cursor:pointer; padding:8px 0; line-height:1.5}
+.checkbox input{width:17px; height:17px; accent-color:var(--emerald); margin:1px 0 0; flex:0 0 auto}
+
+/* ── 현금출납부 ── */
+.mini-stats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px}
+@media(min-width:760px){ .mini-stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.mini-stat{border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:#fff; min-width:0}
+.mini-stat .ms-label{font-size:11px; color:var(--muted); font-weight:700}
+.mini-stat .ms-value{font-size:15px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.mini-stat .ms-sub{font-size:10.5px; color:var(--muted); margin-top:2px; line-height:1.4}
+.filters{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0}
+@media(min-width:760px){ .filters{grid-template-columns:1.3fr .8fr .8fr 1.6fr} }
+.entry{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:12px 0; border-top:1px solid var(--border)}
+.entry:first-child{border-top:0}
+.entry-main{min-width:0; flex:1 1 auto}
+.entry-line1{display:flex; align-items:center; flex-wrap:wrap; gap:5px 6px}
+.entry-date{font-size:11.5px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums}
+.entry-desc{font-size:13.5px; font-weight:800; line-height:1.4; margin-top:4px; overflow-wrap:anywhere}
+.entry-meta{font-size:11.5px; color:var(--muted); line-height:1.5; margin-top:3px; overflow-wrap:anywhere}
+.entry-right{flex:0 0 auto; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px}
+.entry-amt{font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap}
+.entry-amt.in{color:var(--emerald)}
+.entry-amt.out{color:var(--ink)}
+.entry-bal{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.entry-actions{display:flex; gap:2px}
+.link-btn{border:0; background:none; padding:3px 5px; font-size:11.5px; font-weight:700; color:var(--muted); cursor:pointer; border-radius:6px}
+.link-btn:hover{background:#F3F4F6; color:var(--ink)}
+.link-btn.del:hover{color:var(--danger); background:#FEF2F2}
+@media (max-width:480px){
+  .entry{flex-wrap:wrap}
+  .entry-right{width:100%; flex-direction:row; align-items:center; justify-content:space-between; text-align:left; flex-wrap:wrap}
+}
+.ev-toggle{border:1px solid var(--border); background:#fff; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap}
+.ev-toggle.done{background:var(--emerald-50); border-color:var(--emerald-200); color:var(--emerald)}
+.sample-note{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; background:var(--warn-bg); border:1px solid #FDE68A; border-radius:12px; padding:9px 12px; font-size:12px; color:#78350F; margin-bottom:10px}
+.empty{text-align:center; padding:26px 14px; border:1px dashed var(--border-2); border-radius:14px; background:#FCFDFE}
+.empty .e-title{font-size:14px; font-weight:800}
+.empty .e-text{font-size:12.3px; color:var(--muted); margin-top:4px; line-height:1.55}
+.empty .btn-row{justify-content:center; margin-top:12px}
+.list-meta{font-size:11.5px; color:var(--muted); padding:2px 0 8px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums}
+
+/* ── 체크리스트 ── */
+.selector-row{display:grid; grid-template-columns:1fr; gap:10px}
+@media(min-width:760px){ .selector-row{grid-template-columns:1.6fr 1fr 1fr} }
+.quick-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.chip{border:1px solid var(--border); background:#fff; border-radius:999px; padding:7px 11px; font-size:12px; font-weight:700; color:var(--ink-2); white-space:nowrap}
+.chip:hover{border-color:var(--emerald-200); background:var(--emerald-50)}
+.chip.active{background:var(--emerald); border-color:var(--emerald); color:#fff}
+.check-sec{margin-top:14px}
+.check-sec h4{font-size:12.5px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.check-item{display:flex; align-items:flex-start; gap:9px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; margin-top:6px; font-size:12.8px; line-height:1.5; cursor:pointer; background:#fff}
+.check-item input{width:17px; height:17px; accent-color:var(--emerald); margin:1px 0 0; flex:0 0 auto}
+.check-item.done{background:var(--emerald-50); border-color:var(--emerald-200)}
+.check-item .ci-hint{display:block; font-size:11px; color:var(--muted); margin-top:2px; font-weight:500}
+.note-list{margin:8px 0 0; padding-left:18px; font-size:12px; color:var(--ink-2); line-height:1.65}
+.note-list li + li{margin-top:2px}
+.warnbox{background:var(--warn-bg); border:1px solid #FDE68A; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.55; color:#78350F; margin-top:10px}
+.warnbox b{color:#92400E}
+.dangerbox{background:var(--danger-bg); border:1px solid #FECACA; border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.55; color:#991B1B; margin-top:10px}
+.infobox{background:var(--emerald-50); border:1px solid var(--emerald-200); border-radius:12px; padding:10px 12px; font-size:12.3px; line-height:1.55; color:var(--ink-2); margin-top:10px}
+.infobox b{color:var(--ink)}
+.neutralbox{background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.3px; line-height:1.55; color:var(--ink-2); margin-top:10px}
+.table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:10px; border:1px solid var(--border); border-radius:12px}
+table.tbl{width:100%; border-collapse:collapse; font-size:12px; min-width:520px}
+.tbl th,.tbl td{padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; line-height:1.5}
+.tbl th{background:#F8FAFC; font-size:11.5px; font-weight:800; color:var(--ink-2); white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.num,.tbl th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.tbl tr.hl td{background:var(--emerald-50)}
+.tbl tr.catrow td{background:#F8FAFC; font-weight:800}
+.tbl tr.subrow td:first-child{padding-left:24px}
+.tbl tr.totalrow td{background:var(--emerald-50); font-weight:800}
+.tbl .tl-sub{display:block; font-size:10.5px; color:var(--muted); font-weight:500; margin-top:1px}
+
+/* ── 계산기 ── */
+.calc-grid{display:grid; grid-template-columns:1fr; gap:14px}
+@media(min-width:820px){ .calc-grid{grid-template-columns:1fr 1fr} }
+.seg{display:inline-flex; background:#F3F4F6; border-radius:10px; padding:3px; gap:2px; flex-wrap:wrap}
+.seg button{border:0; background:transparent; padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--muted)}
+.seg button.active{background:#fff; color:var(--emerald); box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.result-list{margin-top:12px; border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.result-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-top:1px solid var(--border); font-size:12.8px}
+.result-row:first-child{border-top:0}
+.result-row .r-label{color:var(--ink-2); font-weight:600; line-height:1.4}
+.result-row .r-label small{display:block; font-size:10.5px; color:var(--muted); font-weight:500}
+.result-row .r-val{font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap}
+.result-row.total{background:var(--emerald-50)}
+.result-row.total .r-val{color:var(--emerald); font-size:15px}
+.rule-steps{margin:8px 0 0; padding-left:18px; font-size:12.3px; color:var(--ink-2); line-height:1.65}
+.rule-steps li + li{margin-top:2px}
+
+/* ── 보고·정산 ── */
+.timeline{position:relative; margin-top:6px; padding-left:22px}
+.timeline:before{content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px; background:var(--emerald-100)}
+.tl-item{position:relative; padding:0 0 16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:before{content:""; position:absolute; left:-19px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--emerald); border:2px solid #fff; box-shadow:0 0 0 1px var(--emerald-200)}
+.tl-item.past:before{background:var(--muted-2); box-shadow:0 0 0 1px var(--border-2)}
+.tl-item.final:before{background:#B45309; box-shadow:0 0 0 1px #FDE68A}
+.tl-date{font-size:12px; font-weight:800; color:var(--emerald); font-variant-numeric:tabular-nums; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px}
+.tl-item.final .tl-date{color:#92400E}
+.tl-title{font-size:13.5px; font-weight:800; line-height:1.4; margin-top:1px}
+.tl-desc{font-size:12px; color:var(--ink-2); line-height:1.55; margin-top:2px}
+
+/* ── 원문 검색 ── */
+.search-box{display:flex; gap:8px}
+.search-box .input{height:44px; font-size:14px; flex:1 1 auto; min-width:0}
+.search-results{margin-top:12px}
+.sr{background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:8px}
+.sr-sec{font-size:10.5px; font-weight:800; color:var(--emerald); letter-spacing:.02em}
+.sr-title{font-size:13.2px; font-weight:800; margin-top:2px; line-height:1.4}
+.sr-text{font-size:12.3px; color:var(--ink-2); line-height:1.65; margin-top:4px; white-space:pre-line}
+mark{background:#FEF08A; padding:0 1px; border-radius:2px}
+
+/* ── 토스트·푸터 ── */
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(10px); background:#111827; color:#fff; font-size:12.5px; font-weight:700; padding:10px 14px; border-radius:10px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:100; max-width:calc(100vw - 32px); text-align:center; line-height:1.45}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.foot{margin-top:28px; border-top:1px solid var(--border); padding-top:14px; font-size:11.5px; color:var(--muted); line-height:1.65}
+.foot .f-links{display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:8px}
+.foot a{color:var(--emerald); font-weight:700; text-decoration:none}
+.foot p + p{margin-top:4px}
+
+@media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
+
+@media print{
+  .topbar,.tabs,.qlinks,.foot,.no-print,.toast,.quick-chips{display:none !important}
+  body{background:#fff}
+  .wrap{max-width:none; padding:0}
+  .card{border-color:#CBD5E1; box-shadow:none; break-inside:avoid; padding:14px}
+  .tbl{min-width:0}
+  .table-wrap{overflow:visible}
+  .panel{display:none !important}
+  .panel.active{display:block !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">회</div>
+      <div class="brand-text">
+        <div class="pill-row"><span class="pill pill-green">2027 하나 아트 ON</span><span class="pill pill-grey">신카재단 가이드 2026.3 기준</span></div>
+        <div class="brand-title">하나 아트 ON 회계·정산</div>
+      </div>
+    </div>
+    <nav class="qlinks" aria-label="빠른 연결">
+      <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/" target="_blank" rel="noopener">모집 사이트 ↗</a>
+      <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/edu-log/" target="_blank" rel="noopener">교육일지·지급증 ↗</a>
+      <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/draft-helper/" target="_blank" rel="noopener">업무 문구 생성기 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>📊 회계·정산 한눈에</h1>
+      <p>2027년 총 사업비 <b>300,000,000원</b> · <b>2026-12-22 최종 사업계획서(15명 기준)</b> · 모든 기록은 이 브라우저에만 저장됩니다</p>
+    </div>
+    <div class="priority" title="가이드 기본 원칙 — 처리 기준 우선순위">우선순위 <b>재단 승인 공문</b> &gt; 사업수행 업무가이드 &gt; 기관 내부 규정 &gt; 기관 내부 품의</div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="회계·정산 메뉴">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="dashboard" id="tab-btn-dashboard">📊 대시보드</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ledger" id="tab-btn-ledger">📒 현금출납부</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="checklist" id="tab-btn-checklist">✅ 증빙 체크리스트</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="calc" id="tab-btn-calc">🧮 계산기</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="report" id="tab-btn-report">📋 보고·정산</button>
+  </nav>
+
+  <!-- ══════════ 1. 대시보드 ══════════ -->
+  <section class="panel active" id="panel-dashboard" data-panel="dashboard" role="tabpanel" aria-labelledby="tab-btn-dashboard">
+    <div class="kpis" aria-label="핵심 지표">
+      <div class="kpi k-emerald">
+        <div class="k-label">총 사업비</div>
+        <div class="k-value" id="kpiTotal">300,000,000원</div>
+        <div class="k-sub">2026-12-22 최종 사업계획서(15명 기준)<br>직접 264,000,000원(88%) · 운영 36,000,000원(12%)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">누적 집행액</div>
+        <div class="k-value" id="kpiSpent">0원</div>
+        <div class="k-sub" id="kpiSpentSub">기록 0건</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">잔액</div>
+        <div class="k-value" id="kpiBalance">300,000,000원</div>
+        <div class="k-sub" id="kpiBalanceSub">예산(A) + 이자(B) − 집행(C)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">집행률</div>
+        <div class="k-value" id="kpiRate">0%</div>
+        <div class="k-sub">C ÷ (A+B) = 누적 집행액 ÷ (총 사업비 + 이자수입)</div>
+      </div>
+      <div class="kpi k-wide">
+        <div class="k-label">이자수입 <span class="badge badge-amber">별도 표기</span></div>
+        <div class="k-value" id="kpiInterest">0원</div>
+        <div class="k-sub">수입결의서 결재 후 직접사업비 예산에 포함해 지출 · 총 지출 금액에 이자금액 별도 표기</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card-head">
+        <div>
+          <div class="card-title">예산 집행 현황</div>
+          <div class="card-sub">2026-12-22 최종 사업계획서(15명 기준) · 직접사업비 88% · 운영비 12%(가이드 상한 15% 이내) · 막대는 집행률</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" type="button" data-goto="ledger">+ 현금출납부 기록</button>
+          <button class="btn btn-sm" type="button" data-goto="checklist">증빙 확인</button>
+        </div>
+      </div>
+      <div id="budgetBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">지금 확인할 것</div>
+          <div class="card-sub">현금출납부 기록에 따라 자동으로 바뀌는 알림 + 2026.3 가이드 핵심 기준</div>
+        </div>
+      </div>
+      <div id="liveAlerts" class="alerts" style="margin-bottom:10px" hidden></div>
+      <div class="alerts" id="guideAlerts"></div>
+    </div>
+  </section>
+  <!-- ══════════ 2. 현금출납부 ══════════ -->
+  <section class="panel" id="panel-ledger" data-panel="ledger" role="tabpanel" aria-labelledby="tab-btn-ledger" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="ledgerFormTitle">새 기록 추가</div>
+          <div class="card-sub">수입·지출을 한 줄씩 기록하면 대시보드·세목 잔액이 바로 바뀝니다. 모든 기록은 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다.</div>
+        </div>
+      </div>
+      <form id="entryForm" novalidate>
+        <div class="form-grid">
+          <div class="f f-1"><label for="f_date">날짜 *</label><input class="input" type="date" id="f_date" required></div>
+          <div class="f f-1"><label for="f_kind">구분 *</label><select class="select" id="f_kind"><option value="expense">지출</option><option value="income">수입</option></select></div>
+          <div class="f f-2"><label for="f_cat">예산 비목 *</label><select class="select" id="f_cat"></select></div>
+          <div class="f f-2"><label for="f_sub">세목</label><select class="select" id="f_sub"></select></div>
+
+          <div class="f f-3"><label for="f_desc">내용 · 적요 *</label><input class="input" type="text" id="f_desc" placeholder="예: 2월 1회차 교육지원비" maxlength="120" autocomplete="off"></div>
+          <div class="f f-2"><label for="f_vendor">거래처</label><input class="input" type="text" id="f_vendor" placeholder="예: ○○교습소 / 강사명" maxlength="60" autocomplete="off"></div>
+          <div class="f f-1"><label for="f_amount">금액(원) *</label><input class="input" type="text" inputmode="numeric" id="f_amount" placeholder="0" autocomplete="off"></div>
+
+          <div class="f f-2"><label for="f_method">결제수단</label><select class="select" id="f_method"><option value="card">전용카드</option><option value="transfer">계좌이체</option><option value="cash">현금</option><option value="auto">자동이체</option><option value="etc">기타</option></select></div>
+          <div class="f f-4" style="justify-content:flex-end"><label class="checkbox"><input type="checkbox" id="f_evidence"> 증빙 확보 완료 (적격증빙·결의서 편철)</label></div>
+          <div class="f f-6"><label for="f_memo">메모</label><input class="input" type="text" id="f_memo" placeholder="예: 비교견적 2곳 첨부 / 원천세 3.3% 공제 후 지급" maxlength="200" autocomplete="off"></div>
+        </div>
+        <div class="btn-row" style="margin-top:12px; justify-content:flex-end">
+          <button type="button" class="btn" id="cancelEdit" hidden>수정 취소</button>
+          <button type="submit" class="btn btn-primary" id="saveEntry">기록 저장</button>
+        </div>
+        <p class="small muted" style="margin-top:8px; line-height:1.55">* 1증빙 1회계처리 — 한 개의 증빙은 현금출납부의 한 행에 기록하는 것이 가이드 원칙입니다. 지출결의서는 통장 일자 기준으로 편철하고, 수입결의서는 별도로 관리합니다.</p>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">현금출납부</div>
+          <div class="card-sub">간이 현금출납부 · 실제 제출은 재단 배포 양식(붙임4 엑셀)에 옮겨 적으세요</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" type="button" id="btnCsv">CSV 내보내기</button>
+          <button class="btn btn-sm" type="button" id="btnBackup">백업 저장</button>
+          <button class="btn btn-sm" type="button" id="btnRestore">불러오기</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="mini-stats" id="ledgerStats"></div>
+      <div class="filters">
+        <div class="f"><label for="flt_cat">비목</label><select class="select" id="flt_cat"></select></div>
+        <div class="f"><label for="flt_kind">구분</label><select class="select" id="flt_kind"><option value="">전체</option><option value="income">수입</option><option value="expense">지출</option></select></div>
+        <div class="f"><label for="flt_month">월</label><select class="select" id="flt_month"><option value="">전체</option></select></div>
+        <div class="f"><label for="flt_q">검색</label><input class="input" type="search" id="flt_q" placeholder="내용·거래처·메모"></div>
+      </div>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 증빙 체크리스트 ══════════ -->
+  <section class="panel" id="panel-checklist" data-panel="checklist" role="tabpanel" aria-labelledby="tab-btn-checklist" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">지출 전 3초 자가진단</div>
+          <div class="card-sub">체크가 안 되는 항목이 있으면 지출 전에 멈추고 확인하세요 · 체크 상태는 이 브라우저에 저장됩니다</div>
+        </div>
+        <span class="badge badge-green" id="selfScore">0 / 6</span>
+      </div>
+      <div id="selfCheckList"></div>
+      <button class="btn btn-sm no-print" type="button" id="resetSelf" style="margin-top:8px">자가진단 초기화</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">✅ 지출·계약 증빙 체크리스트</div>
+          <div class="card-sub">2026년 신카재단 사업수행 업무가이드(2026.3. 개정) 붙임1 거래유형별 증빙서류 기준 · 유형과 금액을 고르면 필요한 서류·한도·주의사항이 나옵니다</div>
+        </div>
+      </div>
+      <div class="selector-row">
+        <div class="f"><label for="chk_type">지출·수입 유형</label><select class="select" id="chk_type"></select></div>
+        <div class="f"><label for="chk_amount">금액(원)</label><input class="input" type="text" inputmode="numeric" id="chk_amount" placeholder="예: 2,500,000" autocomplete="off"></div>
+        <div class="f"><label for="chk_pay">결제수단</label><select class="select" id="chk_pay"><option value="card">전용카드</option><option value="transfer">계좌이체</option><option value="cash">현금</option><option value="etc">기타</option></select></div>
+      </div>
+      <div class="quick-chips" id="quickTypes" aria-label="자주 쓰는 유형"></div>
+      <div id="chkResult" style="margin-top:6px"></div>
+      <div class="btn-row no-print" style="margin-top:12px">
+        <button class="btn btn-sm" type="button" id="btnPrintCheck">🖨 이 체크리스트 인쇄</button>
+        <button class="btn btn-sm" type="button" id="btnResetCheck">이 체크리스트 초기화</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">경비 예산편성 기준표</div>
+          <div class="card-sub">가이드 p.6 — 강사비·자문비·세미나·회의비·출장여비 한도 (한도 초과 지급은 기부금 사용 기준 미준수)</div>
+        </div>
+      </div>
+      <div class="f" style="max-width:260px"><label for="gradeSel">강사 등급 강조</label><select class="select" id="gradeSel"></select></div>
+      <div id="feeTables"></div>
+    </div>
+  </section>
+  <!-- ══════════ 4. 계산기 ══════════ -->
+  <section class="panel" id="panel-calc" data-panel="calc" role="tabpanel" aria-labelledby="tab-btn-calc" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">🧮 원천징수 계산기</div>
+          <div class="card-sub">세전 지급액 기준 · 국세(소득세)와 지방세(지방소득세)를 분리 표시 · 참고용(실제 신고는 원천세 신고서로 확인)</div>
+        </div>
+      </div>
+      <div class="calc-grid">
+        <div>
+          <div class="f"><label for="wt_amount">세전 지급액(원)</label><input class="input" type="text" inputmode="numeric" id="wt_amount" value="1,000,000" autocomplete="off"></div>
+          <div style="margin-top:10px">
+            <div class="small muted" style="font-weight:700; margin-bottom:4px">소득 구분</div>
+            <div class="seg" id="wtSeg" role="group" aria-label="소득 구분">
+              <button type="button" data-wt="biz" class="active">사업소득 3.3%</button>
+              <button type="button" data-wt="other">기타소득 8.8%</button>
+              <button type="button" data-wt="wage">근로소득</button>
+            </div>
+          </div>
+          <div id="wtNote" class="infobox"></div>
+        </div>
+        <div id="wtResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">예산 전용·변경 기준</div>
+          <div class="card-sub">가이드 4장 사업 변경 신청 및 재승인 · 준수도 평가 감점 기준</div>
+        </div>
+      </div>
+      <div id="budgetChangeRule"></div>
+      <div class="calc-grid" style="margin-top:12px">
+        <div>
+          <div class="f"><label for="bc_cat">대상 비목</label><select class="select" id="bc_cat"></select></div>
+          <div class="f" style="margin-top:8px"><label for="bc_amt">변경(전용) 금액(원)</label><input class="input" type="text" inputmode="numeric" id="bc_amt" placeholder="예: 1,500,000" autocomplete="off"></div>
+        </div>
+        <div id="bcResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">예산 비목·세목 배분표</div>
+          <div class="card-sub">2026-12-22 최종 사업계획서 · 집행액은 현금출납부 기록에서 실시간 반영</div>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="tbl" id="subTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 5. 보고·정산 ══════════ -->
+  <section class="panel" id="panel-report" data-panel="report" role="tabpanel" aria-labelledby="tab-btn-report" hidden>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">📋 분기 보고 · 최종 정산 · 반납 일정</div>
+          <div class="card-sub">2027년 사업기간(1~12월) 기준 · 가이드 일정 참고표 · 오늘 날짜 기준 D-day 자동 표시</div>
+        </div>
+      </div>
+      <div class="timeline" id="reportTimeline"></div>
+      <ul class="note-list">
+        <li>사업 변경: <b>변경 전</b> 변경 요청 공문 제출 후 승인 처리</li>
+        <li>현장 점검: 사업기간 내 1회 (사업·회계 점검)</li>
+        <li>기부금 환수: 목적 외 사용·인허가 취소 시 통지일로부터 30일 이내</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">최종 정산·반납 체크리스트</div>
+          <div class="card-sub">사업 종료(2027-12-31) 후 1개월 이내 · 체크 상태는 이 브라우저에 저장됩니다</div>
+        </div>
+        <span class="badge badge-green" id="settleScore">0 / 0</span>
+      </div>
+      <div id="settleList"></div>
+      <button class="btn btn-sm no-print" type="button" id="resetSettle" style="margin-top:8px">체크 초기화</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">🔎 가이드 원문 검색</div>
+          <div class="card-sub">2026년 신카재단 사업수행 업무가이드(2026.3. 개정, 32쪽) 핵심 조항·거래유형별 증빙 발췌에서 즉시 검색</div>
+        </div>
+      </div>
+      <div class="search-box">
+        <input class="input" type="search" id="guideSearch" placeholder="예: 이자, 비교견적, 수의계약, 강사비, 식비, 반납, 개인정보, 홍보" autocomplete="off">
+        <button class="btn" id="guideSearchClear" type="button">지우기</button>
+      </div>
+      <div class="quick-chips" id="searchChips" aria-label="자주 찾는 규정"></div>
+      <div class="small muted" id="searchMeta" style="margin-top:10px"></div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap" style="padding-top:0; padding-bottom:40px">
+    <div class="f-links">
+      <a href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/" target="_blank" rel="noopener">모집 사이트 ↗</a>
+      <a href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/edu-log/" target="_blank" rel="noopener">교육일지·지급증 ↗</a>
+      <a href="https://mechoi-create.github.io/bridgeon-art/draft-helper/" target="_blank" rel="noopener">업무 문구 생성기 ↗</a>
+    </div>
+    <p><b>근거 자료</b> · 2026년 신용카드사회공헌재단 사업수행 업무가이드(2026.3. 개정, 32쪽) · 2027 하나 아트 ON 최종 사업계획서(2026-12-22, 15명 기준, 총 3억 원)</p>
+    <p>최종 정산·집행 기준은 <b>재단 승인 공문 → 사업수행 업무가이드 → 기관 내부 규정 → 기관 내부 품의</b> 순으로 확인하세요. 이 화면은 업무 참고용이며, 재단 공문과 가이드 원문이 우선합니다.</p>
+    <p>기록은 서버로 전송되지 않고 이 브라우저에만 저장됩니다. 폰과 PC의 저장소는 서로 다르니 [백업 저장]으로 JSON을 받아 두세요. 브라우저 기록을 지우면 저장된 기록도 사라집니다.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+
+/* ═════════════════════════════════════════════════════════
+   데이터 — 2027 하나 아트 ON 최종 예산(2026-12-22, 15명 기준)
+   + 2026년 신용카드사회공헌재단 사업수행 업무가이드(2026.3. 개정)
+   ═════════════════════════════════════════════════════════ */
+const BUDGET = {
+  total: 300000000,
+  direct: 264000000,
+  operating: 36000000,
+  label: '2026-12-22 최종 사업계획서(15명 기준)',
+  cats: [
+    {id:'edu', group:'direct', name:'미술전문 교육지원', budget:136000000, subs:[
+      {id:'edu_fee', name:'교육지원비', budget:132000000, note:'800,000원 × 11개월 × 15명'},
+      {id:'edu_ws', name:'전체 워크숍', budget:4000000}
+    ]},
+    {id:'res', group:'direct', name:'레지던시', budget:66000000, subs:[
+      {id:'res_space', name:'공간대여', budget:55000000, note:'월 5,000,000원 × 11개월 (부가세 포함)'},
+      {id:'res_prog', name:'프로그램 진행비', budget:11000000}
+    ]},
+    {id:'trip', group:'direct', name:'작가 스케치 여행', budget:21000000, subs:[
+      {id:'trip_1', name:'국내 스케치 여행', budget:21000000}
+    ]},
+    {id:'video', group:'direct', name:'포트폴리오(홍보) 영상', budget:18000000, subs:[
+      {id:'video_1', name:'홍보영상 제작 (4편)', budget:18000000}
+    ]},
+    {id:'exhibit', group:'direct', name:'전시', budget:16000000, subs:[
+      {id:'ex_space', name:'전시 대관', budget:11000000},
+      {id:'ex_trans', name:'운송·설치', budget:3000000},
+      {id:'ex_promo', name:'홍보물', budget:2000000}
+    ]},
+    {id:'goods', group:'direct', name:'굿즈 제작', budget:7000000, subs:[
+      {id:'goods_1', name:'굿즈 제작', budget:7000000}
+    ]},
+    {id:'staff', group:'operating', name:'사업전담인력', budget:30000000, subs:[
+      {id:'staff_1', name:'사업전담인력', budget:30000000}
+    ]},
+    {id:'admin', group:'operating', name:'행정·운영비', budget:6000000, subs:[
+      {id:'admin_1', name:'행정·운영비', budget:6000000}
+    ]}
+  ]
+};
+
+const INCOME_CATS = [
+  {id:'donation', name:'기부금·후원금·배분금 수입'},
+  {id:'interest', name:'이자수입'},
+  {id:'point', name:'포인트수입'},
+  {id:'carry', name:'전기이월수입'},
+  {id:'other_income', name:'기타수입'},
+  {id:'refund', name:'지출 재입금·지출취소'}
+];
+
+const METHODS = { card:'전용카드', transfer:'계좌이체', cash:'현금', auto:'자동이체', etc:'기타' };
+const CAT_BY_ID = {};
+BUDGET.cats.forEach(c => { CAT_BY_ID[c.id] = c; c.subs.forEach(s => { s.cat = c.id; }); });
+const INC_BY_ID = {};
+INCOME_CATS.forEach(c => { INC_BY_ID[c.id] = c; });
+
+/* ── 거래유형별 증빙서류 (가이드 붙임1 원문 기반) ── */
+const CHECK_TYPES = [
+  {id:'income_carry', group:'수입', name:'전기이월수입', desc:'기부금 전기이월액', ev:'계좌이체확인증', extra:[], attach:[], notes:[]},
+  {id:'income_donation', group:'수입', name:'기부금·후원금·배분금 수입', desc:'기부금·후원금·배분금 입금액', ev:'계좌이체확인증', extra:[], attach:[], notes:['입금된 기부금의 기부금영수증은 발행 불필요','기부금 입금 시 수입결의서를 작성해 기관 내부결재를 득한 뒤 현금출납부에 기록']},
+  {id:'income_interest', group:'수입', name:'이자수입', desc:'기부금 수령 이후 사업기간 내 해당 통장에서 발생한 이자수입', ev:'계좌이체확인증 또는 이자소득원천징수영수증', extra:[], attach:[], notes:['사업기간에 발생한 이자는 수입결의서 작성/결재 후 직접사업비 예산에 포함시켜 지출','이자를 직접사업비 예산에 포함한 경우 총 지출 금액에 이자금액을 별도 표기','기부금 반납 후 발생하는 이자는 기관의 잡수입으로 처리']},
+  {id:'income_point', group:'수입', name:'포인트수입', desc:'카드포인트 등 수입액', ev:'계좌이체확인증', extra:[], attach:[], notes:['카드·멤버십 포인트는 원칙적으로 개인 명의로 적립 불가, 사업기간 중 현금화 시 해당 사업 용도로 사용']},
+  {id:'income_other', group:'수입', name:'기타수입', desc:'그 외의 수입', ev:'계좌이체확인증', extra:[], attach:[], notes:[]},
+  {id:'refund', group:'지출', name:'재입금·지출취소', desc:'지출 오류금액을 재입금할 경우 또는 결재금액 취소의 경우(지출의 마이너스 처리)', ev:'계좌이체확인증', extra:[], attach:[], notes:[]},
+  {id:'labor_work', group:'지출', name:'인건비(근로소득)', desc:'기관 내부인원에 대한 근로소득', ev:'원천세 신고 영수증(해당시)', extra:['급여명세서','계좌이체확인증'], attach:[], notes:['근로소득은 「근로소득 간이세액표」와 4대보험을 적용해 원천징수 — 급여명세서 첨부'], limit:'labor_work'},
+  {id:'labor_day', group:'지출', name:'인건비(일용소득)', desc:'', ev:'원천세 신고 영수증(해당시)', extra:['인건비 산출내역','계좌이체확인증'], attach:['통장사본'], notes:[]},
+  {id:'labor_biz', group:'지출', name:'인건비(사업소득) — 강사비·자문비 등', desc:'강사비, 자문비 등', ev:'원천세 신고 영수증(해당시)', extra:['인건비 산출내역','계좌이체확인증'], attach:['이력서·강사 자격증 사본(해당시)','자문 결과보고(해당시)','통장사본'], notes:['해당 인건비의 산출내역(시간·급수·회차)을 반드시 명시','내부 직원·특수관계자 지급 불가 (사업계획서 운영비 편성 시 제외)','동일 건에 대하여 강사비·회의참석비·세미나 등 중복 지급 불가'], limit:'lecture'},
+  {id:'labor_other', group:'지출', name:'인건비(기타소득) — 강사비·자문비 등', desc:'강사비, 자문비 등', ev:'원천세 신고 영수증(해당시)', extra:['인건비 산출내역','계좌이체확인증'], attach:['이력서·강사 자격증 사본(해당시)','자문 결과(해당시)','통장사본'], notes:['해당 인건비의 산출내역(시간·급수·회차)을 반드시 명시','내부 직원·특수관계자 지급 불가 (사업계획서 운영비 편성 시 제외)','동일 건에 대하여 강사비·회의참석비·세미나 등 중복 지급 불가'], limit:'lecture'},
+  {id:'labor_retire', group:'지출', name:'인건비(퇴직소득)', desc:'기관 내부인원에 대한 퇴직소득', ev:'원천세 신고 영수증(해당시)', extra:['인건비 산출내역','계좌이체확인증'], attach:[], notes:[]},
+  {id:'goods', group:'지출', name:'물품·재료·장비·비품의 제작·구입', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['계약서(해당시)','입찰 서류 또는 견적서·비교견적서','증빙사진'], attach:['통장사본(해당시)','사업자등록증 또는 고유번호증(해당시)'], notes:['2천만원 초과 시 공개경쟁입찰','2백만원 이상 ~ 2천만원 이하 비교견적 (나라장터 종합쇼핑몰 등록 물품 즉시 구매 가능)','50만원 이상 장비·비품 구매 시 비품관리대장 작성 필수 + 증빙사진 필수','다과 등 소모품류 50만원 미만 증빙사진 제외 (카메라, 책상 등 재산성 물품은 사진 필수)'], proc:true, asset:true, photo:true},
+  {id:'venue', group:'지출', name:'버스대절비, 장소대관비', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['계약서(해당시)','입찰 서류 또는 견적서·비교견적서'], attach:['통장사본(해당시)','사업자등록증 또는 고유번호증(해당시)'], notes:['2천만원 초과 시 공개 입찰','2백만원 이상 ~ 2천만원 이하 비교견적'], proc:true},
+  {id:'promo', group:'지출', name:'자료집·현수막·기념품·홍보물·연구개발·디자인·홈페이지의 제작·구입', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['계약서(해당시)','입찰 서류 또는 견적서·비교견적서','증빙사진(시안, 결과물, 실사 등)'], attach:['통장사본(해당시)','사업자등록증 또는 고유번호증(해당시)'], notes:['2천만원 초과 시 공개 입찰','2백만원 이상 ~ 2천만원 이하 비교견적','자료집·기념품·홍보물 등 제작 시 재단 CI 필수','내부 직원·특수관계자 지급 불가'], proc:true, ci:true, photo:true},
+  {id:'activity', group:'지출', name:'외부활동·문화체험·워크숍·행사', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['증빙사진(또는 결과보고서)'], attach:[], notes:['외부활동·문화체험·워크숍·행사 단체사진(결과보고서로 대체 가능)'], photo:true},
+  {id:'meeting_food', group:'지출', name:'회의비(회의진행비) — 다과·식사', desc:'다과, 식사 비용 등', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:[], attach:['회의록'], notes:['참석자가 내부직원·특수관계자만으로 이루어진 회의는 불가','주류 구입, 유흥주점 등 사용 불가','다과비 1인 최대 8,000원 · 식사비 1인 최대 20,000원'], limit:'meeting_food'},
+  {id:'meeting_attend', group:'지출', name:'회의비(회의참석비) — 교통비·거마비 등', desc:'회의 참석자에게 지급되는 교통비, 거마비 등', ev:'계좌이체확인증', extra:[], attach:['회의록','통장사본'], notes:['당사자 명의 통장으로만 이체 가능','내부 직원·특수관계자 지급 불가','시간당 10만원, 1일 최대 20만원','온라인 회의 지급 불가','동일 건에 대하여 강사비·회의참석비 등 중복 지급 불가'], limit:'meeting_attend'},
+  {id:'construction', group:'지출', name:'공사·개보수', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['계약서','증빙사진','입찰 서류 또는 견적서·비교견적서'], attach:['공사 관련 서류'], notes:['2천만원 초과 시 공개 입찰','2백만원 이상 ~ 2천만원 이하 비교견적'], proc:true, photo:true},
+  {id:'online', group:'지출', name:'온라인강의', desc:'', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:['계약서(해당시)','입찰 서류 또는 견적서·비교견적서'], attach:[], notes:['2천만원 초과 시 공개 입찰','2백만원 이상 ~ 2천만원 이하 비교견적'], proc:true},
+  {id:'realestate', group:'지출', name:'부동산임대차', desc:'', ev:'(세금)계산서 또는 계좌이체확인증', extra:['계약서','견적서·비교견적서','부동산 등기사항전부증명서'], attach:[], notes:[]},
+  {id:'org', group:'지출', name:'기관운영비', desc:'', ev:'계좌이체확인증', extra:[], attach:[], notes:['기관명의 통장으로만 이체 가능'], limit:'org'},
+  {id:'repay', group:'지출', name:'기부금 반납', desc:'', ev:'계좌이체확인증', extra:[], attach:[], notes:['미집행 금액 및 이자 잔액은 사업 종료 후 1개월 이내 반납, 반납 전 공문(반납금액·반납일시·통장사본) 제출','1만원 이하 잡수입 처리 가능, 1만원 초과 시 전액 반납','반납계좌: 신한은행 100-032-125948 / 예금주 신용카드 사회공헌재단']},
+  {id:'reallocate', group:'지출', name:'2차배분(타기관·타단체 지원)', desc:'', ev:'계좌이체확인증', extra:['2차 배분사업 결과보고서'], attach:[], notes:['배분금액 정산 내용이 포함된 결과보고서 제출','2차 배분 증빙서류는 수행기관 자체 검증 필요']},
+  {id:'trip', group:'지출', name:'출장비·활동비 (카드결제 등)', desc:'출장비 또는 자원봉사자 등에 대한 교통비·식사비', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:[], attach:[], notes:['식비는 회의비(진행비)에 준하여 지급 (1식 2만원 한도)','특급호텔 또는 특실 이용 시 숙박비 지원 불가']},
+  {id:'trip_cash', group:'지출', name:'출장비·활동비 (실비/정액 지급시)', desc:'출장비 또는 자원봉사자 등에 대한 교통비·식사비 실비 지급 또는 일비 등 정액 지급액', ev:'계좌이체확인증, (실비 지급시) 지출건 관련 증빙', extra:[], attach:[], notes:['당사자 명의 통장으로만 이체 가능','업무가이드 및 내규에 따라 지급']},
+  {id:'transport', group:'지출', name:'교통비(철도·항공권·택시)·보험료', desc:'승차권, 여행자보험 등', ev:'카드전표, 현금영수증, 영수증 중 1건', extra:[], attach:['(해당시) 보험증서'], notes:[]},
+  {id:'medical', group:'지출', name:'진료비', desc:'', ev:'카드전표, 현금영수증, 영수증 중 1건', extra:['진료비 영수증'], attach:[], notes:['진료비 세부내역을 알 수 있는 자료 첨부']},
+  {id:'meal', group:'지출', name:'식사비', desc:'식사비 1인 2만원 이하 (대관 등의 계약으로 인한 불가피한 상황일 경우 사유 및 금액을 기재한 내부 품의 후 가능)', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:[], attach:[], notes:['증빙서류에 1인 평균가 내역 기재','기준초과 식비는 기부금 사용 기준 미준수 — 대관 등 특별한 사유가 있어 내부 품의로 초과 사유·금액을 기재한 경우만 예외'], limit:'meal'},
+  {id:'snack', group:'지출', name:'다과비', desc:'다과비 1인 8천원 이하 (대관 등의 계약으로 인한 불가피한 상황일 경우 사유 및 금액을 기재한 내부 품의 후 가능)', ev:'카드전표, (세금)계산서, 현금영수증 중 1건', extra:[], attach:[], notes:['증빙서류에 1인 평균가 내역 기재','기준초과 다과비는 기부금 사용 기준 미준수 — 대관 등 특별한 사유가 있어 내부 품의로 초과 사유·금액을 기재한 경우만 예외'], limit:'snack'},
+  {id:'etc', group:'지출', name:'기타지출', desc:'', ev:'카드전표, (세금)계산서, 현금영수증, 계좌이체확인증 중 1건', extra:[], attach:[], notes:[]}
+];
+const TYPE_BY_ID = {};
+CHECK_TYPES.forEach(t => { TYPE_BY_ID[t.id] = t; });
+
+/* ── 경비 예산편성 기준표 (가이드 p.6) ── */
+const LECTURE_GRADES = [
+  {g:'1급', q:'대학 정교수 이상 · 활동경력 20년 이상 해당 강의 분야 종사자 · 전현직 3급 이상 공무원 · 기업·공공기관·사회복지기관 임원·책임연구원 상당 8년 이상 경력자 · 기타 이에 준하는 인사', h1:300000, ex:200000},
+  {g:'2급', q:'대학 조교수 이상, 전문대학 부교수 이상 · 활동경력 15년 이상 · 전현직 4급 이상 공무원 · 기업·공공기관·사회복지기관 부장·책임연구원 상당 5년 이상 경력자', h1:270000, ex:170000},
+  {g:'3급', q:'대학 전임강사 및 전문대학 조교수 · 활동경력 10년 이상 · 전현직 5급 이상 공무원 · 기관 중간관리자로서 관련분야 석사 이상 학위자', h1:230000, ex:130000},
+  {g:'4급', q:'대학 전임 이외의 외래 시간강사 · 체육·레크레이션·외국어·전산 등 전문강사 · 활동경력 5년 이상 · 전현직 6급 이상 공무원 · 기관 중간관리자로서 관련 분야 석사학위가 없는 자', h1:200000, ex:100000},
+  {g:'5급', q:'기타 상기 등급에 속하지 아니하는 자', h1:150000, ex:70000},
+  {g:'기타', q:'보조강사, 단순 인건비', h1:50000, ex:0}
+];
+
+/* ── 지출 전 3초 자가진단 ── */
+const SELF_CHECKS = [
+  {id:'s1', text:'기관 명의 전용통장과 연결된 신용·체크카드(또는 계좌이체)인가요?', hint:'개인카드·타 법인카드 사용 불가 · 현금은 1건당 3만원 이하 소액만 간이영수증 인정'},
+  {id:'s2', text:'승인된 사업계획서의 예산 비목·세목 안의 지출인가요?', hint:'사업계획서 목적 외 사용, 주류 구입·유흥주점 비용은 집행 불가'},
+  {id:'s3', text:'가이드 한도 이내인가요? (강사비 등급·자문비·식사 2만·다과 8천 등)', hint:'한도 초과는 기부금 사용 기준 미준수 — 대관 등 특별 사유 내부 품의 예외만 인정'},
+  {id:'s4', text:'내부 직원·특수관계자가 아닌가요?', hint:'강사비·자문비·회의참석비 등 직접사업비 지급 불가 (사업계획서 운영비 편성 시 제외)'},
+  {id:'s5', text:'2백만원 이상은 비교견적, 2천만원 초과는 공개경쟁입찰을 갖추었나요?', hint:'나라장터 종합쇼핑몰 등록 물품은 즉시 구매 가능 · 비교견적제외사유서 등 1건 구비로 인정'},
+  {id:'s6', text:'원천징수 대상(강사비·자문비 등)이면 원천세 신고·영수증을 챙겼나요?', hint:'사업소득 3.3% · 기타소득 8.8% — 계산기 탭에서 확인'}
+];
+
+/* ── 최종 정산·반납 체크리스트 ── */
+const SETTLE_ITEMS = [
+  {id:'st1', text:'결과보고서 작성 — 붙임3 사업 결과보고서 양식 (정량·정성)', hint:'사업 종료 후 1개월 이내(2028-01-31까지) · 이메일과 우편 모두 제출'},
+  {id:'st2', text:'현금출납부(EXCEL) 작성 — 붙임4 양식', hint:'통장 입출금 내역·현금출납부·증빙서류 내역이 서로 일치해야 함'},
+  {id:'st3', text:'수입·지출 증빙서류 사본 (2차 배분은 회계내역 포함 결과보고서로 대체)', hint:'거래건당 1:1 대응 · 개인정보 마스킹 처리 필수'},
+  {id:'st4', text:'기부금 통장의 입출금 내역 사본', hint:'통장 잔액증명서도 온라인 제출서류에 포함'},
+  {id:'st5', text:'사업 관련 자료 각 1부 — 주요 품의·보고서, 결과 자료집, 교재, 홍보물, 포스터 등', hint:'우편: USB 또는 파일철 중 택 1'},
+  {id:'st6', text:'통장 잔액증명서', hint:'온라인 제출서류 ②'},
+  {id:'st7', text:'사업종료 및 잔액 반납 공문 — 반납금액·반납일시 기재 + 통장사본 첨부', hint:'반납 전 공문 제출 · 온라인 제출서류 ①'},
+  {id:'st8', text:'온라인 제출 — jihyang@ccfd.or.kr', hint:'메일 제목: [수행기관명] [기부금 수령 연도] [사업명] 결과보고서 제출'},
+  {id:'st9', text:'우편 제출 — (04521) 서울 중구 다동길 43 한외빌딩 11층 신용카드 사회공헌재단', hint:'원본은 기관 보관, 사본을 등기우편으로 제출'},
+  {id:'st10', text:'제출서류 내 개인정보 마스킹 처리 확인 (주민등록번호·주소·휴대폰번호 등)', hint:'개인정보보호법에 따른 마스킹 필수'},
+  {id:'st11', text:'미집행 금액·이자 잔액 반납 — 1만원 초과 시 전액 반납, 1만원 이하 잡수입 가능', hint:'기부금 반납 후 발생하는 이자는 기관의 잡수입으로 처리'},
+  {id:'st12', text:'반납계좌 확인 — 신한은행 100-032-125948 / 예금주 신용카드 사회공헌재단', hint:'무이자 대여 방식 사업은 원금만 반납'},
+  {id:'st13', text:'증빙자료 원본 보관 — 사업기간 종료 후 5년간', hint:'원본은 수행기관 보관, 재단에는 사본 제출'},
+  {id:'st14', text:'지출결의서 통장 일자 기준 편철 · 수입결의서 별도 관리', hint:'편철 순서: 내부품의서 → 수입·지출결의서 → 적격증빙 → 추가 필수증빙 → 부속 증빙서류'},
+  {id:'st15', text:'카드·멤버십 포인트 확인 — 개인 명의 적립 금지, 사업기간 중 현금화 시 사업 용도 사용', hint:'사업 수행과 관련한 포인트는 원칙적으로 개인 명의 적립 불가'},
+  {id:'st16', text:'사업 종료 후 1개월 이내 모든 절차 완료 확인 (2028-01-31)', hint:'정산서류 제출기한 준수 — 회계평가 5점 항목'}
+];
+
+/* ── 일정 (2027년 1~12월 사업기간 기준) ── */
+const DEADLINES = [
+  {date:'2027-04-15', title:'1분기 사업실적 보고 (2027. 1~3월)', desc:'매 분기(3월, 6월, 9월, 12월) 종료 후 다음달 15일까지 · 전월말 기준 사업 추진 현황 및 실적 · 양식 붙임2'},
+  {date:'2027-07-15', title:'2분기 사업실적 보고 (2027. 4~6월)', desc:'매 분기 종료 후 다음달 15일까지 · 전월말 기준 · 양식 붙임2'},
+  {date:'2027-10-15', title:'3분기 사업실적 보고 (2027. 7~9월)', desc:'매 분기 종료 후 다음달 15일까지 · 전월말 기준 · 양식 붙임2'},
+  {date:'2028-01-15', title:'4분기 사업실적 보고 (2027. 10~12월)', desc:'매 분기 종료 후 다음달 15일까지 · 전월말 기준 · 양식 붙임2', final:true},
+  {date:'2028-01-31', title:'사업 종료 후 1개월 이내 — 결과보고서 제출 · 미집행·이자 잔액 반납', desc:'결과보고서(붙임3)·현금출납부(붙임4 EXCEL)·증빙서류·통장사본을 이메일 + 우편 모두 제출 · 반납 전 공문 · 최종 정산', final:true}
+];
+
+/* ═════════════════════════════════════════════════════════
+   가이드 원문 발췌 (2026년 신용카드사회공헌재단 사업수행 업무가이드 · 2026.3. 개정)
+   ═════════════════════════════════════════════════════════ */
+const GUIDE_CLAUSES = [
+  {sec:'1. 기본 원칙', title:'사업계획서 기반 집행 의무', text:`신용카드사회공헌재단이 지원한 기부금을 재원으로 수행하는 사업은 업무협약 당시 제출한 사업계획서에 제시된 세부 사업내용과 추진일정, 성과목표 및 예산 계획에 의거하여 진행되어야 합니다.
+사업계획서의 사업 추진일정 및 세부사업 내용을 변경하고자 하는 경우에는 재단과 협의 후 변경내역에 대한 동의를 요청하고 공문을 통해 승인이 완료된 후 변경된 내용에 따라 사업을 진행하여야 합니다.`},
+  {sec:'1. 기본 원칙', title:'처리 기준 우선순위', text:`협약서와 사업계획서에서 정하지 않은 사항과 관련하여 처리 기준 우선순위는 다음과 같습니다.
+재단 승인 공문 > 사업수행 업무가이드 > 기관 내부 규정 > 기관 내부 품의`},
+  {sec:'1. 기본 원칙', title:'신용카드사회공헌재단 지원 홍보 의무', text:`지원 사업 수행 시 제작되는 홍보물 및 인쇄물, 보도자료 등에는 ‘신용카드사회공헌재단 지원사업’임을 명시하여야 합니다.
+[용례]
+· “신용카드사회공헌재단과 함께하는 [사업명]”으로 기재
+· 신용카드사회공헌재단의 지원으로 시행한 “[사업명]”은...
+· [기관명]단체는 신용카드사회공헌재단의 지원을 받아 “[사업명]”을 시행하고 있다.
+· “[사업명]”은 (카드사명)과 신용카드사회공헌재단이 지원합니다.
+※ 추천카드사가 있는 경우, 재단과 홍보 방안 사전 협의 요망`},
+  {sec:'1. 기본 원칙', title:'관련 법규 준수 및 위험 예방 의무', text:`수행기관은 기관 종사자와 사업참여자의 인권, 안전 보건, 개인정보 등을 보호하기 위해 관련 법적 의무를 준수하고, 발생가능한 위험을 예방하기 위해 최선의 노력을 다해야 합니다.
+· (인권) 「국가인권위원회법」, 「근로기준법」 등에 따른 차별 금지, 성희롱·괴롭힘 예방교육 실시 등
+· (아동 보호) 「청소년성보호법」, 「아동복지법」 등에 따른 아동 대상 사업 종사자 성범죄·아동학대 경력 조회 및 결격사유 확인 등
+· (안전·보건) 「산업안전보건법」, 「중대재해처벌법」 등에 따른 안전보건관리체계 구축, 안전교육 실시, 사고 예방 조치 등
+· (개인정보) 「개인정보 보호법」 등에 따른 개인정보 수집·이용 동의, 처리방침 수립, 목적 외 이용 금지 등`},
+  {sec:'1. 기본 원칙', title:'주요 변경사항 즉시 통보', text:`수행기관의 대표자 등 주요 임원의 변경, 연락처, 수행기관의 지위, 담당자 등의 변경사항이 발생할 경우에는 그 내용을 신용카드사회공헌재단에 즉시 통보해야 합니다.
+※ 통보 방법은 이메일, 공문 등 문서로 진행되어야 하며, 발송 후 담당자와 유선통화, SMS 등 수신 확인을 거쳐 인정 가능`},
+  {sec:'1. 기본 원칙', title:'분기 보고 의무', text:`사업수행기관은 매 분기(3월, 6월, 9월, 12월) 종료 후 다음달 15일까지 전월말 기준 사업 추진 현황 및 실적을 보고하여야 합니다. (양식 붙임2)`},
+  {sec:'2. 기부금 수입처리', title:'기부금 전용 계좌 관리 및 운영 지침', text:`재단이 지원하는 기부금은 기관명의로 전용 통장을 개설하여 운영 관리하며, 기존 기관명의 통장을 사용하는 경우 재단 기부금 입금 전, 잔액을 0원으로 만들어 사용하는 것을 원칙으로 합니다.
+* 입금된 기부금의 기부금영수증은 발행 불필요
+단, 기관 내부 규정 상 전용 통장을 개설하기 어려운 경우, 재단과 사전 협의를 거쳐 협약서에 기재된 방법대로 기부금을 입금받을 수 있습니다.
+해당 사업을 수행하는 동안 전용 통장에 사업과 관련 없는 지출이 없어야 하며, 1개 기관이 2개 이상의 재단 사업을 수행중인 경우에는 사업별로 별도의 계좌를 개설하여 관리해야 합니다.`},
+  {sec:'2. 기부금 수입처리', title:'기부금 수입 처리 절차', text:`기부금 입금 시 수입결의서를 작성하여 기관 내부결재를 득해야 합니다.
+사업계획서 확정 → 업무협약 체결 → 기부금 입금 → 수입결의서 작성/(내부)결재 → 회계장부 작성(현금출납부 기재)`},
+  {sec:'2. 기부금 수입처리', title:'기부금 관련 이자 수입 처리', text:`사업기간에 발생한 이자는 수입결의서 작성/결재 후 직접사업비 예산에 포함시켜 지출합니다.
+* 단, 이자를 직접사업비 예산에 포함한 경우 총 지출 금액에 이자금액을 별도 표기
+기부금 반납 후 발생하는 이자는 기관의 잡수입으로 처리합니다.`},
+  {sec:'2. 기부금 수입처리', title:'수입유형별 증빙서류', text:`전기이월수입, 기부금 수입, 포인트수입: 수입결의서, 계좌이체확인증
+이자수입: 수입결의서, 이자소득원천징수영수증 (또는 계좌이체확인증)`},
+  {sec:'3. 기부금 지출 관리', title:'사업기간 내 지출 완료·용도 구분', text:`재단이 지원하는 기부금은 해당 사업 기간 내 모든 지출을 완료하여야 합니다.
+기부금은 다음과 같이 구분하여 사업계획서에 기재된 용도로 사용할 수 있습니다.
+· 직접사업비 – 사업수행에 필요한 직접비용으로 공익목적 사업에 직접 사용되는 경비로 구성
+· 운영비 – 일반 관리비, 법인 행정 비용 등 간접성 경비로 전체 기부금 기준 최대 15% 이내 책정`},
+  {sec:'3. 기부금 지출 관리', title:'운영비 15% 상한', text:`운영비는 일반 관리비, 법인 행정 비용 등 간접성 경비로 전체 기부금 기준 최대 15% 이내 책정
+* 15% 초과 책정이 필요한 경우 사전 사유서 제출 후 재단이 적정성 검토하여 승인여부 판단`},
+  {sec:'3. 기부금 지출 관리', title:'내부기안·지출결의서', text:`모든 지출은 관련 내용의 내부기안과 그 기안을 근거로 한 지출결의서가 있어야 하며, 산출내역을 명시해야 합니다.
+· 지출결의서는 예산상의 항목을 정확히 기재해야 하며, 실제 지출한 금액(영수증 등 증빙자료)과 일치해야 합니다.
+· 지출결의서는 통장 일자 기준으로 편철하고 수입결의서는 별도로 관리합니다.`},
+  {sec:'3. 기부금 지출 관리', title:'결제수단 원칙 (카드·계좌이체·현금 3만원)', text:`기부금 지출은 기관 명의의 전용통장과 연결된 신용ㆍ체크카드 사용하는 것을 원칙으로 하며, 불가피한 경우 계좌이체 및 현금지급을 허용합니다.
+· 신용·체크카드 결제(권장): 카드매출전표, 영수증 등 증빙 필수
+· 계좌이체: 전자세금계산서 또는 기관/단체 명의 현금영수증, 계좌이체확인증 등 증빙 필수
+· 현금 지급: 1건당 3만원 이하 소액에 한하여 간이영수증을 적격증빙으로 인정하나 간이영수증 수취는 최소화(사유서를 통해 증빙에 세부 설명 필수)
+· 기타: 지출 전 재단 사무국 협의 후 진행 가능하나 불가피한 상황으로 한정`},
+  {sec:'3. 기부금 지출 관리', title:'지출 처리 절차', text:`내부 기안(또는 품의서) 작성/결재 → 지출 행위 발생 → 지출결의서 작성/결재(증빙첨부) → 현금출납부 기록 → 회계서류 및 증빙자료 편철`},
+  {sec:'3. 기부금 지출 관리', title:'입찰·견적 관련 기준', text:`· 2천만원 초과 지출시: 공개경쟁입찰 필수
+· 2백만원 이상 ~ 2천만원 이하 지출시: 비교견적 필수 (단, 나라장터 종합쇼핑몰 등록 물품은 즉시 구매 가능)
+※ 최저가 구매가 원칙이나 사업의 특성에 따라 대체 불가능한 제품을 구매하거나 기타 타당한 이유가 있을 경우 반드시 최저가가 아니어도 진행 가능 (단, 이 경우 사유서 첨부 필수)
+※ 비교견적제외사유(서)ㆍ입찰수행내역(서)ㆍ수의계약사유(서) 중 1건 구비 시 비교견적을 수행한 것과 동일하게 인정`},
+  {sec:'3. 기부금 지출 관리', title:'내부 인력 및 특수관계자 지급 제한', text:`내부 직원 및 특수관계자에게 강사비, 디자인, 연구개발비, 회의참석비, 자문비 등 직접사업비 지급 불가
+(단, 사전 사업계획서 상 운영비에 편성된 경우에 한하여 지급할 수 있음)`},
+  {sec:'3. 기부금 지출 관리', title:'비품·재산성 물품 관리 (50만원)', text:`50만원 이상 장비ㆍ비품은 비품관리대장 작성 및 증빙사진 필수
+· 다과, 문구류 등의 소모품은 총 50만원 미만의 경우 사진 생략 가능 (카메라, 책상 등 재산성 물품은 사진 필수)`},
+  {sec:'3. 기부금 지출 관리', title:'2차 배분 사업 관리 기준', text:`타 기관ㆍ단체에 재배분 시 정산 내역이 포함된 결과보고서 제출 필수
+2차 배분 증빙은 수행기관 자체 검증 필수`},
+  {sec:'3. 기부금 지출 관리', title:'사업계획 목적 외 사용 불가', text:`· 주류 구입, 유흥주점 비용 지출 불가
+· 제출한 사업계획서 사업 목적 외 사용 불가`},
+  {sec:'3. 경비 예산편성 기준표', title:'강사비 (급수별 한도)', text:`1급: 1시간 최대 300,000원 · 초과 시간당 최대 200,000원 (대학 정교수 이상, 활동경력 20년 이상, 전현직 3급 이상 공무원, 기업·공공기관·사회복지기관 임원·책임연구원 상당 8년 이상 경력자 등)
+2급: 1시간 최대 270,000원 · 초과 시간당 최대 170,000원 (대학 조교수 이상, 활동경력 15년 이상 등)
+3급: 1시간 최대 230,000원 · 초과 시간당 최대 130,000원 (대학 전임강사·전문대학 조교수, 활동경력 10년 이상 등)
+4급: 1시간 최대 200,000원 · 초과 시간당 최대 100,000원 (외래 시간강사, 체육·레크레이션·외국어·전산 등 전문강사, 활동경력 5년 이상 등)
+5급: 1시간 최대 150,000원 · 초과 시간당 최대 70,000원 (기타 상기 등급에 속하지 아니하는 자)
+기타(보조강사, 단순 인건비): 1시간 최대 50,000원
+※ 내부직원, 특수관계자에게 지급 불가
+※ 초과 30분 미만은 강의시간 산출에 미포함, 30분 이상부터 1시간으로 계산
+※ 강의에 필요한 교재의 원고료, 강사교통비(실비)는 필요에 따라 지급 가능
+※ 동일 건에 대하여 강사비, 회의참석비 등 중복 지급 불가
+※ 위의 강사 급수와 별도로 강사비 책정이 필요한 경우 계획 수립 단계에서 재단과 미리 협의하여 결정`},
+  {sec:'3. 경비 예산편성 기준표', title:'자문비', text:`· 1시간 이하: 1회 최대 150,000원
+· 1시간 이상: 1회 최대 300,000원
+· (공식) 서면자문 1회: 최대 200,000원
+※ 자문결과 필수 첨부 · 내부직원, 특수관계자에게 지급 불가 · 1일 상한액 30만원 · 동일 건에 대하여 강사비, 회의참석비 등 중복 지급 불가`},
+  {sec:'3. 경비 예산편성 기준표', title:'세미나·토론회', text:`1급 상당(강사비 기준): 발표자 500,000원 / 사회자 400,000원 / 토론자 300,000원
+2~3급 상당(강사비 기준): 발표자 400,000원 / 사회자 300,000원 / 토론자 200,000원
+4~5급 상당(강사비 기준): 발표자 300,000원 / 사회자 200,000원 / 토론자 150,000원
+※ 내부직원, 특수관계자에게 지급 불가 · 교통비(실비) 필요시 지급 가능 · 동일 건 중복 지급 불가`},
+  {sec:'3. 경비 예산편성 기준표', title:'회의비(참석비)', text:`시간당 10만원, 1일 최대 20만원
+※ 내부직원, 특수관계자에게 지급 불가 · 동일 건에 대하여 강사비, 회의참석비 등 중복 지급 불가 · 온라인 회의 지급 불가`},
+  {sec:'3. 경비 예산편성 기준표', title:'회의비(진행비)·식사비·다과비', text:`회의비(진행비): 다과비 1인 최대 8,000원 · 식사비 1인 최대 20,000원
+※ 참석자가 내부직원, 특수관계자으로만 이루어진 회의는 지급 불가 · 주류 구입 및 유흥주점 비용 지출 불가
+식사비: 1인 2만원 이하 (대관 등의 계약으로 인한 불가피한 상황일 경우 사유 및 금액을 기재한 내부 품의 후 가능) · 증빙서류에 1인 평균가 내역 기재
+다과비: 1인 8천원 이하 (동일 예외) · 증빙서류에 1인 평균가 내역 기재`},
+  {sec:'3. 경비 예산편성 기준표', title:'출장여비', text:`· 시내출장비: 실비
+· 교통비 (KTX일반, 고속버스, 전세버스 등): 실비
+· 식비 (1인 1일): 실비 (1식 2만원 한도)
+· 숙박비: 실비
+※ 식비는 회의비(진행비)에 준하여 지급 · 특급호텔 또는 특실 이용시 숙박비 지원 불가`},
+  {sec:'3. 특수관계자', title:'특수관계자의 범위', text:`국세기본법 제2조 제20호 및 동법시행령 제1조의 2에 해당하는 자
+가. 혈족ㆍ인척 등: 4촌 이내의 혈족 / 3촌 이내의 인척 / 배우자(사실상의 혼인관계에 있는 자 포함) / 친생자로서 다른 사람에게 친양자 입양된 자 및 그 배우자ㆍ직계비속 / 본인이 「민법」에 따라 인지한 혼인 외 출생자의 생부나 생모
+나. 경제적 연관관계: 임원과 그 밖의 사용인 / 본인의 금전이나 그 밖의 재산으로 생계를 유지하는 자 / 위 2개에 해당하는 자와 생계를 함께하는 친족
+다. 경영지배관계: 주주ㆍ출자자 등 해당하는 개인 또는 법인
+※ 특수관계자에게 강사비, 자문비, 회의비(참석비) 등 직접사업비 지급 불가`},
+  {sec:'3. 특수관계자', title:'특수관계자와의 거래', text:`특수관계자와의 거래는 원칙적으로 불가 (단, 현저히 유리한 계약, 독점 판매 등의 사유가 있을 경우 재단에 사유서를 사전 제출 후 재단의 승인을 얻어 진행 가능)`},
+  {sec:'4. 사업 변경', title:'사업 변경 방법·절차', text:`협약 체결 이후 사업 내용 및 예산 변경의 사유가 발생하는 경우, 담당자에게 이메일로 문의하여 주시기 바랍니다.
+배경 및 사업 변경 내용을 재단 사무국에 이메일로 송부 → 상담을 통해 적절한 처리절차 안내 → 재단 사무국에 사업변경신청 공문과 변경된 사업계획서(안)을 이메일로 제출 (jihyang@ccfd.or.kr) → 재단 사무국이 목적사업 적합성, 사업 목적 달성 가능성, 예산배분의 적정성 등을 고려하여 검토 → 변경 승인 시 공문 통보`},
+  {sec:'4. 사업 변경', title:'변경내용 범위', text:`· 지원 대상 및 사업 대상 변경, 전체 사업기간의 주요한 변경, 주요한 프로그램의 일부 취소·변경·신설
+· 예산의 변경은 기부금 총액 내에서만 가능하며 기부금 총액의 증가는 불가 (예산 변경 결과 기부금 총액이 감소하는 경우는 환급 대상임)
+· 사업 목적 및 성과에 영향을 미치지 않는 경미한 일정 조정 또는 세부 내용 변경의 경우에는 사업 변경신청 없이 진행가능 하나, 반드시 신용카드 사회공헌재단 담당자에게 이메일 등 서면으로 사전 고지해야 함`},
+  {sec:'4. 사업 변경', title:'변경할 수 없는 경우', text:`· 사업의 목적과 무관하거나 불필요한 사업내용의 추가와 예산 변경을 요청하는 경우
+· 직접사업비를 운영비로 변경 요청하는 경우
+· 기타 사무국에서 승인을 하지 않는 경우
+※ 타당한 사유가 없거나 잦은 사업변경 신청은 신청 당시 계획 미비로 간주되어 사업 평가에 부정적 영향을 미칠 수 있으니 사업계획 시 유의`},
+  {sec:'5. 결과보고서', title:'결과보고서 제출 기한·방법', text:`협약서에 따라 수행기관은 사업 종료 후 1개월 이내에 결과보고서를 제출해야 합니다. 결과보고서는 이메일과 우편 모두 제출해야 합니다. 결과보고 양식은 <붙임3> 사업 결과보고서 양식을 사용해야 하며 사업의 진행과 사업의 결과를 정량적, 정성적으로 설명할 수 있어야 합니다.`},
+  {sec:'5. 결과보고서', title:'우편 제출', text:`원본은 수행기관에서 보관하며, 사본을 등기우편으로 제출합니다.
+주소: (04521) 서울 중구 다동길 43 한외빌딩 11층 신용카드 사회공헌재단
+제출서류
+① 수입ㆍ지출 증빙 서류 사본 (2차 배분은 회계내역 포함 결과보고서로 대체, 2차 배분 증빙서류는 수행기관 자체 검증 필수, 제출자료 내 개인정보는 개인정보보호법에 따라 마스킹 처리)
+② 기부금 통장의 입출금 내역 사본
+③ 사업 관련 자료: 주요 품의ㆍ보고서, 결과 자료집, 교재, 홍보물, 포스터, 리플렛 등 각 1부
+※ 이동식저장장치(USB, 외장하드 등) 또는 제출 서류 복사본 파일철 중 택 1`},
+  {sec:'5. 결과보고서', title:'온라인 제출', text:`① 사업종료 및 잔액 반납 공문
+② 통장 잔액증명서
+③ 결과보고서(한글HWP 파일, MS-WORD, EXCEL, PPT 파일) <붙임3>
+④ 현금출납부(EXCEL 파일) <붙임4>
+이메일 제목: [수행 기관명] [기부금 수령 연도] [사업명] 결과보고서 제출
+이메일주소: jihyang@ccfd.or.kr`},
+  {sec:'6. 회계 정산', title:'구분 경리 원칙', text:`· 사업수행기관의 일반회계와 구분하여 관리하여야 합니다.
+· 재단 배분사업과 관련한 통장, 회계장부(표준현금출납부 등), 증빙서류는 별도 관리하여야 합니다.
+· 통장의 입출금 내역, 표준현금출납부 내역, 증빙서류상 내역은 상호 일치하여야 합니다.`},
+  {sec:'6. 회계 정산', title:'자금 관리 원칙·잔액 반납', text:`사업수행 지출 및 회계처리는 관련 법규 및 공익법인 회계기준, 사업 수행 업무가이드를 준수하며, 그 외의 세부사항은 기관 자체 규정을 준수하여 진행.
+미집행 금액 및 이자 잔액은 사업 종료 후 1개월 이내에 반납해 주시고, 반납과 관련한 내용을 반납 전 공문(반납금액, 반납일시 등 기재 및 통장사본 첨부)으로 제출.
+미집행 금액 및 이자 잔액이 1만원 이하일 경우 기관의 잡수입 처리할 수 있으며, 1만원 초과 시 전액 반납.
+* 기부금 잔액반납 후 발생하는 이자는 기관의 잡수입 처리함
+* 단, 무이자 대여 방식 사업의 경우는 원금만 반납`},
+  {sec:'6. 회계 정산', title:'반납계좌', text:`신한은행: 100-032-125948 / 예금주: 신용카드 사회공헌재단`},
+  {sec:'6. 회계 정산', title:'증빙자료 구비·편철·보관', text:`기부금 집행 증빙은 객관적인 증빙서류(세금계산서, 품의서, 신용카드 전표, 통장 입금증 등)로 하여야 합니다.
+수입과 지출은 각각 별도로 증빙철 합니다.
+거래건당 증빙은 1:1 대응이 되어야 하며, 편철 순서는 다음의 순서를 권장합니다.
+내부품의서 → 수입ㆍ지출결의서 → 적격증빙 → 추가 필수증빙서류 → 부속 증빙서류
+증빙자료는 원본을 기준으로 사업기간 종료 이후 5년간 보관하여야 합니다. (원본은 수행기관에서 보관하며, 재단에는 사본 제출)`},
+  {sec:'6. 회계 정산', title:'카드 포인트', text:`사업의 수행과 관련하여 발생한 카드 포인트, 멤버십 포인트 등은 특별한 경우를 제외하고 원칙적으로 개인 명의로 적립해서는 안 되며, 사업 진행기간 중 현금화 하는 경우 해당 사업 용도로 사용하여 주시기 바랍니다.`},
+  {sec:'7. 점검·평가', title:'점검 및 평가 목적·방법', text:`재단은 기부금 집행이 사업계획서 및 협약서에 따라 적정하고 투명하게 진행되었는지 등을 점검하고, 수행기관에 기부금과 관련된 회계자료 등의 공개를 요청할 수 있고, 수행기관은 특별한 사정이 없는 한 이를 승낙해야 합니다.
+재단은 수행기관의 사업 종료 시 외부 회계 법인을 통한 회계평가를 실시할 수 있습니다.
+점검 방법: 분기별 사업실적 보고서 점검, 방문 현장점검, 사업 회계 평가 등
+점검서류: 통장사본, 현금출납부, 수입·지출 결의 및 관련 증빙, 사업관련 내부기안, 배분 관련 심사·평가 및 회의문서 등`},
+  {sec:'7. 점검·평가', title:'점검 결과 조치(제재)', text:`정당한 사유 없이 각종 보고서·재단 요청자료 제출 지연: 주의
+업무가이드 의무사항·기부금 사용 기준 위반, 허위사실 기재: 경고
+반복적 사업 지연, 기부금을 사업계획서와 다르게 사용, 법적 의무 미준수·참여자 피해, 사회적 물의·소송·언론보도: 업무 협약 해지 및 기부금 환수 조치 검토
+※ 2년 이내 ‘주의’ 2회 누적 시 ‘경고’ 1회로 간주 · ‘경고’ 1회 시 향후 2년간 사업 제한`},
+  {sec:'7. 점검·평가', title:'회계평가 등급', text:`A등급 90점 이상 / B등급 80~89 / C등급 70~79 (미흡, 결과 통보) / D등급 60~69 (주의, 결과 통보 및 서류 보완 요청) / F등급 59점 이하 (경고, 향후 2년 배분대상 제외)
+※ D등급 이하: 결과 통보(추천사 포함) 및 서류 보완 요청, 적합한 보완 서류 제출 시 1등급 상향
+※ 연차 사업은 보완 완료 후 차년도 사업 시작 가능, 3년 이내 D등급 2번 이상 시 향후 2년간 사업 제한`},
+  {sec:'7. 점검·평가', title:'기본평가 14항목 (배점 100점)', text:`1 회계장부 작성 완전성(10) · 2 수입·지출결의서 구비(10) · 3 적격증빙 구비(10) · 4 표준현금출납부와 적격증빙의 금액 일치(10) · 5 추가 필수증빙 구비(10) · 6 기부금 사용 기준 준수(10) · 7 증빙사진 구비(5) · 8 현금지급사유서 구비(5) · 9 계약서 구비(5) · 10 2차배분사업 결과보고서 구비(5) · 11 1증빙 1회계처리 준수(5) · 12 기부금 반납 절차 준수(5) · 13 기부금 통장 구분 사용 여부(5) · 14 정산서류 제출기한 준수(5)
+기본평가 점수 = 배점 − 배점 × { (미비건수/전체건수) + (미비금액/전체금액) } ÷ 2`},
+  {sec:'7. 점검·평가', title:'준수도 평가 — 감점 항목', text:`1 입찰 또는 비교견적 미수행: 건당 5점 (최대 20점)
+2 사업계획 목적 외 사용 (주류 구입·유흥주점 비용 지출 / 제출한 사업계획서 사업 목적 외 사용): 건당 20점 (최대 40점)
+3 예산 변경·전용 승인 절차 미준수: 1% 초과~5% 이하 또는 100만원 초과~200만원 이하 → 5점 / 5% 초과 또는 200만원 초과 → 10점 (더 적은 금액 기준 적용)
+4 특수관계자와의 거래 비중 초과(전체 지출 금액 대비): 0~10% 이하 10점 / 10% 초과~30% 이하 20점 / 30% 초과~60% 이하 30점 / 60% 초과~90% 이하 40점 / 90% 초과 50점
+5 적격증빙 누락(카드전표, 세금계산서, 영수증 등): 건당 5점 (최대 40점)
+6 추가 필수증빙 및 부속 증빙서류 누락(전체 지출 건수 대비): 10% 초과~20% 이하 10점 / 20% 초과~30% 이하 20점 / 30% 초과 30점`},
+  {sec:'7. 점검·평가', title:'기부금 사용 기준 미준수 사항', text:`① 수행기관 내부인(고용인), 특수관계인에 대한 강사비·회의참석비·자문비 등 직접사업비 지급 (단, 사업계획서상 운영비 내 편성 후 사용시 제외)
+② 기준초과 식비 및 다과비 지출의 경우 (단, 대관 행사 등 특별한 사유가 있어 내부 품의로 초과 사유 및 금액을 기재한 경우 제외)`},
+  {sec:'8. 유의사항', title:'인권 보호', text:`관련 법령: 「국가인권위원회법」, 「근로기준법」, 「사회복지사업법」
+· 사업참여자에 대한 차별 금지 (성별, 연령, 장애, 국적, 종교 등)
+· 종사자 및 사업참여자 대상 성희롱·괴롭힘 예방교육 실시 (연 1회 이상)
+· 직장 내 괴롭힘 금지 및 발생 시 조치 의무
+· 사회복지시설의 경우 인권보호 및 인권침해 예방 조치 의무`},
+  {sec:'8. 유의사항', title:'아동 보호·종사자 결격사유 확인', text:`· 아동·청소년 대상 사업 수행 시 강사·종사자 채용 전 성범죄 경력 조회 실시 의무
+· 아동학대 관련 범죄 전력자에 대한 취업제한 확인
+· 취업제한 대상자 확인 시 즉시 해임 조치
+· 아동 대상 활동 시 아동학대 신고의무자로서의 책임 인지`},
+  {sec:'8. 유의사항', title:'안전·보건', text:`· 사업장 안전보건관리체계 구축 및 이행
+· 종사자 안전보건교육 실시
+· 사업참여자 활동 시 안전사고 예방 조치 (활동 장소 안전점검, 보험 가입 등)
+· 산업재해 발생 시 기록·보고 및 재발 방지 조치 의무`},
+  {sec:'8. 유의사항', title:'개인정보 보호', text:`· 사업참여자 개인정보 수집 시 정보주체의 동의 확보 (수집 목적·항목·보유기간 고지)
+· 개인정보 처리방침 수립·공개
+· 목적 달성 후 개인정보 지체 없이 파기
+· 개인정보의 제3자 제공 시 별도 동의 확보
+· 개인정보 유출 사고 발생 시 정보주체 통지 및 신고 의무
+· 개인정보 처리 업무 위탁 시 수탁자 관리·감독 의무
+※ 재단에 제출하는 각종 서류 내 개인정보(주민등록번호, 주소, 휴대폰번호 등) 포함시 마스킹처리 필수`},
+  {sec:'8. 유의사항', title:'가이드에 기재되지 않은 사항', text:`중요 사항: 재단과 사전 협의 후 진행
+그 외 사항: 수행기관 내부규정에 의거 진행 (내부 규정 및 품의서 등 증빙자료 첨부 필수)
+※ 참고: '선금' 지급 등 가이드 원문에 명시되지 않은 사항은 '중요 사항 — 재단과 사전 협의 후 진행'에 해당합니다.`},
+  {sec:'일정 참고표', title:'일정 참고표', text:`분기보고 — 사업 추진 현황 및 실적 제출: 매 분기 종료 후 다음달 15일 (양식 붙임2)
+사업 변경 — 사업내용, 기간, 예산 변경: 변경 전 변경 요청 공문 제출 후 승인 처리
+현장 점검 — 수행기관 방문 사업/회계 점검: 사업기간 내 1회
+결과보고 — 결과보고서, 사업/회계평가 자료 등: 사업 종료 후 1개월 이내 (양식 붙임3)
+잔액 반납 — 미집행 금액 및 이자 잔액 반납: 사업 종료 후 1개월 이내, 반납 전 공문 제출
+기부금 환수 — 목적 외 사용, 인허가 취소 시: 통지일로부터 30일 이내`},
+  {sec:'붙임1 증빙서류 설명', title:'카드전표', text:`기부금 통장과 연계된 신용/체크카드만을 의미하므로 개인 혹은 타 법인카드는 사용 불가`},
+  {sec:'붙임1 증빙서류 설명', title:'세금계산서(전자)', text:`전자(세금)계산서를 수취하는 것이 원칙`},
+  {sec:'붙임1 증빙서류 설명', title:'현금영수증', text:`사업수행기관의 고유번호(또는 사업자등록번호)로 발급받아야 하며, “현금지급사유서” 첨부대상임. 개인소득공제용 발급 불가`},
+  {sec:'붙임1 증빙서류 설명', title:'간이영수증', text:`부가가치세 포함 3만원 이하 건에 한해 인정 가능하나 사용 지양, 공급자ㆍ매도인의 상호가 인쇄되어 있고 주소ㆍ영수증 일련번호 등 해당 정보가 포함되어 있어야 함`},
+  {sec:'붙임1 증빙서류 설명', title:'견적서', text:`온라인 구매 시 물품 내역과 가격이 포함된 캡쳐 화면 출력도 가능
+나라장터 종합쇼핑몰을 통해 등록된 물품 등을 구매하는 경우 즉시 구매 가능
+최저가 구매가 원칙이나 사업의 특성에 따라 대체 불가능한 제품을 구매하거나 기타 타당한 이유가 있을 경우 반드시 최저가가 아니어도 진행 가능 (단, 이 경우 사유서 첨부 필수)`},
+  {sec:'붙임1 증빙서류 설명', title:'비교견적서 (2백만원 이상 지출)', text:`비교견적제외사유(서)ㆍ입찰수행내역(서)ㆍ수의계약사유(서) 중 1건 구비 시 비교견적을 수행한 것과 동일한 것으로 인정`},
+  {sec:'붙임1 증빙서류 설명', title:'증빙사진', text:`물품ㆍ재료ㆍ장비ㆍ비품 사진, 개보수 전후 사진, 외부활동ㆍ문화체험ㆍ워크숍ㆍ행사 단체사진, 자료집ㆍ현수막ㆍ기념품ㆍ홍보물ㆍ연구개발ㆍ디자인ㆍ홈페이지 시안 및 실사사진(재단 CI 필수) 등
+다과, 문구류 등의 소모품은 총 50만원 미만의 경우 사진 생략 가능`},
+  {sec:'붙임1 증빙서류 설명', title:'비품관리대장', text:`50만원 이상의 장비나 비품의 경우 작성대상, 비품관리대장 중 구매한 비품이 포함된 페이지 사본`},
+  {sec:'붙임1 증빙서류 설명', title:'현금지급사유(서)', text:`현금영수증 또는 간이영수증 수취시`},
+  {sec:'붙임1 증빙서류 설명', title:'급여명세서 · 인건비 산출내역', text:`급여명세서: 근로소득의 경우 해당 인원의 급여명세서
+인건비 산출내역: 일용소득, 사업소득, 기타소득, 퇴직소득의 경우 해당 인건비의 산출내역`},
+  {sec:'붙임1 증빙서류 설명', title:'계약서 · 입찰서류', text:`계약서: 공급계약서, 부동산 임대차 계약서
+입찰서류(2천만원 초과 지출): 입찰 공고문, 낙찰 관련 서류 일체`},
+  {sec:'붙임1 증빙서류 설명', title:'부동산 등기사항전부증명서 · 2차 배분사업 결과보고서', text:`부동산 등기사항전부증명서: 부동산임대차 시 추가 필수증빙
+2차 배분사업 결과보고서: 타 기관 및 타 단체에 지원하는 형태의 경우 (결과보고서 내 회계내역 포함 필수) — 2차 배분 증빙서류는 수행기관 자체 검증 필요`},
+  {sec:'붙임1 증빙서류 설명', title:'회의록 · 통장사본 · 사업자등록증', text:`회의록: 일시, 장소, 참석자 명단, 주요 회의내용 등이 기재된 회의록
+통장사본: 부속 증빙서류
+사업자등록증 또는 고유번호증: 계약자가 사업자가 아닌 경우 계약자 이력서 첨부`}
+];
+/* ═══════════════ 공통 유틸 ═══════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const LS_KEY = 'hana_acct_v1';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n) || 0;
+const fmt = n => Math.round(num(n)).toLocaleString('ko-KR');
+const won = n => fmt(n) + '원';
+const fmtPct = p => {
+  const v = Number(p) || 0;
+  if(v === 0) return '0%';
+  if(v > 0 && v < 1) return (Math.round(v * 100) / 100).toLocaleString('ko-KR') + '%';
+  return (Math.round(v * 10) / 10).toLocaleString('ko-KR') + '%';
+};
+const parseAmount = v => Number(String(v ?? '').replace(/[^\d]/g, '')) || 0;
+const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad2 = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const todayStamp = () => todayStr().replace(/-/g, '');
+const methodName = m => METHODS[m] || '기타';
+let toastTimer = null;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800); }
+
+/* ═══════════════ 상태 (localStorage) ═══════════════ */
+let state = { entries: [], checks: {}, settle: {}, selfcheck: {}, seq: 1 };
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.entries)) state.entries = d.entries.filter(e => e && typeof e === 'object' && e.id && typeof e.amount === 'number');
+    if(d.checks && typeof d.checks === 'object') state.checks = d.checks;
+    if(d.settle && typeof d.settle === 'object') state.settle = d.settle;
+    if(d.selfcheck && typeof d.selfcheck === 'object') state.selfcheck = d.selfcheck;
+    state.seq = Number(d.seq) || (state.entries.reduce((m, e) => Math.max(m, Number(e.seq) || 0), 0) + 1);
+  } catch(err){ console.warn('저장 데이터를 읽지 못했습니다', err); }
+}
+function saveState(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(err){ toast('이 브라우저에 저장하지 못했습니다. 백업 파일을 받아 두세요.'); }
+}
+
+/* ═══════════════ 탭 ═══════════════ */
+const TABS = ['dashboard', 'ledger', 'checklist', 'calc', 'report'];
+function switchTab(name, opts = {}){
+  if(!TABS.includes(name)) name = 'dashboard';
+  $$('.tab').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  $$('.panel').forEach(p => { const on = p.dataset.panel === name; p.classList.toggle('active', on); p.hidden = !on; });
+  try { history.replaceState(null, '', '#' + name); } catch(e){}
+  if(opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ═══════════════ 계산 ═══════════════ */
+function calcData(){
+  const spendByCat = {}, spendBySub = {};
+  let income = 0, interest = 0, donation = 0, refund = 0, expense = 0, repay = 0;
+  let budgetCount = 0, pendingEv = 0, pendingAmt = 0;
+  const sorted = [...state.entries].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || ((a.seq || 0) - (b.seq || 0)));
+  for(const e of sorted){
+    const amt = num(e.amount);
+    if(e.kind === 'income'){
+      income += amt;
+      if(e.cat === 'interest') interest += amt;
+      if(e.cat === 'donation') donation += amt;
+      if(e.cat === 'refund') refund += amt;
+    } else {
+      expense += amt;
+      if(e.cat === 'repay'){ repay += amt; }
+      else {
+        budgetCount++;
+        spendByCat[e.cat] = (spendByCat[e.cat] || 0) + amt;
+        const k = e.cat + '|' + (e.sub || '');
+        spendBySub[k] = (spendBySub[k] || 0) + amt;
+        if(!e.evidence){ pendingEv++; pendingAmt += amt; }
+      }
+    }
+  }
+  const spent = expense - repay - refund;
+  const A = BUDGET.total, B = interest, C = spent;
+  const balance = A + B - C;
+  const rate = (A + B) > 0 ? C / (A + B) * 100 : 0;
+  const bankBalance = income - expense;
+  return { spendByCat, spendBySub, income, interest, donation, refund, expense, repay, spent, budgetCount, pendingEv, pendingAmt, A, B, C, balance, rate, bankBalance, sorted };
+}
+function catNameOf(e){
+  if(e.kind === 'income') return (INC_BY_ID[e.cat] && INC_BY_ID[e.cat].name) || '기타수입';
+  if(e.cat === 'repay') return '기부금 반납';
+  return (CAT_BY_ID[e.cat] && CAT_BY_ID[e.cat].name) || e.cat;
+}
+function subNameOf(e){
+  if(e.kind === 'income') return '';
+  if(e.cat === 'repay') return '잔액 반납';
+  const c = CAT_BY_ID[e.cat];
+  const s = c && c.subs.find(x => x.id === e.sub);
+  return s ? s.name : '';
+}
+
+/* ═══════════════ 대시보드 ═══════════════ */
+function renderDashboard(c){
+  $('#kpiSpent').textContent = won(c.C);
+  $('#kpiSpentSub').textContent = c.budgetCount + '건 집행' + (c.pendingEv ? ` · 증빙 미완료 ${c.pendingEv}건` : ' · 증빙 미완료 없음');
+  $('#kpiBalance').textContent = won(c.balance);
+  $('#kpiBalanceSub').textContent = '예산(A)+이자(B)−집행(C) · 기록상 통장 잔액 ' + won(c.bankBalance);
+  $('#kpiRate').textContent = fmtPct(c.rate);
+  $('#kpiInterest').textContent = won(c.B);
+
+  function groupHtml(group){
+    const cats = BUDGET.cats.filter(x => x.group === group);
+    const budget = cats.reduce((s, x) => s + x.budget, 0);
+    const spent = cats.reduce((s, x) => s + (c.spendByCat[x.id] || 0), 0);
+    const share = BUDGET.total ? budget / BUDGET.total * 100 : 0;
+    const pct = budget ? spent / budget * 100 : 0;
+    const rows = cats.map(cat => {
+      const sp = c.spendByCat[cat.id] || 0;
+      const p = cat.budget > 0 ? sp / cat.budget * 100 : 0;
+      const w = Math.min(Math.max(p, 0), 100);
+      const cls = p > 100 ? 'over' : p >= 90 ? 'warn' : '';
+      const rem = cat.budget - sp;
+      const subTxt = cat.subs.map(s => `${esc(s.name)} ${fmt(s.budget)}원`).join(' · ');
+      return `<div class="cat">
+        <div class="cat-top"><div class="cat-name">${esc(cat.name)}<span class="sub">세목: ${subTxt}</span></div><div class="cat-pct ${cls}">${fmtPct(p)}</div></div>
+        <div class="bar"><i class="${cls}" style="width:${w}%"></i></div>
+        <div class="cat-meta"><span>예산 <b>${won(cat.budget)}</b></span><span>집행 <b>${won(sp)}</b></span><span>${rem < 0 ? '초과 <b style="color:var(--danger)">' + won(-rem) + '</b>' : '잔액 <b>' + won(rem) + '</b>'}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="budget-group">
+      <div class="bg-head ${group === 'operating' ? 'op' : ''}">
+        <div class="bg-name">${group === 'direct' ? '직접사업비' : '운영비(인건비·행정)'} <span class="badge badge-grey">${fmtPct(share)}</span></div>
+        <div class="bg-nums">예산 <b>${won(budget)}</b> · 집행 ${won(spent)} · 잔액 ${won(budget - spent)} · ${fmtPct(pct)}</div>
+      </div>${rows}</div>`;
+  }
+  $('#budgetBars').innerHTML = groupHtml('direct') + groupHtml('operating');
+  renderLiveAlerts(c);
+  renderGuideAlerts(c);
+}
+
+function renderLiveAlerts(c){
+  const a = [];
+  if(state.entries.length === 0){
+    a.push({cls:'', ico:'📝', tag:'기록 없음', title:'아직 기록된 수입·지출이 없습니다', html:'현금출납부 탭에서 첫 기록을 추가하면 누적 집행액·잔액·집행률이 실시간으로 반영됩니다.'});
+  }
+  if(c.pendingEv > 0) a.push({cls:'warn', ico:'📎', tag:`증빙 미완료 ${c.pendingEv}건`, title:`증빙 미완료 ${c.pendingEv}건 · ${won(c.pendingAmt)}`, html:'적격증빙·지출결의서를 챙긴 뒤 현금출납부 목록에서 [증빙 완료]를 눌러 주세요.'});
+  BUDGET.cats.forEach(cat => {
+    const sp = c.spendByCat[cat.id] || 0;
+    const p = cat.budget > 0 ? sp / cat.budget * 100 : 0;
+    if(p > 100) a.push({cls:'danger', ico:'🚨', tag:'예산 초과', title:`${cat.name} 예산 초과 (${fmtPct(p)})`, html:`집행 ${won(sp)} > 예산 ${won(cat.budget)}. 예산 변경(전용) 사전 공문 승인 절차를 확인하세요.`});
+    else if(p >= 90) a.push({cls:'warn', ico:'⚠️', tag:'잔액 주의', title:`${cat.name} ${fmtPct(p)} 집행 — 잔액 ${won(cat.budget - sp)}`, html:'예산의 90% 이상을 집행했습니다. 남은 계획과 변경 승인 필요 여부를 확인하세요.'});
+  });
+  if(c.C > c.A + c.B) a.push({cls:'danger', ico:'🚨', tag:'총액 초과', title:'누적 집행액이 총 사업비 + 이자수입을 넘었습니다', html:`집행 ${won(c.C)} > 예산+이자 ${won(c.A + c.B)}`});
+  if(c.B > 0) a.push({cls:'ok', ico:'🏦', tag:'이자수입', title:`이자수입 ${won(c.B)} 별도 기록`, html:'수입결의서 결재 후 직접사업비 예산에 포함해 지출하고, 총 지출 금액에 이자금액을 별도 표기하세요.'});
+  if(c.refund > 0) a.push({cls:'ok', ico:'↩️', tag:'재입금·취소', title:`지출 재입금·취소 ${won(c.refund)} 반영`, html:'지출의 마이너스 처리로 누적 집행액에서 차감해 계산했습니다.'});
+  if(c.repay > 0) a.push({cls:'ok', ico:'💰', tag:'잔액 반납', title:`기부금 반납 ${won(c.repay)} 기록`, html:'예산 집행액에는 넣지 않고 통장 잔액에서만 차감했습니다. 반납 전 공문을 제출했는지 확인하세요.'});
+  if(state.entries.length > 0 && c.donation === 0) a.push({cls:'', ico:'💵', tag:'수입 기록', title:'기부금 수입 기록이 아직 없습니다', html:'기부금 입금 시 수입결의서 결재 후 수입(기부금·후원금·배분금 수입)으로 기록하세요.'});
+
+  const box = $('#liveAlerts');
+  if(a.length === 0){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = a.map(x => `<div class="alert ${x.cls}"><div class="a-ico">${x.ico}</div><div class="a-body"><div class="a-title">${x.title} <span class="badge ${x.cls === 'danger' ? 'badge-red' : x.cls === 'warn' ? 'badge-amber' : x.cls === 'ok' ? 'badge-green' : 'badge-grey'}">${x.tag}</span></div><div class="a-text">${x.html}</div></div></div>`).join('');
+}
+
+function daysUntil(dateStr){
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const target = new Date(y, m - 1, d);
+  return Math.round((target - today) / 86400000);
+}
+function ddayText(dateStr){
+  const d = daysUntil(dateStr);
+  if(d === 0) return 'D-DAY';
+  return d > 0 ? `D-${d}` : `D+${-d} 지남`;
+}
+function renderGuideAlerts(c){
+  const next = DEADLINES.find(d => daysUntil(d.date) >= 0) || DEADLINES[DEADLINES.length - 1];
+  const opShare = BUDGET.operating / BUDGET.total * 100;
+  const alerts = [
+    {cls:'', ico:'🔄', tag:'기준', title:'예산 변경·전용 — 사전 공문 승인', html:'사업계획서 내용·예산 변경은 재단 협의 후 <b>공문 승인</b>을 받은 뒤 진행. 경미한 일정·세부 내용 변경은 변경신청 없이 <b>사전 서면 고지</b> 필수(이메일 jihyang@ccfd.or.kr). <b>직접사업비 → 운영비 변경 불가</b>, 기부금 총액 증가 불가.'},
+    {cls:'', ico:'🗓️', tag:'분기 보고', title:'분기 보고 — 3·6·9·12월 종료 후 다음달 15일', html:`매 분기 종료 후 <b>다음달 15일까지</b> 전월말 기준 사업 추진 현황·실적 제출(양식 붙임2). 다음 마감: <b>${next.date} (${ddayText(next.date)})</b>.`},
+    {cls:'', ico:'🏦', tag:'통장·이자', title:'전용통장 · 이자 처리 원칙', html:'기부금은 <b>기관명의 전용통장</b>으로 운영(기존 통장 사용 시 입금 전 잔액 0원). 사업기간 이자는 수입결의서 결재 후 <b>직접사업비 예산에 포함해 지출</b>하고 총 지출 금액에 이자금액 별도 표기. 반납 후 이자는 기관 잡수입.'},
+    {cls:'', ico:'📣', tag:'홍보 의무', title:'신카재단 지원 홍보 의무', html:'홍보물·인쇄물·보도자료에 <b>‘신용카드사회공헌재단 지원사업’</b> 명시. 자료집·기념품·홍보물 제작 시 <b>재단 CI 필수</b>. 추천카드사가 있으면 홍보 방안 사전 협의.'},
+    {cls:'', ico:'🧾', tag:'입찰·견적', title:'입찰 · 비교견적 기준', html:'<b>2천만원 초과</b> 지출 시 공개경쟁입찰 필수 · <b>2백만원 이상~2천만원 이하</b> 지출 시 비교견적 필수(나라장터 종합쇼핑몰 등록 물품은 즉시 구매 가능). 비교견적제외사유서·입찰수행내역서·수의계약사유서 1건으로 갈음 가능.'},
+    {cls:'ok', ico:'⚖️', tag:'예산', title:`운영비 15% 상한 — 우리 계획 ${fmtPct(opShare)}`, html:`운영비(사업전담인력 + 행정·운영비)는 전체 기부금의 <b>최대 15%</b>. 하나 아트 ON 운영비 <b>${won(BUDGET.operating)} = ${fmtPct(opShare)}</b>(15% 이내 ✓). 15% 초과 시 사유서 제출 후 재단 승인.`},
+    {cls:'', ico:'💰', tag:'정산', title:'미집행 잔액 · 이자 잔액 반납', html:'사업 종료 후 <b>1개월 이내</b> 반납, 반납 전 공문(반납금액·반납일시·통장사본). <b>1만원 초과 시 전액 반납</b>, 1만원 이하 잡수입 가능. 반납계좌: 신한은행 100-032-125948 / 예금주 신용카드 사회공헌재단.'},
+    {cls:'', ico:'📎', tag:'증빙', title:'증빙 1:1 대응 · 편철 순서 · 5년 보관', html:'편철 순서: 내부품의서 → 수입·지출결의서 → 적격증빙 → 추가 필수증빙 → 부속 증빙서류. 통장 일자 기준 편철, 수입결의서 별도 관리. 원본은 사업 종료 후 <b>5년간</b> 보관.'}
+  ];
+  $('#guideAlerts').innerHTML = alerts.map(x => `<div class="alert ${x.cls}"><div class="a-ico">${x.ico}</div><div class="a-body"><div class="a-title">${x.title} <span class="badge ${x.cls === 'ok' ? 'badge-green' : 'badge-grey'}">${x.tag}</span></div><div class="a-text">${x.html}</div></div></div>`).join('');
+}
+
+/* ═══════════════ 현금출납부 ═══════════════ */
+let editingId = null;
+
+function fillCatSelect(){
+  const kind = $('#f_kind').value;
+  const sel = $('#f_cat');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  if(kind === 'expense'){
+    BUDGET.cats.forEach(c => sel.add(new Option(c.name + (c.group === 'operating' ? ' (운영비)' : ''), c.id)));
+    sel.add(new Option('기부금 반납 (예산 외)', 'repay'));
+  } else {
+    INCOME_CATS.forEach(c => sel.add(new Option(c.name, c.id)));
+  }
+  if(prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  fillSubSelect();
+}
+function fillSubSelect(){
+  const kind = $('#f_kind').value, catId = $('#f_cat').value, sub = $('#f_sub');
+  const prev = sub.value;
+  sub.innerHTML = '';
+  if(kind === 'income'){
+    sub.add(new Option('— (수입은 세목 없음)', ''));
+    sub.disabled = true;
+    return;
+  }
+  sub.disabled = false;
+  if(catId === 'repay'){ sub.add(new Option('잔액 반납', 'repay')); sub.value = 'repay'; return; }
+  const c = CAT_BY_ID[catId];
+  if(!c) return;
+  c.subs.forEach(s => sub.add(new Option(`${s.name} (${fmt(s.budget)}원)`, s.id)));
+  if(prev && [...sub.options].some(o => o.value === prev)) sub.value = prev;
+}
+function resetForm(full = true){
+  if(full){
+    $('#f_date').value = todayStr();
+    $('#f_kind').value = 'expense';
+    fillCatSelect();
+    if($('#f_cat').options.length) $('#f_cat').selectedIndex = 0;
+    fillSubSelect();
+    $('#f_method').value = 'card';
+  }
+  $('#f_desc').value = '';
+  $('#f_vendor').value = '';
+  $('#f_amount').value = '';
+  $('#f_memo').value = '';
+  $('#f_evidence').checked = false;
+  editingId = null;
+  $('#ledgerFormTitle').textContent = '새 기록 추가';
+  $('#saveEntry').textContent = '기록 저장';
+  $('#cancelEdit').hidden = true;
+}
+function startEdit(id){
+  const e = state.entries.find(x => x.id === id);
+  if(!e) return;
+  editingId = id;
+  switchTab('ledger', {scroll: false});
+  $('#f_date').value = e.date;
+  $('#f_kind').value = e.kind;
+  fillCatSelect();
+  $('#f_cat').value = e.cat;
+  fillSubSelect();
+  if(e.kind === 'expense'){ $('#f_sub').value = e.sub || $('#f_sub').value; }
+  $('#f_desc').value = e.desc || '';
+  $('#f_vendor').value = e.vendor || '';
+  $('#f_amount').value = fmt(e.amount);
+  $('#f_method').value = e.method || 'card';
+  $('#f_evidence').checked = !!e.evidence;
+  $('#f_memo').value = e.memo || '';
+  $('#ledgerFormTitle').textContent = '기록 수정';
+  $('#saveEntry').textContent = '수정 저장';
+  $('#cancelEdit').hidden = false;
+  $('#panel-ledger').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function delEntry(id){
+  const e = state.entries.find(x => x.id === id);
+  if(!e) return;
+  if(!confirm(`[${e.date}] ${e.desc} ${won(e.amount)} 기록을 삭제할까요?`)) return;
+  state.entries = state.entries.filter(x => x.id !== id);
+  if(editingId === id) resetForm(true);
+  saveState();
+  renderAll();
+  toast('삭제했습니다.');
+}
+function toggleEvidence(id){
+  const e = state.entries.find(x => x.id === id);
+  if(!e) return;
+  e.evidence = !e.evidence;
+  saveState();
+  renderAll();
+  toast(e.evidence ? '증빙 완료로 표시했습니다.' : '증빙 미완료로 되돌렸습니다.');
+}
+function addSample(){
+  if(state.entries.some(e => e.sample)) return;
+  state.entries.push({ id: uid(), seq: state.seq++, date: '2027-02-15', kind: 'expense', cat: 'edu', sub: 'edu_fee', desc: '[샘플] 2월 1회차 교육지원비', vendor: '○○교습소', amount: 800000, method: 'card', evidence: false, memo: '샘플 — 실제 기록이 아닙니다', sample: true, created: Date.now() });
+  saveState();
+  renderAll();
+  toast('샘플 1건을 추가했습니다. [샘플 지우기]로 지울 수 있습니다.');
+}
+function clearSample(){
+  state.entries = state.entries.filter(e => !e.sample);
+  if(editingId && !state.entries.some(e => e.id === editingId)) resetForm(true);
+  saveState();
+  renderAll();
+  toast('샘플을 지웠습니다.');
+}
+
+function renderMonthOptions(){
+  const sel = $('#flt_month');
+  const cur = sel.value;
+  const months = [...new Set(state.entries.map(e => String(e.date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+  sel.innerHTML = '';
+  sel.add(new Option('전체', ''));
+  months.forEach(m => sel.add(new Option(m.replace('-', '년 ') + '월', m)));
+  sel.value = months.includes(cur) ? cur : '';
+}
+function buildFilterCat(){
+  const sel = $('#flt_cat');
+  sel.innerHTML = '';
+  sel.add(new Option('전체', ''));
+  const og1 = document.createElement('optgroup'); og1.label = '수입';
+  INCOME_CATS.forEach(c => og1.appendChild(new Option(c.name, 'in:' + c.id)));
+  sel.appendChild(og1);
+  const og2 = document.createElement('optgroup'); og2.label = '지출';
+  BUDGET.cats.forEach(c => og2.appendChild(new Option(c.name, 'out:' + c.id)));
+  og2.appendChild(new Option('기부금 반납', 'out:repay'));
+  sel.appendChild(og2);
+}
+
+function renderLedgerStats(c){
+  const nInc = state.entries.filter(e => e.kind === 'income').length;
+  const nExp = state.entries.filter(e => e.kind === 'expense').length;
+  $('#ledgerStats').innerHTML = `
+    <div class="mini-stat"><div class="ms-label">수입 합계 (기록)</div><div class="ms-value">${won(c.income)}</div><div class="ms-sub">기부금 ${fmt(c.donation)}원 · 이자 ${fmt(c.interest)}원</div></div>
+    <div class="mini-stat"><div class="ms-label">지출 합계 (기록)</div><div class="ms-value">${won(c.expense)}</div><div class="ms-sub">예산 집행 ${fmt(c.spent)}원${c.repay ? ` · 반납 ${fmt(c.repay)}원` : ''}</div></div>
+    <div class="mini-stat"><div class="ms-label">통장 기록 잔액</div><div class="ms-value">${won(c.bankBalance)}</div><div class="ms-sub">수입 합계 − 지출 합계</div></div>
+    <div class="mini-stat"><div class="ms-label">기록 건수</div><div class="ms-value">${state.entries.length}건</div><div class="ms-sub">수입 ${nInc}건 · 지출 ${nExp}건</div></div>`;
+}
+
+function renderLedgerList(c){
+  const box = $('#ledgerList');
+  if(state.entries.length === 0){
+    box.innerHTML = `<div class="empty">
+      <div class="e-title">아직 기록이 없습니다</div>
+      <div class="e-text">가짜 거래는 넣어 두지 않았습니다. 첫 수입·지출을 위에서 기록하거나, 화면을 먼저 보려면 샘플 1건을 넣어 보세요.</div>
+      <div class="btn-row"><button class="btn btn-primary btn-sm" type="button" data-sample="1">샘플 1건 체험하기</button></div>
+    </div>`;
+    return;
+  }
+  const balMap = {};
+  let run = 0;
+  c.sorted.forEach(e => { run += (e.kind === 'income' ? 1 : -1) * num(e.amount); balMap[e.id] = run; });
+
+  const fCat = $('#flt_cat').value, fKind = $('#flt_kind').value, fMonth = $('#flt_month').value;
+  const q = $('#flt_q').value.trim().toLowerCase();
+  let list = [...c.sorted].reverse();
+  if(fKind) list = list.filter(e => e.kind === fKind);
+  if(fMonth) list = list.filter(e => String(e.date || '').slice(0, 7) === fMonth);
+  if(fCat){
+    if(fCat.startsWith('in:')){ const id = fCat.slice(3); list = list.filter(e => e.kind === 'income' && e.cat === id); }
+    else { const id = fCat.slice(4); list = list.filter(e => e.kind === 'expense' && e.cat === id); }
+  }
+  if(q) list = list.filter(e => [e.desc, e.vendor, e.memo, catNameOf(e), subNameOf(e)].some(v => String(v || '').toLowerCase().includes(q)));
+
+  const samples = state.entries.filter(e => e.sample).length;
+  let html = '';
+  if(samples) html += `<div class="sample-note"><span>샘플 기록 ${samples}건이 들어 있습니다. 실제 기록이 아닙니다.</span><button class="btn btn-sm" type="button" data-clearsample="1">샘플 지우기</button></div>`;
+  html += `<div class="list-meta">전체 ${state.entries.length}건 중 ${list.length}건 표시</div>`;
+  if(list.length === 0){
+    box.innerHTML = html + `<div class="empty" style="border:0; padding:20px 0"><div class="e-text">조건에 맞는 기록이 없습니다.</div></div>`;
+    return;
+  }
+  html += list.map(e => {
+    const inc = e.kind === 'income';
+    const cname = catNameOf(e), sname = subNameOf(e);
+    const metaParts = [];
+    if(e.vendor) metaParts.push('거래처 ' + esc(e.vendor));
+    metaParts.push('결제 ' + esc(methodName(e.method)));
+    if(e.memo) metaParts.push('메모 ' + esc(e.memo));
+    return `<div class="entry" data-id="${esc(e.id)}">
+      <div class="entry-main">
+        <div class="entry-line1">
+          <span class="entry-date">${esc(e.date)}</span>
+          <span class="badge ${inc ? 'badge-green' : 'badge-grey'}">${inc ? '수입' : '지출'}</span>
+          <span class="badge badge-grey">${esc(cname)}${sname ? ' · ' + esc(sname) : ''}</span>
+          ${e.sample ? '<span class="badge badge-amber">샘플</span>' : ''}
+          <button class="ev-toggle ${e.evidence ? 'done' : ''}" type="button" data-ev="${esc(e.id)}">${e.evidence ? '✓ 증빙 완료' : '증빙 미완료'}</button>
+        </div>
+        <div class="entry-desc">${esc(e.desc)}</div>
+        <div class="entry-meta">${metaParts.join(' · ')}</div>
+      </div>
+      <div class="entry-right">
+        <div class="entry-amt ${inc ? 'in' : 'out'}">${inc ? '+' : '−'}${won(e.amount)}</div>
+        <div class="entry-bal">누적 잔액 ${won(balMap[e.id] || 0)}</div>
+        <div class="entry-actions"><button class="link-btn" type="button" data-edit="${esc(e.id)}">수정</button><button class="link-btn del" type="button" data-del="${esc(e.id)}">삭제</button></div>
+      </div>
+    </div>`;
+  }).join('');
+  box.innerHTML = html;
+}
+function renderLedger(c){
+  renderLedgerStats(c);
+  renderMonthOptions();
+  renderLedgerList(c);
+}
+
+function downloadBlob(data, type, filename){
+  const blob = new Blob([data], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function exportCsv(){
+  if(state.entries.length === 0){ toast('내보낼 기록이 없습니다. 먼저 기록을 추가해 주세요.'); return; }
+  const c = calcData();
+  const header = ['연번', '날짜', '구분', '예산비목', '세목', '내용(적요)', '거래처', '결제수단', '수입(원)', '지출(원)', '누적잔액(원)', '증빙완료', '메모'];
+  const rows = [header];
+  let bal = 0;
+  c.sorted.forEach((e, i) => {
+    let inc = 0, out = 0;
+    if(e.kind === 'income'){ inc = num(e.amount); bal += inc; } else { out = num(e.amount); bal -= out; }
+    rows.push([i + 1, e.date, e.kind === 'income' ? '수입' : '지출', catNameOf(e), subNameOf(e), e.desc, e.vendor || '', methodName(e.method), inc || '', out || '', bal, e.evidence ? 'O' : 'X', e.memo || '']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(x => { const s = String(x ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+  downloadBlob(csv, 'text/csv;charset=utf-8', `하나아트ON_현금출납부_${todayStamp()}.csv`);
+  toast('CSV를 내려받았습니다. 엑셀에서 바로 열립니다.');
+}
+function backupJson(){
+  const payload = { app: 'hana-art-on-accounting', version: 1, savedAt: new Date().toISOString(), entries: state.entries, checks: state.checks, settle: state.settle, selfcheck: state.selfcheck, seq: state.seq };
+  downloadBlob(JSON.stringify(payload, null, 2), 'application/json;charset=utf-8', `하나아트ON_회계_백업_${todayStamp()}.json`);
+  toast('백업 JSON을 내려받았습니다.');
+}
+function restoreJsonFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(String(reader.result || ''));
+      if(!d || !Array.isArray(d.entries)) throw new Error('entries 없음');
+      const n = d.entries.length;
+      if(!confirm(`현재 기록 ${state.entries.length}건을 백업 파일의 ${n}건으로 바꿉니다. 계속할까요?`)) return;
+      state.entries = d.entries.filter(e => e && e.id && typeof e.amount === 'number');
+      state.checks = (d.checks && typeof d.checks === 'object') ? d.checks : {};
+      state.settle = (d.settle && typeof d.settle === 'object') ? d.settle : {};
+      state.selfcheck = (d.selfcheck && typeof d.selfcheck === 'object') ? d.selfcheck : {};
+      state.seq = Number(d.seq) || (state.entries.reduce((m, e) => Math.max(m, Number(e.seq) || 0), 0) + 1);
+      resetForm(true);
+      saveState();
+      renderAll();
+      renderChecklist();
+      renderSettle();
+      renderSelfCheck();
+      toast(`백업에서 ${state.entries.length}건을 불러왔습니다.`);
+    } catch(err){
+      console.warn(err);
+      alert('백업 파일을 읽지 못했습니다. 이 페이지의 [백업 저장]으로 받은 JSON 파일인지 확인해 주세요.');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+/* ═══════════════ 증빙 체크리스트 ═══════════════ */
+let chkState = { type: 'labor_biz', amt: 0, pay: 'card' };
+
+function bracketOf(amt){
+  if(!amt || amt <= 0) return 'none';
+  if(amt <= 30000) return 'a';
+  if(amt < 2000000) return 'b';
+  if(amt <= 20000000) return 'c';
+  return 'd';
+}
+const BRACKET_LABEL = { none:'금액 미입력', a:'3만원 이하', b:'2백만원 미만', c:'2백만원 이상~2천만원 이하', d:'2천만원 초과' };
+function checklistKey(){ return `${chkState.type}|${bracketOf(chkState.amt)}|${chkState.pay}`; }
+
+function buildChecklist(type, amt, pay){
+  const isIncome = type.group === '수입';
+  const required = [
+    {id:'res', label: isIncome ? '수입결의서' : '지출결의서', hint:'결의서 — 내부기안·산출내역 명시 · 지출결의서는 통장 일자 기준 편철'},
+    {id:'ev', label: type.ev, hint:'적격증빙 (증빙서류)'}
+  ];
+  const extra = [];
+  (type.extra || []).forEach((x, i) => extra.push({id:'x' + i, label: x}));
+  const attach = [];
+  (type.attach || []).forEach((x, i) => attach.push({id:'a' + i, label: x}));
+  const notes = [...(type.notes || [])];
+  const warnings = [];
+  const threshold = [];
+
+  if(type.group === '지출' && type.id !== 'refund' && type.id !== 'repay'){
+    if(amt > 20000000){
+      threshold.push({cls:'warnbox', html:'<b>2천만원 초과</b> — 가이드상 <b>공개경쟁입찰 필수</b>. 입찰 공고문·낙찰 관련 서류 일체를 갖추세요.'});
+      if(type.proc) extra.push({id:'bid', label:'입찰 공고문·낙찰 관련 서류 일체 (공개경쟁입찰)', hint:'2천만원 초과 지출'});
+      else notes.push('금액 기준(2천만원 초과 공개경쟁입찰 · 2백만원 이상 비교견적)은 가이드 공통 지출 기준입니다 — 이 지출에 적용되는지 확인하세요.');
+    } else if(amt >= 2000000){
+      threshold.push({cls:'warnbox', html:'<b>2백만원 이상 ~ 2천만원 이하</b> — 가이드상 <b>비교견적 필수</b>. 나라장터 종합쇼핑몰 등록 물품은 즉시 구매 가능, 비교견적제외사유서·입찰수행내역서·수의계약사유서 중 1건으로 갈음 가능.'});
+      if(type.proc) extra.push({id:'bid', label:'비교견적서 (또는 비교견적제외사유서·입찰수행내역서·수의계약사유서 중 1건)', hint:'2백만원 이상~2천만원 이하 지출'});
+      else notes.push('금액 기준(2천만원 초과 공개경쟁입찰 · 2백만원 이상 비교견적)은 가이드 공통 지출 기준입니다 — 이 지출에 적용되는지 확인하세요.');
+    } else if(amt > 0 && type.proc){
+      threshold.push({cls:'infobox', html:'2백만원 미만 — 가이드상 비교견적 의무는 없습니다. 최저가 구매 원칙(대체 불가 등 타당한 사유 시 사유서 첨부).'});
+    } else if(!amt && type.proc){
+      threshold.push({cls:'neutralbox', html:'금액을 입력하면 입찰·비교견적 기준을 바로 판정해 드립니다. · 2천만원 초과: 공개경쟁입찰 · 2백만원 이상~2천만원 이하: 비교견적'});
+    }
+  }
+
+  if(type.asset){
+    if(amt >= 500000){
+      extra.push({id:'asset', label:'비품관리대장 (구매 비품이 포함된 페이지 사본)', hint:'50만원 이상 장비·비품 — 증빙사진 필수'});
+      warnings.push({cls:'warnbox', html:'<b>50만원 이상 장비·비품</b> — 비품관리대장 작성과 증빙사진이 필수입니다.'});
+    } else if(amt > 0){
+      notes.push('다과·문구류 등 소모품은 총 50만원 미만이면 증빙사진 생략 가능 (카메라·책상 등 재산성 물품은 사진 필수)');
+    }
+  }
+  if(type.ci){
+    extra.push({id:'ci', label:"재단 CI 및 '신용카드사회공헌재단 지원사업' 명시 확인", hint:'자료집·기념품·홍보물 등 제작 시 재단 CI 필수'});
+  }
+  if(pay === 'cash' && type.group === '지출'){
+    extra.push({id:'cashreason', label:'현금지급사유서', hint:'현금영수증·간이영수증 수취 시'});
+    if(amt > 30000) warnings.push({cls:'dangerbox', html:'<b>현금 3만원 초과</b> — 1건당 3만원 이하 소액만 간이영수증을 적격증빙으로 인정합니다. 전용카드·계좌이체로 진행하거나 사유를 확인하세요.'});
+    else warnings.push({cls:'warnbox', html:'현금 지급 — 1건당 3만원 이하 소액에 한하여 간이영수증 인정, 수취 최소화·현금지급사유서로 사유 설명 필수.'});
+  } else if(type.group === '지출' && /현금영수증/.test(type.ev)){
+    notes.push('현금영수증을 받은 경우 현금지급사유서를 첨부해야 합니다 (기관 고유번호·사업자등록번호로 발급, 개인소득공제용 불가)');
+  }
+
+  return { required, extra, attach, notes, warnings, threshold };
+}
+
+function limitHtml(type){
+  switch(type.limit){
+    case 'lecture':
+      return `<div class="infobox"><b>강사비·자문비 한도</b><br>강사비는 급수별 1시간 한도(1급 300,000원 / 2급 270,000원 / 3급 230,000원 / 4급 200,000원 / 5급 150,000원 / 보조·단순 50,000원)와 초과 시간당 한도를 넘을 수 없습니다. 자문비는 1시간 이하 150,000원 · 1시간 이상 300,000원 · 공식 서면자문 200,000원, 1일 상한 30만원.<br>초과 30분 미만은 강의시간에 산입하지 않고 30분 이상부터 1시간으로 계산합니다. 아래 <b>경비 예산편성 기준표</b>에서 등급별 한도를 확인하세요.</div>`;
+    case 'meeting_food':
+      return `<div class="infobox"><b>회의비(진행비) 한도</b> — 다과비 1인 최대 8,000원 · 식사비 1인 최대 20,000원. 참석자가 내부직원·특수관계자만으로 이루어진 회의는 지급 불가, 주류·유흥주점 비용 불가.</div>`;
+    case 'meeting_attend':
+      return `<div class="infobox"><b>회의비(참석비) 한도</b> — 시간당 10만원, 1일 최대 20만원. 온라인 회의 지급 불가, 내부직원·특수관계자 지급 불가.</div>`;
+    case 'meal':
+      return `<div class="infobox"><b>식사비 한도</b> — 1인 2만원 이하. 증빙서류에 1인 평균가 내역을 기재하세요. 초과 시 대관 등 불가피한 사유와 금액을 내부 품의에 기재해야 예외 인정.</div>`;
+    case 'snack':
+      return `<div class="infobox"><b>다과비 한도</b> — 1인 8천원 이하. 증빙서류에 1인 평균가 내역을 기재하세요. 초과 시 대관 등 불가피한 사유와 금액을 내부 품의에 기재해야 예외 인정.</div>`;
+    case 'labor_work':
+      return `<div class="infobox"><b>근로소득</b> — 원천세 신고 영수증(해당시)·급여명세서·계좌이체확인증. 원천징수는 「근로소득 간이세액표」와 4대보험 기준(계산기 탭 참고).</div>`;
+    case 'org':
+      return `<div class="infobox"><b>기관운영비</b> — 기관명의 통장으로만 이체 가능. 운영비는 전체 기부금의 최대 15% 이내(하나 아트 ON 계획 12%).</div>`;
+    default:
+      return '';
+  }
+}
+
+function renderChecklist(){
+  const type = TYPE_BY_ID[chkState.type] || TYPE_BY_ID['labor_biz'];
+  const amt = chkState.amt;
+  const br = bracketOf(amt);
+  const key = checklistKey();
+  const saved = state.checks[key] || {};
+  const b = buildChecklist(type, amt, chkState.pay);
+  const items = [...b.required, ...b.extra, ...b.attach];
+  const done = items.filter(it => saved[it.id]).length;
+  const box = $('#chkResult');
+  box.dataset.key = key;
+  const sec = (title, arr) => arr.length ? `<div class="check-sec"><h4>${title} <span class="badge badge-grey">${arr.filter(it => saved[it.id]).length}/${arr.length}</span></h4>${arr.map(it => `<label class="check-item ${saved[it.id] ? 'done' : ''}"><input type="checkbox" data-ci="${it.id}" ${saved[it.id] ? 'checked' : ''}><span>${esc(it.label)}${it.hint ? `<span class="ci-hint">${esc(it.hint)}</span>` : ''}</span></label>`).join('')}</div>` : '';
+  box.innerHTML = `
+    <div class="infobox" style="margin-top:12px">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center">
+        <span class="badge ${type.group === '수입' ? 'badge-green' : 'badge-grey'}">${type.group}</span>
+        <b style="font-size:14.5px">${esc(type.name)}</b>
+        <span class="badge badge-grey">${BRACKET_LABEL[br]}</span>
+        ${amt ? `<span class="badge badge-blue">${won(amt)}</span>` : ''}
+        <span class="badge badge-green" data-chkscore>체크 ${done}/${items.length}</span>
+      </div>
+      ${type.desc ? `<div class="small" style="margin-top:5px">${esc(type.desc)}</div>` : ''}
+    </div>
+    ${b.threshold.map(t => `<div class="${t.cls}">${t.html}</div>`).join('')}
+    ${b.warnings.map(w => `<div class="${w.cls}">${w.html}</div>`).join('')}
+    ${limitHtml(type)}
+    ${sec('필수 증빙서류', b.required)}
+    ${sec('추가 필수증빙', b.extra)}
+    ${sec('부속 증빙서류', b.attach)}
+    ${b.notes.length ? `<div class="check-sec"><h4>유형별 주의사항</h4><ul class="note-list">${b.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+    <div class="check-sec"><h4>공통 주의사항</h4><ul class="note-list">
+      <li>내부 직원·특수관계자에게 강사비·디자인·연구개발비·회의참석비·자문비 등 직접사업비 지급 불가 (사업계획서 운영비 편성 시 가능)</li>
+      <li>동일 건에 대하여 강사비·회의참석비·세미나 등 중복 지급 불가</li>
+      <li>주류 구입·유흥주점 비용 지출 불가 · 사업계획서 목적 외 사용 불가</li>
+      <li>증빙은 거래건당 1:1 대응 · 편철 순서: 내부품의서 → 수입·지출결의서 → 적격증빙 → 추가 필수증빙 → 부속 증빙서류</li>
+      <li>제출서류 내 개인정보(주민등록번호·주소·휴대폰번호 등) 마스킹 필수 · 증빙 원본은 사업 종료 후 5년 보관</li>
+    </ul></div>`;
+}
+
+function updateChkScore(){
+  const type = TYPE_BY_ID[chkState.type];
+  if(!type) return;
+  const saved = state.checks[checklistKey()] || {};
+  const b = buildChecklist(type, chkState.amt, chkState.pay);
+  const items = [...b.required, ...b.extra, ...b.attach];
+  const done = items.filter(it => saved[it.id]).length;
+  const el = $('#chkResult [data-chkscore]');
+  if(el) el.textContent = `체크 ${done}/${items.length}`;
+}
+
+function renderSelfCheck(){
+  const done = SELF_CHECKS.filter(s => state.selfcheck[s.id]).length;
+  $('#selfScore').textContent = `${done} / ${SELF_CHECKS.length}`;
+  $('#selfCheckList').innerHTML = SELF_CHECKS.map(s => `<label class="check-item ${state.selfcheck[s.id] ? 'done' : ''}"><input type="checkbox" data-self="${s.id}" ${state.selfcheck[s.id] ? 'checked' : ''}><span>${esc(s.text)}<span class="ci-hint">${esc(s.hint)}</span></span></label>`).join('');
+}
+
+function renderFeeTables(){
+  const hlG = $('#gradeSel').value;
+  const lectureRows = LECTURE_GRADES.map(g => `<tr class="${g.g === hlG ? 'hl' : ''}"><td><b>${esc(g.g)}</b></td><td>${esc(g.q)}</td><td class="num">${won(g.h1)}</td><td class="num">${g.ex ? won(g.ex) : '—'}</td></tr>`).join('');
+  $('#feeTables').innerHTML = `
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>강사 등급</th><th>자격 기준</th><th class="num">1시간 최대</th><th class="num">초과 시간당 최대</th></tr></thead>
+      <tbody>${lectureRows}</tbody>
+    </table></div>
+    <ul class="note-list">
+      <li>내부직원·특수관계자에게 지급 불가 · 초과 30분 미만은 강의시간 산출에 미포함, 30분 이상부터 1시간으로 계산</li>
+      <li>강의에 필요한 교재의 원고료, 강사교통비(실비)는 필요에 따라 지급 가능 · 동일 건 강사비·회의참석비 등 중복 지급 불가</li>
+      <li>위 강사 급수와 별도로 강사비 책정이 필요한 경우 계획 수립 단계에서 재단과 미리 협의하여 결정</li>
+    </ul>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>항목</th><th>구분</th><th>한도</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3"><b>자문비</b></td><td>1시간 이하 · 1회</td><td>최대 150,000원</td></tr>
+        <tr><td>1시간 이상 · 1회</td><td>최대 300,000원</td></tr>
+        <tr><td>(공식) 서면자문 1회</td><td>최대 200,000원</td></tr>
+        <tr><td rowspan="3"><b>세미나·토론회</b></td><td>1급 상당</td><td>발표자 500,000원 · 사회자 400,000원 · 토론자 300,000원</td></tr>
+        <tr><td>2~3급 상당</td><td>발표자 400,000원 · 사회자 300,000원 · 토론자 200,000원</td></tr>
+        <tr><td>4~5급 상당</td><td>발표자 300,000원 · 사회자 200,000원 · 토론자 150,000원</td></tr>
+        <tr><td><b>회의비(참석비)</b></td><td>시간당 10만원 · 1일 최대 20만원</td><td>온라인 회의 지급 불가</td></tr>
+        <tr><td><b>회의비(진행비)</b></td><td>다과비 1인 최대 8,000원 · 식사비 1인 최대 20,000원</td><td>주류·유흥주점 불가</td></tr>
+        <tr><td rowspan="4"><b>출장여비</b></td><td>시내출장비</td><td>실비</td></tr>
+        <tr><td>교통비 (KTX일반, 고속버스, 전세버스 등)</td><td>실비</td></tr>
+        <tr><td>식비 (1인 1일)</td><td>실비 (1식 2만원 한도)</td></tr>
+        <tr><td>숙박비</td><td>실비 (특급호텔·특실 이용 시 숙박비 지원 불가)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:8px">※ 자문비: 자문결과 필수 첨부 · 1일 상한액 30만원 · 내부직원·특수관계자 지급 불가</p>`;
+}
+
+/* ═══════════════ 계산기 ═══════════════ */
+let wtMode = 'biz';
+function renderWithholding(){
+  const gross = parseAmount($('#wt_amount').value);
+  const note = $('#wtNote'), box = $('#wtResult');
+  $$('#wtSeg button').forEach(b => b.classList.toggle('active', b.dataset.wt === wtMode));
+  if(wtMode === 'wage'){
+    note.innerHTML = '<b>근로소득</b> — 「근로소득 간이세액표」와 4대보험을 적용해 급여 지급 시 원천징수합니다. 이 계산기는 사업소득·기타소득만 금액으로 계산합니다.';
+    box.innerHTML = `<div class="result-list"><div class="result-row"><div class="r-label">근로소득 원천징수<small>간이세액표·4대보험 적용</small></div><div class="r-val">급여명세서 확인</div></div></div><div class="infobox">지급 시 증빙: <b>지출결의서 · 급여명세서 · 계좌이체확인증 · 원천세 신고 영수증(해당시)</b><br>4대보험료(국민연금·건강보험·고용보험·산재보험)는 별도 공제·부담됩니다.</div>`;
+    return;
+  }
+  if(!gross){ note.textContent = ''; box.innerHTML = '<div class="infobox">세전 지급액을 입력하세요.</div>'; return; }
+  let expAmt = 0, taxBase = gross, incomeTax = 0, localTax = 0;
+  if(wtMode === 'biz'){
+    incomeTax = Math.floor(gross * 0.03);
+    localTax = Math.floor(incomeTax * 0.1);
+    note.innerHTML = '<b>사업소득 3.3%</b> — 소득세 3% + 지방소득세 0.3%. 강사비·자문비 등을 사업소득으로 지급할 때 적용합니다.';
+  } else {
+    expAmt = Math.floor(gross * 0.6);
+    taxBase = gross - expAmt;
+    incomeTax = Math.floor(taxBase * 0.2);
+    localTax = Math.floor(incomeTax * 0.1);
+    note.innerHTML = '<b>기타소득 8.8%</b> — 필요경비 60%를 인정한 뒤 과세표준(지급액의 40%)에 20% 소득세 + 소득세의 10% 지방소득세. 필요경비가 인정되지 않는 기타소득 유형은 세율이 달라질 수 있습니다.';
+  }
+  const totalTax = incomeTax + localTax;
+  const net = gross - totalTax;
+  const rate = gross ? totalTax / gross * 100 : 0;
+  box.innerHTML = `<div class="result-list">
+    ${wtMode === 'other' ? `<div class="result-row"><div class="r-label">필요경비 (60%)<small>지급액 × 60% 차감</small></div><div class="r-val">−${won(expAmt)}</div></div>` : ''}
+    <div class="result-row"><div class="r-label">${wtMode === 'other' ? '과세표준 (지급액의 40%)' : '과세표준 (지급액)'}<small>${wtMode === 'other' ? `${fmt(gross)} − ${fmt(expAmt)}` : '전액 과세'}</small></div><div class="r-val">${won(taxBase)}</div></div>
+    <div class="result-row"><div class="r-label">소득세 <small>국세청 납부 · ${wtMode === 'other' ? '과세표준의 20%' : '지급액의 3%'}</small></div><div class="r-val">${won(incomeTax)}</div></div>
+    <div class="result-row"><div class="r-label">지방소득세 <small>지자체 납부 · 소득세의 10%</small></div><div class="r-val">${won(localTax)}</div></div>
+    <div class="result-row"><div class="r-label">납부세액 합계 <small>실효세율 ${fmtPct(rate)}</small></div><div class="r-val">${won(totalTax)}</div></div>
+    <div class="result-row total"><div class="r-label">실지급액 (차인지급액)<small>${fmt(gross)} − ${fmt(totalTax)}</small></div><div class="r-val">${won(net)}</div></div>
+  </div>
+  <div class="infobox">국세청(소득세) <b>${won(incomeTax)}</b> + 지방세(지방소득세) <b>${won(localTax)}</b> = <b>${won(totalTax)}</b> · 증빙: 지출결의서 · 원천세 신고 영수증(해당시) · 인건비 산출내역 · 계좌이체확인증 · 통장사본</div>`;
+}
+
+function renderBudgetChangeRule(){
+  $('#budgetChangeRule').innerHTML = `
+    <div class="infobox" style="margin-top:0"><b>원칙</b> — 협약 체결 이후 사업 내용 및 예산 변경 사유가 발생하면 담당자에게 이메일 문의 → 재단 사무국에 <b>사업변경신청 공문 + 변경된 사업계획서(안)</b>을 이메일(<b>jihyang@ccfd.or.kr</b>) 제출 → 검토 → <b>승인 공문</b> 통보 후 진행.</div>
+    <ul class="rule-steps">
+      <li><b>변경 범위</b>: 지원 대상·사업 대상 변경, 전체 사업기간의 주요한 변경, 주요한 프로그램의 일부 취소·변경·신설</li>
+      <li><b>예산</b>: 기부금 총액 내에서만 변경 가능 · 총액 증가 불가(감소 시 환급 대상)</li>
+      <li><b>경미한 변경</b>: 사업 목적·성과에 영향 없는 일정 조정·세부 내용 변경은 변경신청 없이 진행 가능하나, 담당자에게 <b>이메일 등 서면 사전 고지</b> 필수</li>
+      <li><b>변경 불가</b>: 목적과 무관·불필요한 사업 추가, <b>직접사업비 → 운영비 변경</b>, 사무국 미승인</li>
+      <li><b>감점(준수도 평가)</b>: 예산 변경·전용 승인 절차 미준수 — 1% 초과~5% 이하 또는 100만원 초과~200만원 이하 <b>5점</b> / 5% 초과 또는 200만원 초과 <b>10점</b> (더 적은 금액 기준 적용)</li>
+    </ul>`;
+}
+
+function renderBudgetChange(){
+  const box = $('#bcResult');
+  const cat = CAT_BY_ID[$('#bc_cat').value];
+  const amt = parseAmount($('#bc_amt').value);
+  if(!amt || !cat){ box.innerHTML = '<div class="neutralbox">변경(전용) 금액을 입력하면 가이드 감점 기준에 해당하는지 바로 보여 드립니다.</div>'; return; }
+  function judge(pct){
+    if(pct > 5 || amt > 2000000) return {pts:'10점', txt:'5% 초과 또는 200만원 초과'};
+    if(pct > 1 || amt > 1000000) return {pts:'5점', txt:'1% 초과~5% 이하 또는 100만원 초과~200만원 이하'};
+    return {pts:'0점', txt:'감점 기준 미해당'};
+  }
+  const pctCat = amt / cat.budget * 100;
+  const pctTotal = amt / BUDGET.total * 100;
+  const jc = judge(pctCat), jt = judge(pctTotal);
+  box.innerHTML = `<div class="result-list">
+    <div class="result-row"><div class="r-label">대상 비목<small>${esc(cat.name)} 예산 ${won(cat.budget)}</small></div><div class="r-val">${won(amt)}</div></div>
+    <div class="result-row"><div class="r-label">비목 예산 대비 ${fmtPct(pctCat)}<small>${jc.txt}</small></div><div class="r-val">절차 미준수 시 ${jc.pts}</div></div>
+    <div class="result-row"><div class="r-label">전체 사업비(3억) 대비 ${fmtPct(pctTotal)}<small>${jt.txt}</small></div><div class="r-val">절차 미준수 시 ${jt.pts}</div></div>
+  </div>
+  <div class="warnbox"><b>가이드 문구</b>: 1% 초과~5% 이하 또는 100만원 초과~200만원 이하 → 5점 / 5% 초과 또는 200만원 초과 → 10점 (더 적은 금액 기준 적용).<br>% 산정 모집단(비목/총액)은 가이드에 명시되지 않았으니 재단 사무국에 확인을 권장합니다. <b>어느 기준이든 100만원·1%를 넘으면 사전 승인 절차를 밟는 것이 안전합니다.</b></div>`;
+}
+
+function renderSubTable(c){
+  let html = `<thead><tr><th>비목 · 세목</th><th class="num">예산(원)</th><th class="num">집행(원)</th><th class="num">잔액(원)</th><th class="num">집행률</th></tr></thead><tbody>`;
+  ['direct', 'operating'].forEach(g => {
+    const cats = BUDGET.cats.filter(x => x.group === g);
+    const gb = cats.reduce((s, x) => s + x.budget, 0);
+    const gs = cats.reduce((s, x) => s + (c.spendByCat[x.id] || 0), 0);
+    html += `<tr class="catrow"><td>${g === 'direct' ? '직접사업비' : '운영비'} <span class="tl-sub">${g === 'direct' ? '88%' : '12%'}</span></td><td class="num">${fmt(gb)}</td><td class="num">${fmt(gs)}</td><td class="num">${fmt(gb - gs)}</td><td class="num">${fmtPct(gb ? gs / gb * 100 : 0)}</td></tr>`;
+    cats.forEach(cat => {
+      const sp = c.spendByCat[cat.id] || 0;
+      html += `<tr class="hl"><td><b>${esc(cat.name)}</b></td><td class="num">${fmt(cat.budget)}</td><td class="num">${fmt(sp)}</td><td class="num">${fmt(cat.budget - sp)}</td><td class="num">${fmtPct(cat.budget ? sp / cat.budget * 100 : 0)}</td></tr>`;
+      cat.subs.forEach(sub => {
+        const ss = c.spendBySub[cat.id + '|' + sub.id] || 0;
+        html += `<tr class="subrow"><td>${esc(sub.name)}${sub.note ? `<span class="tl-sub">${esc(sub.note)}</span>` : ''}</td><td class="num">${fmt(sub.budget)}</td><td class="num">${fmt(ss)}</td><td class="num">${fmt(sub.budget - ss)}</td><td class="num">${fmtPct(sub.budget ? ss / sub.budget * 100 : 0)}</td></tr>`;
+      });
+    });
+  });
+  html += `<tr class="totalrow"><td>총계</td><td class="num">${fmt(BUDGET.total)}</td><td class="num">${fmt(c.C)}</td><td class="num">${fmt(BUDGET.total - c.C)}</td><td class="num">${fmtPct(BUDGET.total ? c.C / BUDGET.total * 100 : 0)}</td></tr></tbody>`;
+  $('#subTable').innerHTML = html;
+}
+/* ═══════════════ 보고·정산 ═══════════════ */
+function renderTimeline(){
+  const today = todayStr();
+  $('#reportTimeline').innerHTML = DEADLINES.map(d => {
+    const past = d.date < today;
+    return `<div class="tl-item ${past ? 'past' : ''} ${d.final ? 'final' : ''}">
+      <div class="tl-date">${d.date} <span class="badge ${past ? 'badge-grey' : d.final ? 'badge-amber' : 'badge-green'}">${past ? '지남 · ' + ddayText(d.date) : ddayText(d.date)}</span></div>
+      <div class="tl-title">${esc(d.title)}</div>
+      <div class="tl-desc">${esc(d.desc)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettle(){
+  const done = SETTLE_ITEMS.filter(s => state.settle[s.id]).length;
+  $('#settleScore').textContent = `${done} / ${SETTLE_ITEMS.length}`;
+  $('#settleList').innerHTML = SETTLE_ITEMS.map(s => `<label class="check-item ${state.settle[s.id] ? 'done' : ''}"><input type="checkbox" data-settle="${s.id}" ${state.settle[s.id] ? 'checked' : ''}><span>${esc(s.text)}<span class="ci-hint">${esc(s.hint)}</span></span></label>`).join('');
+}
+
+/* ═══════════════ 가이드 원문 검색 ═══════════════ */
+function buildAllClauses(){
+  const typeClauses = CHECK_TYPES.map(t => {
+    const lines = [];
+    lines.push('유형설명: ' + (t.desc || '—'));
+    lines.push((t.group === '수입' ? '수입결의서' : '지출결의서') + ' / ' + t.ev);
+    if(t.extra && t.extra.length) lines.push('추가 필수증빙: ' + t.extra.join(', '));
+    if(t.attach && t.attach.length) lines.push('부속 증빙서류: ' + t.attach.join(', '));
+    if(t.notes && t.notes.length) lines.push('비고: ' + t.notes.join(' / '));
+    return { sec: '붙임1 거래유형별 증빙서류', title: `${t.group} · ${t.name}`, text: lines.join('\n') };
+  });
+  return GUIDE_CLAUSES.concat(typeClauses);
+}
+const ALL_CLAUSES = buildAllClauses();
+
+function hl(text, q){
+  const t = String(text || '');
+  if(!q) return esc(t);
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  let out = '', last = 0, m;
+  while((m = re.exec(t)) !== null){
+    if(m[0].length === 0) break;
+    out += esc(t.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+  }
+  out += esc(t.slice(last));
+  return out;
+}
+function renderSearch(){
+  const q = $('#guideSearch').value.trim();
+  const meta = $('#searchMeta'), res = $('#searchResults');
+  if(!q){
+    meta.textContent = `가이드 원문 발췌 ${ALL_CLAUSES.length}개 조항 — 검색어를 입력하거나 위 칩을 눌러 보세요.`;
+    res.innerHTML = '';
+    return;
+  }
+  const ql = q.toLowerCase();
+  const matches = ALL_CLAUSES.filter(c => (c.title + ' ' + c.text + ' ' + c.sec).toLowerCase().includes(ql));
+  meta.textContent = `'${q}' 검색 결과 ${matches.length}개 조항`;
+  if(matches.length === 0){
+    res.innerHTML = `<div class="neutralbox">가이드 원문 발췌 ${ALL_CLAUSES.length}개 조항에 '${esc(q)}'이(가) 없습니다. 가이드에 명시되지 않은 사항(예: 선금 지급)은 <b>재단 사무국과 사전 협의</b> 대상입니다.</div>`;
+    return;
+  }
+  res.innerHTML = matches.map(c => `<div class="sr"><div class="sr-sec">${esc(c.sec)}</div><div class="sr-title">${hl(c.title, q)}</div><div class="sr-text">${hl(c.text, q)}</div></div>`).join('');
+}
+
+/* ═══════════════ 전체 렌더·초기화 ═══════════════ */
+function renderAll(){
+  const c = calcData();
+  renderDashboard(c);
+  renderLedger(c);
+  renderSubTable(c);
+}
+
+function attachAmountFormat(el){
+  el.addEventListener('input', () => {
+    const d = el.value.replace(/[^\d]/g, '');
+    el.value = d ? Number(d).toLocaleString('ko-KR') : '';
+  });
+}
+
+function init(){
+  loadState();
+
+  // 탭
+  $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.addEventListener('click', ev => {
+    const g = ev.target.closest('[data-goto]');
+    if(g) switchTab(g.dataset.goto);
+  });
+
+  // 현금출납부 폼
+  buildFilterCat();
+  $('#f_date').value = todayStr();
+  fillCatSelect();
+  attachAmountFormat($('#f_amount'));
+  $('#f_kind').addEventListener('change', fillCatSelect);
+  $('#f_cat').addEventListener('change', fillSubSelect);
+
+  $('#entryForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const date = $('#f_date').value;
+    const kind = $('#f_kind').value;
+    const cat = $('#f_cat').value;
+    const sub = kind === 'expense' ? $('#f_sub').value : '';
+    const desc = $('#f_desc').value.trim();
+    const amount = parseAmount($('#f_amount').value);
+    const vendor = $('#f_vendor').value.trim();
+    const method = $('#f_method').value;
+    const evidence = $('#f_evidence').checked;
+    const memo = $('#f_memo').value.trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('날짜를 입력해 주세요.'); $('#f_date').focus(); return; }
+    if(!cat){ toast('예산 비목을 선택해 주세요.'); return; }
+    if(!amount){ toast('금액을 입력해 주세요.'); $('#f_amount').focus(); return; }
+    if(!desc){ toast('내용(적요)을 입력해 주세요.'); $('#f_desc').focus(); return; }
+    if(editingId){
+      const e = state.entries.find(x => x.id === editingId);
+      if(e) Object.assign(e, { date, kind, cat, sub, desc, vendor, amount, method, evidence, memo, sample: false });
+      resetForm(false);
+      toast('수정했습니다.');
+    } else {
+      state.entries.push({ id: uid(), seq: state.seq++, date, kind, cat, sub, desc, vendor, amount, method, evidence, memo, sample: false, created: Date.now() });
+      resetForm(false);
+      toast(kind === 'income' ? '수입 1건을 기록했습니다.' : '지출 1건을 기록했습니다.');
+    }
+    saveState();
+    renderAll();
+  });
+  $('#cancelEdit').addEventListener('click', () => resetForm(true));
+
+  ['flt_cat', 'flt_kind', 'flt_month'].forEach(id => $('#' + id).addEventListener('change', () => renderLedgerList(calcData())));
+  $('#flt_q').addEventListener('input', () => renderLedgerList(calcData()));
+
+  $('#ledgerList').addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if(!b) return;
+    if(b.dataset.edit) startEdit(b.dataset.edit);
+    else if(b.dataset.del) delEntry(b.dataset.del);
+    else if(b.dataset.ev) toggleEvidence(b.dataset.ev);
+    else if(b.dataset.sample) addSample();
+    else if(b.dataset.clearsample) clearSample();
+  });
+
+  $('#btnCsv').addEventListener('click', exportCsv);
+  $('#btnBackup').addEventListener('click', backupJson);
+  $('#btnRestore').addEventListener('click', () => $('#restoreFile').click());
+  $('#restoreFile').addEventListener('change', ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if(f) restoreJsonFile(f);
+    ev.target.value = '';
+  });
+
+  // 증빙 체크리스트
+  const typeSel = $('#chk_type');
+  const ogI = document.createElement('optgroup'); ogI.label = '수입';
+  const ogE = document.createElement('optgroup'); ogE.label = '지출';
+  CHECK_TYPES.forEach(t => { (t.group === '수입' ? ogI : ogE).appendChild(new Option(t.name, t.id)); });
+  typeSel.appendChild(ogI); typeSel.appendChild(ogE);
+  typeSel.value = chkState.type;
+
+  const QUICK_TYPES = [
+    {id:'labor_biz', label:'강사비·자문비'},
+    {id:'venue', label:'장소대관비'},
+    {id:'promo', label:'홍보물·영상'},
+    {id:'goods', label:'물품·비품 구입'},
+    {id:'meal', label:'식사비'},
+    {id:'snack', label:'다과비'},
+    {id:'labor_work', label:'사업전담인력(근로소득)'},
+    {id:'repay', label:'기부금 반납'},
+    {id:'income_interest', label:'이자수입'}
+  ];
+  $('#quickTypes').innerHTML = QUICK_TYPES.map(q => `<button type="button" class="chip" data-quick="${q.id}">${esc(q.label)}</button>`).join('');
+  function markQuick(){ $$('#quickTypes .chip').forEach(b => b.classList.toggle('active', b.dataset.quick === chkState.type)); }
+  $('#quickTypes').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-quick]');
+    if(!b) return;
+    chkState.type = b.dataset.quick;
+    typeSel.value = chkState.type;
+    markQuick();
+    renderChecklist();
+  });
+  typeSel.addEventListener('change', () => { chkState.type = typeSel.value; markQuick(); renderChecklist(); });
+  attachAmountFormat($('#chk_amount'));
+  $('#chk_amount').addEventListener('input', () => { chkState.amt = parseAmount($('#chk_amount').value); renderChecklist(); });
+  $('#chk_pay').addEventListener('change', () => { chkState.pay = $('#chk_pay').value; renderChecklist(); });
+  $('#chkResult').addEventListener('change', ev => {
+    const cb = ev.target.closest('input[data-ci]');
+    if(!cb) return;
+    const key = checklistKey();
+    if(cb.checked){ (state.checks[key] = state.checks[key] || {})[cb.dataset.ci] = true; }
+    else if(state.checks[key]){
+      delete state.checks[key][cb.dataset.ci];
+      if(Object.keys(state.checks[key]).length === 0) delete state.checks[key];
+    }
+    saveState();
+    const label = cb.closest('.check-item');
+    if(label) label.classList.toggle('done', cb.checked);
+    updateChkScore();
+  });
+  $('#btnPrintCheck').addEventListener('click', () => window.print());
+  $('#btnResetCheck').addEventListener('click', () => { delete state.checks[checklistKey()]; saveState(); renderChecklist(); toast('이 체크리스트를 초기화했습니다.'); });
+
+  renderSelfCheck();
+  $('#selfCheckList').addEventListener('change', ev => {
+    const cb = ev.target.closest('input[data-self]');
+    if(!cb) return;
+    if(cb.checked) state.selfcheck[cb.dataset.self] = true; else delete state.selfcheck[cb.dataset.self];
+    saveState();
+    const label = cb.closest('.check-item');
+    if(label) label.classList.toggle('done', cb.checked);
+    const n = SELF_CHECKS.filter(s => state.selfcheck[s.id]).length;
+    $('#selfScore').textContent = `${n} / ${SELF_CHECKS.length}`;
+  });
+  $('#resetSelf').addEventListener('click', () => { state.selfcheck = {}; saveState(); renderSelfCheck(); });
+
+  const gs = $('#gradeSel');
+  gs.add(new Option('강조 없음', ''));
+  LECTURE_GRADES.forEach(g => gs.add(new Option(g.g, g.g)));
+  gs.addEventListener('change', renderFeeTables);
+  renderFeeTables();
+  markQuick();
+  renderChecklist();
+
+  // 계산기
+  attachAmountFormat($('#wt_amount'));
+  $('#wt_amount').addEventListener('input', renderWithholding);
+  $('#wtSeg').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-wt]');
+    if(!b) return;
+    wtMode = b.dataset.wt;
+    renderWithholding();
+  });
+  renderWithholding();
+
+  renderBudgetChangeRule();
+  const bcSel = $('#bc_cat');
+  BUDGET.cats.forEach(c => bcSel.add(new Option(c.name, c.id)));
+  attachAmountFormat($('#bc_amt'));
+  bcSel.addEventListener('change', renderBudgetChange);
+  $('#bc_amt').addEventListener('input', renderBudgetChange);
+  renderBudgetChange();
+
+  // 보고·정산
+  renderTimeline();
+  renderSettle();
+  $('#settleList').addEventListener('change', ev => {
+    const cb = ev.target.closest('input[data-settle]');
+    if(!cb) return;
+    if(cb.checked) state.settle[cb.dataset.settle] = true; else delete state.settle[cb.dataset.settle];
+    saveState();
+    const label = cb.closest('.check-item');
+    if(label) label.classList.toggle('done', cb.checked);
+    const n = SETTLE_ITEMS.filter(s => state.settle[s.id]).length;
+    $('#settleScore').textContent = `${n} / ${SETTLE_ITEMS.length}`;
+  });
+  $('#resetSettle').addEventListener('click', () => { state.settle = {}; saveState(); renderSettle(); });
+
+  // 원문 검색
+  const SEARCH_CHIPS = ['이자', '비교견적', '수의계약', '강사비', '식사비', '다과비', '반납', '개인정보', '홍보', '운영비', '50만원', '2천만원', '현금', '특수관계자', '회계평가', '선금'];
+  $('#searchChips').innerHTML = SEARCH_CHIPS.map(q => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+  $('#searchChips').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-q]');
+    if(!b) return;
+    $('#guideSearch').value = b.dataset.q;
+    renderSearch();
+  });
+  $('#guideSearch').addEventListener('input', renderSearch);
+  $('#guideSearchClear').addEventListener('click', () => { $('#guideSearch').value = ''; renderSearch(); $('#guideSearch').focus(); });
+  renderSearch();
+
+  // 첫 렌더
+  renderAll();
+  const initial = (location.hash || '').replace('#', '');
+  switchTab(TABS.includes(initial) ? initial : 'dashboard', { scroll: false });
+}
+
+init();
+</script>
+</body>
+</html>
