@@ -273,6 +273,13 @@ rows = [''.join('1' if c else '0' for c in row) for row in qr.get_matrix()]  # �
 
 ## 검증 기록
 
+### 2026-12-30 v3 — `지각` 제거 · 자유 이용(10:00~16:00) · 이용 기준(1회 2시간+ 인정일 · 주 3일/월 12일/월 30시간) — **75건 전부 통과 (실패 0)**
+대상: GitHub Pages 라이브 `?v=v3-261230` (커밋 `df3e601`, 배포 `completed/success`) · **실제 Google 시트는 읽기 전용(GET)만 호출하고 변경하지 않음** (`?action=list` `{}` · `?action=listMonthly` `{}` 확인). 스크립트: `scripts/verify_residency_checkin_v3.py`
+- **실데이터 라이브(1440×900)**: HTML 소스·화면·모달·담당자·월별·인쇄·포스터 모두 `지각`·`10:10` 0건 · 히어로 배지 `자유 이용 10:00~16:00` + `주 3일 · 월 12일 · 월 30시간 (1회 2시간+)` · `API_ENDPOINT`·`DEMO:false`·`PIN 0715/2027`·`작가 1~8`·`UNDO_WINDOW_SEC 300` 유지 · 빠른 연결 비로그인 0건 · 콘솔 오류 0 · 가로 넘침 0
+- **모바일(390×844)**: 히어로 배지 2개 · 담당자 오늘/월별 가로 넘침 0 · 콘솔 오류 0 · `v3-live-mobile.png` 저장
+- **예시 데이터(오늘 2027-02-18 고정 · API 응답만 가로챔)**: 45분·90분 체류 → `미`(2시간 미만, 인정일 제외) · 119분 → `미` / 120분 → `O` · 퇴실 누락 → `미` · 퇴실 전(오늘) → `이용 중`·`·` · KPI `이번 주 3일 달성 6/8명` · 오늘 표 `이번 주 인정일 1/3일`·`이번 달 인정일 11/12일`·`이번 달 시간 68.6/30h` · 매트릭스 `인정일(12일)`·`월 시간(30h)`·`주 3일 달성` · A4 인쇄물 `14/12일 ✓`·`80.2/30h ✓` · 월별 CSV `인정일(일)`·`월 시간(분)`·`주 3일 달성 주` · 콘솔 오류 0
+- **스크린샷**: `v3-live-mobile.png`(실데이터 모바일 체크인) · `v3-live-admin-monthly.png`(예시 데이터 담당자 월별, 1440×900) · `v3-live-admin-today-mock.png` · `v3-live-print-monthly-mock.pdf`
+
 ### 2026-12-30 실연동(리얼) 라이브 E2E — **86건 전부 통과 (실패 0)**
 대상: GitHub Pages 라이브 `?v=real-261230` · 실제 Google 시트 `records`/`monthly_reports` · Apps Script `/exec` (모바일 390×844, 콘솔 오류 0).
 스크립트: `scripts/verify_residency_checkin_real.py` (테스트 데이터는 모두 정리함)
@@ -288,6 +295,8 @@ rows = [''.join('1' if c else '0' for c in row) for row in qr.get_matrix()]  # �
 - Playwright 133건 전부 통과(데스크톱 1440×900 / 모바일 390×844), QR 디코드 정확 일치, 산출물 `downloads/hana-residency-checkin-261230/`
 
 ### 라이브 스크린샷 (`downloads/hana-residency-checkin-261230/`)
+- `v3-live-mobile.png` — v3 비로그인 QR 랜딩(모바일 390×844): `자유 이용 10:00~16:00` + `주 3일 · 월 12일 · 월 30시간 (1회 2시간+)`
+- `v3-live-admin-monthly.png` — v3 담당자 월별 출석부(1440×900, 예시 데이터 주입): `인정일(12일)`·`월 시간(30h)`·`주 3일 달성`, `미`·`공`·`·`
 - `live-real-mobile.png` — 비로그인 QR 랜딩(모바일 390×844)
 - `live-real-admin.png` / `live-real-admin-full.png` — 담당자 모드(PIN 0715) 오늘 현황, 작가 1 기록 표시
 - `live-mobile-undo-box.png` — 입실 직후 5분 되돌리기 버튼·남은 시간
