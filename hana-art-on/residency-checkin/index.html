@@ -273,7 +273,6 @@ h1,h2,h3,p{margin:0}
 .input:focus{outline:none; border-color:var(--emerald-600); box-shadow:0 0 0 3px rgba(5,150,105,.14)}
 .input:disabled{background:#F9FAFB; color:var(--muted-2)}
 .input::placeholder{color:var(--muted-2)}
-#ciNote{margin-top:8px}
 .photo-toggle{width:100%; display:flex; align-items:center; gap:6px; border:1px dashed var(--border-2); background:#F8FAFC; border-radius:12px; padding:10px 12px; font-size:12.5px; font-weight:800; color:var(--ink-2); cursor:pointer; text-align:left}
 .photo-toggle .chev{margin-left:auto; transition:transform .15s}
 .photo-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
@@ -753,16 +752,6 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
         <span class="undo-time" id="undoTimeLeft"></span>
       </div>
       <div class="undo-note" id="undoExpiredNote" hidden>5분이 지나서 수정이 필요하면 담당자(미은 간사님)께 말씀해 주세요.</div>
-      <div class="ci-block">
-        <div class="ci-label">사유·메모 <span class="muted">(선택)</span></div>
-        <div class="chips" id="reasonChips">
-          <button type="button" class="chip-btn" data-chip="self">본인 체크</button>
-          <button type="button" class="chip-btn" data-chip="guardian">보호자 대신 체크</button>
-          <button type="button" class="chip-btn" data-chip="hospital">병원·외출</button>
-          <button type="button" class="chip-btn" data-chip="early">조퇴</button>
-        </div>
-        <input id="ciNote" class="input" maxlength="80" placeholder="짧은 메모 (선택) — 예: 병원 방문, 버스 지연">
-      </div>
       <div class="ci-foot">
         <button type="button" class="link-danger" id="btnCancelToday" hidden>오늘 체크 취소 (담당자)</button>
         <span class="muted small" id="ciFootNote">이름이 다르면 ✕ 를 눌러 닫아 주세요.</span>
@@ -991,9 +980,7 @@ const state = {
   teacherPhotos: [],
   pinTarget: "admin",
   modalArtist: null,
-  modalReasons: [],
   modalPhoto: null,
-  modalNote: "",
   succTimer: null,
   cancelArmed: 0,
   emResetArmed: 0,
@@ -1261,25 +1248,18 @@ function renderCheckin(){
 }
 
 /* ── Check-in modal ──────────────────────── */
-function chipsRender(){
-  $$("#reasonChips .chip-btn").forEach(b => b.classList.toggle("on", state.modalReasons.indexOf(b.dataset.chip) >= 0));
-}
 function photoRender(){ /* 체크인 모달 사진 인증 UI 제거 — 호환용 빈 함수 */ }
 function openCheckin(id){
   const a = artistById(id); if (!a) return;
   state.modalArtist = id;
-  const rec = recOf(todayStr(), id);
-  state.modalReasons = rec && Array.isArray(rec.reasons) ? rec.reasons.slice() : [];
   state.modalPhoto = null;  // 작가·보호자 체크인은 사진 인증 없음 (사진은 선생님 월간 보고로)
-  state.modalNote = rec && rec.note ? rec.note : "";
   state.cancelArmed = 0;
   clearTimeout(state.succTimer);
   $("#ciTitle").textContent = a.name;
   $("#ciDateLabel").textContent = fmtDateKR(todayStr()) + " · 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME;
-  $("#ciNote").value = state.modalNote;
   $("#btnCancelToday").textContent = "오늘 체크 취소 (담당자)";
   $("#btnCancelToday").style.color = "";
-  chipsRender(); photoRender();
+  photoRender();
   $("#ciForm").hidden = false; $("#ciSuccess").hidden = true;
   refreshCheckinModal();
   openOverlay($("#checkinModal"));
@@ -1437,9 +1417,12 @@ function showSuccess(kind, rec){
   clearTimeout(state.succTimer);
   state.succTimer = setTimeout(() => { if (!$("#checkinModal").hidden && !$("#ciSuccess").hidden) closeCheckinModal(); }, 3200);
 }
-function collectModalExtras(){
-  const reasons = state.modalReasons.slice();
-  const note = ($("#ciNote").value || "").trim();
+/* 체크인 모달의 사유·메모 입력은 제거 — 새 기록은 reasons:[] · note:""로 보내고,
+   기존 시트 행을 고칠 때(관리자가 적어 둔 사유·메모 등)는 원래 값을 그대로 보존한다. */
+function collectModalExtras(existing){
+  const prev = existing || {};
+  const reasons = Array.isArray(prev.reasons) ? prev.reasons.slice() : [];
+  const note = typeof prev.note === "string" ? prev.note : "";
   const photo = state.modalPhoto || null;
   const by = reasons.indexOf("guardian") >= 0 ? "guardian" : "self";
   return { reasons: reasons, note: note, photo: photo, by: by };
@@ -1451,7 +1434,7 @@ function doCheckIn(){
   if (existing.in && existing.out) return;
   if (existing.in){ refreshCheckinModal(); return; }
   const t = nowHHMM();
-  const extra = collectModalExtras();
+  const extra = collectModalExtras(existing);
   const rec = Object.assign({}, existing, {
     in: t, out: existing.out || null, status: "ok",
     reasons: extra.reasons, note: extra.note, photo: extra.photo, by: extra.by,
@@ -1469,7 +1452,7 @@ function doCheckOut(){
   const rec = recOf(ds, id);
   if (!rec || !rec.in || rec.out) return;
   const t = nowHHMM();
-  const extra = collectModalExtras();
+  const extra = collectModalExtras(rec);
   const rec2 = Object.assign({}, rec, {
     out: t,
     reasons: extra.reasons,
@@ -1500,8 +1483,7 @@ function onCancelToday(){
   delRec(ds, id);
   saveLocal();
   apiPush("delete", { date: ds, artistId: id });
-  state.modalReasons = []; state.modalPhoto = null; state.modalNote = "";
-  $("#ciNote").value = ""; chipsRender(); photoRender();
+  state.modalPhoto = null; photoRender();
   $("#btnCancelToday").textContent = "오늘 체크 취소 (담당자)"; btn.style.color = "";
   renderAllAfterMutation(); refreshCheckinModal();
   toast("오늘 체크를 취소했습니다.", "ok");
@@ -2305,20 +2287,6 @@ function wireEvents(){
   $("#btnCheckOut").addEventListener("click", doCheckOut);
   $("#btnCancelToday").addEventListener("click", onCancelToday);
   $("#checkinModal").addEventListener("click", function(e){ if (e.target === this) closeCheckinModal(); });
-
-  $("#reasonChips").addEventListener("click", function(e){
-    const b = e.target.closest("[data-chip]"); if (!b) return;
-    const k = b.dataset.chip;
-    const i = state.modalReasons.indexOf(k);
-    if (i >= 0) state.modalReasons.splice(i, 1);
-    else {
-      if (k === "self") state.modalReasons = state.modalReasons.filter(x => x !== "guardian");
-      if (k === "guardian") state.modalReasons = state.modalReasons.filter(x => x !== "self");
-      state.modalReasons.push(k);
-    }
-    chipsRender();
-  });
-  $("#ciNote").addEventListener("input", function(){ state.modalNote = this.value; });
 
   // 담당자 탭
   $("#adminTabs").addEventListener("click", function(e){
