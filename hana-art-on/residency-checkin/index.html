@@ -384,6 +384,45 @@ h1,h2,h3,p{margin:0}
   #printPoster{display:block; page:poster}
   .print-root, .print-root *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
 }
+
+/* ── Teacher monthly report ─────────────── */
+.teacher-btn{border-style:dashed; color:var(--muted); font-weight:700; font-size:12px; padding:8px 11px; background:transparent}
+.teacher-btn:hover{color:var(--ink-2); border-color:var(--border-2)}
+.teacher-btn.active{background:var(--emerald); border-color:var(--emerald); border-style:solid; color:#fff}
+@media (max-width:760px){
+  .head-actions{flex-wrap:wrap}
+  .teacher-btn{width:100%; justify-content:center}
+}
+.tphoto-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+.tphoto-item{position:relative; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#F8FAFC; aspect-ratio:4/3}
+.tphoto-item img{width:100%; height:100%; object-fit:cover; display:block}
+.tphoto-item .tphoto-x{position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%; border:none; background:rgba(15,23,42,.72); color:#fff; font-size:12px; font-weight:900; cursor:pointer; display:grid; place-items:center}
+.tphoto-empty{grid-column:1 / -1; border:1px dashed var(--border-2); border-radius:12px; padding:18px 12px; text-align:center; font-size:12px; color:var(--muted-2); background:#F8FAFC}
+textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
+.admin-head .btn-ghost{white-space:nowrap; flex:0 0 auto}
+/* Teacher report preview in admin */
+.tr-preview{display:flex; flex-direction:column; gap:10px}
+.tr-photos{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
+.tr-photos a{display:block; border:1px solid var(--border); border-radius:10px; overflow:hidden; aspect-ratio:4/3; background:#F8FAFC}
+.tr-photos img{width:100%; height:100%; object-fit:cover; display:block}
+.tr-activity{white-space:pre-wrap; font-size:13px; color:var(--ink-2); background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.6}
+.tr-empty{font-size:12px; color:var(--muted-2); background:#F8FAFC; border:1px dashed var(--border-2); border-radius:10px; padding:12px}
+.tr-meta{font-size:11px; color:var(--muted-2)}
+/* Undo (5 min) */
+.undo-box{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--amber-50); border:1px solid var(--amber-200); border-radius:12px; padding:8px 10px; margin-bottom:12px}
+.btn-undo{background:#fff; border:1px solid var(--amber-200); color:#92400E; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit}
+.btn-undo:hover{background:#FEF3C7}
+.undo-time{font-size:11.5px; font-weight:800; color:#92400E}
+.undo-note{font-size:11.5px; color:var(--muted); background:#F8FAFC; border:1px dashed var(--border-2); border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5}
+/* Print page 2: photos + activity */
+.psheet.psheet-photos{break-before:page; page-break-before:always}
+.psheet .pp-body{flex:1; display:flex; flex-direction:column; gap:4mm; min-height:0}
+.psheet .pp-photos{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4mm}
+.psheet .pp-photo{border:0.6pt solid #9CA3AF; border-radius:1.5mm; overflow:hidden; aspect-ratio:4/3; background:#F8FAFC; display:grid; place-items:center; font-size:8pt; color:#9CA3AF}
+.psheet .pp-photo img{width:100%; height:100%; object-fit:cover; display:block}
+.psheet .pp-activity{border:0.6pt solid #9CA3AF; border-radius:1.5mm; padding:3mm 3.5mm; flex:1; min-height:0}
+.psheet .pp-k{font-size:9.5pt; font-weight:800; color:#047857; margin-bottom:1.6mm}
+.psheet .pp-v{font-size:9.6pt; line-height:1.65; white-space:pre-wrap; color:#111827}
 </style>
 </head>
 <body>
@@ -403,6 +442,7 @@ h1,h2,h3,p{margin:0}
       </div>
     </div>
     <div class="head-actions">
+      <button type="button" class="mode-btn teacher-btn" id="tabTeacher" aria-label="선생님 월간 보고">📷 선생님 월간 보고</button>
       <div class="mode-toggle" role="tablist" aria-label="화면 전환">
         <button type="button" class="mode-btn active" id="tabCheckin" role="tab" aria-selected="true">📱 출석 체크</button>
         <button type="button" class="mode-btn" id="tabAdmin" role="tab" aria-selected="false">🔒 담당자 모드</button>
@@ -421,7 +461,8 @@ h1,h2,h3,p{margin:0}
         <h2 class="hero-title">오늘 출석 체크</h2>
         <p class="hero-sub">아래에서 <b>본인 이름</b>을 누르고, <b>입실</b>·<b>퇴실</b> 버튼을 눌러 주세요.</p>
         <div class="hero-badges">
-          <span class="pill pill-demo">데모 모드 · 실제 명단이 아닌 예시 명단입니다</span>
+          <span class="pill pill-demo" id="heroDemoPill">데모 모드 · 실제 명단이 아닌 예시 명단입니다</span>
+          <span class="pill pill-blue" id="realModePill" hidden>✓ 입실·퇴실 Google 시트 자동 저장</span>
           <span class="pill pill-green" id="checkinLatePill">정시 기준 10:00~10:10</span>
         </div>
       </div>
@@ -505,7 +546,7 @@ h1,h2,h3,p{margin:0}
         </div>
       </div>
 
-      <div class="card demo-card">
+      <div class="card demo-card" id="demoCard">
         <div>
           <h3 class="sec-title">🧪 예시 데이터 체험</h3>
           <p>「예시 출석 기록 채우기」는 <b>2027년 2월 한 달 + 오늘</b>에 예시 기록을 넣어 월별 출석부·KPI·A4 인쇄물을 바로 볼 수 있게 합니다. 「데모 기록 초기화」는 이 브라우저의 기록을 모두 지웁니다.</p>
@@ -539,10 +580,16 @@ h1,h2,h3,p{margin:0}
           <table class="matrix" id="matrixTable"></table>
         </div>
         <div class="btn-row month-actions">
-          <button type="button" class="btn-primary" id="btnPrintMonth">🖨 A4 월별 출석부 인쇄 / PDF</button>
+          <button type="button" class="btn-primary" id="btnPrintMonth">🖨 A4 월별 출석부 + 사진 인쇄 / PDF</button>
           <button type="button" class="btn-ghost" id="btnCsvMonth">⬇ 월별 출석부 CSV 다운로드</button>
         </div>
         <p class="field-hint">평일(월~금)만 집계합니다. 출석률 = (출석 O + 지각 △) ÷ (출석 대상일: 오늘까지의 평일 + 기록이 있는 날). 인쇄물에는 서명란이 포함됩니다.</p>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <h3 class="sec-title">📷 선생님 월간 보고 <span class="muted small" id="teacherReportMeta"></span></h3>
+        </div>
+        <div id="teacherReportPreview" class="tr-preview"></div>
       </div>
     </section>
 
@@ -557,6 +604,9 @@ h1,h2,h3,p{margin:0}
           <input type="file" id="restoreInput" accept="application/json,.json" hidden>
         </div>
         <div class="store-info" id="storeInfo"></div>
+        <div class="btn-row" style="margin-top:10px">
+          <a class="btn-ghost" id="btnOpenSheet" href="#" target="_blank" rel="noopener" style="text-decoration:none">📊 실제 Google 시트 열기 ↗</a>
+        </div>
       </div>
       <div class="card">
         <div class="sec-head"><h3 class="sec-title">CSV 내보내기</h3></div>
@@ -600,8 +650,42 @@ h1,h2,h3,p{margin:0}
     </nav>
   </section>
 
+  <!-- ══════════ 선생님 월간 보고 (전용 PIN 2027) ══════════ -->
+  <section id="viewTeacher" class="view" aria-label="선생님 월간 보고" hidden>
+    <div class="admin-head">
+      <div>
+        <h2 class="admin-title">📷 선생님 월간 보고</h2>
+        <p class="muted small">그 달의 작업 사진(최대 3장)과 이달의 주요 활동을 남겨 주세요. 저장하면 Google 시트 <code>monthly_reports</code>에 자동 반영됩니다.</p>
+      </div>
+      <button type="button" class="btn-ghost" id="btnTeacherLock" style="padding:8px 12px; font-size:12px">🔒 잠금</button>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label for="teacherMonthSelect">보고할 월 (2027년 2월~12월)</label>
+        <select id="teacherMonthSelect" class="select" aria-label="보고할 월"></select>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label>작업 사진 <span class="muted" style="font-weight:500">(2~3장 · 최대 3장)</span></label>
+        <div class="tphoto-grid" id="teacherPhotoGrid"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="btn-ghost" id="btnTeacherPhotoAdd">📷 사진 추가</button>
+          <input type="file" id="teacherPhotoInput" accept="image/*" multiple hidden>
+        </div>
+        <div class="field-hint">사진은 브라우저에서 긴 변 1200px·JPEG로 줄여 올라가며, Google 드라이브에 저장됩니다.</div>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="teacherActivity">이달의 주요 활동 <span class="muted" style="font-weight:500">(2~3줄)</span></label>
+        <textarea id="teacherActivity" class="input" rows="4" maxlength="1200" placeholder="예: ○○ 전시 관람, 작가별 작업 진행 상황, 새로 시작한 작업 등"></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button type="button" class="btn-primary" id="btnTeacherSave">💾 이 달 보고 저장</button>
+        <span class="muted small" id="teacherSaveState"></span>
+      </div>
+    </div>
+  </section>
+
   <footer class="page-foot">
-    <p class="foot-note">2027 하나 아트 ON · 사회복지법인 밀알복지재단 문화예술센터 · 문의 최미은 간사 02-6411-3718<br>데모/예시 명단 버전 · 기록은 이 브라우저(localStorage)에만 저장됩니다</p>
+    <p class="foot-note">2027 하나 아트 ON · 사회복지법인 밀알복지재단 문화예술센터 · 문의 최미은 간사 02-6411-3718<br><span id="footNote">Google 시트에 자동 저장됩니다 · 2027 하나 아트 ON 레지던시 출석부</span></p>
   </footer>
 </main>
 </div><!-- /app-shell -->
@@ -628,6 +712,11 @@ h1,h2,h3,p{margin:0}
           <span><b id="btnOutLabel">퇴실하기</b><small id="btnOutSub"></small></span>
         </button>
       </div>
+      <div class="undo-box" id="undoBox" hidden>
+        <button type="button" class="btn-undo" id="btnUndoLast">↩ 방금 누른 체크 되돌리기</button>
+        <span class="undo-time" id="undoTimeLeft"></span>
+      </div>
+      <div class="undo-note" id="undoExpiredNote" hidden>5분이 지나서 수정이 필요하면 담당자(미은 간사님)께 말씀해 주세요.</div>
       <div class="ci-block">
         <div class="ci-label">사유·메모 <span class="muted">(선택)</span></div>
         <div class="chips" id="reasonChips">
@@ -638,28 +727,6 @@ h1,h2,h3,p{margin:0}
           <button type="button" class="chip-btn" data-chip="late-note">지각 사유</button>
         </div>
         <input id="ciNote" class="input" maxlength="80" placeholder="짧은 메모 (선택) — 예: 병원 방문, 버스 지연">
-      </div>
-      <div class="ci-block">
-        <button type="button" class="photo-toggle" id="photoToggle" aria-expanded="false">
-          📷 사진 인증 추가 <span class="muted" style="font-weight:500">(선택)</span>
-          <span class="chev" aria-hidden="true">▾</span>
-        </button>
-        <div id="photoBox" class="photo-box" hidden>
-          <div class="photo-btns">
-            <button type="button" class="btn-ghost" id="btnCamera">📷 카메라로 찍기</button>
-            <button type="button" class="btn-ghost" id="btnAlbum">🖼 앨범에서 선택</button>
-          </div>
-          <input type="file" id="photoCamInput" accept="image/*" capture="environment" hidden>
-          <input type="file" id="photoInput" accept="image/*" hidden>
-          <div id="photoPreviewWrap" class="photo-preview" hidden>
-            <img id="photoPreview" alt="첨부 사진 미리보기">
-            <div>
-              <div class="photo-meta" id="photoMeta"></div>
-              <button type="button" class="link-btn" id="btnPhotoRemove">사진 삭제</button>
-            </div>
-          </div>
-          <div class="field-hint">실제 연동 시 드라이브에 자동 업로드됩니다. (데모에서는 이 브라우저에만 저장)</div>
-        </div>
       </div>
       <div class="ci-foot">
         <button type="button" class="link-danger" id="btnCancelToday" hidden>오늘 체크 취소 (담당자)</button>
@@ -690,7 +757,7 @@ h1,h2,h3,p{margin:0}
       </div>
       <button type="button" class="icon-btn" id="pinClose" aria-label="닫기">✕</button>
     </div>
-    <p class="muted small">담당자 PIN을 입력해 주세요. <b>(데모 PIN: 2027)</b></p>
+    <p class="muted small" id="pinHint">담당자 PIN을 입력해 주세요.</p>
     <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" aria-label="담당자 PIN">
     <div class="field-error" id="pinError" hidden>PIN이 올바르지 않습니다. 다시 입력해 주세요.</div>
     <div class="pin-actions">
@@ -779,9 +846,11 @@ h1,h2,h3,p{margin:0}
    - 실제 연동: CONFIG.API_ENDPOINT 에 Apps Script /exec 주소를 넣으면 됩니다 (README 참고)
    ══════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  API_ENDPOINT: "",                 // ⬅ Apps Script /exec 주소. 비우면 로컬 데모 모드(localStorage)
+  API_ENDPOINT: "https://script.google.com/macros/s/AKfycbyKPHIEKYHg0xbUX46tds95TE7bj876mRfJ07qDBpzZZbtrJc8SR8JrK9st4xIzdCgS/exec",  // Apps Script 웹 앱 (/exec) — 실제 Google 시트 연동
   SCHEMA: "hana-residency-checkin-v1",
-  ADMIN_PIN: "2027",                // ⚠ 데모 기본 PIN — 실제 운영 전에 반드시 변경
+  ADMIN_PIN: "0715",                // 담당자(미은 간사) 전용 PIN
+  TEACHER_PIN: "2027",              // 현장 선생님 전용 PIN (월간 보고 업로드)
+  SHEET_URL: "https://docs.google.com/spreadsheets/d/15YnXESZ1fDIYdzYqdS21-eS1xsx_J37PyTHnBaapNHU/edit",
   PROJECT: "2027 하나 아트 ON",
   PROGRAM_NAME: "2027 하나 아트 ON 레지던시 창작공간",
   ORGANIZATION: "사회복지법인 밀알복지재단 문화예술센터",
@@ -795,17 +864,21 @@ const CONFIG = {
   CONTACT: "최미은 간사 · 02-6411-3718",
   PHOTO_MAX_EDGE: 640,              // 사진 리사이즈 긴 변(px)
   PHOTO_QUALITY: 0.72,
-  DEMO: true,                       // 예시 명단·데모 배지 표시
-  // ⚠ 실제 명단 확정 후 아래 배열만 교체하세요. id 는 유지·추가 가능 (영문·숫자), name 은 화면·인쇄에 그대로 표시
+  DEMO: false,                      // false = 리얼 모드 (Google 시트 연동 · 데모 배지/예시 데이터 숨김)
+  UNDO_WINDOW_SEC: 300,             // 방금 누른 입실·퇴실 되돌리기 가능 시간(초)
+  TEACHER_PHOTO_MAX_EDGE: 1200,     // 선생님 월간 사진 리사이즈 긴 변(px)
+  TEACHER_PHOTO_QUALITY: 0.78,
+  TEACHER_PHOTO_MAX: 3,             // 월별 사진 최대 장수
+  // ⚠ 실제 명단이 확정되면 아래 배열만 교체하세요. id 는 유지·추가 가능 (영문·숫자), name 은 화면·인쇄에 그대로 표시
   ARTISTS: [
-    { id: "a1", name: "[예시] 작가 1" },
-    { id: "a2", name: "[예시] 작가 2" },
-    { id: "a3", name: "[예시] 작가 3" },
-    { id: "a4", name: "[예시] 작가 4" },
-    { id: "a5", name: "[예시] 작가 5" },
-    { id: "a6", name: "[예시] 작가 6" },
-    { id: "a7", name: "[예시] 작가 7" },
-    { id: "a8", name: "[예시] 작가 8" }
+    { id: "a1", name: "작가 1" },
+    { id: "a2", name: "작가 2" },
+    { id: "a3", name: "작가 3" },
+    { id: "a4", name: "작가 4" },
+    { id: "a5", name: "작가 5" },
+    { id: "a6", name: "작가 6" },
+    { id: "a7", name: "작가 7" },
+    { id: "a8", name: "작가 8" }
   ]
 };
 
@@ -860,7 +933,9 @@ const QR_ROWS = [
 ];
 
 const STORE_KEY = "hanaResidencyCheckin.v1";
+const MONTHLY_KEY = "hanaResidencyCheckin.monthly.v1";
 const SS_ADMIN = "hanaResidencyCheckin.admin";
+const SS_TEACHER = "hanaResidencyCheckin.teacher";
 const WD_KR = ["일","월","화","수","목","금","토"];
 const STATUS_LABEL = { ok:"정상 출석", sick:"병가", excused:"공결·사전연락", early:"조퇴", absent:"결석" };
 const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", hospital:"병원·외출", early:"조퇴", "late-note":"지각 사유" };
@@ -868,10 +943,15 @@ const OFF_STATUSES = ["sick","excused","absent"];
 
 const state = {
   records: {},
+  monthly: {},
   adminUnlocked: false,
+  teacherUnlocked: false,
   view: "checkin",
   adminPanel: "today",
   month: CONFIG.MONTHS[0],
+  teacherMonth: CONFIG.MONTHS[0],
+  teacherPhotos: [],
+  pinTarget: "admin",
   modalArtist: null,
   modalReasons: [],
   modalPhoto: null,
@@ -992,6 +1072,16 @@ function loadLocal(){
     if (j && j.records && typeof j.records === "object" && !Array.isArray(j.records)) state.records = j.records;
   }catch(e){ state.records = {}; }
 }
+function saveMonthlyLocal(){
+  try{ localStorage.setItem(MONTHLY_KEY, JSON.stringify({ schema: CONFIG.SCHEMA, savedAt: new Date().toISOString(), monthly: state.monthly })); }catch(e){}
+}
+function loadMonthlyLocal(){
+  try{
+    const j = JSON.parse(localStorage.getItem(MONTHLY_KEY) || "null");
+    if (j && j.monthly && typeof j.monthly === "object" && !Array.isArray(j.monthly)) state.monthly = j.monthly;
+  }catch(e){ state.monthly = {}; }
+}
+function monthlyOf(ym){ const m = state.monthly && state.monthly[ym]; return (m && typeof m === "object") ? m : null; }
 
 /* ── API (선택 · Apps Script /exec) ─────────
    GET  {API_ENDPOINT}?action=list&schema=hana-residency-checkin-v1
@@ -1012,6 +1102,18 @@ function apiPush(action, payload){
     .then(r => r.json())
     .then(j => { if (j && j.ok === false) toast("서버 저장 실패: " + (j.error || "오류"), "warn"); })
     .catch(() => toast("서버 동기화 실패 — 이 브라우저에 저장했습니다.", "warn"));
+}
+function apiPost(action, payload){
+  if (!CONFIG.API_ENDPOINT) return Promise.reject(new Error("API 주소가 없습니다."));
+  return fetch(CONFIG.API_ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ schema: CONFIG.SCHEMA, action: action }, payload)) })
+    .then(r => r.json());
+}
+function apiLoadMonthly(){
+  if (!CONFIG.API_ENDPOINT) return;
+  fetch(CONFIG.API_ENDPOINT + "?action=listMonthly&schema=" + encodeURIComponent(CONFIG.SCHEMA), { method:"GET" })
+    .then(r => r.json())
+    .then(j => { if (j && j.ok !== false && j.monthly && typeof j.monthly === "object"){ state.monthly = j.monthly; saveMonthlyLocal(); renderAllAfterMutation(); } })
+    .catch(() => toast("월간 보고 기록을 불러오지 못했습니다.", "warn"));
 }
 
 /* ── Toast / overlays ────────────────────── */
@@ -1069,7 +1171,7 @@ function renderCheckin(){
   const pn = $("#periodNote");
   const out = today < periodStart || today > periodEnd;
   pn.hidden = !out;
-  if (out){ pn.textContent = "오늘은 레지던시 운영 기간(2027년 2월~12월 평일) 밖입니다. 지금은 화면·기능 확인용(데모) 날짜이며, 기간 중에는 오늘 출석이 그대로 기록됩니다."; }
+  if (out){ pn.textContent = "오늘은 레지던시 운영 기간(2027년 2월~12월 평일) 밖입니다. 기간 중에는 오늘 출석이 그대로 기록됩니다."; }
   const wd = today.getDay();
   $("#weekendNote").hidden = !(wd === 0 || wd === 6);
 }
@@ -1078,23 +1180,13 @@ function renderCheckin(){
 function chipsRender(){
   $$("#reasonChips .chip-btn").forEach(b => b.classList.toggle("on", state.modalReasons.indexOf(b.dataset.chip) >= 0));
 }
-function photoRender(){
-  const has = !!state.modalPhoto;
-  $("#photoPreviewWrap").hidden = !has;
-  if (has){
-    $("#photoPreview").src = state.modalPhoto;
-    const kb = Math.round(state.modalPhoto.length * 0.75 / 1024);
-    $("#photoMeta").textContent = "첨부됨 · 리사이즈 완료 (" + kb + "KB)";
-  } else {
-    $("#photoPreview").removeAttribute("src");
-  }
-}
+function photoRender(){ /* 체크인 모달 사진 인증 UI 제거 — 호환용 빈 함수 */ }
 function openCheckin(id){
   const a = artistById(id); if (!a) return;
   state.modalArtist = id;
   const rec = recOf(todayStr(), id);
   state.modalReasons = rec && Array.isArray(rec.reasons) ? rec.reasons.slice() : [];
-  state.modalPhoto = rec && rec.photo ? rec.photo : null;
+  state.modalPhoto = null;  // 작가·보호자 체크인은 사진 인증 없음 (사진은 선생님 월간 보고로)
   state.modalNote = rec && rec.note ? rec.note : "";
   state.cancelArmed = 0;
   clearTimeout(state.succTimer);
@@ -1104,8 +1196,6 @@ function openCheckin(id){
   $("#btnCancelToday").textContent = "오늘 체크 취소 (담당자)";
   $("#btnCancelToday").style.color = "";
   chipsRender(); photoRender();
-  $("#photoBox").hidden = true;
-  $("#photoToggle").setAttribute("aria-expanded", "false");
   $("#ciForm").hidden = false; $("#ciSuccess").hidden = true;
   refreshCheckinModal();
   openOverlay($("#checkinModal"));
@@ -1157,6 +1247,61 @@ function refreshCheckinModal(){
   const canCancel = state.adminUnlocked && !!rec;
   $("#btnCancelToday").hidden = !canCancel;
   $("#ciFootNote").hidden = canCancel;
+  // 방금 누른 체크 되돌리기 (작가·보호자 · 최근 5분)
+  updateUndoUI(rec);
+}
+function lastActionInfo(rec){
+  if (!rec) return null;
+  if (rec.out) return { kind:"out", at: rec.updatedAt ? Date.parse(rec.updatedAt) : NaN };
+  if (rec.in) return { kind:"in", at: rec.updatedAt ? Date.parse(rec.updatedAt) : NaN };
+  return null;
+}
+function updateUndoUI(rec){
+  const box = $("#undoBox"), note = $("#undoExpiredNote"), btn = $("#btnUndoLast"), left = $("#undoTimeLeft");
+  if (!box || !note || !btn) return;
+  const info = lastActionInfo(rec);
+  if (state.adminUnlocked || !info || (rec && OFF_STATUSES.indexOf(rec.status) >= 0)){
+    box.hidden = true; note.hidden = true; return;
+  }
+  const remain = isNaN(info.at) ? -1 : Math.floor((info.at + CONFIG.UNDO_WINDOW_SEC * 1000 - Date.now()) / 1000);
+  if (remain > 0){
+    box.hidden = false; note.hidden = true;
+    btn.textContent = "↩ 방금 누른 체크 되돌리기";
+    left.textContent = Math.floor(remain / 60) + "분 " + pad2(remain % 60) + "초 남음";
+  } else {
+    box.hidden = true; note.hidden = false;
+  }
+}
+function doUndoLast(){
+  const id = state.modalArtist; if (!id) return;
+  const ds = todayStr();
+  const rec = recOf(ds, id); if (!rec) return;
+  const info = lastActionInfo(rec); if (!info) return;
+  if (info.kind === "in"){
+    askConfirm("방금 누른 입실 취소", "방금 누른 입실을 취소할까요?", "입실 취소하기", function(){
+      delRec(ds, id);
+      saveLocal();
+      apiPush("delete", { date: ds, artistId: id });
+      renderAllAfterMutation();
+      refreshCheckinModal();
+      toast("입실을 취소했습니다. 미입실로 돌아갔습니다.", "ok");
+    });
+  } else {
+    askConfirm("방금 누른 퇴실 취소", "방금 누른 퇴실을 취소할까요?", "퇴실 취소하기", function(){
+      const rec2 = Object.assign({}, rec, {
+        out: null,
+        status: rec.status === "early" ? "ok" : rec.status,
+        reasons: (rec.reasons || []).filter(k => k !== "early"),
+        updatedAt: new Date().toISOString()
+      });
+      setRec(ds, id, rec2);
+      saveLocal();
+      apiPush("upsert", { date: ds, artistId: id, record: rec2 });
+      renderAllAfterMutation();
+      refreshCheckinModal();
+      toast("퇴실을 취소했습니다. 작업 중으로 돌아갔습니다.", "ok");
+    });
+  }
 }
 function showSuccess(kind, rec){
   const a = artistById(state.modalArtist);
@@ -1256,30 +1401,6 @@ function onCancelToday(){
   $("#btnCancelToday").textContent = "오늘 체크 취소 (담당자)"; btn.style.color = "";
   renderAllAfterMutation(); refreshCheckinModal();
   toast("오늘 체크를 취소했습니다.", "ok");
-}
-
-/* ── Photo ───────────────────────────────── */
-function handlePhotoFile(file){
-  if (!file) return;
-  if (!/^image\//.test(file.type || "")){ toast("이미지 파일만 선택할 수 있어요.", "warn"); return; }
-  const reader = new FileReader();
-  reader.onload = function(){
-    const img = new Image();
-    img.onload = function(){
-      const max = CONFIG.PHOTO_MAX_EDGE;
-      let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-      if (w >= h && w > max){ h = Math.round(h * max / w); w = max; }
-      else if (h > w && h > max){ w = Math.round(w * max / h); h = max; }
-      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
-      state.modalPhoto = cv.toDataURL("image/jpeg", CONFIG.PHOTO_QUALITY);
-      photoRender();
-      toast("사진을 " + w + "×" + h + "px로 줄여 첨부했습니다. (입실·퇴실 버튼을 누르면 함께 저장)", "ok");
-    };
-    img.onerror = function(){ toast("사진을 읽지 못했습니다.", "warn"); };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
 }
 
 /* ── Admin: today ────────────────────────── */
@@ -1456,6 +1577,135 @@ function renderAdminMonthly(){
   body += "</tbody>";
   $("#matrixTable").innerHTML = head + body;
   $("#monthStats").innerHTML = "<span>평일 <b>" + md.dates.length + "일</b></span><span>기록 있는 날 <b>" + md.recordedDays + "일</b></span><span>기준일 <b>" + fmtDateKR(today) + "</b></span>";
+  renderAdminMonthlyReport();
+}
+
+/* ── Teacher monthly report (PIN 2027) ───── */
+function fmtDateTimeKR(iso){
+  const d = new Date(iso); if (isNaN(d.getTime())) return "";
+  return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function buildTeacherMonthSelect(){
+  const sel = $("#teacherMonthSelect");
+  if (!sel) return;
+  sel.innerHTML = CONFIG.MONTHS.map(ym => '<option value="' + ym + '">' + monthLabelKR(ym) + "</option>").join("");
+}
+function teacherLoadMonth(ym){
+  state.teacherMonth = CONFIG.MONTHS.indexOf(ym) >= 0 ? ym : CONFIG.MONTHS[0];
+  const rep = monthlyOf(state.teacherMonth);
+  state.teacherPhotos = rep && Array.isArray(rep.photos) ? rep.photos.map(u => ({ kind:"url", url:u })) : [];
+  const ta = $("#teacherActivity"); if (ta) ta.value = rep && rep.activity ? rep.activity : "";
+  const ss = $("#teacherSaveState");
+  if (ss) ss.textContent = rep && rep.updatedAt ? ("마지막 저장 " + fmtDateTimeKR(rep.updatedAt)) : "아직 저장된 보고가 없습니다.";
+  renderTeacherPhotos();
+}
+function renderTeacherPhotos(){
+  const grid = $("#teacherPhotoGrid"); if (!grid) return;
+  const items = state.teacherPhotos || [];
+  if (!items.length){
+    grid.innerHTML = '<div class="tphoto-empty">아직 사진이 없습니다. 「📷 사진 추가」로 이 달의 작업 사진을 2~3장 올려 주세요.</div>';
+    return;
+  }
+  grid.innerHTML = items.map((p, i) =>
+    '<div class="tphoto-item"><img src="' + esc(p.kind === "url" ? p.url : p.dataUrl) + '" alt="작업 사진 ' + (i + 1) + '">'
+    + '<button type="button" class="tphoto-x" data-tphoto-remove="' + i + '" aria-label="사진 삭제">✕</button></div>'
+  ).join("");
+}
+function renderTeacherView(){
+  if (state.view !== "teacher" || !state.teacherUnlocked) return;
+  const sel = $("#teacherMonthSelect");
+  if (sel && sel.value !== state.teacherMonth) sel.value = state.teacherMonth;
+  renderTeacherPhotos();
+  const rep = monthlyOf(state.teacherMonth);
+  const ss = $("#teacherSaveState");
+  if (ss) ss.textContent = rep && rep.updatedAt ? ("마지막 저장 " + fmtDateTimeKR(rep.updatedAt)) : "아직 저장된 보고가 없습니다.";
+}
+function enterTeacher(){
+  if (!state.teacherUnlocked) return;
+  state.view = "teacher";
+  renderView();
+  teacherLoadMonth(state.teacherMonth);
+}
+function lockTeacher(){
+  state.teacherUnlocked = false;
+  try { sessionStorage.removeItem(SS_TEACHER); } catch(e) {}
+  state.view = "checkin";
+  renderView();
+  toast("선생님 월간 보고를 잠갔습니다.");
+}
+function handleTeacherFiles(fileList){
+  const files = Array.prototype.slice.call(fileList || []);
+  if (!files.length) return;
+  files.forEach(function(file){
+    if (!/^image\//.test(file.type || "")){ toast("이미지 파일만 선택할 수 있습니다.", "warn"); return; }
+    const reader = new FileReader();
+    reader.onload = function(){
+      const img = new Image();
+      img.onload = function(){
+        if (state.teacherPhotos.length >= CONFIG.TEACHER_PHOTO_MAX){
+          toast("사진은 최대 " + CONFIG.TEACHER_PHOTO_MAX + "장까지 올릴 수 있습니다.", "warn");
+          return;
+        }
+        const max = CONFIG.TEACHER_PHOTO_MAX_EDGE;
+        let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (w >= h && w > max){ h = Math.round(h * max / w); w = max; }
+        else if (h > w && h > max){ w = Math.round(w * max / h); h = max; }
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+        state.teacherPhotos.push({ kind:"new", dataUrl: cv.toDataURL("image/jpeg", CONFIG.TEACHER_PHOTO_QUALITY), name: file.name || "" });
+        renderTeacherPhotos();
+      };
+      img.onerror = function(){ toast("사진을 읽지 못했습니다.", "warn"); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function saveTeacherReport(){
+  const ym = state.teacherMonth;
+  const activity = ($("#teacherActivity").value || "").trim();
+  const photos = state.teacherPhotos.map(p => p.kind === "url" ? p.url : { dataUrl: p.dataUrl, name: p.name || "" });
+  if (!activity && !photos.length){ toast("이달의 주요 활동이나 사진을 하나 이상 넣어 주세요.", "warn"); return; }
+  const btn = $("#btnTeacherSave"), ss = $("#teacherSaveState");
+  btn.disabled = true;
+  ss.textContent = "저장 중... (사진 업로드 시 잠시 걸릴 수 있습니다)";
+  apiPost("upsertMonthly", { month: ym, activity: activity, photos: photos })
+    .then(j => {
+      if (!j || j.ok === false) throw new Error((j && j.error) || "오류");
+      const m = j.monthly || { month: ym, activity: activity, photos: [], updatedAt: new Date().toISOString(), by: "teacher" };
+      state.monthly[ym] = { activity: m.activity, photos: m.photos || [], updatedAt: m.updatedAt, by: m.by || "teacher" };
+      saveMonthlyLocal();
+      state.teacherPhotos = (m.photos || []).map(u => ({ kind:"url", url:u }));
+      renderTeacherPhotos();
+      $("#teacherActivity").value = m.activity || "";
+      ss.textContent = "마지막 저장 " + fmtDateTimeKR(m.updatedAt);
+      renderAllAfterMutation();
+      toast(monthLabelKR(ym) + " 보고를 저장했습니다.", "ok");
+    })
+    .catch(err => {
+      toast("저장하지 못했습니다: " + (err && err.message ? err.message : "오류"), "warn");
+      ss.textContent = "저장 실패 — 다시 시도해 주세요.";
+    })
+    .then(() => { btn.disabled = false; });
+}
+function renderAdminMonthlyReport(){
+  const el = $("#teacherReportPreview"); if (!el) return;
+  const ym = state.month;
+  const rep = monthlyOf(ym);
+  const meta = $("#teacherReportMeta");
+  if (meta) meta.textContent = "· " + monthLabelKR(ym) + (rep && rep.updatedAt ? " · 저장 " + fmtDateTimeKR(rep.updatedAt) : "");
+  if (!rep || (!rep.activity && (!rep.photos || !rep.photos.length))){
+    el.innerHTML = '<div class="tr-empty">선생님이 아직 ' + esc(monthLabelKR(ym)) + ' 월간 보고를 올리지 않았습니다. (상단 「📷 선생님 월간 보고」 → PIN 인증 후 사진·활동 저장)</div>';
+    return;
+  }
+  const photos = Array.isArray(rep.photos) ? rep.photos.slice(0, CONFIG.TEACHER_PHOTO_MAX) : [];
+  let html = "";
+  if (photos.length){
+    html += '<div class="tr-photos">' + photos.map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + esc(monthLabelKR(ym)) + ' 작업 사진 ' + (i + 1) + '" loading="lazy"></a>').join("") + "</div>";
+  }
+  if (rep.activity) html += '<div class="tr-activity">' + esc(rep.activity) + "</div>";
+  html += '<div class="tr-meta">현장 선생님 월간 보고' + (rep.updatedAt ? " · 저장 " + esc(fmtDateTimeKR(rep.updatedAt)) : "") + "</div>";
+  el.innerHTML = html;
 }
 
 /* ── CSV / JSON exports ──────────────────── */
@@ -1555,9 +1805,9 @@ function handleRestoreFile(file){
 function renderBackupInfo(){
   const n = countRecords();
   const days = Object.keys(state.records).length;
-  $("#storeInfo").innerHTML = "저장 위치: 이 브라우저 <code>localStorage</code> · 키 <code>" + STORE_KEY + "</code><br>"
+  $("#storeInfo").innerHTML = "저장 위치: Google 시트(<code>records</code> 탭)와 동기화 · 이 브라우저는 빠른 표시용 캐시(<code>localStorage</code>)<br>"
     + "현재 기록: <b>" + n + "건</b> / " + days + "일 · 스키마 <code>" + CONFIG.SCHEMA + "</code><br>"
-    + "연동 모드: " + (CONFIG.API_ENDPOINT ? "Apps Script 서버 연동 (<code>" + esc(CONFIG.API_ENDPOINT) + "</code>)" : "로컬 데모 모드 (API_ENDPOINT 비어 있음)");
+    + "연동 모드: " + (CONFIG.API_ENDPOINT ? "Apps Script 서버 연동 (<code>" + esc(CONFIG.API_ENDPOINT) + "</code>)" : "로컬 모드 (API_ENDPOINT 비어 있음)");
 }
 
 /* ── QR ──────────────────────────────────── */
@@ -1662,6 +1912,29 @@ function buildMonthlyPrintHtml(ym){
     +   '<div class="p-date">' + p[0] + "년 &nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일</div>"
     + "</div>"
     + '<div class="p-gen">출력일 ' + printed + " · 2027 하나 아트 ON 레지던시 창작공간 (압구정 조형연구원 2층 · 람 조형연구소) · 문의 " + esc(CONFIG.CONTACT) + "</div>"
+    + "</div>"
+    + buildMonthlyPhotoPrintHtml(ym);
+}
+function buildMonthlyPhotoPrintHtml(ym){
+  const rep = monthlyOf(ym);
+  const p = ym.split("-").map(Number);
+  const photos = rep && Array.isArray(rep.photos) ? rep.photos.slice(0, CONFIG.TEACHER_PHOTO_MAX) : [];
+  let ph = "";
+  for (let i = 0; i < CONFIG.TEACHER_PHOTO_MAX; i++){
+    ph += '<div class="pp-photo">' + (photos[i] ? '<img src="' + esc(photos[i]) + '" alt="작업 사진 ' + (i + 1) + '">' : "사진 없음") + "</div>";
+  }
+  const activity = rep && rep.activity ? rep.activity : "";
+  return '<div class="psheet psheet-photos">'
+    + '<div class="p-head">'
+    +   '<div><h1>2027 하나 아트 ON 레지던시 창작공간 · 월간 작업 사진 및 활동</h1>'
+    +   '<div class="p-sub">' + esc(CONFIG.SPACE_NAME) + " · " + esc(CONFIG.SPACE_ADDRESS) + " · 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + "</div></div>"
+    +   '<div class="p-month">' + p[0] + "년 " + p[1] + "월분</div>"
+    + "</div>"
+    + '<div class="pp-body">'
+    +   '<div class="pp-photos">' + ph + "</div>"
+    +   '<div class="pp-activity"><div class="pp-k">이달의 주요 활동</div><div class="pp-v">' + (activity ? esc(activity) : '<span style="color:#9CA3AF">—</span>') + "</div></div>"
+    + "</div>"
+    + '<div class="p-gen">현장 담당 선생님 월간 보고 · ' + (rep && rep.updatedAt ? "저장 " + fmtDateTimeKR(rep.updatedAt) : "미등록") + " · 2027 하나 아트 ON 레지던시 창작공간 (압구정 조형연구원 2층 · 람 조형연구소)</div>"
     + "</div>";
 }
 function printMonthly(){
@@ -1763,6 +2036,7 @@ function renderAllAfterMutation(){
     if (state.adminPanel === "monthly") renderAdminMonthly();
     if (state.adminPanel === "backup") renderBackupInfo();
   }
+  if (state.view === "teacher" && state.teacherUnlocked) renderTeacherView();
 }
 function defaultMonth(){
   const d = new Date();
@@ -1771,13 +2045,16 @@ function defaultMonth(){
 }
 function renderView(){
   const isAdmin = state.view === "admin";
-  $("#viewCheckin").hidden = isAdmin;
+  const isTeacher = state.view === "teacher" && state.teacherUnlocked;
+  $("#viewCheckin").hidden = isAdmin || isTeacher;
   $("#viewAdmin").hidden = !isAdmin;
+  const vt = $("#viewTeacher"); if (vt) vt.hidden = !isTeacher;
   const aql = $("#adminQuickLinks");
   if (aql) aql.hidden = !(isAdmin && state.adminUnlocked);
-  $("#tabCheckin").classList.toggle("active", !isAdmin);
+  $("#tabCheckin").classList.toggle("active", !isAdmin && !isTeacher);
   $("#tabAdmin").classList.toggle("active", isAdmin);
-  $("#tabCheckin").setAttribute("aria-selected", String(!isAdmin));
+  const tt = $("#tabTeacher"); if (tt) tt.classList.toggle("active", isTeacher);
+  $("#tabCheckin").setAttribute("aria-selected", String(!isAdmin && !isTeacher));
   $("#tabAdmin").setAttribute("aria-selected", String(isAdmin));
   $("#tabAdmin").textContent = state.adminUnlocked ? "🔓 담당자 모드" : "🔒 담당자 모드";
   if (isAdmin){
@@ -1786,6 +2063,7 @@ function renderView(){
     renderBackupInfo();
     renderAdminPoster();
   }
+  if (isTeacher) renderTeacherView();
 }
 function switchAdminPanel(name){
   state.adminPanel = name;
@@ -1809,7 +2087,11 @@ function lockAdmin(){
   renderView();
   toast("담당자 모드를 잠갔습니다.");
 }
-function openPin(){
+function openPin(target){
+  state.pinTarget = target || "admin";
+  const isTeacher = state.pinTarget === "teacher";
+  const pt = $("#pinTitle"); if (pt) pt.textContent = isTeacher ? "📷 선생님 월간 보고" : "🔒 담당자 모드";
+  const ph = $("#pinHint"); if (ph) ph.textContent = isTeacher ? "현장 선생님 PIN을 입력해 주세요." : "담당자(미은 간사) PIN을 입력해 주세요.";
   $("#pinInput").value = "";
   $("#pinError").hidden = true;
   openOverlay($("#pinModal"));
@@ -1818,6 +2100,24 @@ function openPin(){
 function closePin(){ closeOverlay($("#pinModal")); }
 function submitPin(){
   const v = ($("#pinInput").value || "").trim();
+  const target = state.pinTarget || "admin";
+  if (target === "teacher"){
+    if (v === CONFIG.TEACHER_PIN){
+      state.teacherUnlocked = true;
+      try { sessionStorage.setItem(SS_TEACHER, "1"); } catch(e) {}
+      closePin();
+      state.view = "teacher";
+      renderView();
+      teacherLoadMonth(state.teacherMonth);
+      toast("선생님 월간 보고가 열렸습니다.", "ok");
+    } else {
+      $("#pinError").hidden = false;
+      $("#pinInput").value = "";
+      try { $("#pinInput").focus(); } catch(e){}
+    }
+    return;
+  }
+  // 담당자 모드: 0715만 허용 — 선생님 PIN(2027)은 거부
   if (v === CONFIG.ADMIN_PIN){
     state.adminUnlocked = true;
     try { sessionStorage.setItem(SS_ADMIN, "1"); } catch(e) {}
@@ -1837,8 +2137,25 @@ function submitPin(){
 function wireEvents(){
   // 헤더 전환
   $("#tabCheckin").addEventListener("click", function(){ state.view = "checkin"; renderView(); });
-  $("#tabAdmin").addEventListener("click", function(){ if (state.adminUnlocked) enterAdmin(); else openPin(); });
+  $("#tabAdmin").addEventListener("click", function(){ if (state.adminUnlocked) enterAdmin(); else openPin("admin"); });
   $("#btnLock").addEventListener("click", lockAdmin);
+
+  // 선생님 월간 보고 (PIN 2027)
+  $("#tabTeacher").addEventListener("click", function(){
+    if (state.teacherUnlocked){ state.view = "teacher"; renderView(); teacherLoadMonth(state.teacherMonth); }
+    else openPin("teacher");
+  });
+  $("#btnTeacherLock").addEventListener("click", lockTeacher);
+  $("#teacherMonthSelect").addEventListener("change", function(){ teacherLoadMonth(this.value); });
+  $("#btnTeacherPhotoAdd").addEventListener("click", () => $("#teacherPhotoInput").click());
+  $("#teacherPhotoInput").addEventListener("change", function(e){ handleTeacherFiles(e.target.files); this.value = ""; });
+  $("#teacherPhotoGrid").addEventListener("click", function(e){
+    const b = e.target.closest("[data-tphoto-remove]"); if (!b) return;
+    const i = Number(b.dataset.tphotoRemove);
+    if (i >= 0 && i < state.teacherPhotos.length){ state.teacherPhotos.splice(i, 1); renderTeacherPhotos(); }
+  });
+  $("#btnTeacherSave").addEventListener("click", saveTeacherReport);
+  $("#btnUndoLast").addEventListener("click", doUndoLast);
 
   // PIN
   $("#pinOk").addEventListener("click", submitPin);
@@ -1873,18 +2190,6 @@ function wireEvents(){
     chipsRender();
   });
   $("#ciNote").addEventListener("input", function(){ state.modalNote = this.value; });
-
-  // 사진
-  $("#photoToggle").addEventListener("click", function(){
-    const box = $("#photoBox");
-    box.hidden = !box.hidden;
-    this.setAttribute("aria-expanded", String(!box.hidden));
-  });
-  $("#btnCamera").addEventListener("click", () => $("#photoCamInput").click());
-  $("#btnAlbum").addEventListener("click", () => $("#photoInput").click());
-  $("#photoInput").addEventListener("change", function(e){ handlePhotoFile(e.target.files && e.target.files[0]); this.value = ""; });
-  $("#photoCamInput").addEventListener("change", function(e){ handlePhotoFile(e.target.files && e.target.files[0]); this.value = ""; });
-  $("#btnPhotoRemove").addEventListener("click", function(){ state.modalPhoto = null; photoRender(); });
 
   // 담당자 탭
   $("#adminTabs").addEventListener("click", function(e){
@@ -1954,15 +2259,25 @@ function buildMonthSelect(){
 }
 function init(){
   loadLocal();
+  loadMonthlyLocal();
   state.month = defaultMonth();
+  state.teacherMonth = defaultMonth();
   try { state.adminUnlocked = sessionStorage.getItem(SS_ADMIN) === "1"; } catch(e){ state.adminUnlocked = false; }
+  try { state.teacherUnlocked = sessionStorage.getItem(SS_TEACHER) === "1"; } catch(e){ state.teacherUnlocked = false; }
   buildMonthSelect();
+  buildTeacherMonthSelect();
   $("#monthSelect").value = state.month;
   if (!CONFIG.DEMO){
     $("#modePill").hidden = true;
+    const hdp = $("#heroDemoPill"); if (hdp) hdp.hidden = true;
+    const rmp = $("#realModePill"); if (rmp) rmp.hidden = false;
+    const dc = $("#demoCard"); if (dc) dc.hidden = true;
+    const fn = $("#footNote"); if (fn) fn.textContent = "Google 시트에 자동 저장됩니다 · 2027 하나 아트 ON 레지던시 출석부";
   } else {
     $("#modePill").textContent = "데모 모드 · 예시 명단";
+    const rmp = $("#realModePill"); if (rmp) rmp.hidden = true;
   }
+  const os = $("#btnOpenSheet"); if (os && CONFIG.SHEET_URL) os.href = CONFIG.SHEET_URL;
   $("#checkinLatePill").textContent = "정시 " + CONFIG.OPEN_TIME + "~" + addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN);
   wireEvents();
   renderCheckin();
@@ -1970,7 +2285,7 @@ function init(){
   renderView();
   clockTick();
   setInterval(clockTick, 1000);
-  if (CONFIG.API_ENDPOINT) apiLoad();
+  if (CONFIG.API_ENDPOINT){ apiLoad(); apiLoadMonthly(); }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
