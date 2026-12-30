@@ -340,6 +340,11 @@ body.test-mode .topbar{top:50px}
 .sess-row{display:flex; align-items:flex-end; gap:6px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px}
 .sess-row .field{flex:1 1 0; margin-bottom:0 !important}
 .sess-row .sess-del{flex:0 0 auto; height:42px; width:38px; border-radius:9px; border:1px solid #FECACA; background:#fff; color:var(--danger); font-weight:900; cursor:pointer}
+@media (max-width:520px){
+  .sess-row{flex-wrap:wrap}
+  .sess-row .field{flex:1 1 100%; min-width:0}
+  .sess-row .sess-del{flex:1 1 100%; width:100%; height:36px}
+}
 
 /* success view */
 .success-box{display:flex; flex-direction:column; align-items:center; text-align:center; padding:14px 2px 4px}
