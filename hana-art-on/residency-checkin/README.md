@@ -274,6 +274,12 @@ rows = [''.join('1' if c else '0' for c in row) for row in qr.get_matrix()]  # �
 
 ## 검증 기록
 
+### 2026-12-30 v5 — 체크인 모달 사유·메모 제거 — **109건 전부 통과 (실패 0)**
+대상: GitHub Pages 라이브 `?v=v5-261230` (커밋 `f0dd9d3`, 배포 `completed/success`) · 실제 Google 시트는 읽기 전용(GET)만 호출 (`?action=list` `{}` · `?action=listMonthly` `{}` 확인 — 변경 없음). 스크립트: `scripts/verify_residency_checkin_v5.py` (모바일 390×844; 체크인·되돌리기·수정 저장은 API 응답만 Playwright route로 가로채 모의 데이터로 검증, POST payload는 기록만 확인)
+- **실데이터 라이브(390×844)**: `#ciForm` 안 `사유·메모`·`본인 체크`·`보호자 대신 체크`·`병원·외출`·`조퇴`·`짧은 메모` 문구 0건 · `#reasonChips`·`#ciNote`·`data-chip`·`chip-btn`·`<input>`·`<textarea>`·`<select>` 0개(입력칸·칩 버튼 0) · 구성 순서 `날짜·이름 → 상태 → 달성 현황 3칸 → 캡션 → 입실/퇴실 큰 버튼 → 되돌리기 → 5분 경과 → 하단` · 3칸 유지(`0/3일`·`0/12일`·`0.0/30시간`) · 입실·퇴실 버튼 637~787 ≤ 844(내부 스크롤 0) · 가로 넘침 0px · 콘솔 오류 0 · `API_ENDPOINT`·`DEMO:false`·`PIN 0715/2027`·`작가 1~8`·`UNDO_WINDOW_SEC 300`·사진 input 0개·`지각` 0건·비로그인 빠른 연결 숨김 유지
+- **모의 데이터(오늘 2027-02-18 고정 · API 응답만 가로챔)**: `작가 1` 모달 `1/3일`·`11/12일`·`✓ 68.6/30시간`, 5분 경과 시 되돌리기 박스 숨김 + 경과 안내 한 줄 · **새 입실 payload `reasons: []` · `note: ""` · `by: "self"`** → 입실 직후 되돌리기(5분 남음) → `delete` POST → 미입실 복귀 · **퇴실** payload `reasons: []`·`note: ""` → 퇴실 되돌리기 `out`만 해제(`in` 유지) · **기존 공결 행(a5) 수정 시 `reasons:["guardian"]`·`note:"사전 연락"`·`by:"guardian"` 보존** · 담당자 모드(0715) 수정 모달: 처리 구분 칩 5종·상태 5종·체크 주체 3종·`메모` 입력칸·입실/퇴실 시각 유지, `공결·사전연락` + `병원 방문` + `보호자` 저장 → 오늘 표 반영 · 담당자 모드 `오늘 체크 취소` 2단계 → `delete` POST · 콘솔 오류 0 · 가로 넘침 0px
+- **스크린샷**: `v5-live-modal-simple.png`(작가 1 모달 · 390×844) · `v5-live-modal-simple-real.png`(실데이터)
+
 ### 2026-12-30 v4 — 체크인 모달 본인 달성 현황 3칸 — **53건 전부 통과 (실패 0)**
 대상: GitHub Pages 라이브 `?v=v4-261230` (커밋 `458870b`, 배포 `completed/success`) · 실제 Google 시트는 읽기 전용(GET)만 호출 (`?action=list` `{}` · `?action=listMonthly` `{}` 확인 — 변경 없음). 스크립트: `scripts/verify_residency_checkin_v4.py` (모바일 390×844)
 - **실데이터 라이브(390×844)**: 담당자 모드 없이 작가 1 카드 탭만으로 모달 3칸 표시(`0/3일`·`0/12일`·`0.0/30시간`) · 캡션 `※ 1회 2시간 이상 인정 · 오늘 이용 시간은 퇴실 후 합산` · 입실·퇴실 버튼 스크롤 없이 화면 안(518~668 ≤ 844) · 가로 넘침 0px · 콘솔 오류 0 · `API_ENDPOINT`·`DEMO:false`·`PIN 0715/2027`·`작가 1~8`·`UNDO_WINDOW_SEC 300` 유지
