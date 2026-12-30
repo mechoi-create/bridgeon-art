@@ -55,8 +55,6 @@ h1,h2,h3,p{margin:0}
 .mode-btn{border:1px solid var(--border); background:#fff; border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; color:var(--ink-2); cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; transition:background .15s,border-color .15s}
 .mode-btn:hover{border-color:var(--border-2)}
 .mode-btn.active{background:var(--emerald-600); border-color:var(--emerald-600); color:#fff}
-.topbar .head-links{display:none}
-@media (min-width:1180px){ .topbar .head-links{display:flex} }
 @media (max-width:760px){
   .topbar{position:static}
   .topbar-inner{flex-wrap:wrap; padding:9px 14px; gap:8px}
@@ -83,14 +81,14 @@ h1,h2,h3,p{margin:0}
 .hero-sub{font-size:12.5px; color:var(--muted); margin-top:4px}
 .hero-sub b{color:var(--ink-2)}
 .hero-badges{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:9px}
-.hero-clock{flex:0 0 auto; text-align:right}
-.clock-time{font-size:38px; font-weight:900; letter-spacing:-.01em; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--ink)}
-.clock-date{font-size:12.5px; color:var(--muted); font-weight:700; margin-top:3px}
+.hero-clock{flex:0 0 auto; display:inline-flex; align-items:baseline; gap:8px; flex-wrap:wrap; text-align:left; background:#F8FAFC; border:1px solid var(--border); border-radius:999px; padding:6px 12px}
+.clock-time{font-size:16px; font-weight:700; letter-spacing:.01em; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.clock-date{font-size:12px; color:var(--muted); font-weight:600; line-height:1.2}
 @media (max-width:700px){
-  .hero{flex-direction:column; align-items:flex-start; gap:8px; padding:16px}
-  .hero-clock{flex:0 0 auto; text-align:left; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; width:100%}
-  .clock-time{font-size:32px}
-  .clock-date{margin-top:0}
+  .hero{flex-direction:column; align-items:flex-start; gap:8px; padding:14px 16px}
+  .hero-clock{flex:0 0 auto; align-self:flex-start; width:auto}
+  .clock-time{font-size:15px}
+  .clock-date{font-size:11.5px}
   .hero-title{font-size:20px}
 }
 .note-line{font-size:11.5px; color:var(--muted); background:#F8FAFC; border:1px dashed var(--border-2); border-radius:10px; padding:7px 11px; margin-bottom:14px}
@@ -308,8 +306,9 @@ h1,h2,h3,p{margin:0}
 
 /* footer */
 .page-foot{margin-top:22px; border-top:1px solid var(--border); padding-top:14px}
-.quick-links{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:9px}
 .ql-title{font-size:11.5px; font-weight:800; color:var(--muted); margin-right:2px}
+/* 담당자 모드 전용 빠른 연결 (내부 업무 링크 — 비로그인 화면에는 표시하지 않음) */
+.admin-quick-links{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:16px; padding:10px 14px; background:#F8FAFC; border:1px dashed var(--border-2); border-radius:12px}
 .foot-note{font-size:11px; color:var(--muted-2); line-height:1.6}
 
 /* ── Print roots ────────────────────────── */
@@ -404,12 +403,6 @@ h1,h2,h3,p{margin:0}
       </div>
     </div>
     <div class="head-actions">
-      <nav class="qlinks head-links" aria-label="빠른 연결 (상단)">
-        <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/" target="_blank" rel="noopener">모집 사이트 ↗</a>
-        <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/edu-log/" target="_blank" rel="noopener">교육일지·지급증 ↗</a>
-        <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/accounting/" target="_blank" rel="noopener">회계·정산 ↗</a>
-        <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/draft-helper/" target="_blank" rel="noopener">업무 문구 생성기 ↗</a>
-      </nav>
       <div class="mode-toggle" role="tablist" aria-label="화면 전환">
         <button type="button" class="mode-btn active" id="tabCheckin" role="tab" aria-selected="true">📱 출석 체크</button>
         <button type="button" class="mode-btn" id="tabAdmin" role="tab" aria-selected="false">🔒 담당자 모드</button>
@@ -596,16 +589,18 @@ h1,h2,h3,p{margin:0}
         <p class="field-hint">QR 코드는 이 페이지에 내장되어 있어 인터넷 없이도 인쇄 화면에서 항상 보입니다. 인쇄는 A4 세로 1장으로 맞춰져 있습니다.</p>
       </div>
     </section>
-  </section>
 
-  <footer class="page-foot">
-    <div class="quick-links" aria-label="빠른 연결">
-      <span class="ql-title">빠른 연결</span>
+    <!-- 담당자 전용 빠른 연결 (PIN 인증 후 담당자 모드에서만 표시) -->
+    <nav class="admin-quick-links" id="adminQuickLinks" aria-label="담당자 빠른 연결" hidden>
+      <span class="ql-title">🔗 담당자 빠른 연결</span>
       <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/" target="_blank" rel="noopener">모집 사이트 ↗</a>
       <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/edu-log/" target="_blank" rel="noopener">교육일지·지급증 ↗</a>
       <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/hana-art-on/accounting/" target="_blank" rel="noopener">회계·정산 ↗</a>
       <a class="qlink" href="https://mechoi-create.github.io/bridgeon-art/draft-helper/" target="_blank" rel="noopener">업무 문구 생성기 ↗</a>
-    </div>
+    </nav>
+  </section>
+
+  <footer class="page-foot">
     <p class="foot-note">2027 하나 아트 ON · 사회복지법인 밀알복지재단 문화예술센터 · 문의 최미은 간사 02-6411-3718<br>데모/예시 명단 버전 · 기록은 이 브라우저(localStorage)에만 저장됩니다</p>
   </footer>
 </main>
@@ -1778,6 +1773,8 @@ function renderView(){
   const isAdmin = state.view === "admin";
   $("#viewCheckin").hidden = isAdmin;
   $("#viewAdmin").hidden = !isAdmin;
+  const aql = $("#adminQuickLinks");
+  if (aql) aql.hidden = !(isAdmin && state.adminUnlocked);
   $("#tabCheckin").classList.toggle("active", !isAdmin);
   $("#tabAdmin").classList.toggle("active", isAdmin);
   $("#tabCheckin").setAttribute("aria-selected", String(!isAdmin));
