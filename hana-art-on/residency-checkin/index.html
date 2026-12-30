@@ -618,7 +618,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
         <div class="kpi k-grey k-wide">
           <div class="k-label">미입실</div>
           <div class="k-value" id="kpiNone">8</div>
-          <div class="k-sub" id="kpiNoneSub">공결·병가·결석 0</div>
+          <div class="k-sub" id="kpiNoneSub">사유 인정 0 · 미이용 0</div>
         </div>
       </div>
 
@@ -639,7 +639,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
             <tbody id="todayTbody"></tbody>
           </table>
         </div>
-        <p class="field-hint">기준: 평일 10:00~16:00 · 하루 합산 인정 체류 <b>2시간(120분) 이상 = 인정일(O)</b> · 주 3일 / 월 12일 / 월 30시간 · 월 시간은 인정일의 인정 시간만 합산(2시간 미만 날은 별도 표시) · 공결·병가·결석은 별도 건수. 표의 행을 눌러 지난 날짜도 정정할 수 있습니다(월별 출석부 셀 클릭).</p>
+        <p class="field-hint">기준: 평일 10:00~16:00 · 하루 합산 인정 체류 <b>2시간(120분) 이상 = 인정일(O)</b> · 주 3일 / 월 12일 / 월 30시간 · 월 시간은 인정일의 인정 시간만 합산(2시간 미만 날은 별도 표시) · 사유 인정·미이용은 별도 건수. 표의 행을 눌러 지난 날짜도 정정할 수 있습니다(월별 출석부 셀 클릭).</p>
       </div>
 
       <div class="card demo-card" id="demoCard">
@@ -670,7 +670,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <span><b class="lg-o">O</b> 인정일 (하루 합산 2시간+)</span>
           <span><b class="lg-s">미</b> 2시간 미만 (미인정)</span>
           <span><b class="lg-m">누</b> 퇴실 누락 (담당자 정정 대상)</span>
-          <span><b class="lg-g">공</b> 공결·사전연락·병가</span>
+          <span><b class="lg-g">사</b> 사유 인정(병원·전시 등)</span>
           <span><b class="lg-h">휴</b> 공휴일·휴무일</span>
           <span><b class="lg-f">-</b> 미래</span>
           <span><b class="lg-o">·</b> 오늘</span>
@@ -683,7 +683,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <button type="button" class="btn-primary" id="btnPrintMonth">🖨 A4 월별 출석부 + 사진 인쇄 / PDF</button>
           <button type="button" class="btn-ghost" id="btnCsvMonth">⬇ 월별 출석부 CSV 다운로드</button>
         </div>
-        <p class="field-hint">요약(인정일·월 시간·2시간 미만·공결/병가·주 달성)은 표 <b>앞쪽 고정 열</b>에 먼저 보입니다. 날짜 셀을 누르면 그 날짜 기록을 정정할 수 있습니다. 기준: 평일 10:00~16:00 · <b>하루 합산 2시간 이상 = 인정일(O)</b> · 월 시간은 <b>인정일(2시간+)의 인정 시간만</b> 합산 · 주 3일 / 월 12일 / 월 30시간 · 공결·병가·휴무일은 출석일·시간에서 제외합니다.</p>
+        <p class="field-hint">요약(인정일·월 시간·2시간 미만·사유 인정·주 달성)은 표 <b>앞쪽 고정 열</b>에 먼저 보입니다. 날짜 셀을 누르면 그 날짜 기록을 정정할 수 있습니다. 기준: 평일 10:00~16:00 · <b>하루 합산 2시간 이상 = 인정일(O)</b> · 월 시간은 <b>인정일(2시간+)의 인정 시간만</b> 합산 · 주 3일 / 월 12일 / 월 30시간 · 사유 인정·미이용·휴무일은 출석일·시간에서 제외합니다.</p>
       </div>
       <div class="card">
         <div class="sec-head">
@@ -810,7 +810,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
       <div style="margin-top:14px">
         <h3 class="sec-title" style="margin-bottom:6px">작가별 출석 현황 <span class="muted small">· 읽기 전용 · <span id="teacherStatsMonth"></span></span></h3>
         <div class="table-wrap"><table class="tbl tstats" id="teacherStatsTable"></table></div>
-        <p class="field-hint">기준: 하루 합산 인정 체류 2시간 이상 = 인정일(O) · 월 시간은 인정일의 인정 시간만 합산 · 주 3일 / 월 12일 / 월 30시간 · 2시간 미만 시간·공결/병가는 별도 표시. (월을 바꾸면 출석 통계와 사진·활동이 함께 바뀝니다)</p>
+        <p class="field-hint">기준: 하루 합산 인정 체류 2시간 이상 = 인정일(O) · 월 시간은 인정일의 인정 시간만 합산 · 주 3일 / 월 12일 / 월 30시간 · 2시간 미만 시간·사유 인정·미이용은 별도 표시. (월을 바꾸면 출석 통계와 사진·활동이 함께 바뀝니다)</p>
       </div>
       <div class="field" style="margin-top:14px">
         <label>작업 사진 <span class="muted" style="font-weight:500">(2~3장 · 최대 3장)</span></label>
@@ -952,21 +952,17 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
     </div>
     <div class="ci-block">
       <div class="ci-label">처리 구분 (빠른 선택)</div>
-      <div class="chips" id="emQuick">
-        <button type="button" class="chip-btn" data-q="ok">정상 출석</button>
-        <button type="button" class="chip-btn" data-q="sick">병가</button>
-        <button type="button" class="chip-btn" data-q="excused">공결·사전연락</button>
-        <button type="button" class="chip-btn" data-q="early">조퇴</button>
-        <button type="button" class="chip-btn" data-q="absent">결석</button>
+      <div class="chips" id="emQuick" role="group" aria-label="처리 구분 빠른 선택">
+        <button type="button" class="chip-btn" data-q="ok" aria-pressed="false">정상 이용</button>
+        <button type="button" class="chip-btn" data-q="excused" aria-pressed="false">사유 인정(병원·전시 등)</button>
+        <button type="button" class="chip-btn" data-q="absent" aria-pressed="false">미이용</button>
       </div>
       <div class="field" style="margin-top:10px">
-        <label for="emStatus">상태</label>
+        <label for="emStatus">상태 <span class="muted" style="font-weight:500">(위 빠른 선택과 연동)</span></label>
         <select id="emStatus" class="select">
-          <option value="ok">정상 출석</option>
-          <option value="sick">병가</option>
-          <option value="excused">공결 · 사전연락</option>
-          <option value="early">조퇴</option>
-          <option value="absent">결석</option>
+          <option value="ok">정상 이용</option>
+          <option value="excused">사유 인정(병원·전시 등)</option>
+          <option value="absent">미이용</option>
         </select>
       </div>
     </div>
@@ -987,7 +983,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
     </div>
     <div class="field">
       <label for="emNote">메모</label>
-      <input id="emNote" class="input" maxlength="120" placeholder="예: 병원 방문, 사전 연락">
+      <input id="emNote" class="input" maxlength="120" placeholder="예: 병원 방문, 전시 참여">
     </div>
     <div class="field">
       <label for="emReason">수정 사유 <span style="color:var(--danger)">* 필수</span></label>
@@ -1163,8 +1159,8 @@ const QR_ROWS = [
 const TEST_MODE = (function(){ try { return /(?:^|[?&])test=1(?:&|$)/.test(location.search); } catch(e){ return false; } })();
 const TEST_KEY = "hanaResidencyCheckin.test.v6";
 const WD_KR = ["일","월","화","수","목","금","토"];
-const STATUS_LABEL = { ok:"정상 출석", sick:"병가", excused:"공결·사전연락", early:"조퇴", absent:"결석" };
-const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", hospital:"병원·외출", early:"조퇴", "late-note":"기타 메모" };
+const STATUS_LABEL = { ok:"정상 이용", sick:"사유 인정", excused:"사유 인정", early:"정상 이용", absent:"미이용" };
+const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", hospital:"병원·외출", early:"일찍 퇴실", "late-note":"기타 메모" };
 const OFF_STATUSES = ["sick","excused","absent"];
 const OPEN_MIN = 600, CLOSE_MIN = 960;
 
@@ -1286,7 +1282,7 @@ function sessionMin(sess, openOutMin){
   const lo = Math.max(a, OPEN_MIN), hi = Math.min(b, CLOSE_MIN);
   return Math.max(0, hi - lo);
 }
-/* 하루 평가 — 삭제 기록·휴일·공결/병가·퇴실 누락·작업 중 임시값 포함 */
+/* 하루 평가 — 삭제 기록·휴일·사유 인정·퇴실 누락·작업 중 임시값 포함 */
 function dayInfo(ds, id, src){
   const today = todayStr(), nowM = toMin(nowHHMM());
   const hm = holidayMap();
@@ -1357,12 +1353,12 @@ function cellInfo(ds, id, src){
   const di = dayInfo(ds, id, src);
   if (di.rec){
     const rec = di.rec;
-    if (rec.status === "absent") return { sym: "", cls: "s-none", tip: "미이용 (결석)", editable: true };
-    if (rec.status === "sick" || rec.status === "excused") return { sym: "공", cls: "s-g", tip: rec.status === "sick" ? "병가" : "공결·사전연락", editable: true };
+    if (rec.status === "absent") return { sym: "", cls: "s-none", tip: "미이용", editable: true };
+    if (rec.status === "sick" || rec.status === "excused") return { sym: "사", cls: "s-g", tip: "사유 인정(병원·전시 등)", editable: true };
     const sessTxt = di.sessions.map(s => (s.in || "?") + "~" + (s.out || "진행 중")).join(", ");
     if (di.missingOut) return { sym: "누", cls: "s-miss", tip: "퇴실 누락 (담당자 정정 대상) · " + sessTxt, editable: true };
     if (ds === today && di.provisional) return { sym: "·", cls: "s-today", tip: "오늘 이용 중 · " + sessTxt + " · 퇴실 후 확정 (임시 " + minToStr(di.minutes) + ")", editable: true };
-    if (di.recognized) return { sym: "O", cls: "s-o", tip: "인정일 · " + sessTxt + " · 인정 " + minToStr(di.minutes) + (rec.status === "early" ? " · 조퇴" : ""), editable: true };
+    if (di.recognized) return { sym: "O", cls: "s-o", tip: "인정일 · " + sessTxt + " · 인정 " + minToStr(di.minutes), editable: true };
     if (di.minutes > 0) return { sym: "미", cls: "s-short", tip: "2시간 미만 · " + sessTxt + " · " + minToStr(di.minutes) + " · 인정일 제외", editable: true };
     return { sym: "미", cls: "s-short", tip: "시간 기록 없음 · 인정일 제외", editable: true };
   }
@@ -1378,11 +1374,9 @@ function todayStatus(id, src){
     return { key: "none", badge: "미입실", word: "미입실", tags: [], di: di };
   }
   const rec = di.rec;
-  if (rec.status === "absent") return { key: "off", badge: "결석", word: "결석", tags: [], di: di };
-  if (rec.status === "sick") return { key: "off", badge: "병가", word: "병가", tags: [], di: di };
-  if (rec.status === "excused") return { key: "off", badge: "공결·휴가", word: "공결·사전연락", tags: [], di: di };
+  if (rec.status === "absent") return { key: "off", badge: "미이용", word: "미이용", tags: [], di: di };
+  if (rec.status === "sick" || rec.status === "excused") return { key: "off", badge: "사유 인정", word: "사유 인정", tags: [], di: di };
   const tags = [];
-  if (rec.status === "early") tags.push({ text: "조퇴", cls: "tag-early" });
   const sessions = di.sessions;
   const last = sessions[sessions.length - 1];
   if (di.missingOut) return { key: "missing", badge: "퇴실 누락", word: "퇴실 누락 (담당자 정정 대상)", tags: tags, di: di };
@@ -1391,7 +1385,7 @@ function todayStatus(id, src){
   }
   if (last && last.out){
     if (di.minutes < CONFIG.MIN_STAY_MIN) tags.push({ text: "2시간 미만", cls: "tag-short" });
-    const word = "퇴실 완료" + (di.minutes < CONFIG.MIN_STAY_MIN ? " · 2시간 미만(미인정)" : " · 인정 " + minToStr(di.minutes)) + (rec.status === "early" ? " · 조퇴" : "");
+    const word = "퇴실 완료" + (di.minutes < CONFIG.MIN_STAY_MIN ? " · 2시간 미만(미인정)" : " · 인정 " + minToStr(di.minutes));
     return { key: "done", badge: "퇴실 완료 " + last.out, word: word, tags: tags, di: di };
   }
   return { key: "none", badge: "미입실", word: "미입실", tags: tags, di: di };
@@ -1419,7 +1413,7 @@ function recSummary(rec){
   if (isDeletedRec(rec)) return "삭제됨 · " + recSummary(Object.assign({}, rec, { deleted: false }));
   if (OFF_STATUSES.indexOf(rec.status) >= 0) return (STATUS_LABEL[rec.status] || rec.status) + (rec.note ? " · " + rec.note : "");
   const ss = normSessions(rec).map(s => (s.in || "?") + "~" + (s.out || "진행 중")).join(", ");
-  return (STATUS_LABEL[rec.status] || rec.status || "정상 출석") + " · " + (ss || "시각 없음") + (rec.note ? " · " + rec.note : "");
+  return (STATUS_LABEL[rec.status] || rec.status || "정상 이용") + " · " + (ss || "시각 없음") + (rec.note ? " · " + rec.note : "");
 }
 function parseRecJson(s){ if (!s) return null; try { const o = JSON.parse(s); return (o && typeof o === "object") ? o : null; } catch(e){ return null; } }
 
@@ -1565,7 +1559,7 @@ function testApi(action, body){
       if (!v.ok) return v;
       const ds = g.today; store.records[ds] = store.records[ds] || {};
       const before = store.records[ds][artistId]; const active = (before && !isDeletedRec(before)) ? before : null;
-      if (active && OFF_STATUSES.indexOf(active.status) >= 0) return { ok: false, error: "off_status", message: "오늘은 병가·공결로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요." };
+      if (active && OFF_STATUSES.indexOf(active.status) >= 0) return { ok: false, error: "off_status", message: "오늘은 " + (STATUS_LABEL[active.status] || "사유 인정") + " 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요." };
       const rec = active ? JSON.parse(JSON.stringify(active)) : { status: "ok", sessions: [], reasons: [], note: "", by: "self", photo: null };
       const sessions = normSessions(rec).slice();
       const last = sessions[sessions.length - 1];
@@ -1667,8 +1661,8 @@ function testApi(action, body){
       if (OFF_STATUSES.indexOf(status) < 0){
         const cs = testCleanSessions(r.sessions); if (cs.error) return { ok: false, error: "bad_time", message: cs.error };
         sessions = cs.sessions;
-        if ((status === "ok" || status === "early") && (!sessions.length || !sessions[0].in)) return { ok: false, error: "bad_time", message: "입실 시각을 입력해 주세요. (결석·병가·공결은 상태에서 선택)" };
-        if (status === "early" && !sessions[sessions.length - 1].out) return { ok: false, error: "bad_time", message: "조퇴는 퇴실 시각을 함께 입력해 주세요." };
+        if ((status === "ok" || status === "early") && (!sessions.length || !sessions[0].in)) return { ok: false, error: "bad_time", message: "입실 시각을 입력해 주세요. (미이용·사유 인정은 상태에서 선택)" };
+        if (status === "early" && !sessions[sessions.length - 1].out) return { ok: false, error: "bad_time", message: "일찍 퇴실한 기록은 퇴실 시각을 함께 입력해 주세요." };
       }
       store.records[ds] = store.records[ds] || {};
       const before = store.records[ds][artistId]; const active = (before && !isDeletedRec(before)) ? before : null;
@@ -2031,7 +2025,7 @@ function dayStatusHtml(id){
   const ds = todayStr();
   const di = dayInfo(ds, id, state.selfRecords);
   if (OFF_STATUSES.indexOf((di.rec || {}).status) >= 0){
-    return "오늘은 <b>" + esc(STATUS_LABEL[di.rec.status]) + "</b>으로 처리되어 있습니다. 출석하려면 담당자에게 문의해 주세요.";
+    return "오늘은 <b>" + esc(STATUS_LABEL[di.rec.status]) + "</b> 상태로 처리되어 있습니다. 출석하려면 담당자에게 문의해 주세요.";
   }
   if (!di.rec || !di.sessions.length){
     return "아직 입실 전입니다. 평일 <b>" + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + "</b> 사이 자유롭게 입실할 수 있어요.";
@@ -2046,7 +2040,7 @@ function dayStatusHtml(id){
   let head = "<b>오늘 누적 인정 " + minToStr(di.minutes) + "</b> · ";
   if (di.missingOut) head += "<b>퇴실 누락 (담당자 정정 대상)</b>";
   else if (di.provisional) head += "작업 중(임시) · <b>퇴실 후 확정</b> · " + (di.minutes >= CONFIG.MIN_STAY_MIN ? "2시간 이상 인정 예상" : "2시간 미만(인정일 제외)");
-  else if (di.recognized) head += "<b>인정일 (O)</b> · 하루 합산 2시간 이상" + (di.rec.status === "early" ? " · 조퇴" : "");
+  else if (di.recognized) head += "<b>인정일 (O)</b> · 하루 합산 2시간 이상";
   else head += "2시간 미만(인정일 제외)";
   return head + '<div class="sess-list">' + items.map(function(t){ return '<div class="sess-item">· ' + t + "</div>"; }).join("") + "</div>";
 }
@@ -2160,7 +2154,12 @@ function doCheckIn(){
       if (TEST_MODE) syncTestState();
       renderAllAfterMutation();
     } else {
-      inlineNotice((j && j.message) || "입실을 저장하지 못했습니다.", "err");
+      let msg = (j && j.message) || "입실을 저장하지 못했습니다.";
+      if (j && j.error === "off_status"){
+        const offRec = recOf(todayStr(), id, state.records) || recOf(todayStr(), id, state.selfRecords);
+        msg = "오늘은 " + (offRec ? (STATUS_LABEL[offRec.status] || "사유 인정") : "사유 인정") + " 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요.";
+      }
+      inlineNotice(msg, "err");
       if (j && (j.error === "pin_wrong" || j.error === "locked")) handleArtistPinError(id, j);
       if (j && j.error === "already_in" && TEST_MODE) syncTestState();
       refreshCheckinModal();
@@ -2224,12 +2223,12 @@ function doUndoLast(){
 function renderAdminToday(){
   const ds = todayStr(), mon = mondayStr(ds), ym = ds.slice(0, 7);
   const statuses = {};
-  let working = 0, done = 0, none = 0, off = 0, missing = 0;
+  let working = 0, done = 0, none = 0, off = 0, offExcused = 0, offAbsent = 0, missing = 0;
   CONFIG.ARTISTS.forEach(function(a){
     const st = todayStatus(a.id, state.records); statuses[a.id] = st;
     if (st.key === "working") working++;
     else if (st.key === "done") done++;
-    else if (st.key === "off") off++;
+    else if (st.key === "off"){ off++; const rs = (st.di && st.di.rec) ? st.di.rec.status : ""; if (rs === "absent") offAbsent++; else offExcused++; }
     else if (st.key === "missing") missing++;
     else none++;
   });
@@ -2243,7 +2242,7 @@ function renderAdminToday(){
   $("#kpiWeek").textContent = weekDone + "/" + CONFIG.ARTISTS.length + "명";
   $("#kpiWeekSub").textContent = "이번 주(월~금) 인정일 3일 이상 (하루 합산 2시간+)";
   $("#kpiNone").textContent = none;
-  $("#kpiNoneSub").textContent = "공결·병가·결석 " + off + " · 퇴실 누락 " + missing;
+  $("#kpiNoneSub").textContent = "사유 인정 " + offExcused + " · 미이용 " + offAbsent + " · 퇴실 누락 " + missing;
   $("#adminTodayDate").textContent = "· " + fmtDateKR(ds);
 
   const rows = CONFIG.ARTISTS.map(function(a, i){
@@ -2303,7 +2302,7 @@ function renderAdminMonthly(){
     + '<th class="m-stat m-used">인정일<span class="ms">(' + CONFIG.MONTHLY_MIN_DAYS + '일)</span></th>'
     + '<th class="m-stat m-time">월시간<span class="ms">(' + CONFIG.MONTHLY_MIN_HOURS + 'h)</span></th>'
     + '<th class="m-stat m-short">2시간<span class="ms">미만</span></th>'
-    + '<th class="m-stat m-exc">공결<span class="ms">병가</span></th>'
+    + '<th class="m-stat m-exc">사유<span class="ms">인정</span></th>'
     + '<th class="m-stat m-week">주' + CONFIG.WEEKLY_MIN_DAYS + '일<span class="ms">달성</span></th>';
   md.dates.forEach(function(d){
     const cls = d.date === today ? " is-today" : (d.holiday ? " is-holiday" : "");
@@ -2321,7 +2320,7 @@ function renderAdminMonthly(){
       + '<td class="m-stat m-used' + (md.started ? (dayOk ? " ok" : " low") : " none") + '" title="인정일 ' + ms.recognized + "일 / 목표 " + CONFIG.MONTHLY_MIN_DAYS + '일 (하루 합산 2시간+)">' + (md.started ? (ms.recognized + "/" + CONFIG.MONTHLY_MIN_DAYS + (dayOk ? "✓" : "")) : "—") + "</td>"
       + '<td class="m-stat m-time' + (md.started ? (hrOk ? " ok" : "") : " none") + '" title="월 인정 시간 ' + minToStr(ms.minutes) + " / 목표 " + CONFIG.MONTHLY_MIN_HOURS + 'h — 인정일(2시간+)의 인정 시간만 합산">' + (md.started ? (hoursStr(ms.minutes) + "/" + CONFIG.MONTHLY_MIN_HOURS + (hrOk ? "✓" : "")) : "—") + "</td>"
       + '<td class="m-stat m-short' + (md.started ? "" : " none") + '" title="2시간 미만 날 체류 시간 ' + minToStr(ms.shortMinutes) + ' (월 30시간 계산 제외)">' + (md.started ? (ms.shortMinutes ? hoursStr(ms.shortMinutes) + "h" : "—") : "—") + "</td>"
-      + '<td class="m-stat m-exc' + (md.started ? "" : " none") + '" title="공결·병가 ' + ms.excused + '건 (출석일·월 시간 제외)">' + (md.started ? (ms.excused ? ms.excused + "건" : "—") : "—") + "</td>"
+      + '<td class="m-stat m-exc' + (md.started ? "" : " none") + '" title="사유 인정 ' + ms.excused + '건 (출석일·월 시간 제외)">' + (md.started ? (ms.excused ? ms.excused + "건" : "—") : "—") + "</td>"
       + '<td class="m-stat m-week' + wkCls + '" title="달성 ' + ms.weekMet + "주 / " + md.weekTotal + '주 (월~금 인정일 3일 이상인 주)">' + (md.weekTotal === 0 ? "—" : ms.weekMet + "/" + md.weekTotal) + "</td>";
     r.cells.forEach(function(c){
       body += '<td class="mc ' + c.cls + (c.editable ? " editable" : "") + '" data-cell-date="' + c.d.date + '" data-cell-artist="' + esc(r.artist.id) + '" title="' + esc(c.d.date + " " + WD_KR[c.d.wd] + " · " + c.tip) + '">' + c.sym + "</td>";
@@ -2534,7 +2533,7 @@ function renderTeacherStats(){
   const ym = state.teacherMonth;
   const sm = $("#teacherStatsMonth"); if (sm) sm.textContent = monthLabelKR(ym);
   const tbl = $("#teacherStatsTable"); if (!tbl) return;
-  let head = "<thead><tr><th>작가</th><th>출석일수(인정일)</th><th>월 인정 시간</th><th>주 3일 달성</th><th>2시간 미만 시간</th><th>공결/병가</th><th>퇴실 누락</th></tr></thead>";
+  let head = "<thead><tr><th>작가</th><th>출석일수(인정일)</th><th>월 인정 시간</th><th>주 3일 달성</th><th>2시간 미만 시간</th><th>사유 인정</th><th>퇴실 누락</th></tr></thead>";
   const rows = CONFIG.ARTISTS.map(function(a){
     const ms = calcMonthStats(a.id, ym, state.records);
     const dayOk = ms.recognized >= CONFIG.MONTHLY_MIN_DAYS;
@@ -2652,7 +2651,7 @@ function syncEditStatusUI(){
   const st = $("#emStatus").value;
   const off = OFF_STATUSES.indexOf(st) >= 0;
   $("#emSessionsBlock").hidden = off;
-  $$("#emQuick .chip-btn").forEach(function(b){ b.classList.toggle("on", b.dataset.q === st); });
+  $$("#emQuick .chip-btn").forEach(function(b){ const on = b.dataset.q === st; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   $("#emError").hidden = true;
 }
 function openEdit(ds, id){
@@ -2661,7 +2660,8 @@ function openEdit(ds, id){
   const rec = recOf(ds, id, state.records);
   $("#emTitle").textContent = a.name;
   $("#emDate").textContent = fmtDateKR(ds);
-  $("#emStatus").value = rec && rec.status ? rec.status : "ok";
+  const rawSt = rec && rec.status ? rec.status : "ok";
+  $("#emStatus").value = rawSt === "sick" ? "excused" : (rawSt === "early" ? "ok" : rawSt);
   $("#emBy").value = rec && rec.by ? rec.by : "admin";
   $("#emNote").value = rec && rec.note ? rec.note : "";
   $("#emReason").value = "";
@@ -2690,12 +2690,12 @@ function saveEdit(){
   let sessions = collectEditSessions();
   if (OFF_STATUSES.indexOf(status) >= 0) sessions = [];
   if (status === "ok" || status === "early"){
-    if (!sessions.length || !sessions[0].in){ err.textContent = "입실 시각을 입력해 주세요. (결석·병가·공결은 처리 구분에서 선택)"; err.hidden = false; return; }
+    if (!sessions.length || !sessions[0].in){ err.textContent = "입실 시각을 입력해 주세요. (미이용·사유 인정은 처리 구분에서 선택)"; err.hidden = false; return; }
     for (let i = 0; i < sessions.length; i++){
       if (!sessions[i].in){ err.textContent = "입실 시각이 비어 있는 세션이 있습니다."; err.hidden = false; return; }
       if (sessions[i].out && toMin(sessions[i].out) < toMin(sessions[i].in)){ err.textContent = "퇴실 시각이 입실 시각보다 빠릅니다."; err.hidden = false; return; }
     }
-    if (status === "early" && !sessions[sessions.length - 1].out){ err.textContent = "조퇴는 퇴실 시각을 함께 입력해 주세요."; err.hidden = false; return; }
+    if (status === "early" && !sessions[sessions.length - 1].out){ err.textContent = "일찍 퇴실한 기록은 퇴실 시각을 함께 입력해 주세요."; err.hidden = false; return; }
   }
   const existing = recOf(ds, id, state.records) || {};
   const record = { status: status, sessions: sessions, reasons: existing.reasons || [], note: ($("#emNote").value || "").trim(), by: $("#emBy").value || "admin" };
@@ -2800,9 +2800,9 @@ function buildMonthlyCsv(ym){
   lines.push(csvLine(["장소", CONFIG.SPACE_NAME + ", " + CONFIG.SPACE_ADDRESS]));
   lines.push(csvLine(["운영 기준", "2027-02-01~2027-12-31 평일 10:00~16:00(공휴일·휴무일 제외) · 하루 합산 인정 체류 2시간 이상 = 인정일(O) · 주 3일 / 월 12일 / 월 30시간(인정일의 인정 시간만 합산)"]));
   lines.push(csvLine(["기준일", todayStr()]));
-  lines.push(csvLine(["범례", "O 인정일(하루 합산 2시간+) / 미 2시간 미만·미인정 / 누 퇴실 누락 (담당자 정정 대상) / 공 공결·사전연락·병가 / 휴 공휴일·휴무일 / - 미래 / · 오늘 / 빈칸 미이용"]));
+  lines.push(csvLine(["범례", "O 인정일(하루 합산 2시간+) / 미 2시간 미만·미인정 / 누 퇴실 누락 (담당자 정정 대상) / 사 사유 인정(병원·전시 등) / 휴 공휴일·휴무일 / - 미래 / · 오늘 / 빈칸 미이용"]));
   lines.push("");
-  const header = ["성명"].concat(md.dates.map(function(d){ return pad2(p[1]) + "-" + pad2(d.d) + "(" + WD_KR[d.wd] + ")"; })).concat(["인정일(일)", "월 인정 시간(분)", "2시간 미만 시간(분)", "공결/병가(건)", "주 3일 달성 주", "전체 주"]);
+  const header = ["성명"].concat(md.dates.map(function(d){ return pad2(p[1]) + "-" + pad2(d.d) + "(" + WD_KR[d.wd] + ")"; })).concat(["인정일(일)", "월 인정 시간(분)", "2시간 미만 시간(분)", "사유 인정(건)", "주 3일 달성 주", "전체 주"]);
   lines.push(csvLine(header));
   md.rows.forEach(function(r){
     const ms = r.ms;
@@ -2822,7 +2822,7 @@ function buildTodayCsv(){
   lines.push(csvLine(["날짜", fmtDateKR(ds)]));
   lines.push(csvLine(["기준", "평일 10:00~16:00(공휴일·휴무일 제외) · 하루 합산 인정 체류 2시간 이상 = 인정일(O) · 주 3일 / 월 12일 / 월 30시간(인정일의 인정 시간만 합산)"]));
   lines.push("");
-  lines.push(csvLine(["작가", "입실", "퇴실", "인정 체류시간(분)", "상태", "이번 주 인정일", "주 3일 달성", "이번 달 인정일", "이번 달 인정 시간(h)", "이번 달 2시간 미만(h)", "이번 달 공결/병가(건)", "체크 주체", "사유", "메모", "비고"]));
+  lines.push(csvLine(["작가", "입실", "퇴실", "인정 체류시간(분)", "상태", "이번 주 인정일", "주 3일 달성", "이번 달 인정일", "이번 달 인정 시간(h)", "이번 달 2시간 미만(h)", "이번 달 사유 인정(건)", "체크 주체", "사유", "메모", "비고"]));
   CONFIG.ARTISTS.forEach(function(a){
     const st = todayStatus(a.id, state.records);
     const di = st.di; const rec = di.rec; const ss = di.sessions;
@@ -2859,7 +2859,7 @@ function buildTeacherCsv(ym){
   lines.push(csvLine(["대상 월", monthLabelKR(ym)]));
   lines.push(csvLine(["기준", "하루 합산 인정 체류 2시간 이상 = 인정일(O) · 월 인정 시간은 인정일의 인정 시간만 합산 · 주 3일 / 월 12일 / 월 30시간"]));
   lines.push("");
-  lines.push(csvLine(["작가", "출석일수(인정일)", "월 인정 시간(분)", "2시간 미만 시간(분)", "공결/병가(건)", "퇴실 누락(건)", "주 3일 달성 주", "전체 주"]));
+  lines.push(csvLine(["작가", "출석일수(인정일)", "월 인정 시간(분)", "2시간 미만 시간(분)", "사유 인정(건)", "퇴실 누락(건)", "주 3일 달성 주", "전체 주"]));
   CONFIG.ARTISTS.forEach(function(a){
     const ms = calcMonthStats(a.id, ym, state.records);
     lines.push(csvLine([a.name, ms.recognized, ms.minutes, ms.shortMinutes, ms.excused, ms.missing, ms.weekMet, ms.weekTotal]));
@@ -2910,7 +2910,7 @@ function buildMonthlyPrintHtml(ym){
   let thead = "<thead><tr>";
   thead += '<th class="pn">성명</th>';
   md.dates.forEach(function(d){ thead += "<th" + (d.holiday ? ' style="background:#FEF3C7"' : "") + '><span class="pd">' + d.d + "</span>(" + WD_KR[d.wd] + ")</th>"; });
-  thead += "<th>인정일(" + CONFIG.MONTHLY_MIN_DAYS + "일)</th><th>월 시간(" + CONFIG.MONTHLY_MIN_HOURS + "h)</th><th>2시간 미만</th><th>공결/병가</th><th>주 " + CONFIG.WEEKLY_MIN_DAYS + "일 달성</th><th>서명</th></tr></thead>";
+  thead += "<th>인정일(" + CONFIG.MONTHLY_MIN_DAYS + "일)</th><th>월 시간(" + CONFIG.MONTHLY_MIN_HOURS + "h)</th><th>2시간 미만</th><th>사유 인정</th><th>주 " + CONFIG.WEEKLY_MIN_DAYS + "일 달성</th><th>서명</th></tr></thead>";
   let tbody = "<tbody>";
   md.rows.forEach(function(r){
     const ms = r.ms;
@@ -2935,7 +2935,7 @@ function buildMonthlyPrintHtml(ym){
     +   '<div class="p-month">' + p[0] + "년 " + p[1] + "월분</div>"
     + "</div>"
     + '<table class="ptable">' + colgroup + thead + tbody + "</table>"
-    + '<div class="p-legend">범례: O 인정일(하루 합산 2시간+) / 미 2시간 미만·미인정 / 누 퇴실 누락 (담당자 정정 대상) / 공 공결·사전연락·병가 / 휴 공휴일·휴무일 / - 미래 / · 오늘 / 빈칸 미이용 &nbsp;|&nbsp; 출석 대상일 ' + md.targetDays + "일(휴일 " + md.holidays + "일 제외) · 주 3일 달성 = 인정일 " + CONFIG.WEEKLY_MIN_DAYS + "일 이상인 주 / 이번 달에 포함된 주(월요일 기준 · 오늘까지 시작된 주) " + md.weekTotal + "주</div>"
+    + '<div class="p-legend">범례: O 인정일(하루 합산 2시간+) / 미 2시간 미만·미인정 / 누 퇴실 누락 (담당자 정정 대상) / 사 사유 인정(병원·전시 등) / 휴 공휴일·휴무일 / - 미래 / · 오늘 / 빈칸 미이용 &nbsp;|&nbsp; 출석 대상일 ' + md.targetDays + "일(휴일 " + md.holidays + "일 제외) · 주 3일 달성 = 인정일 " + CONFIG.WEEKLY_MIN_DAYS + "일 이상인 주 / 이번 달에 포함된 주(월요일 기준 · 오늘까지 시작된 주) " + md.weekTotal + "주</div>"
     + '<div class="p-signs">'
     +   '<div class="p-sign"><span class="p-k">담당자 확인</span><span class="p-v">밀알복지재단 문화예술센터 담당 간사</span><span class="p-line">(서명)</span></div>'
     +   '<div class="p-sign"><span class="p-k">기관 확인</span><span class="p-v">밀알복지재단 문화예술센터장</span><span class="p-line">(서명)</span></div>'
@@ -2969,9 +2969,9 @@ function buildTeacherPrintHtml(ym){
     + '<div class="pt-two">'
     +   '<div>'
     +     '<table class="ptable pt-stats"><colgroup><col style="width:24mm"><col style="width:20mm"><col style="width:20mm"><col style="width:17mm"><col style="width:18mm"><col style="width:17mm"><col style="width:15mm"></colgroup>'
-    +     "<thead><tr><th>작가</th><th>출석일수(인정일)</th><th>월 인정 시간</th><th>주 3일 달성</th><th>2시간 미만 시간</th><th>공결/병가</th><th>퇴실 누락</th></tr></thead>"
+    +     "<thead><tr><th>작가</th><th>출석일수(인정일)</th><th>월 인정 시간</th><th>주 3일 달성</th><th>2시간 미만 시간</th><th>사유 인정</th><th>퇴실 누락</th></tr></thead>"
     +     "<tbody>" + rows + "</tbody></table>"
-    +     '<div class="p-legend">읽기 전용 출석 통계 · 월 인정 시간은 인정일(2시간+)의 인정 시간만 합산 · 공결/병가·2시간 미만·퇴실 누락은 출석일과 월 시간에서 제외</div>'
+    +     '<div class="p-legend">읽기 전용 출석 통계 · 월 인정 시간은 인정일(2시간+)의 인정 시간만 합산 · 사유 인정·2시간 미만·퇴실 누락은 출석일과 월 시간에서 제외</div>'
     +   "</div>"
     +   '<div class="pt-activity"><div class="pp-k">이달의 주요 활동</div><div class="pp-v">' + (rep.activity ? esc(rep.activity) : '<span style="color:#9CA3AF">—</span>') + "</div></div>"
     + "</div>"
@@ -3016,11 +3016,11 @@ function doFillSample(){
       let rec = null;
       if (k === offDays[i]){
         const exc = (i % 2 === 1);
-        rec = { status: exc ? "excused" : "sick", sessions: [], in: null, out: null, reasons: exc ? ["guardian"] : [], note: exc ? "사전 연락" : "병가", by: exc ? "guardian" : "admin", photo: null, updatedAt: iso, deleted: false };
+        rec = { status: exc ? "excused" : "sick", sessions: [], in: null, out: null, reasons: exc ? ["guardian"] : [], note: exc ? "사전 연락 (병원)" : "병원 방문", by: exc ? "guardian" : "admin", photo: null, updatedAt: iso, deleted: false };
       } else if (k === absentDays[i]){
         rec = { status: "absent", sessions: [], in: null, out: null, reasons: [], note: "", by: "admin", photo: null, updatedAt: iso, deleted: false };
       } else if (earlyMap[i] === k){
-        rec = { status: "early", sessions: [{ in: inBase[i], out: "15:20" }], in: inBase[i], out: "15:20", reasons: ["early"], note: "조퇴", by: "self", photo: null, updatedAt: iso, deleted: false };
+        rec = { status: "early", sessions: [{ in: inBase[i], out: "15:20" }], in: inBase[i], out: "15:20", reasons: ["early"], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
       } else if (id === "a2" && k === 5){
         rec = { status: "ok", sessions: [{ in: "09:55", out: "12:10" }, { in: "13:05", out: "15:30" }], in: "09:55", out: "15:30", reasons: [], note: "재입실(다중 세션)", by: "self", photo: null, updatedAt: iso, deleted: false };
       } else if (id === "a3" && k === 6){
@@ -3045,7 +3045,7 @@ function doFillSample(){
     out[ds]["a1"] = { status: "ok", sessions: [{ in: "09:52", out: "16:05" }], in: "09:52", out: "16:05", reasons: [], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
     out[ds]["a2"] = { status: "ok", sessions: [{ in: "09:58", out: null }], in: "09:58", out: null, reasons: [], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
     out[ds]["a3"] = { status: "ok", sessions: [{ in: "10:24", out: null }], in: "10:24", out: null, reasons: [], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
-    out[ds]["a4"] = { status: "early", sessions: [{ in: "09:48", out: "15:20" }], in: "09:48", out: "15:20", reasons: ["early"], note: "조퇴", by: "self", photo: null, updatedAt: iso, deleted: false };
+    out[ds]["a4"] = { status: "early", sessions: [{ in: "09:48", out: "15:20" }], in: "09:48", out: "15:20", reasons: ["early"], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
     out[ds]["a5"] = { status: "excused", sessions: [], in: null, out: null, reasons: ["guardian"], note: "사전 연락 (병원)", by: "guardian", photo: null, updatedAt: iso, deleted: false };
     out[ds]["a6"] = { status: "ok", sessions: [{ in: "10:02", out: null }], in: "10:02", out: null, reasons: [], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
     out[ds]["a8"] = { status: "ok", sessions: [{ in: "09:45", out: "16:08" }], in: "09:45", out: "16:08", reasons: [], note: "", by: "self", photo: null, updatedAt: iso, deleted: false };
@@ -3297,7 +3297,7 @@ function wireEvents(){
     $("#emStatus").value = b.dataset.q;
     syncEditStatusUI();
     if (b.dataset.q === "ok" && $$("#emSessions .sess-in").length){ const first = $$("#emSessions .sess-in")[0]; if (!first.value) first.value = nowHHMM(); }
-    if ((b.dataset.q === "ok" || b.dataset.q === "early") && $$("#emSessions .sess-row").length === 0) addSessionRow("", "");
+    if (b.dataset.q === "ok" && $$("#emSessions .sess-row").length === 0) addSessionRow("", "");
   });
   $("#emAddSession").addEventListener("click", function(){ addSessionRow("", ""); });
   $("#emSessions").addEventListener("click", function(e){

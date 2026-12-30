@@ -6,6 +6,8 @@
 **연동**: Apps Script 웹 앱(배포 v3) + Google 시트 `15YnXESZ1fDIYdzYqdS21-eS1xsx_J37PyTHnBaapNHU` (mechoi@miral.org)
 **검증 스크립트**: `scripts/verify_residency_checkin_v6.py` — 2026-12-30 라이브 114건 전부 통과 (아래 「검증 기록」)
 
+> **v7 (2026-12-31) 용어 단순화**: 담당자 수정 창·범례·통계 라벨을 레지던시 공간에 맞는 말로 통일 — **`정상 이용`**(`ok`) · **`사유 인정(병원·전시 등)`**(`excused`, 기존 `sick` 기록 포함) · **`미이용`**(`absent`). 월별 셀 기호는 `사`. 기존 `sick`·`early` 저장값은 그대로 표시·집계(`early`는 `정상 이용`으로 표시). 검증 `scripts/verify_residency_checkin_v7.py`.
+
 > ⚠ `<meta name="robots" content="noindex, nofollow">` — 검색 노출을 막아 둔 내부용 페이지입니다.
 > 참여작가는 아직 선발 전이라 `CONFIG.ARTISTS`는 `작가 1` ~ `작가 8` 자리표시자입니다(선발 후 배열만 교체).
 
