@@ -242,6 +242,14 @@ h1,h2,h3,p{margin:0}
 .icon-btn:hover{background:#F3F4F6}
 .ci-status{background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.5px; color:var(--ink-2); margin-bottom:12px; line-height:1.5}
 .ci-status b{font-weight:900; color:var(--ink)}
+/* 본인 달성 현황 — 체크인 모달 상단 3칸 컴팩트 가로 바 (담당자 모드와 동일 계산 함수) */
+.ci-progress{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin:-4px 0 5px}
+.cip-cell{background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:8px 4px; text-align:center; min-width:0}
+.cip-label{display:block; font-size:11px; font-weight:700; color:var(--muted); line-height:1.25; white-space:nowrap}
+.cip-val{display:block; margin-top:1px; font-size:14px; font-weight:900; color:var(--ink); line-height:1.3; letter-spacing:-.01em; white-space:nowrap; font-variant-numeric:tabular-nums}
+.cip-cell.met{background:var(--emerald-50); border-color:var(--emerald-100)}
+.cip-cell.met .cip-val{color:var(--emerald)}
+.ci-progress-note{font-size:10.5px; color:var(--muted); line-height:1.4; text-align:center; margin:0 0 10px}
 .ci-actions{display:flex; flex-direction:column; gap:10px; margin-bottom:14px}
 .btn-big{display:flex; align-items:center; gap:12px; width:100%; border:none; border-radius:16px; padding:14px 16px; cursor:pointer; text-align:left; color:#fff; transition:filter .15s, transform .06s}
 .btn-big:active{transform:scale(.99)}
@@ -715,6 +723,21 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
         <button type="button" class="icon-btn" id="ciClose" aria-label="닫기">✕</button>
       </div>
       <div class="ci-status" id="ciStatus"></div>
+      <div class="ci-progress" id="ciProgress" role="group" aria-label="내 달성 현황">
+        <div class="cip-cell" id="cipWeek">
+          <span class="cip-label">이번 주</span>
+          <b class="cip-val" id="cipWeekVal">0/3일</b>
+        </div>
+        <div class="cip-cell" id="cipMonth">
+          <span class="cip-label">이번 달 일수</span>
+          <b class="cip-val" id="cipMonthVal">0/12일</b>
+        </div>
+        <div class="cip-cell" id="cipHours">
+          <span class="cip-label">이번 달 시간</span>
+          <b class="cip-val" id="cipHoursVal">0.0/30시간</b>
+        </div>
+      </div>
+      <div class="ci-progress-note" id="ciProgressNote">※ 1회 2시간 이상 인정 · 오늘 이용 시간은 퇴실 후 합산</div>
       <div class="ci-actions">
         <button type="button" class="btn-big btn-in" id="btnCheckIn">
           <span class="bb-ico" aria-hidden="true">→</span>
@@ -1287,6 +1310,9 @@ function refreshCheckinModal(){
     st.innerHTML = "아직 입실 전입니다.";
   }
 
+  // 본인 달성 현황 — 탭한 이 작가 1명만, 담당자 모드와 동일한 계산 함수(주 3일 · 월 12일 · 월 30시간)
+  renderCheckinProgress(id);
+
   // 입실 버튼
   const inBtn = $("#btnCheckIn"), inLabel = $("#btnInLabel"), inSub = $("#btnInSub");
   if (rec && rec.in){
@@ -1312,6 +1338,21 @@ function refreshCheckinModal(){
   $("#ciFootNote").hidden = canCancel;
   // 방금 누른 체크 되돌리기 (작가·보호자 · 최근 5분)
   updateUndoUI(rec);
+}
+function progressCellSet(cellSel, valSel, text, met){
+  const c = $(cellSel), v = $(valSel); if (!c || !v) return;
+  c.classList.toggle("met", !!met);
+  v.textContent = (met ? "✓ " : "") + text;
+}
+/* 체크인 모달 본인 달성 현황 — weekRecognizedCount / monthRecognizedCount / monthStayMinutes 그대로 재사용 */
+function renderCheckinProgress(id){
+  const ds = todayStr(), ym = ds.slice(0, 7);
+  const wk = weekRecognizedCount(id, mondayStr(ds));
+  const mo = monthRecognizedCount(id, ym);
+  const mins = monthStayMinutes(id, ym);
+  progressCellSet("#cipWeek", "#cipWeekVal", wk + "/" + CONFIG.WEEKLY_MIN_DAYS + "일", wk >= CONFIG.WEEKLY_MIN_DAYS);
+  progressCellSet("#cipMonth", "#cipMonthVal", mo + "/" + CONFIG.MONTHLY_MIN_DAYS + "일", mo >= CONFIG.MONTHLY_MIN_DAYS);
+  progressCellSet("#cipHours", "#cipHoursVal", hoursStr(mins) + "/" + CONFIG.MONTHLY_MIN_HOURS + "시간", mins >= CONFIG.MONTHLY_MIN_HOURS * 60);
 }
 function lastActionInfo(rec){
   if (!rec) return null;
