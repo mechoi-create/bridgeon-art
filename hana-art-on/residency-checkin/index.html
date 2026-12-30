@@ -1953,8 +1953,9 @@ function submitArtistPin(){
   const pe = $("#ciPinError");
   if (!pin || !/^\d{4}$/.test(pin)){ pe.textContent = "PIN 4자리를 입력해 주세요."; pe.hidden = false; return; }
   const btn = $("#ciPinOk"); btn.disabled = true;
+  const okLabel = btn.textContent || "확인"; btn.textContent = "확인 중…";
   apiCall("verifyPin", { artistId: id, pin: pin }).then(function(j){
-    btn.disabled = false;
+    btn.disabled = false; btn.textContent = okLabel;
     if (j && j.ok){
       state.auth = { artistId: id, pin: pin };
       state.selfRecords = j.records || {};
@@ -1968,7 +1969,7 @@ function submitArtistPin(){
       handleArtistPinError(id, j);
     }
   }).catch(function(){
-    btn.disabled = false;
+    btn.disabled = false; btn.textContent = okLabel;
     pe.textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."; pe.hidden = false;
   });
 }
@@ -3161,37 +3162,35 @@ function submitStaffPin(){
   const err = $("#pinError"); err.hidden = true;
   if (!pin){ err.textContent = "PIN을 입력해 주세요."; err.hidden = false; return; }
   const btn = $("#pinOk"); btn.disabled = true;
-  apiCall("verifyStaff", { role: role, pin: pin }).then(function(j){
-    if (j && j.ok){
-      return apiCall("listAll", { role: role, pin: pin }).then(function(j2){
-        btn.disabled = false;
-        if (!j2 || !j2.ok){ err.textContent = (j2 && j2.message) || "목록을 불러오지 못했습니다."; err.hidden = false; return; }
-        applyStaffData(j2);
-        state.lastActivity = Date.now();
-        if (role === "admin"){
-          state.adminUnlocked = true; state.adminPin = pin;
-          closePin(); state.view = "admin"; renderView(); switchAdminPanel(state.adminPanel || "today");
-          toast("담당자 모드가 열렸습니다.", "ok");
-        } else {
-          state.teacherUnlocked = true; state.teacherPin = pin;
-          closePin(); state.view = "teacher"; renderView(); teacherLoadMonth(state.teacherMonth);
-          toast("선생님 월간 보고가 열렸습니다.", "ok");
-        }
-      });
+  const okLabel = btn.textContent || "확인"; btn.textContent = "확인 중…";
+  apiCall("listAll", { role: role, pin: pin }).then(function(j2){
+    btn.disabled = false; btn.textContent = okLabel;
+    if (j2 && j2.ok){
+      applyStaffData(j2);
+      state.lastActivity = Date.now();
+      if (role === "admin"){
+        state.adminUnlocked = true; state.adminPin = pin;
+        closePin(); state.view = "admin"; renderView(); switchAdminPanel(state.adminPanel || "today");
+        toast("담당자 모드가 열렸습니다.", "ok");
+      } else {
+        state.teacherUnlocked = true; state.teacherPin = pin;
+        closePin(); state.view = "teacher"; renderView(); teacherLoadMonth(state.teacherMonth);
+        toast("선생님 월간 보고가 열렸습니다.", "ok");
+      }
+      return;
     }
-    btn.disabled = false;
-    const code = j && j.error;
+    const code = j2 && j2.error;
     if (code === "locked"){
-      const sec = (j && j.remainingSec) ? j.remainingSec : 300;
+      const sec = (j2 && j2.remainingSec) ? j2.remainingSec : 300;
       state.pinLocks[role] = nowMs() + sec * 1000;
       refreshStaffPinLock();
     } else {
-      err.textContent = (j && j.message) || "PIN이 올바르지 않습니다. 다시 입력해 주세요.";
+      err.textContent = (j2 && j2.message) || "PIN이 올바르지 않습니다. 다시 입력해 주세요.";
       err.hidden = false;
       $("#pinInput").value = "";
       try { $("#pinInput").focus(); } catch(e){}
     }
-  }).catch(function(){ btn.disabled = false; err.textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."; err.hidden = false; });
+  }).catch(function(){ btn.disabled = false; btn.textContent = okLabel; err.textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."; err.hidden = false; });
 }
 
 /* ══════════ 10분 자동 잠금 ══════════ */
