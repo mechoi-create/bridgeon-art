@@ -97,7 +97,7 @@ const CONFIG = {
 
 ### 배포 현황 (2026-12-30)
 - Apps Script 프로젝트: `2027 하나 아트 ON 레지던시 출석부 (residency-checkin)` (시트에 연결된 컨테이너 프로젝트, id `19sE9feLuLKkQVRJeqZH0IIZUrxzxKXUcEplKK8zg6p3DOI7Bq4TYQqxV`)
-- 웹 앱 배포: 버전 1 (2026-12-30 21:21) — 유형 웹 앱 / 실행 계정 `mechoi@miral.org` / 액세스 권한 모든 사용자
+- 웹 앱 배포: **버전 2 (2026-12-30 21:44)** — 유형 웹 앱 / 실행 계정 `mechoi@miral.org` / 액세스 권한 모든 사용자 (1차 버전 1 배포 후, 시트가 `2026-12-30`·`21:34` 문자열을 날짜·시간 타입으로 자동 변환해 `getValues()`가 Date 객체를 돌려주던 문제를 고쳐, 쓰기 셀에 텍스트 서식(`@`)을 적용하고 읽기에서도 Date를 정규화하도록 수정 → 같은 `/exec` URL로 새 버전 배포)
 - `/exec`: https://script.google.com/macros/s/AKfycbyKPHIEKYHg0xbUX46tds95TE7bj876mRfJ07qDBpzZZbtrJc8SR8JrK9st4xIzdCgS/exec
 - 코드를 나중에 고치면 `배포 → 배포 관리 → 연필 → 새 버전 → 배포` (주소 그대로).
 
@@ -113,16 +113,37 @@ const MONTHLY_HEAD = ['month','activity','photos','updatedAt','by'];
 const PHOTO_FOLDER_ID = '1LR473sNvMoLQeRJWUyxJtey_drX-wOWL';
 const MAX_MONTHLY_PHOTOS = 3;
 
+function tz_() { return SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Seoul'; }
+function dateStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, tz_(), 'yyyy-MM-dd');
+  return String(v).trim();
+}
+function timeStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, tz_(), 'HH:mm');
+  return String(v).trim();
+}
+function isoStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return v.toISOString();
+  return String(v).trim();
+}
+function monthStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, tz_(), 'yyyy-MM');
+  return String(v).trim();
+}
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);
-  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.getRange(1, 1, 1, HEAD.length).setNumberFormat('@').setValues([HEAD]); sh.setFrozenRows(1); }
   return sh;
 }
 function monthlySheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(MONTHLY_SHEET);
-  if (!sh) { sh = ss.insertSheet(MONTHLY_SHEET); sh.appendRow(MONTHLY_HEAD); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(MONTHLY_SHEET); sh.getRange(1, 1, 1, MONTHLY_HEAD.length).setNumberFormat('@').setValues([MONTHLY_HEAD]); sh.setFrozenRows(1); }
   return sh;
 }
 function json_(o) {
@@ -131,13 +152,13 @@ function json_(o) {
 function monthlyObj_() {
   const sh = monthlySheet_(), v = sh.getDataRange().getValues(), monthly = {};
   for (let i = 1; i < v.length; i++) {
-    const r = v[i]; if (!r[0]) continue;
+    const r = v[i]; const ym = monthStr_(r[0]); if (!ym) continue;
     let photos = [];
     try { photos = r[2] ? JSON.parse(String(r[2])) : []; } catch (err) { photos = []; }
     if (!Array.isArray(photos)) photos = [];
-    monthly[String(r[0])] = {
+    monthly[ym] = {
       activity: r[1] || '', photos: photos.slice(0, MAX_MONTHLY_PHOTOS),
-      updatedAt: r[3] ? new Date(r[3]).toISOString() : null, by: r[4] || 'teacher'
+      updatedAt: isoStr_(r[3]) || null, by: r[4] || 'teacher'
     };
   }
   return monthly;
@@ -148,11 +169,11 @@ function doGet(e) {
   if (p.action === 'listMonthly') return json_({ ok: true, schema: SCHEMA, monthly: monthlyObj_() });
   const sh = sheet_(), v = sh.getDataRange().getValues(), records = {};
   for (let i = 1; i < v.length; i++) {
-    const r = v[i]; if (!r[0]) continue;
-    (records[String(r[0])] = records[String(r[0])] || {})[String(r[1])] = {
-      status: r[2] || 'ok', in: r[3] || null, out: r[4] || null,
+    const r = v[i]; const ds = dateStr_(r[0]); if (!ds) continue;
+    (records[ds] = records[ds] || {})[String(r[1])] = {
+      status: r[2] || 'ok', in: timeStr_(r[3]) || null, out: timeStr_(r[4]) || null,
       reasons: r[5] ? String(r[5]).split('|') : [], note: r[6] || '',
-      by: r[7] || 'self', photo: r[8] || null, updatedAt: r[9] ? new Date(r[9]).toISOString() : null
+      by: r[7] || 'self', photo: r[8] || null, updatedAt: isoStr_(r[9]) || null
     };
   }
   return json_({ ok: true, schema: SCHEMA, records: records });
@@ -181,36 +202,36 @@ function doPost(e) {
         const name = month + '_' + (urls.length + 1) + '_' + Date.now() + '.' + ext;
         const file = folder.createFile(Utilities.newBlob(bytes, mime, name));
         try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
-        urls.push('https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1400');
+        urls.push('https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=1400');
       }
       const updatedAt = new Date().toISOString();
       const msh = monthlySheet_(), mv = msh.getDataRange().getValues();
       let mhit = 0;
-      for (let i = 1; i < mv.length; i++) { if (String(mv[i][0]) === month) { mhit = i + 1; break; } }
+      for (let i = 1; i < mv.length; i++) { if (monthStr_(mv[i][0]) === month) { mhit = i + 1; break; } }
       const mrow = [month, activity, JSON.stringify(urls), updatedAt, 'teacher'];
-      if (mhit) msh.getRange(mhit, 1, 1, MONTHLY_HEAD.length).setValues([mrow]);
-      else msh.appendRow(mrow);
+      const mtarget = mhit || (msh.getLastRow() + 1);
+      msh.getRange(mtarget, 1, 1, MONTHLY_HEAD.length).setNumberFormat('@').setValues([mrow]);
       return json_({ ok: true, monthly: { month: month, activity: activity, photos: urls, updatedAt: updatedAt, by: 'teacher' } });
     }
     const sh = sheet_();
     if (body.action === 'upsert') {
       const r = body.record || {};
-      const row = [body.date, body.artistId, r.status || 'ok', r.in || '', r.out || '',
+      const row = [String(body.date || ''), String(body.artistId || ''), r.status || 'ok', r.in || '', r.out || '',
                    (r.reasons || []).join('|'), r.note || '', r.by || 'self',
                    r.photo || '', r.updatedAt || new Date().toISOString()];
       const v = sh.getDataRange().getValues();
       let hit = 0;
       for (let i = 1; i < v.length; i++) {
-        if (String(v[i][0]) === String(body.date) && String(v[i][1]) === String(body.artistId)) { hit = i + 1; break; }
+        if (dateStr_(v[i][0]) === String(body.date) && String(v[i][1]) === String(body.artistId)) { hit = i + 1; break; }
       }
-      if (hit) sh.getRange(hit, 1, 1, HEAD.length).setValues([row]);
-      else sh.appendRow(row);
+      const target = hit || (sh.getLastRow() + 1);
+      sh.getRange(target, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
       return json_({ ok: true });
     }
     if (body.action === 'delete') {
       const v = sh.getDataRange().getValues();
       for (let i = v.length - 1; i >= 1; i--) {
-        if (String(v[i][0]) === String(body.date) && String(v[i][1]) === String(body.artistId)) sh.deleteRow(i + 1);
+        if (dateStr_(v[i][0]) === String(body.date) && String(v[i][1]) === String(body.artistId)) sh.deleteRow(i + 1);
       }
       return json_({ ok: true });
     }
@@ -223,8 +244,9 @@ function doPost(e) {
                      r.note || '', r.by || 'self', r.photo || '', r.updatedAt || '']);
         });
       });
-      sh.clear(); sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
-      if (rows.length) sh.getRange(2, 1, rows.length, HEAD.length).setValues(rows);
+      sh.clear();
+      sh.getRange(1, 1, 1, HEAD.length).setNumberFormat('@').setValues([HEAD]);
+      if (rows.length) sh.getRange(2, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
       return json_({ ok: true });
     }
     return json_({ ok: false, error: 'unknown action' });
@@ -247,8 +269,28 @@ rows = [''.join('1' if c else '0' for c in row) for row in qr.get_matrix()]  # �
 ```
 
 ## 검증 기록
-- **2026-12-30 실연동(리얼) 라이브 E2E** — `scripts/verify_residency_checkin_real.py` 결과는 이어지는 절 참조.
-- **2026-12-30 이전(데모 버전)** — Playwright 133건 전부 통과(데스크톱 1440×900 / 모바일 390×844), QR 디코드 정확 일치, 산출물 `downloads/hana-residency-checkin-261230/`.
+
+### 2026-12-30 실연동(리얼) 라이브 E2E — **86건 전부 통과 (실패 0)**
+대상: GitHub Pages 라이브 `?v=real-261230` · 실제 Google 시트 `records`/`monthly_reports` · Apps Script `/exec` (모바일 390×844, 콘솔 오류 0).
+스크립트: `scripts/verify_residency_checkin_real.py` (테스트 데이터는 모두 정리함)
+- **비로그인 기본 화면**: `데모` 문구 0건 · 상단/히어로 데모 배지 숨김 · 실연동 배지 표시 · 빠른 연결 0건 · 작가 1~8 카드 8개 · 가로 넘침 0
+- **작가 1 입실 → 시트 왕복**: 체크인 모달에 `사진 인증`·파일 입력 0개 · 입실 성공 메시지 · **gog `sheets get`으로 `records` 행 확인(`2026-12-30 / a1 / ok / in`)**
+- **5분 되돌리기**: 입실 직후 `↩ 방금 누른 체크 되돌리기` + `4분 59초 남음` 표시 → `"방금 누른 입실을 취소할까요?"` → 시트 행 삭제(헤더만) · 입실→퇴실 후 `"방금 누른 퇴실을 취소할까요?"` → `out`만 해제(`in` 유지, 시트에도 반영)
+- **담당자 모드**: PIN `2027` 거부 · PIN `0715` 통과 · 빠른 연결 4건 · 오늘 현황에서 작가 1 기록·KPI 조회 · 데모 체험 카드 숨김 · 실제 Google 시트 열기 버튼 · 오늘 기록 초기화(2차 확인) 후 시트 헤더만 남음
+- **선생님 월간 보고(PIN 2027)**: `0715` 거부 · 출석/CSV/포스터/빠른 연결 없음 · 2027-02 기본 선택 · 사진 2장 첨부(최대 3장 제한 확인, 1장 삭제) · 활동 메모 저장 → **gog으로 `monthly_reports` 행(활동·photos 2개 URL) 확인** · 드라이브 썸네일 로드
+- **담당자 월별 화면·인쇄**: 선생님 사진 2장·활동 메모 미리보기 · `A4 월별 출석부 + 사진 인쇄 / PDF` → 인쇄 HTML `.psheet` 2쪽 · **PDF 2쪽(A4 가로 842×595), 1쪽 출석부 / 2쪽 활동 요약 + 사진 2장 임베드**
+- **정리 확인**: 테스트 월간 보고 행 clear · 테스트 사진 2개 드라이브 휴지통 · `records`/`monthly_reports` 모두 헤더 1행만 · `?action=list` `{}` · `?action=listMonthly` `{}`
+
+### 2026-12-30 이전(데모 버전)
+- Playwright 133건 전부 통과(데스크톱 1440×900 / 모바일 390×844), QR 디코드 정확 일치, 산출물 `downloads/hana-residency-checkin-261230/`
+
+### 라이브 스크린샷 (`downloads/hana-residency-checkin-261230/`)
+- `live-real-mobile.png` — 비로그인 QR 랜딩(모바일 390×844)
+- `live-real-admin.png` / `live-real-admin-full.png` — 담당자 모드(PIN 0715) 오늘 현황, 작가 1 기록 표시
+- `live-mobile-undo-box.png` — 입실 직후 5분 되돌리기 버튼·남은 시간
+- `live-teacher-upload.png` / `live-teacher-saved.png` — 선생님 월간 보고 사진·메모 저장
+- `live-admin-monthly-report.png` — 담당자 월별 화면의 선생님 보고 미리보기
+- `live-real-print-monthly-2027-02.pdf` — 2쪽 인쇄(PDF)
 
 ## 기존 페이지와의 관계
 `hana-art-on/index.html`, `preview.html`, `edu-log/`, `accounting/` 등 기존 파일과 기존 Google 시트·Apps Script·Drive는 **전혀 건드리지 않았습니다**. 새로 만든 것은 이 폴더(`hana-art-on/residency-checkin/`), 새 시트 1개(탭 `records`·`monthly_reports`), 새 Apps Script 프로젝트 1개, 새 드라이브 폴더 1개뿐입니다.
