@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>2027 하나 아트 ON · 레지던시 출석부</title>
-<meta name="description" content="2027 하나 아트 ON 레지던시 창작공간(압구정 조형연구원 2층 · 람 조형연구소) 입구 고정 QR 출석부 — 평일 10:00~16:00, 참여작가 8명">
+<meta name="description" content="2027 하나 아트 ON 레지던시 창작공간(압구정 조형연구원 2층 · 람 조형연구소) 입구 고정 QR 출석부 — 평일 10:00~16:00 자유 이용 · 주 3일 / 월 12일 / 월 30시간(1회 2시간 이상), 참여작가 8명">
 <meta name="theme-color" content="#047857">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23047857'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial,sans-serif' font-weight='700' fill='white' text-anchor='middle'%3E출%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -109,8 +109,8 @@ h1,h2,h3,p{margin:0}
 .st-off .ac-avatar{background:var(--amber-100); color:#92400E; border-color:var(--amber-200)}
 .ac-tags{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end}
 .tag{display:inline-flex; align-items:center; font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 7px; line-height:1.1; white-space:nowrap}
-.tag-late{background:var(--amber-100); color:#92400E}
 .tag-early{background:#EDE9FE; color:#5B21B6}
+.tag-short{background:#F1F5F9; color:#64748B; border:1px solid #E2E8F0}
 .ac-name{font-size:17px; font-weight:900; letter-spacing:-.01em; line-height:1.25; margin-top:2px}
 .ac-badge{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; border-radius:999px; padding:4px 9px; background:#F3F4F6; color:var(--muted); margin-top:auto; white-space:nowrap}
 .ac-badge .dot{width:7px; height:7px; border-radius:50%; background:currentColor; display:inline-block}
@@ -155,7 +155,7 @@ h1,h2,h3,p{margin:0}
 .kpi.k-amber .k-value{color:var(--amber)}
 .kpi.k-grey .k-value{color:var(--ink-2)}
 .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px}
-.tbl{width:100%; border-collapse:collapse; font-size:12.5px; min-width:820px}
+.tbl{width:100%; border-collapse:collapse; font-size:12.5px; min-width:920px}
 .tbl th{font-size:11px; color:var(--muted); font-weight:700; text-align:left; padding:8px 8px; border-bottom:1px solid var(--border); white-space:nowrap}
 .tbl td{padding:9px 8px; border-bottom:1px solid #F1F5F9; vertical-align:middle}
 .tbl tr:last-child td{border-bottom:none}
@@ -167,6 +167,9 @@ h1,h2,h3,p{margin:0}
 .st-badge.st-working{background:var(--emerald-50); color:var(--emerald)}
 .st-badge.st-done{background:var(--blue-50); color:var(--blue)}
 .st-badge.st-off{background:var(--amber-100); color:#92400E}
+.wk-badge{display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:#F3F4F6; color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums}
+.wk-badge.ok{background:var(--emerald-50); color:var(--emerald); border:1px solid var(--emerald-100)}
+.wk-badge.warn{background:var(--amber-50); color:var(--amber); border:1px solid var(--amber-200)}
 .demo-card{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:14px}
 .demo-card p{font-size:12px; color:var(--muted); margin-top:3px}
 
@@ -180,8 +183,7 @@ h1,h2,h3,p{margin:0}
 .legend{display:flex; gap:6px; flex-wrap:wrap; font-size:11px; color:var(--muted); margin-bottom:10px}
 .legend span{display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid var(--border); border-radius:999px; padding:3px 8px}
 .lg-o{color:var(--emerald); font-weight:900}
-.lg-t{color:var(--amber); font-weight:900}
-.lg-x{color:var(--danger); font-weight:900}
+.lg-s{color:var(--muted-2); font-weight:900}
 .lg-g{color:var(--blue); font-weight:900}
 .lg-f{color:var(--muted-2); font-weight:900}
 .matrix-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:12px; background:#fff}
@@ -199,16 +201,21 @@ h1,h2,h3,p{margin:0}
 .matrix tr:last-child td, .matrix tr:last-child th{border-bottom:none}
 .matrix td.mc{font-weight:900; font-size:13px; font-variant-numeric:tabular-nums}
 .matrix td.s-o{color:var(--emerald)}
-.matrix td.s-t{color:var(--amber); background:#FFFBEB}
-.matrix td.s-x{color:var(--danger)}
 .matrix td.s-g{color:var(--blue); background:#F5F9FF}
+.matrix td.s-short{color:var(--muted-2); background:#F8FAFC}
+.matrix td.s-none{color:var(--muted-2)}
 .matrix td.s-f{color:var(--muted-2); font-weight:600}
 .matrix td.s-today{color:var(--emerald); background:var(--emerald-50)}
 .matrix .m-stat{font-size:11.5px; font-weight:700; color:var(--ink-2); min-width:34px}
-.matrix thead .m-stat{font-size:10px}
-.matrix .m-rate{font-weight:900; color:var(--emerald); min-width:50px; border-left:1px solid var(--border)}
-.matrix .m-rate.low{color:var(--danger)}
-.matrix .m-rate.none{color:var(--muted-2)}
+.matrix thead .m-stat{font-size:10px; line-height:1.2}
+.matrix .m-used{font-weight:900; color:var(--emerald); min-width:60px; border-left:1px solid var(--border); white-space:nowrap}
+.matrix .m-used.low{color:var(--ink-2)}
+.matrix .m-time{font-weight:900; color:var(--ink-2); min-width:62px; white-space:nowrap}
+.matrix .m-time.ok, .matrix .m-used.ok{color:var(--emerald)}
+.matrix .m-week{font-weight:900; min-width:58px; border-left:1px solid var(--border); white-space:nowrap}
+.matrix .m-week.ok{color:var(--emerald)}
+.matrix .m-week.low{color:var(--amber)}
+.matrix .m-used.none, .matrix .m-time.none, .matrix .m-week.none{color:var(--muted-2)}
 .month-actions{margin-top:12px}
 
 /* Backup */
@@ -325,13 +332,18 @@ h1,h2,h3,p{margin:0}
 .psheet table.ptable td.pn{text-align:left; padding-left:2mm; font-weight:700; font-size:8.2pt; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .psheet .c-name{width:31mm}
 .psheet .c-s{width:9mm}
-.psheet .c-rate{width:13mm}
-.psheet .c-sign{width:21mm}
+.psheet .c-used{width:14mm}
+.psheet .c-time{width:14mm}
+.psheet .c-week{width:15mm}
+.psheet .c-sign{width:19mm}
 .psheet td.sy{font-weight:800; font-size:8.6pt}
 .psheet td.sy.s-o{color:#047857}
-.psheet td.sy.s-t{color:#B45309}
-.psheet td.sy.s-x{color:#DC2626}
 .psheet td.sy.s-g{color:#1D4ED8}
+.psheet td.sy.s-short{color:#9CA3AF; font-weight:700}
+.psheet td.sy.s-none{color:#9CA3AF; font-weight:500}
+.psheet td.pwk{font-weight:800; font-size:8pt; white-space:nowrap}
+.psheet td.pwk.ok{color:#047857}
+.psheet td.pwk.none{color:#9CA3AF; font-weight:500}
 .psheet td.sy.s-f{color:#9CA3AF; font-weight:500}
 .psheet td.psig{}
 .psheet .p-legend{font-size:7.4pt; color:#4B5563; margin-top:2.4mm}
@@ -457,13 +469,14 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
   <section id="viewCheckin" class="view" aria-label="작가 출석 체크">
     <div class="card hero">
       <div class="hero-main">
-        <div class="hero-eyebrow">📍 압구정 조형연구원 2층 (람 조형연구소) · 평일 10:00~16:00</div>
+        <div class="hero-eyebrow">📍 압구정 조형연구원 2층 (람 조형연구소) · 평일 10:00~16:00 자유 이용</div>
         <h2 class="hero-title">오늘 출석 체크</h2>
         <p class="hero-sub">아래에서 <b>본인 이름</b>을 누르고, <b>입실</b>·<b>퇴실</b> 버튼을 눌러 주세요.</p>
         <div class="hero-badges">
           <span class="pill pill-demo" id="heroDemoPill">데모 모드 · 실제 명단이 아닌 예시 명단입니다</span>
           <span class="pill pill-blue" id="realModePill" hidden>✓ 입실·퇴실 Google 시트 자동 저장</span>
-          <span class="pill pill-green" id="checkinLatePill">정시 기준 10:00~10:10</span>
+          <span class="pill pill-green" id="checkinRulePill">자유 이용 10:00~16:00</span>
+          <span class="pill pill-green" id="checkinRulePill2">주 3일 · 월 12일 · 월 30시간 (1회 2시간+)</span>
         </div>
       </div>
       <div class="hero-clock" aria-live="off">
@@ -508,24 +521,24 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <div class="k-sub">레지던시 참여작가 8명</div>
         </div>
         <div class="kpi k-green">
-          <div class="k-label">입실 · 작업 중</div>
+          <div class="k-label">이용 중</div>
           <div class="k-value" id="kpiWorking">0</div>
-          <div class="k-sub" id="kpiWorkingSub">퇴실 전</div>
+          <div class="k-sub" id="kpiWorkingSub">입실 후 퇴실 전</div>
         </div>
         <div class="kpi k-blue">
-          <div class="k-label">퇴실 완료</div>
+          <div class="k-label">귀가/퇴실 완료</div>
           <div class="k-value" id="kpiDone">0</div>
           <div class="k-sub" id="kpiDoneSub">오늘 마침</div>
         </div>
-        <div class="kpi k-amber">
-          <div class="k-label">지각</div>
-          <div class="k-value" id="kpiLate">0</div>
-          <div class="k-sub" id="kpiLateSub">10:10 이후 입실</div>
+        <div class="kpi k-green">
+          <div class="k-label">이번 주 3일 달성</div>
+          <div class="k-value" id="kpiWeek">0/8명</div>
+          <div class="k-sub" id="kpiWeekSub">이번 주(월~금) 인정일 3일 이상 (1회 2시간+)</div>
         </div>
         <div class="kpi k-grey k-wide">
-          <div class="k-label">미입실 · 결석</div>
+          <div class="k-label">미입실</div>
           <div class="k-value" id="kpiNone">8</div>
-          <div class="k-sub" id="kpiNoneSub">미입실 8 · 공결·병가·결석 0</div>
+          <div class="k-sub" id="kpiNoneSub">공결·병가·결석 0</div>
         </div>
       </div>
 
@@ -538,7 +551,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <table class="tbl" id="todayTable">
             <thead>
               <tr>
-                <th>작가</th><th>입실</th><th>퇴실</th><th>체류 시간</th><th>상태</th><th>체크 주체</th><th>사유·메모</th><th></th>
+                <th>작가</th><th>입실</th><th>퇴실</th><th>체류 시간</th><th>상태</th><th>이번 주 인정일</th><th>이번 달 인정일</th><th>이번 달 시간</th><th>체크 주체</th><th>사유·메모</th><th></th>
               </tr>
             </thead>
             <tbody id="todayTbody"></tbody>
@@ -569,12 +582,12 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <div class="month-stats" id="monthStats"></div>
         </div>
         <div class="legend" aria-label="범례">
-          <span><b class="lg-o">O</b> 출석</span>
-          <span><b class="lg-t">△</b> 지각 (10:10 이후 입실)</span>
-          <span><b class="lg-x">×</b> 결석</span>
+          <span><b class="lg-o">O</b> 인정일 (2시간+)</span>
+          <span><b class="lg-s">미</b> 2시간 미만 (미인정)</span>
           <span><b class="lg-g">공</b> 공결·사전연락·병가</span>
           <span><b class="lg-f">-</b> 미래</span>
           <span><b class="lg-o">·</b> 오늘(아직 미체크)</span>
+          <span>빈칸 미이용</span>
         </div>
         <div class="matrix-wrap">
           <table class="matrix" id="matrixTable"></table>
@@ -583,7 +596,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <button type="button" class="btn-primary" id="btnPrintMonth">🖨 A4 월별 출석부 + 사진 인쇄 / PDF</button>
           <button type="button" class="btn-ghost" id="btnCsvMonth">⬇ 월별 출석부 CSV 다운로드</button>
         </div>
-        <p class="field-hint">평일(월~금)만 집계합니다. 출석률 = (출석 O + 지각 △) ÷ (출석 대상일: 오늘까지의 평일 + 기록이 있는 날). 인쇄물에는 서명란이 포함됩니다.</p>
+        <p class="field-hint">평일(월~금)만 집계합니다. 기준: 자유 이용 10:00~16:00 · 1회 2시간 이상 출석 인정 · 주 3일 / 월 12일 / 월 30시간 — <b>인정일</b>은 입실·퇴실이 모두 있고 체류 2시간 이상인 날(O) 수, <b>월 시간</b>은 입실·퇴실이 기록된 날의 실제 체류시간 합계(오늘 이용 중인 시간은 퇴실 후 반영), <b>주 3일 달성</b>은 인정일 3일 이상인 주 / 이번 달에 포함된 주(월요일 기준 · 오늘까지 시작된 주)입니다. 인쇄물에는 서명란이 포함됩니다.</p>
       </div>
       <div class="card">
         <div class="sec-head">
@@ -724,7 +737,6 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
           <button type="button" class="chip-btn" data-chip="guardian">보호자 대신 체크</button>
           <button type="button" class="chip-btn" data-chip="hospital">병원·외출</button>
           <button type="button" class="chip-btn" data-chip="early">조퇴</button>
-          <button type="button" class="chip-btn" data-chip="late-note">지각 사유</button>
         </div>
         <input id="ciNote" class="input" maxlength="80" placeholder="짧은 메모 (선택) — 예: 병원 방문, 버스 지연">
       </div>
@@ -856,9 +868,12 @@ const CONFIG = {
   ORGANIZATION: "사회복지법인 밀알복지재단 문화예술센터",
   SPACE_NAME: "압구정 조형연구원 2층 (람 조형연구소)",
   SPACE_ADDRESS: "서울 강남구 압구정로28길 22-9 · 압구정역 4번 출구 도보 5분",
-  OPEN_TIME: "10:00",               // 입실 기준 시각
+  OPEN_TIME: "10:00",               // 운영 시작 시각 (자유 이용)
   CLOSE_TIME: "16:00",              // 운영 종료 시각
-  LATE_GRACE_MIN: 10,               // 10:00 + 10분까지 정시, 이후 지각
+  MIN_STAY_MIN: 120,                // 1회 출석 인정 기준 — 2시간(120분) 이상 체류
+  WEEKLY_MIN_DAYS: 3,               // 의무 이용 기준 — 주 3일 이상 (인정일, 월~금)
+  MONTHLY_MIN_DAYS: 12,             // 의무 이용 기준 — 월 12일 이상 (인정일)
+  MONTHLY_MIN_HOURS: 30,            // 의무 이용 기준 — 월 30시간 이상
   MONTHS: ["2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"],
   LIVE_URL: "https://mechoi-create.github.io/bridgeon-art/hana-art-on/residency-checkin/",
   CONTACT: "최미은 간사 · 02-6411-3718",
@@ -938,7 +953,7 @@ const SS_ADMIN = "hanaResidencyCheckin.admin";
 const SS_TEACHER = "hanaResidencyCheckin.teacher";
 const WD_KR = ["일","월","화","수","목","금","토"];
 const STATUS_LABEL = { ok:"정상 출석", sick:"병가", excused:"공결·사전연락", early:"조퇴", absent:"결석" };
-const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", hospital:"병원·외출", early:"조퇴", "late-note":"지각 사유" };
+const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", hospital:"병원·외출", early:"조퇴", "late-note":"기타 메모" };
 const OFF_STATUSES = ["sick","excused","absent"];
 
 const state = {
@@ -978,9 +993,10 @@ function fmtDateKR(ds){ const d = parseDateStr(ds); return d.getFullYear() + "�
 function nowHHMM(d){ const x = d || new Date(); return pad2(x.getHours()) + ":" + pad2(x.getMinutes()); }
 function toMin(hhmm){ if (!hhmm) return null; const p = String(hhmm).split(":").map(Number); if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) return null; return p[0] * 60 + p[1]; }
 function addMinStr(hhmm, add){ const m = toMin(hhmm) + add; return pad2(Math.floor(m / 60) % 24) + ":" + pad2(m % 60); }
-function isLate(inStr){ const m = toMin(inStr); return m !== null && m > toMin(CONFIG.OPEN_TIME) + CONFIG.LATE_GRACE_MIN; }
 function durationMin(inStr, outStr){ const a = toMin(inStr), b = toMin(outStr); if (a === null || b === null) return null; const d = b - a; return d < 0 ? null : d; }
-function durationStr(inStr, outStr){ const d = durationMin(inStr, outStr); if (d === null) return ""; const h = Math.floor(d / 60), m = d % 60; return h > 0 ? (h + "시간 " + m + "분") : (m + "분"); }
+function minToStr(d){ if (d === null) return ""; const h = Math.floor(d / 60), m = d % 60; if (h > 0) return m ? (h + "시간 " + m + "분") : (h + "시간"); return m + "분"; }
+function durationStr(inStr, outStr){ return minToStr(durationMin(inStr, outStr)); }
+function hoursStr(min){ return (Math.round((min || 0) / 6) / 10).toFixed(1); }
 function stampNow(){ const d = new Date(); return todayStr(d).replace(/-/g, "") + "-" + pad2(d.getHours()) + pad2(d.getMinutes()); }
 function monthDates(ym){
   const p = ym.split("-").map(Number), y = p[0], m = p[1];
@@ -991,6 +1007,46 @@ function monthDates(ym){
 function monthLabelKR(ym){ const p = ym.split("-").map(Number); return p[0] + "년 " + p[1] + "월"; }
 function artistById(id){ return CONFIG.ARTISTS.find(a => a.id === id) || null; }
 function artistIndex(id){ return CONFIG.ARTISTS.findIndex(a => a.id === id); }
+
+/* ── 이용 기준: 1회 2시간+ 인정일 · 주 3일 / 월 12일 / 월 30시간 (월~금 주 단위) ── */
+function mondayStr(ds){ const d = parseDateStr(ds); const wd = d.getDay(); const off = wd === 0 ? -6 : 1 - wd; return todayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() + off)); }
+function weekDatesOfMonday(monStr){
+  const d = parseDateStr(monStr), out = [];
+  for (let i = 0; i < 5; i++) out.push(todayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)));
+  return out;
+}
+function monthWeekMondays(ym){
+  const p = ym.split("-").map(Number), last = new Date(p[0], p[1], 0).getDate(), out = [];
+  for (let day = 1; day <= last; day++){ const dt = new Date(p[0], p[1] - 1, day); if (dt.getDay() === 1) out.push(todayStr(dt)); }
+  return out;
+}
+/* 기록 1건의 실제 체류시간(분) — 입실·퇴실이 모두 있을 때만 */
+function recStayMin(rec){
+  if (!rec || !rec.in || !rec.out) return null;
+  if (OFF_STATUSES.indexOf(rec.status) >= 0) return null;
+  return durationMin(rec.in, rec.out);
+}
+/* 인정일: 입실·퇴실이 모두 있고 체류 2시간(120분) 이상인 날 */
+function isRecognizedDay(ds, id){
+  const rec = recOf(ds, id);
+  const d = recStayMin(rec);
+  return d !== null && d >= CONFIG.MIN_STAY_MIN;
+}
+function weekRecognizedCount(id, monStr){
+  const today = todayStr();
+  return weekDatesOfMonday(monStr).filter(ds => ds <= today && isRecognizedDay(ds, id)).length;
+}
+function weekGoalMet(id, monStr){ return weekRecognizedCount(id, monStr) >= CONFIG.WEEKLY_MIN_DAYS; }
+function monthRecognizedCount(id, ym){
+  const today = todayStr();
+  return monthDates(ym).filter(d => d.date <= today && isRecognizedDay(d.date, id)).length;
+}
+function monthStayMinutes(id, ym){
+  const today = todayStr();
+  let sum = 0;
+  monthDates(ym).forEach(d => { if (d.date <= today){ const m = recStayMin(recOf(d.date, id)); if (m !== null) sum += m; } });
+  return sum;
+}
 
 /* ── Record helpers ──────────────────────── */
 function recOf(ds, id){ const day = state.records[ds]; return (day && day[id]) ? day[id] : null; }
@@ -1010,42 +1066,47 @@ function reasonsText(rec){
   return parts.join(" · ");
 }
 
-/* 오늘 상태 요약 */
+/* 오늘 상태 요약 — 10:00~16:00 사이 어느 때 입실해도 모두 정상 출석, 1회 2시간 이상이면 인정일(O) */
 function statusInfo(rec){
-  if (!rec) return { key:"none", badge:"미입실", tags:[], late:false };
-  if (rec.status === "absent") return { key:"off", badge:"결석", tags:[], late:false };
-  if (rec.status === "sick") return { key:"off", badge:"병가", tags:[], late:false };
-  if (rec.status === "excused") return { key:"off", badge:"공결·휴가", tags:[], late:false };
-  const late = rec.in ? isLate(rec.in) : false;
+  if (!rec) return { key:"none", badge:"미입실", tags:[] };
+  if (rec.status === "absent") return { key:"off", badge:"결석", tags:[] };
+  if (rec.status === "sick") return { key:"off", badge:"병가", tags:[] };
+  if (rec.status === "excused") return { key:"off", badge:"공결·휴가", tags:[] };
   const tags = [];
-  if (late) tags.push({ text:"지각", cls:"tag-late" });
   if (rec.status === "early") tags.push({ text:"조퇴", cls:"tag-early" });
-  if (rec.out) return { key:"done", badge:"퇴실 완료 " + rec.out, tags:tags, late:late };
-  if (rec.in) return { key:"working", badge:"작업 중 " + rec.in, tags:tags, late:late };
-  return { key:"none", badge:"미입실", tags:[], late:false };
+  const d = recStayMin(rec);
+  if (rec.out && d !== null && d < CONFIG.MIN_STAY_MIN) tags.push({ text:"2시간 미만", cls:"tag-short" });
+  if (rec.out) return { key:"done", badge:"퇴실 완료 " + rec.out, tags:tags };
+  if (rec.in) return { key:"working", badge:"작업 중 " + rec.in, tags:tags };
+  return { key:"none", badge:"미입실", tags:[] };
 }
 function stateWord(rec){
   if (!rec) return "미입실";
   if (OFF_STATUSES.indexOf(rec.status) >= 0) return STATUS_LABEL[rec.status];
-  if (rec.out) return "퇴실 완료" + (rec.in && isLate(rec.in) ? " · 지각" : "") + (rec.status === "early" ? " · 조퇴" : "");
-  if (rec.in) return "작업 중" + (isLate(rec.in) ? " · 지각" : "");
+  const d = recStayMin(rec);
+  const short = rec.out && d !== null && d < CONFIG.MIN_STAY_MIN ? " · 2시간 미만(미인정)" : "";
+  if (rec.out) return "퇴실 완료" + short + (rec.status === "early" ? " · 조퇴" : "");
+  if (rec.in) return "작업 중";
   return "미입실";
 }
 function cellInfo(dateStr, id){
   const rec = recOf(dateStr, id);
-  if (rec){
-    if (rec.status === "absent") return { sym:"×", cls:"s-x", tip:"결석" };
-    if (rec.status === "excused" || rec.status === "sick") return { sym:"공", cls:"s-g", tip: rec.status === "sick" ? "병가" : "공결·사전연락" };
-    if (rec.in){
-      if (isLate(rec.in)) return { sym:"△", cls:"s-t", tip:"지각 " + rec.in + (rec.out ? "~" + rec.out : "") };
-      return { sym:"O", cls:"s-o", tip:"출석 " + rec.in + (rec.out ? "~" + rec.out : "") + (rec.status === "early" ? " · 조퇴" : "") };
-    }
-    if (rec.out) return { sym:"O", cls:"s-o", tip:"출석 · 퇴실 " + rec.out };
-  }
   const today = todayStr();
+  if (rec){
+    if (rec.status === "absent") return { sym:"", cls:"s-none", tip:"미이용 (결석)" };
+    if (rec.status === "excused" || rec.status === "sick") return { sym:"공", cls:"s-g", tip: rec.status === "sick" ? "병가" : "공결·사전연락" };
+    const d = recStayMin(rec);
+    if (d !== null){
+      if (d >= CONFIG.MIN_STAY_MIN) return { sym:"O", cls:"s-o", tip:"인정일 " + rec.in + "~" + rec.out + " (" + minToStr(d) + ")" + (rec.status === "early" ? " · 조퇴" : "") };
+      return { sym:"미", cls:"s-short", tip:"2시간 미만 " + rec.in + "~" + rec.out + " (" + minToStr(d) + ") · 인정일 제외" };
+    }
+    if (rec.in && dateStr === today) return { sym:"·", cls:"s-today", tip:"오늘 이용 중 " + rec.in + " 입실 · 퇴실 후 인정" };
+    if (rec.in) return { sym:"미", cls:"s-short", tip:"퇴실 기록 없음 " + rec.in + " 입실 · 인정일 제외" };
+    if (rec.out) return { sym:"미", cls:"s-short", tip:"입실 기록 없음 · 퇴실 " + rec.out + " · 인정일 제외" };
+  }
   if (dateStr > today) return { sym:"-", cls:"s-f", tip:"미래" };
   if (dateStr === today) return { sym:"·", cls:"s-today", tip:"오늘 · 아직 미체크" };
-  return { sym:"×", cls:"s-x", tip:"결석 (기록 없음)" };
+  return { sym:"", cls:"s-none", tip:"미이용" };
 }
 
 /* ── Storage ─────────────────────────────── */
@@ -1210,17 +1271,18 @@ function refreshCheckinModal(){
   const id = state.modalArtist; if (!id) return;
   const rec = recOf(todayStr(), id);
   const nowS = nowHHMM();
-  const lateMark = addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN);
   const st = $("#ciStatus");
-  const late = rec && rec.in ? isLate(rec.in) : false;
+  const hours = CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME;
   if (!rec){
-    st.innerHTML = "아직 입실 전입니다. <b>" + CONFIG.OPEN_TIME + "~" + lateMark + "</b> 입실이 정시, 그 이후는 지각으로 기록됩니다.";
+    st.innerHTML = "아직 입실 전입니다. 평일 <b>" + hours + "</b> 사이 언제든 자유롭게 입실할 수 있어요.";
   } else if (OFF_STATUSES.indexOf(rec.status) >= 0){
     st.innerHTML = "오늘은 <b>" + esc(STATUS_LABEL[rec.status]) + "</b>으로 처리되어 있습니다." + (state.adminUnlocked ? " 입실하기를 누르면 정상 출석으로 바뀝니다." : " 출석하려면 현장 선생님께 말씀해 주세요.");
   } else if (rec.in && rec.out){
-    st.innerHTML = "<b>" + rec.in + " 입실 → " + rec.out + " 퇴실</b> · 체류 " + durationStr(rec.in, rec.out) + (late ? " · 지각" : " · 정시") + (rec.status === "early" ? " · 조퇴" : "");
+    const dm = durationMin(rec.in, rec.out);
+    const stayBit = dm === null ? "" : (dm >= CONFIG.MIN_STAY_MIN ? " · 2시간 이상 인정" : " · 2시간 미만(인정일 제외)");
+    st.innerHTML = "<b>" + rec.in + " 입실 → " + rec.out + " 퇴실</b> · 체류 " + durationStr(rec.in, rec.out) + stayBit + (rec.status === "early" ? " · 조퇴" : "");
   } else if (rec.in){
-    st.innerHTML = "<b>" + rec.in + " 입실</b> · 작업 중 " + (late ? "· <b>지각</b>" : "· 정시");
+    st.innerHTML = "<b>" + rec.in + " 입실</b> · 작업 중";
   } else {
     st.innerHTML = "아직 입실 전입니다.";
   }
@@ -1228,14 +1290,15 @@ function refreshCheckinModal(){
   // 입실 버튼
   const inBtn = $("#btnCheckIn"), inLabel = $("#btnInLabel"), inSub = $("#btnInSub");
   if (rec && rec.in){
-    inBtn.disabled = true; inLabel.textContent = "입실 완료"; inSub.textContent = "입실 " + rec.in + (late ? " · 지각" : " · 정시");
+    inBtn.disabled = true; inLabel.textContent = "입실 완료"; inSub.textContent = "입실 " + rec.in;
   } else {
-    inBtn.disabled = false; inLabel.textContent = "입실하기"; inSub.textContent = "지금 " + nowS + " · " + (isLate(nowS) ? "지각" : "정시");
+    inBtn.disabled = false; inLabel.textContent = "입실하기"; inSub.textContent = "지금 " + nowS + " · 자유 이용";
   }
   // 퇴실 버튼
   const outBtn = $("#btnCheckOut"), outLabel = $("#btnOutLabel"), outSub = $("#btnOutSub");
   if (rec && rec.out){
-    outBtn.disabled = true; outLabel.textContent = "퇴실 완료"; outSub.textContent = "퇴실 " + rec.out + " · 체류 " + durationStr(rec.in, rec.out);
+    const dm = durationMin(rec.in, rec.out);
+    outBtn.disabled = true; outLabel.textContent = "퇴실 완료"; outSub.textContent = "퇴실 " + rec.out + " · 체류 " + durationStr(rec.in, rec.out) + (dm !== null && dm < CONFIG.MIN_STAY_MIN ? " · 2시간 미만" : "");
   } else if (!rec || !rec.in){
     outBtn.disabled = true; outLabel.textContent = "퇴실하기"; outSub.textContent = "입실하기를 먼저 눌러 주세요";
   } else {
@@ -1306,16 +1369,15 @@ function doUndoLast(){
 function showSuccess(kind, rec){
   const a = artistById(state.modalArtist);
   const ds = todayStr();
-  const late = rec.in ? isLate(rec.in) : false;
   const ico = $("#succIco");
   $("#ciForm").hidden = true; $("#ciSuccess").hidden = false;
   if (kind === "in"){
     ico.textContent = "✓"; ico.className = "success-ico";
     $("#succTitle").textContent = "입실 완료!";
-    $("#succMsg").textContent = late ? "지각으로 기록되었어요. 오늘도 멋진 작업 되세요" : "오늘도 멋진 작업 되세요";
+    $("#succMsg").textContent = "오늘도 멋진 작업 되세요";
     $("#succDetail").innerHTML =
       "<div><span>작가</span><b>" + esc(a.name) + "</b></div>" +
-      "<div><span>입실</span><b>" + rec.in + " · " + (late ? "지각" : "정시") + "</b></div>" +
+      "<div><span>입실</span><b>" + rec.in + "</b></div>" +
       "<div><span>날짜</span><b>" + fmtDateKR(ds) + "</b></div>" +
       (rec.by === "guardian" ? "<div><span>체크</span><b>보호자 대신 체크</b></div>" : "");
   } else {
@@ -1324,9 +1386,10 @@ function showSuccess(kind, rec){
     $("#succMsg").textContent = "오늘 체류 시간 " + durationStr(rec.in, rec.out) + " · 수고하셨습니다";
     $("#succDetail").innerHTML =
       "<div><span>작가</span><b>" + esc(a.name) + "</b></div>" +
-      "<div><span>입실</span><b>" + rec.in + (late ? " · 지각" : " · 정시") + "</b></div>" +
+      "<div><span>입실</span><b>" + rec.in + "</b></div>" +
       "<div><span>퇴실</span><b>" + rec.out + "</b></div>" +
-      "<div><span>체류 시간</span><b>" + durationStr(rec.in, rec.out) + "</b></div>";
+      "<div><span>체류 시간</span><b>" + durationStr(rec.in, rec.out) + "</b></div>" +
+      "<div><span>출석 인정</span><b>" + ((durationMin(rec.in, rec.out) || 0) >= CONFIG.MIN_STAY_MIN ? "2시간 이상 · 인정(O)" : "2시간 미만 · 미인정") + "</b></div>";
   }
   $("#succAuto").textContent = "3초 후 자동으로 닫힙니다";
   $("#checkinModal .sheet").scrollTop = 0;
@@ -1405,45 +1468,59 @@ function onCancelToday(){
 
 /* ── Admin: today ────────────────────────── */
 function computeDayStats(ds){
-  let working = 0, done = 0, late = 0, none = 0, off = 0, absent = 0, sick = 0, excused = 0;
+  let working = 0, done = 0, none = 0, off = 0, absent = 0, sick = 0, excused = 0;
   CONFIG.ARTISTS.forEach(a => {
     const rec = recOf(ds, a.id);
     if (!rec){ none++; return; }
     if (rec.status === "absent"){ off++; absent++; return; }
     if (rec.status === "sick"){ off++; sick++; return; }
     if (rec.status === "excused"){ off++; excused++; return; }
-    if (rec.in && isLate(rec.in)) late++;
     if (rec.out) done++;
     else if (rec.in) working++;
     else none++;
   });
-  return { working: working, done: done, late: late, none: none, off: off, absent: absent, sick: sick, excused: excused, noneTotal: none + off };
+  return { working: working, done: done, none: none, off: off, absent: absent, sick: sick, excused: excused, noneTotal: none + off };
 }
 function renderAdminToday(){
   const ds = todayStr();
   const stats = computeDayStats(ds);
+  const mon = mondayStr(ds);
+  const weekDone = CONFIG.ARTISTS.filter(a => weekGoalMet(a.id, mon)).length;
   $("#kpiTotal").textContent = CONFIG.ARTISTS.length;
   $("#kpiWorking").textContent = stats.working;
-  $("#kpiWorkingSub").textContent = stats.working ? "퇴실 전" : "아직 없음";
+  $("#kpiWorkingSub").textContent = stats.working ? "입실 후 퇴실 전" : "아직 없음";
   $("#kpiDone").textContent = stats.done;
   $("#kpiDoneSub").textContent = stats.done ? "오늘 마침" : "아직 없음";
-  $("#kpiLate").textContent = stats.late;
-  $("#kpiLateSub").textContent = addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN) + " 이후 입실";
-  $("#kpiNone").textContent = stats.noneTotal;
-  $("#kpiNoneSub").textContent = "미입실 " + stats.none + " · 공결·병가·결석 " + stats.off;
+  $("#kpiWeek").textContent = weekDone + "/" + CONFIG.ARTISTS.length + "명";
+  $("#kpiWeekSub").textContent = "이번 주(월~금) 인정일 " + CONFIG.WEEKLY_MIN_DAYS + "일 이상 (1회 2시간+)";
+  $("#kpiNone").textContent = stats.none;
+  $("#kpiNoneSub").textContent = "공결·병가·결석 " + stats.off;
   $("#adminTodayDate").textContent = "· " + fmtDateKR(ds);
 
+  const ym = ds.slice(0, 7);
   const rows = CONFIG.ARTISTS.map((a, i) => {
     const rec = recOf(ds, a.id);
     const s = statusInfo(rec);
     const dur = rec && rec.in && rec.out ? durationStr(rec.in, rec.out) : "";
     const memo = reasonsText(rec);
+    const wk = weekRecognizedCount(a.id, mon);
+    const wkOk = wk >= CONFIG.WEEKLY_MIN_DAYS;
+    const wkBadge = '<span class="wk-badge' + (wkOk ? " ok" : (wk > 0 ? " warn" : "")) + '" title="이번 주(월~금) 인정일 ' + wk + "일 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + " 이상) · 기준 " + CONFIG.WEEKLY_MIN_DAYS + '일">' + (wkOk ? "✓ " : "") + wk + "/" + CONFIG.WEEKLY_MIN_DAYS + "일</span>";
+    const mo = monthRecognizedCount(a.id, ym);
+    const moOk = mo >= CONFIG.MONTHLY_MIN_DAYS;
+    const moHtml = '<td class="t-mono" style="' + (moOk ? "color:var(--emerald)" : "") + '" title="이번 달 인정일 ' + mo + "일 · 기준 " + CONFIG.MONTHLY_MIN_DAYS + '일"><b>' + (moOk ? "✓ " : "") + mo + "/" + CONFIG.MONTHLY_MIN_DAYS + "일</b></td>";
+    const mins = monthStayMinutes(a.id, ym);
+    const hrOk = mins >= CONFIG.MONTHLY_MIN_HOURS * 60;
+    const hrHtml = '<td class="t-mono" style="' + (hrOk ? "color:var(--emerald)" : "") + '" title="이번 달 체류시간 합계 ' + minToStr(mins) + " · 기준 " + CONFIG.MONTHLY_MIN_HOURS + '시간"><b>' + (hrOk ? "✓ " : "") + hoursStr(mins) + "/" + CONFIG.MONTHLY_MIN_HOURS + "h</b></td>";
     return "<tr>"
       + '<td class="t-name"><span class="m-av" style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:900;margin-right:6px;vertical-align:middle">' + (i + 1) + "</span>" + esc(a.name) + "</td>"
       + '<td class="t-mono">' + (rec && rec.in ? rec.in : "—") + "</td>"
       + '<td class="t-mono">' + (rec && rec.out ? rec.out : "—") + "</td>"
       + '<td class="t-mono">' + (dur || "—") + "</td>"
       + '<td><span class="st-badge st-' + s.key + '">' + esc(stateWord(rec)) + "</span></td>"
+      + "<td>" + wkBadge + "</td>"
+      + moHtml
+      + hrHtml
       + "<td>" + esc(byLabel(rec)) + "</td>"
       + '<td class="t-memo" title="' + esc(memo) + '">' + (esc(memo) || "—") + "</td>"
       + '<td><button type="button" class="btn-sm" data-edit="' + esc(a.id) + '">' + (rec ? "수정" : "추가") + "</button></td>"
@@ -1536,19 +1613,18 @@ function onEditReset(){
 /* ── Admin: monthly ──────────────────────── */
 function monthMatrixData(ym){
   const dates = monthDates(ym);
+  const today = todayStr();
+  const allMons = monthWeekMondays(ym);
+  const startedMons = allMons.filter(m => m <= today);
+  const started = dates.some(d => d.date <= today);
   const rows = CONFIG.ARTISTS.map((a, idx) => {
-    let o = 0, t = 0, x = 0, g = 0;
-    const cells = dates.map(d => {
-      const c = cellInfo(d.date, a.id);
-      if (c.sym === "O") o++; else if (c.sym === "△") t++; else if (c.sym === "×") x++; else if (c.sym === "공") g++;
-      return Object.assign({ d: d }, c);
-    });
-    const attended = o + t, den = o + t + x + g;
-    const rate = den ? Math.round(attended / den * 100) : null;
-    return { artist: a, idx: idx, cells: cells, o: o, t: t, x: x, g: g, attended: attended, den: den, rate: rate };
+    const cells = dates.map(d => Object.assign({ d: d }, cellInfo(d.date, a.id)));
+    let weekMet = 0;
+    startedMons.forEach(m => { if (weekRecognizedCount(a.id, m) >= CONFIG.WEEKLY_MIN_DAYS) weekMet++; });
+    return { artist: a, idx: idx, cells: cells, recog: monthRecognizedCount(a.id, ym), mins: monthStayMinutes(a.id, ym), weekMet: weekMet, weekTotal: startedMons.length };
   });
   const recordedDays = dates.filter(d => state.records[d.date] && Object.keys(state.records[d.date]).length).length;
-  return { ym: ym, dates: dates, rows: rows, recordedDays: recordedDays };
+  return { ym: ym, dates: dates, rows: rows, recordedDays: recordedDays, weekTotal: startedMons.length, weekAll: allMons.length, started: started };
 }
 function renderAdminMonthly(){
   const ym = state.month;
@@ -1560,23 +1636,26 @@ function renderAdminMonthly(){
   md.dates.forEach(d => {
     head += '<th class="m-date' + (d.date === today ? " is-today" : "") + '" title="' + d.date + " (" + WD_KR[d.wd] + ')"><span class="md">' + d.d + '</span><span class="mw">' + WD_KR[d.wd] + "</span></th>";
   });
-  head += '<th class="m-stat">출석</th><th class="m-stat">지각</th><th class="m-stat">결석</th><th class="m-stat">공결</th><th class="m-stat m-rate">출석률</th></tr></thead>';
+  head += '<th class="m-stat m-used">인정일(' + CONFIG.MONTHLY_MIN_DAYS + '일)</th><th class="m-stat m-time">월 시간(' + CONFIG.MONTHLY_MIN_HOURS + 'h)</th><th class="m-stat m-week">주 ' + CONFIG.WEEKLY_MIN_DAYS + '일 달성</th></tr></thead>';
   let body = "<tbody>";
   md.rows.forEach(r => {
     body += '<tr><th class="m-name" scope="row"><span class="m-av" aria-hidden="true">' + (r.idx + 1) + '</span><span class="m-nm">' + esc(r.artist.name) + "</span></th>";
     r.cells.forEach(c => {
       body += '<td class="mc ' + c.cls + '" title="' + esc(c.d.date) + " " + WD_KR[c.d.wd] + " · " + esc(c.tip) + '">' + c.sym + "</td>";
     });
-    const rateTxt = r.rate === null ? "—" : r.rate + "%";
-    body += '<td class="m-stat">' + r.attended + "</td>"
-      + '<td class="m-stat">' + r.t + "</td>"
-      + '<td class="m-stat">' + r.x + "</td>"
-      + '<td class="m-stat">' + r.g + "</td>"
-      + '<td class="m-stat m-rate' + (r.rate === null ? " none" : r.rate < 80 ? " low" : "") + '">' + rateTxt + "</td></tr>";
+    const dayOk = r.recog >= CONFIG.MONTHLY_MIN_DAYS;
+    const hrOk = r.mins >= CONFIG.MONTHLY_MIN_HOURS * 60;
+    const dayTxt = md.started ? (r.recog + "/" + CONFIG.MONTHLY_MIN_DAYS + "일" + (dayOk ? " ✓" : "")) : "—";
+    const hrTxt = md.started ? (hoursStr(r.mins) + "/" + CONFIG.MONTHLY_MIN_HOURS + "h" + (hrOk ? " ✓" : "")) : "—";
+    const wkCls = md.weekTotal === 0 ? " none" : (r.weekMet >= md.weekTotal ? " ok" : (r.weekMet * 2 < md.weekTotal ? " low" : ""));
+    const wkTxt = md.weekTotal === 0 ? "—" : (r.weekMet + "/" + md.weekTotal);
+    body += '<td class="m-stat m-used' + (md.started ? (dayOk ? " ok" : " low") : " none") + '" title="인정일 ' + r.recog + "일 / 기준 " + CONFIG.MONTHLY_MIN_DAYS + "일 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + ' 이상)">' + dayTxt + "</td>"
+      + '<td class="m-stat m-time' + (md.started ? (hrOk ? " ok" : "") : " none") + '" title="월 체류시간 ' + minToStr(r.mins) + " / 기준 " + CONFIG.MONTHLY_MIN_HOURS + '시간">' + hrTxt + "</td>"
+      + '<td class="m-stat m-week' + wkCls + '" title="달성 ' + r.weekMet + "주 / 전체 " + md.weekTotal + "주 (월~금 인정일 " + CONFIG.WEEKLY_MIN_DAYS + '일 이상 · 오늘까지 시작된 주)">' + wkTxt + "</td></tr>";
   });
   body += "</tbody>";
   $("#matrixTable").innerHTML = head + body;
-  $("#monthStats").innerHTML = "<span>평일 <b>" + md.dates.length + "일</b></span><span>기록 있는 날 <b>" + md.recordedDays + "일</b></span><span>기준일 <b>" + fmtDateKR(today) + "</b></span>";
+  $("#monthStats").innerHTML = "<span>평일 <b>" + md.dates.length + "일</b></span><span>기록 있는 날 <b>" + md.recordedDays + "일</b></span><span>주 3일 달성 기준 주 <b>" + md.weekTotal + "주</b></span><span>기준일 <b>" + fmtDateKR(today) + "</b></span>";
   renderAdminMonthlyReport();
 }
 
@@ -1725,14 +1804,14 @@ function buildMonthlyCsv(ym){
   lines.push(csvLine(["2027 하나 아트 ON 레지던시 창작공간 출석부"]));
   lines.push(csvLine(["대상 월", monthLabelKR(ym)]));
   lines.push(csvLine(["장소", CONFIG.SPACE_NAME + ", " + CONFIG.SPACE_ADDRESS]));
-  lines.push(csvLine(["운영 시간", "평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME]));
+  lines.push(csvLine(["운영 시간", "평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + " 자유 이용 · 주 " + CONFIG.WEEKLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_HOURS + "시간 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + " 이상 인정)"]));
   lines.push(csvLine(["기준일", todayStr()]));
-  lines.push(csvLine(["범례", "O 출석 / △ 지각 / × 결석 / 공 공결·사전연락·병가 / - 미래 / · 오늘 미체크"]));
+  lines.push(csvLine(["범례", "O 인정일(2시간+) / 미 2시간 미만·미인정 / 공 공결·사전연락·병가 / - 미래 / · 오늘 미체크 / 빈칸 미이용"]));
   lines.push("");
-  const header = ["성명"].concat(md.dates.map(d => pad2(p[1]) + "-" + pad2(d.d) + "(" + WD_KR[d.wd] + ")")).concat(["출석", "지각", "결석", "공결", "출석률(%)"]);
+  const header = ["성명"].concat(md.dates.map(d => pad2(p[1]) + "-" + pad2(d.d) + "(" + WD_KR[d.wd] + ")")).concat(["인정일(일)", "월 시간(분)", "주 3일 달성 주", "전체 주"]);
   lines.push(csvLine(header));
   md.rows.forEach(r => {
-    lines.push(csvLine([r.artist.name].concat(r.cells.map(c => c.sym)).concat([r.attended, r.t, r.x, r.g, r.rate === null ? "" : r.rate])));
+    lines.push(csvLine([r.artist.name].concat(r.cells.map(c => c.sym)).concat([r.recog, r.mins, r.weekMet, r.weekTotal])));
   });
   return "\ufeff" + lines.join("\r\n") + "\r\n";
 }
@@ -1743,21 +1822,28 @@ function downloadMonthlyCsv(){
 }
 function buildTodayCsv(){
   const ds = todayStr();
+  const mon = mondayStr(ds);
   const lines = [];
   lines.push(csvLine(["2027 하나 아트 ON 레지던시 출석 현황"]));
   lines.push(csvLine(["날짜", fmtDateKR(ds)]));
+  lines.push(csvLine(["기준", "평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + " 자유 이용 · 주 " + CONFIG.WEEKLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_HOURS + "시간 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + " 이상 인정)"]));
   lines.push("");
-  lines.push(csvLine(["작가", "입실", "퇴실", "체류시간", "상태", "지각", "체크 주체", "사유", "메모"]));
+  lines.push(csvLine(["작가", "입실", "퇴실", "체류시간", "상태", "이번 주 인정일", "주 3일 달성", "이번 달 인정일", "이번 달 시간(h)", "체크 주체", "사유", "메모"]));
   CONFIG.ARTISTS.forEach(a => {
     const rec = recOf(ds, a.id);
-    const s = statusInfo(rec);
+    const wk = weekRecognizedCount(a.id, mon);
+    const mo = monthRecognizedCount(a.id, ds.slice(0, 7));
+    const mins = monthStayMinutes(a.id, ds.slice(0, 7));
     lines.push(csvLine([
       a.name,
       rec && rec.in ? rec.in : "",
       rec && rec.out ? rec.out : "",
       rec && rec.in && rec.out ? durationStr(rec.in, rec.out) : "",
       stateWord(rec),
-      s.late ? "지각" : (rec && rec.in ? "정시" : ""),
+      wk,
+      wk >= CONFIG.WEEKLY_MIN_DAYS ? "달성" : "",
+      mo,
+      hoursStr(mins),
       byLabel(rec),
       rec ? (rec.reasons || []).map(k => CHIP_LABEL[k] || k).join(" · ") : "",
       rec ? rec.note || "" : ""
@@ -1840,7 +1926,7 @@ function posterHtml(mode){
     + '<div class="p-step"><span class="p-num">3</span><div><b>입실·퇴실 버튼 누르기</b><small>초록 「입실하기」 → 다 온 뒤 파랑 「퇴실하기」</small></div></div>'
     + '</div>'
     + '<div class="p-info">'
-    +   '<div class="p-info-row"><span class="p-info-k">운영 시간</span><span class="p-info-v">평일 ' + CONFIG.OPEN_TIME + " ~ " + CONFIG.CLOSE_TIME + '</span></div>'
+    +   '<div class="p-info-row"><span class="p-info-k">운영 시간</span><span class="p-info-v">평일 ' + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + ' <small>· 주 ' + CONFIG.WEEKLY_MIN_DAYS + '일/월 ' + CONFIG.MONTHLY_MIN_DAYS + '일/월 ' + CONFIG.MONTHLY_MIN_HOURS + '시간(1회 ' + minToStr(CONFIG.MIN_STAY_MIN) + ' 이상)</small></span></div>'
     +   '<div class="p-info-row"><span class="p-info-k">장소</span><span class="p-info-v">' + esc(CONFIG.SPACE_NAME) + '<br><small>' + esc(CONFIG.SPACE_ADDRESS) + '</small></span></div>'
     + '</div>'
     + '<div class="p-note">이름이 헷갈리거나 어려우면 현장 선생님께 말씀해 주세요.</div>'
@@ -1882,18 +1968,21 @@ function buildMonthlyPrintHtml(ym){
   const printed = todayStr(now) + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
   let colgroup = '<colgroup><col class="c-name">';
   md.dates.forEach(() => { colgroup += '<col class="c-day">'; });
-  colgroup += '<col class="c-s"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-rate"><col class="c-sign"></colgroup>';
+  colgroup += '<col class="c-used"><col class="c-time"><col class="c-week"><col class="c-sign"></colgroup>';
   let thead = "<thead><tr>";
   thead += '<th class="pn">성명</th>';
   md.dates.forEach(d => { thead += '<th><span class="pd">' + d.d + '</span>(' + WD_KR[d.wd] + ")</th>"; });
-  thead += "<th>출석</th><th>지각</th><th>결석</th><th>공결</th><th>출석률</th><th>서명</th></tr></thead>";
+  thead += "<th>인정일(" + CONFIG.MONTHLY_MIN_DAYS + "일)</th><th>월 시간(" + CONFIG.MONTHLY_MIN_HOURS + "h)</th><th>주 " + CONFIG.WEEKLY_MIN_DAYS + "일 달성</th><th>서명</th></tr></thead>";
   let tbody = "<tbody>";
   md.rows.forEach(r => {
     tbody += "<tr>";
     tbody += '<td class="pn">' + esc(r.artist.name) + "</td>";
     r.cells.forEach(c => { tbody += '<td class="sy ' + c.cls + '">' + c.sym + "</td>"; });
-    tbody += "<td>" + r.attended + "</td><td>" + r.t + "</td><td>" + r.x + "</td><td>" + r.g + "</td>";
-    tbody += "<td>" + (r.rate === null ? "—" : r.rate + "%") + "</td>";
+    const dayOk = r.recog >= CONFIG.MONTHLY_MIN_DAYS;
+    const hrOk = r.mins >= CONFIG.MONTHLY_MIN_HOURS * 60;
+    tbody += "<td class=\"pwk" + (md.started ? (dayOk ? " ok" : "") : " none") + "\">" + (md.started ? (r.recog + "/" + CONFIG.MONTHLY_MIN_DAYS + "일" + (dayOk ? " ✓" : "")) : "—") + "</td>";
+    tbody += "<td class=\"pwk" + (md.started ? (hrOk ? " ok" : "") : " none") + "\">" + (md.started ? (hoursStr(r.mins) + "/" + CONFIG.MONTHLY_MIN_HOURS + "h" + (hrOk ? " ✓" : "")) : "—") + "</td>";
+    tbody += "<td class=\"pwk " + (md.weekTotal === 0 ? "none" : (r.weekMet >= md.weekTotal ? "ok" : "")) + "\">" + (md.weekTotal === 0 ? "—" : r.weekMet + "/" + md.weekTotal) + "</td>";
     tbody += '<td class="psig"></td>';
     tbody += "</tr>";
   });
@@ -1901,11 +1990,11 @@ function buildMonthlyPrintHtml(ym){
   return '<div class="psheet">'
     + '<div class="p-head">'
     +   '<div><h1>2027 하나 아트 ON 레지던시 창작공간 출석부</h1>'
-    +   '<div class="p-sub">' + esc(CONFIG.SPACE_NAME) + " · " + esc(CONFIG.SPACE_ADDRESS) + " · 운영 시간 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + " · 정시 " + CONFIG.OPEN_TIME + "~" + addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN) + "</div></div>"
+    +   '<div class="p-sub">' + esc(CONFIG.SPACE_NAME) + " · " + esc(CONFIG.SPACE_ADDRESS) + " · 운영 시간 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + " 자유 이용 · 주 " + CONFIG.WEEKLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_HOURS + "시간 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + " 이상 출석 인정)</div></div>"
     +   '<div class="p-month">' + p[0] + "년 " + p[1] + "월분</div>"
     + "</div>"
     + '<table class="ptable">' + colgroup + thead + tbody + "</table>"
-    + '<div class="p-legend">범례: O 출석 · △ 지각(' + addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN) + " 이후 입실) · × 결석 · 공 공결·사전연락·병가 · - 미래(또는 기록 전) &nbsp;|&nbsp; 평일(월~금) " + md.dates.length + "일 중 기록 있는 날 " + md.recordedDays + "일 &nbsp;|&nbsp; 출석률 = (출석+지각) ÷ 출석 대상일</div>"
+    + '<div class="p-legend">범례: O 인정일(2시간+) / 미 2시간 미만·미인정 / 공 공결·사전연락·병가 / - 미래(또는 기록 전) / · 오늘(미체크) / 빈칸 미이용 &nbsp;|&nbsp; 평일(월~금) ' + md.dates.length + "일 중 기록 있는 날 " + md.recordedDays + "일 &nbsp;|&nbsp; 인정일 = 입실·퇴실 Δ 2시간 이상인 날(O) 수 · 월 시간 = 실제 체류시간 합계 · 주 3일 달성 = 인정일 " + CONFIG.WEEKLY_MIN_DAYS + "일 이상인 주 / 이번 달에 포함된 주(월요일 기준 · 오늘까지 시작된 주) " + md.weekTotal + "주</div>"
     + '<div class="p-signs">'
     +   '<div class="p-sign"><span class="p-k">담당자 확인</span><span class="p-v">밀알복지재단 문화예술센터 담당 간사</span><span class="p-line">(서명)</span></div>'
     +   '<div class="p-sign"><span class="p-k">기관 확인</span><span class="p-v">밀알복지재단 문화예술센터장</span><span class="p-line">(서명)</span></div>'
@@ -1927,7 +2016,7 @@ function buildMonthlyPhotoPrintHtml(ym){
   return '<div class="psheet psheet-photos">'
     + '<div class="p-head">'
     +   '<div><h1>2027 하나 아트 ON 레지던시 창작공간 · 월간 작업 사진 및 활동</h1>'
-    +   '<div class="p-sub">' + esc(CONFIG.SPACE_NAME) + " · " + esc(CONFIG.SPACE_ADDRESS) + " · 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + "</div></div>"
+    +   '<div class="p-sub">' + esc(CONFIG.SPACE_NAME) + " · " + esc(CONFIG.SPACE_ADDRESS) + " · 평일 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME + " 자유 이용 · 주 " + CONFIG.WEEKLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_DAYS + "일 / 월 " + CONFIG.MONTHLY_MIN_HOURS + "시간 (1회 " + minToStr(CONFIG.MIN_STAY_MIN) + " 이상)</div></div>"
     +   '<div class="p-month">' + p[0] + "년 " + p[1] + "월분</div>"
     + "</div>"
     + '<div class="pp-body">'
@@ -1967,8 +2056,7 @@ function doFillSample(){
   const offDays    = [13, 11, 9, 7, 5, 3, 19, 17];
   const absentDays = [16, 14, 12, 10, 8, 6, 2, 0];
   const earlyMap   = { 1: 7, 4: 10, 6: 12 };
-  const extraLate  = { 2: 18, 5: 18, 6: 18 };  // 작가별 지각 횟수를 조금씩 다르게
-  const extraAbsent = { 6: 15 };              // 작가 7은 결석이 하루 더 있어 출석률이 다르게(85%)
+  const extraAbsent = { 6: 15 };              // 작가 7은 미이용이 하루 더 있어 인정일수가 다르게
   dates.forEach((d, k) => {
     ids.forEach((id, i) => {
       if (i >= 8) return;
@@ -1980,9 +2068,9 @@ function doFillSample(){
         rec = { in:null, out:null, status:"absent", reasons:[], note:"", by:"admin", photo:null, updatedAt: iso, demo:true };
       } else if (earlyMap[i] === k){
         rec = { in:inBase[i], out:"15:20", status:"early", reasons:["early"], note:"조퇴", by:"self", photo:null, updatedAt: iso, demo:true };
-      } else if ((k + i) % 9 === 4 || extraLate[i] === k){
-        const lateMin = 12 + ((i * 3 + k * 2) % 18);
-        rec = { in:"10:" + pad2(lateMin), out:outBase[i], status:"ok", reasons:["late-note"], note:"지각 사유", by:"self", photo:null, updatedAt: iso, demo:true };
+      } else if ((k + i) % 9 === 4){
+        const laterMin = 12 + ((i * 3 + k * 2) % 40);
+        rec = { in:"10:" + pad2(laterMin), out:outBase[i], status:"ok", reasons:[], note:"", by:"self", photo:null, updatedAt: iso, demo:true };
       } else {
         rec = { in:inBase[i], out:outBase[i], status:"ok", reasons:[], note:"", by:"self", photo:null, updatedAt: iso, demo:true };
       }
@@ -1995,7 +2083,7 @@ function doFillSample(){
   const todaySample = {};
   if (ids[0]) todaySample[ids[0]] = { in:"09:52", out:"16:05", status:"ok", reasons:[], note:"", by:"self" };
   if (ids[1]) todaySample[ids[1]] = { in:"09:58", out:null, status:"ok", reasons:[], note:"", by:"self" };
-  if (ids[2]) todaySample[ids[2]] = { in:"10:24", out:null, status:"ok", reasons:["late-note"], note:"버스 지연으로 지각", by:"self" };
+  if (ids[2]) todaySample[ids[2]] = { in:"10:24", out:null, status:"ok", reasons:[], note:"", by:"self" };
   if (ids[3]) todaySample[ids[3]] = { in:"09:48", out:"15:20", status:"early", reasons:["early"], note:"조퇴", by:"self" };
   if (ids[4]) todaySample[ids[4]] = { in:null, out:null, status:"excused", reasons:["guardian"], note:"사전 연락 (병원)", by:"guardian" };
   if (ids[5]) todaySample[ids[5]] = { in:"10:02", out:null, status:"ok", reasons:[], note:"", by:"self" };
@@ -2278,7 +2366,6 @@ function init(){
     const rmp = $("#realModePill"); if (rmp) rmp.hidden = true;
   }
   const os = $("#btnOpenSheet"); if (os && CONFIG.SHEET_URL) os.href = CONFIG.SHEET_URL;
-  $("#checkinLatePill").textContent = "정시 " + CONFIG.OPEN_TIME + "~" + addMinStr(CONFIG.OPEN_TIME, CONFIG.LATE_GRACE_MIN);
   wireEvents();
   renderCheckin();
   renderAdminPoster();
