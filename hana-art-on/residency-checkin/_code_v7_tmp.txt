@@ -1,0 +1,880 @@
+/** 2027 하나 아트 ON · 레지던시 출석부 — Apps Script (Code.gs) v7
+ *  운영 기간 2027-02-01 ~ 2027-12-31, 평일 10:00~16:00 (KST)
+ *   - 입실 허용 09:50~16:59 / 퇴실·되돌리기 허용 09:50~17:00 / 인정 구간 10:00~16:00
+ *   - 작가·보호자 출석 체크: 개인 PIN 없음 — 이름 카드 → 바로 입실·퇴실·되돌리기 (publicBoard / artistRecords / checkin / checkout / undo)
+ *   - 담당자·선생님 PIN만 SHA-256 + salt 해시(pins 시트) · 5회 연속 오류 시 5분 잠금 · 서버 측 검증
+ *   - records: sessions(JSON [{in,out}]) · deleted(소프트 삭제) · audit_logs · holidays
+ *  기준: 하루 합산 인정 체류 2시간(120분) 이상 = 인정일(O) · 주 3일 / 월 12일 / 월 30시간(인정일의 인정 시간만 합산)
+
+ */
+const SCHEMA = 'hana-residency-checkin-v1';
+const TZ = 'Asia/Seoul';
+const SHEET = 'records';
+const HEAD = ['date','artistId','status','in','out','reasons','note','by','photo','updatedAt','sessions','deleted'];
+const MONTHLY_SHEET = 'monthly_reports';
+const MONTHLY_HEAD = ['month','activity','photos','updatedAt','by'];
+const HOLIDAY_SHEET = 'holidays';
+const HOLIDAY_HEAD = ['date','name','type','updatedAt'];
+const PINS_SHEET = 'pins';
+const PINS_HEAD = ['artist_id','salt','pin_hash','fail_count','lock_until','updated_at'];
+const AUDIT_SHEET = 'audit_logs';
+const AUDIT_HEAD = ['수정 일시','수정자 구분','작가','날짜','수정 전 값','수정 후 값','사유'];
+const PHOTO_FOLDER_ID = '1LR473sNvMoLQeRJWUyxJtey_drX-wOWL';
+const MAX_MONTHLY_PHOTOS = 3;
+
+const PERIOD_START = '2027-02-01';
+const PERIOD_END = '2027-12-31';
+const CHECKIN_FROM = 590;   // 09:50
+const CHECKIN_TO = 1019;    // 16:59
+const CHECKOUT_FROM = 590;  // 09:50
+const CHECKOUT_TO = 1020;   // 17:00
+const MAX_PIN_FAIL = 5;
+const PIN_LOCK_MIN = 5;
+const UNDO_WINDOW_SEC = 300;
+const ARTIST_IDS = ['a1','a2','a3','a4','a5','a6','a7','a8'];
+const STAFF_IDS = ['admin','teacher'];
+const OFF_STATUSES = ['sick','excused','absent'];
+const VALID_STATUSES = ['ok','sick','excused','early','absent'];
+// 최초 시드(pins 시트에 해시로만 저장) — 이후 검증은 모두 해시 비교
+const STAFF_SEED = { admin: '0715', teacher: '2027' };
+// 담당자 모드에서만 표시(공개 화면·포스터에는 노출하지 않음)
+const ADMIN_CONTACT = '최미은 간사 · 02-6411-3718';
+
+// 2027년 대한민국 법정공휴일·대체공휴일 (월력요항 2026-06-29 발표 기준, 24일)
+const HOLIDAYS_2027 = [
+  ['2027-01-01','신정','public'],
+  ['2027-02-06','설날 연휴','public'],
+  ['2027-02-07','설날','public'],
+  ['2027-02-08','설날 연휴','public'],
+  ['2027-02-09','대체공휴일(설날)','public'],
+  ['2027-03-01','삼일절','public'],
+  ['2027-05-01','노동절','public'],
+  ['2027-05-03','대체공휴일(노동절)','public'],
+  ['2027-05-05','어린이날','public'],
+  ['2027-05-13','부처님오신날','public'],
+  ['2027-06-06','현충일','public'],
+  ['2027-07-17','제헌절','public'],
+  ['2027-07-19','대체공휴일(제헌절)','public'],
+  ['2027-08-15','광복절','public'],
+  ['2027-08-16','대체공휴일(광복절)','public'],
+  ['2027-09-14','추석 연휴','public'],
+  ['2027-09-15','추석','public'],
+  ['2027-09-16','추석 연휴','public'],
+  ['2027-10-03','개천절','public'],
+  ['2027-10-04','대체공휴일(개천절)','public'],
+  ['2027-10-09','한글날','public'],
+  ['2027-10-11','대체공휴일(한글날)','public'],
+  ['2027-12-25','성탄절','public'],
+  ['2027-12-27','대체공휴일(성탄절)','public']
+];
+
+let _ensured = false;
+
+/* ── 공통 헬퍼 ─────────────────────────────── */
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function err_(code, message, extra) {
+  return json_(Object.assign({ ok: false, error: code, message: message || '' }, extra || {}));
+}
+function kst_(d, f) { return Utilities.formatDate(d || new Date(), TZ, f); }
+function kstToday_(d) { return kst_(d, 'yyyy-MM-dd'); }
+function kstHHMM_(d) { return kst_(d, 'HH:mm'); }
+function kstMin_(d) {
+  const s = kstHHMM_(d);
+  return parseInt(s.slice(0, 2), 10) * 60 + parseInt(s.slice(3, 5), 10);
+}
+function isoNow_() { return new Date().toISOString(); }
+function dateStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  return String(v).trim();
+}
+function timeStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'HH:mm');
+  return String(v).trim();
+}
+function isoStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return v.toISOString();
+  return String(v).trim();
+}
+function monthStr_(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM');
+  return String(v).trim();
+}
+function toMin_(hhmm) {
+  if (!hhmm) return null;
+  const m = String(hhmm).match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+function weekdayOf_(ds) { return new Date(ds + 'T00:00:00Z').getUTCDay(); } // 0=일 .. 6=토
+function isWeekday_(ds) { const w = weekdayOf_(ds); return w >= 1 && w <= 5; }
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+
+/* ── 시트 준비(헤더·기본값) ─────────────────── */
+function headerMap_(sh) {
+  const w = Math.max(sh.getLastColumn(), 1);
+  const h = sh.getRange(1, 1, 1, w).getValues()[0].map(function (v) { return String(v == null ? '' : v).trim(); });
+  const map = {};
+  h.forEach(function (k, i) { if (k) map[k] = i; });
+  return map;
+}
+function ensureCols_(sh, head) {
+  const map = headerMap_(sh);
+  const missing = head.filter(function (h) { return !(h in map); });
+  if (!missing.length) return;
+  const col = sh.getLastColumn() + 1;
+  sh.getRange(1, col, 1, missing.length).setNumberFormat('@').setValues([missing]);
+  try { sh.setFrozenRows(1); } catch (e) {}
+}
+function ensureTab_(name, head) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0 && sh.getLastColumn() === 0) {
+    sh.getRange(1, 1, 1, head.length).setNumberFormat('@').setValues([head]);
+    try { sh.setFrozenRows(1); } catch (e) {}
+  } else {
+    if (sh.getLastRow() === 0) sh.clear();
+    ensureCols_(sh, head);
+    if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, head.length).setNumberFormat('@').setValues([head]);
+  }
+  return sh;
+}
+function ensureAll_() {
+  const ss = ss_();
+  let r = ss.getSheetByName(SHEET);
+  if (!r) r = ss.insertSheet(SHEET);
+  if (r.getLastRow() === 0) {
+    r.getRange(1, 1, 1, HEAD.length).setNumberFormat('@').setValues([HEAD]);
+    try { r.setFrozenRows(1); } catch (e) {}
+  } else ensureCols_(r, HEAD);
+
+  ensureTab_(MONTHLY_SHEET, MONTHLY_HEAD);
+
+  const h = ensureTab_(HOLIDAY_SHEET, HOLIDAY_HEAD);
+  if (h.getLastRow() < 2) {
+    const now = isoNow_();
+    const rows = HOLIDAYS_2027.map(function (x) { return [x[0], x[1], x[2], now]; });
+    h.getRange(2, 1, rows.length, HOLIDAY_HEAD.length).setNumberFormat('@').setValues(rows);
+  }
+
+  ensureTab_(PINS_SHEET, PINS_HEAD);
+  const pins = readPins_();
+  STAFF_IDS.forEach(function (id) {
+    if (!pins[id] || !pins[id].hash) setPinRow_(id, STAFF_SEED[id]);
+  });
+
+  ensureTab_(AUDIT_SHEET, AUDIT_HEAD);
+  return ss;
+}
+function ensureOnce_() {
+  if (_ensured) return;
+  ensureAll_();
+  _ensured = true;
+}
+/** 편집기에서 수동 실행용 */
+function setup() { ensureAll_(); return 'ok'; }
+
+/* ── PIN (SHA-256 + salt) ──────────────────── */
+function hashPin_(salt, pin) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pin, Utilities.Charset.UTF_8);
+  return raw.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function readPins_() {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  if (!sh) return {};
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  const out = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    const id = String(r[map['artist_id']] == null ? '' : r[map['artist_id']]).trim();
+    if (!id) continue;
+    out[id] = {
+      id: id,
+      salt: String(r[map['salt']] || ''),
+      hash: String(r[map['pin_hash']] || ''),
+      fail: Number(r[map['fail_count']] || 0) || 0,
+      lockUntil: isoStr_(r[map['lock_until']]),
+      updatedAt: isoStr_(r[map['updated_at']])
+    };
+  }
+  return out;
+}
+function pinRowIndex_(id) {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][map['artist_id']] == null ? '' : v[i][map['artist_id']]).trim() === id) return i + 1;
+  }
+  return 0;
+}
+function pinCol_(name, fallback) {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  const map = headerMap_(sh);
+  return (name in map ? map[name] : fallback) + 1;
+}
+function setPinRow_(id, pin) {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  const salt = Utilities.getUuid();
+  const hash = hashPin_(salt, String(pin));
+  const idx = pinRowIndex_(id) || (sh.getLastRow() + 1);
+  sh.getRange(idx, 1, 1, PINS_HEAD.length).setNumberFormat('@').setValues([[id, salt, hash, '0', '', isoNow_()]]);
+}
+function clearPinRow_(id) {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  const idx = pinRowIndex_(id);
+  if (!idx) return;
+  sh.getRange(idx, pinCol_('salt', 1), 1, 1).setNumberFormat('@').setValue('');
+  sh.getRange(idx, pinCol_('pin_hash', 2), 1, 1).setNumberFormat('@').setValue('');
+  sh.getRange(idx, pinCol_('fail_count', 3), 1, 1).setNumberFormat('@').setValue('0');
+  sh.getRange(idx, pinCol_('lock_until', 4), 1, 1).setNumberFormat('@').setValue('');
+  sh.getRange(idx, pinCol_('updated_at', 5), 1, 1).setNumberFormat('@').setValue(isoNow_());
+}
+function writePinState_(id, fail, lockUntilIso) {
+  const sh = ss_().getSheetByName(PINS_SHEET);
+  const idx = pinRowIndex_(id);
+  if (!idx) return;
+  sh.getRange(idx, pinCol_('fail_count', 3), 1, 1).setNumberFormat('@').setValue(String(fail));
+  sh.getRange(idx, pinCol_('lock_until', 4), 1, 1).setNumberFormat('@').setValue(lockUntilIso || '');
+  sh.getRange(idx, pinCol_('updated_at', 5), 1, 1).setNumberFormat('@').setValue(isoNow_());
+}
+function pinState_(row) {
+  const now = Date.now();
+  const lockMs = row && row.lockUntil ? Date.parse(row.lockUntil) : 0;
+  const locked = lockMs > now;
+  return { set: !!(row && row.hash), locked: locked, lockUntil: locked ? new Date(lockMs).toISOString() : null, remainingSec: locked ? Math.ceil((lockMs - now) / 1000) : 0 };
+}
+function verifyPin_(id, pin) {
+  const pins = readPins_();
+  const row = pins[id];
+  if (!row || !row.hash) return { ok: false, error: 'pin_not_set', message: '아직 개인 PIN이 설정되지 않았습니다. 담당자에게 PIN 설정을 요청해 주세요.' };
+  const st = pinState_(row);
+  if (st.locked) return { ok: false, error: 'locked', message: 'PIN을 5회 잘못 입력해 ' + PIN_LOCK_MIN + '분 동안 잠겼습니다.', remainingSec: st.remainingSec, lockUntil: st.lockUntil };
+  if (pin == null || String(pin).length === 0) return { ok: false, error: 'pin_empty', message: 'PIN 4자리를 입력해 주세요.' };
+  const matched = hashPin_(row.salt, String(pin)) === row.hash;
+  if (matched) {
+    if (row.fail || row.lockUntil) writePinState_(id, 0, '');
+    return { ok: true };
+  }
+  const fail = (row.fail || 0) + 1;
+  if (fail >= MAX_PIN_FAIL) {
+    const until = new Date(Date.now() + PIN_LOCK_MIN * 60 * 1000).toISOString();
+    writePinState_(id, 0, until);
+    return { ok: false, error: 'locked', message: 'PIN을 5회 잘못 입력해 ' + PIN_LOCK_MIN + '분 동안 잠겼습니다.', remainingSec: PIN_LOCK_MIN * 60, lockUntil: until };
+  }
+  writePinState_(id, fail, '');
+  return { ok: false, error: 'pin_wrong', message: 'PIN이 올바르지 않습니다. (남은 시도 ' + (MAX_PIN_FAIL - fail) + '회)', remaining: MAX_PIN_FAIL - fail };
+}
+function pinErrJson_(v) {
+  const o = { ok: false, error: v.error, message: v.message || '' };
+  if (v.remaining !== undefined) o.remaining = v.remaining;
+  if (v.remainingSec !== undefined) o.remainingSec = v.remainingSec;
+  if (v.lockUntil) o.lockUntil = v.lockUntil;
+  return json_(o);
+}
+
+/* ── 휴일 ──────────────────────────────────── */
+function readHolidays_() {
+  const sh = ss_().getSheetByName(HOLIDAY_SHEET);
+  if (!sh) return [];
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  const out = [];
+  for (let i = 1; i < v.length; i++) {
+    const ds = dateStr_(v[i][map['date']]);
+    if (!ds) continue;
+    out.push({
+      date: ds,
+      name: String(v[i][map['name']] || ''),
+      type: String(v[i][map['type']] || 'public'),
+      updatedAt: isoStr_(v[i][map['updatedAt']]) || ''
+    });
+  }
+  out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  return out;
+}
+function holidayByDate_(ds) {
+  const hs = readHolidays_();
+  for (let i = 0; i < hs.length; i++) if (hs[i].date === ds) return hs[i];
+  return null;
+}
+
+/* ── records ───────────────────────────────── */
+function readRecords_() {
+  const sh = ss_().getSheetByName(SHEET);
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  const out = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    const ds = dateStr_(r[map['date']]);
+    if (!ds) continue;
+    const id = String(r[map['artistId']] == null ? '' : r[map['artistId']]).trim();
+    if (!id) continue;
+    out[ds] = out[ds] || {};
+    out[ds][id] = recordFromRow_(r, map);
+  }
+  return out;
+}
+function recordFromRow_(r, map) {
+  const g = function (k) { const i = map[k]; return (i === undefined) ? '' : r[i]; };
+  let sessions = [];
+  const sraw = g('sessions');
+  if (sraw) {
+    try {
+      const p = JSON.parse(String(sraw));
+      if (Array.isArray(p)) {
+        sessions = p.filter(function (s) { return s && (s.in || s.out); })
+          .map(function (s) { return { in: s.in ? timeStr_(s.in) : null, out: s.out ? timeStr_(s.out) : null }; });
+      }
+    } catch (e) { sessions = []; }
+  }
+  const inS = timeStr_(g('in')) || null;
+  const outS = timeStr_(g('out')) || null;
+  if (!sessions.length && (inS || outS)) sessions = [{ in: inS, out: outS }];
+  const firstIn = sessions.length ? (sessions[0].in || null) : null;
+  const last = sessions.length ? sessions[sessions.length - 1] : null;
+  const lastOut = last ? (last.out || null) : null;
+  const delRaw = g('deleted');
+  const deleted = delRaw === true || String(delRaw).trim().toLowerCase() === 'true';
+  let reasons = [];
+  const rr = g('reasons');
+  if (rr) reasons = String(rr).split('|').filter(function (x) { return !!x; });
+  return {
+    status: String(g('status') || 'ok'),
+    in: firstIn,
+    out: lastOut,
+    sessions: sessions,
+    reasons: reasons,
+    note: String(g('note') || ''),
+    by: String(g('by') || 'self'),
+    photo: g('photo') ? String(g('photo')) : null,
+    updatedAt: isoStr_(g('updatedAt')) || null,
+    deleted: deleted
+  };
+}
+function recordRow_(ds, id, rec) {
+  const sessions = (Array.isArray(rec.sessions) ? rec.sessions : [])
+    .filter(function (s) { return s && (s.in || s.out); })
+    .map(function (s) { return { in: s.in || null, out: s.out || null }; });
+  const firstIn = sessions.length ? (sessions[0].in || '') : (rec.in || '');
+  const lastOut = sessions.length ? (sessions[sessions.length - 1].out || '') : (rec.out || '');
+  return [ds, id, rec.status || 'ok', firstIn, lastOut, (rec.reasons || []).join('|'), rec.note || '', rec.by || 'self',
+    rec.photo || '', rec.updatedAt || isoNow_(), JSON.stringify(sessions), rec.deleted ? 'true' : ''];
+}
+function recordIndex_(ds, id) {
+  const sh = ss_().getSheetByName(SHEET);
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  for (let i = 1; i < v.length; i++) {
+    if (dateStr_(v[i][map['date']]) === ds && String(v[i][map['artistId']] == null ? '' : v[i][map['artistId']]).trim() === id) return i + 1;
+  }
+  return 0;
+}
+function getRec_(ds, id) {
+  const all = readRecords_();
+  return (all[ds] && all[ds][id]) ? all[ds][id] : null;
+}
+function writeRecord_(ds, id, rec) {
+  const sh = ss_().getSheetByName(SHEET);
+  const idx = recordIndex_(ds, id);
+  const target = idx || (sh.getLastRow() + 1);
+  sh.getRange(target, 1, 1, HEAD.length).setNumberFormat('@').setValues([recordRow_(ds, id, rec)]);
+}
+function deleteRecordRow_(ds, id) {
+  const sh = ss_().getSheetByName(SHEET);
+  const idx = recordIndex_(ds, id);
+  if (idx) sh.deleteRow(idx);
+}
+
+/* ── audit_logs ────────────────────────────── */
+function auditLog_(actorType, actor, artistId, ds, before, after, reason) {
+  const sh = ss_().getSheetByName(AUDIT_SHEET);
+  const enc = function (v) {
+    if (v == null) return '';
+    if (typeof v === 'string') return v;
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  };
+  const row = [kst_(new Date(), 'yyyy-MM-dd HH:mm:ss'), actorType || '', artistId || '', ds || '', enc(before), enc(after), reason || ''];
+  sh.getRange(sh.getLastRow() + 1, 1, 1, AUDIT_HEAD.length).setNumberFormat('@').setValues([row]);
+}
+function readAudit_(limit) {
+  const sh = ss_().getSheetByName(AUDIT_SHEET);
+  const v = sh.getDataRange().getValues();
+  const out = [];
+  for (let i = v.length - 1; i >= 1 && out.length < (limit || 300); i--) {
+    const r = v[i];
+    if (!r[0] && !r[1] && !r[3]) continue;
+    out.push({
+      at: r[0] instanceof Date ? kst_(r[0], 'yyyy-MM-dd HH:mm:ss') : String(r[0] || ''),
+      actorType: String(r[1] || ''),
+      artistId: String(r[2] || ''),
+      date: dateStr_(r[3]),
+      before: String(r[4] == null ? '' : r[4]),
+      after: String(r[5] == null ? '' : r[5]),
+      reason: String(r[6] || '')
+    });
+  }
+  return out;
+}
+
+/* ── monthly_reports ───────────────────────── */
+function monthlyObj_() {
+  const sh = ss_().getSheetByName(MONTHLY_SHEET);
+  if (!sh) return {};
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  const monthly = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    const ym = monthStr_(r[map['month']]);
+    if (!ym) continue;
+    let photos = [];
+    try { photos = r[map['photos']] ? JSON.parse(String(r[map['photos']])) : []; } catch (e) { photos = []; }
+    if (!Array.isArray(photos)) photos = [];
+    monthly[ym] = {
+      activity: r[map['activity']] || '',
+      photos: photos.slice(0, MAX_MONTHLY_PHOTOS),
+      updatedAt: isoStr_(r[map['updatedAt']]) || null,
+      by: r[map['by']] || 'teacher'
+    };
+  }
+  return monthly;
+}
+
+/* ── 운영 기간·시간 가드 (KST) ──────────────── */
+function guardWindow_(kind) {
+  const now = new Date();
+  const today = kstToday_(now);
+  const min = kstMin_(now);
+  if (today < PERIOD_START || today > PERIOD_END) {
+    return { ok: false, code: 'out_of_period', message: '레지던시 운영 기간(2027-02-01~2027-12-31)이 아닙니다.' };
+  }
+  if (!isWeekday_(today)) {
+    return { ok: false, code: 'weekend', message: '주말에는 입실·퇴실을 저장할 수 없습니다.' };
+  }
+  const hol = holidayByDate_(today);
+  if (hol) {
+    return { ok: false, code: 'holiday', message: '공휴일·휴무일(' + (hol.name || hol.date) + ')에는 입실·퇴실을 저장할 수 없습니다.' };
+  }
+  if (kind === 'checkin') {
+    if (min < CHECKIN_FROM || min > CHECKIN_TO) return { ok: false, code: 'out_of_time', message: '입실은 09:50~16:59에만 기록할 수 있습니다.' };
+  } else if (kind === 'checkout' || kind === 'undo') {
+    if (min < CHECKOUT_FROM || min > CHECKOUT_TO) return { ok: false, code: 'out_of_time', message: '퇴실·되돌리기는 09:50~17:00에만 기록할 수 있습니다.' };
+  }
+  return { ok: true, today: today, hhmm: kstHHMM_(now), min: min };
+}
+
+/* ── doGet: 비인증 메타만 반환(출결 정보 없음) ── */
+function metaObj_() {
+  const pins = readPins_();
+  const pinSet = {};
+  ARTIST_IDS.concat(STAFF_IDS).forEach(function (id) { pinSet[id] = null; });
+  Object.keys(pins).forEach(function (id) { pinSet[id] = null; });
+  Object.keys(pinSet).forEach(function (id) {
+    const r = pins[id];
+    const st = r ? pinState_(r) : { set: false, locked: false, lockUntil: null };
+    pinSet[id] = { set: !!(r && r.hash), locked: st.locked, lockUntil: st.lockUntil };
+  });
+  return {
+    ok: true,
+    schema: SCHEMA,
+    serverTime: new Date().toISOString(),
+    today: kstToday_(),
+    hhmm: kstHHMM_(),
+    holidays: readHolidays_(),
+    pinSet: pinSet
+  };
+}
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.schema !== SCHEMA) return json_({ ok: false, error: 'schema_mismatch' });
+  try {
+    ensureOnce_();
+    if (p.action === 'meta' || p.action === 'list') return json_(metaObj_());
+    if (p.action === 'listMonthly') return err_('unauthorized', '인증이 필요합니다.');
+    return err_('unknown_action', '알 수 없는 요청입니다.');
+  } catch (err) {
+    return err_('server_error', String(err && err.message ? err.message : err));
+  }
+}
+
+/* ── doPost ────────────────────────────────── */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(25000); } catch (lerr) { return err_('busy', '잠시 후 다시 시도해 주세요.'); }
+  try {
+    ensureOnce_();
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.schema !== SCHEMA) return err_('schema_mismatch', '스키마가 맞지 않습니다.');
+    const action = String(body.action || '');
+    if (action === 'publicBoard') return actionPublicBoard_(body);
+    if (action === 'artistRecords') return actionArtistRecords_(body);
+    if (action === 'verifyStaff') return actionVerifyStaff_(body);
+    if (action === 'listAll') return actionListAll_(body);
+    if (action === 'checkin') return actionCheckin_(body);
+    if (action === 'checkout') return actionCheckout_(body);
+    if (action === 'undo') return actionUndo_(body);
+    if (action === 'upsertMonthly') return actionUpsertMonthly_(body);
+    if (action === 'adminUpsert') return actionAdminUpsert_(body);
+    if (action === 'adminDelete') return actionAdminDelete_(body);
+    if (action === 'adminRestore') return actionAdminRestore_(body);
+    if (action === 'adminAddHoliday') return actionAdminAddHoliday_(body);
+    if (action === 'adminDeleteHoliday') return actionAdminDeleteHoliday_(body);
+    if (action === 'replace') return actionReplace_(body);
+    return err_('unknown_action', '알 수 없는 요청입니다.');
+  } catch (err) {
+    return err_('server_error', String(err && err.message ? err.message : err));
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/* ── 작가 공개 조회 (개인 PIN 없음) ─────────── */
+function actionPublicBoard_(b) {
+  const all = readRecords_();
+  const today = kstToday_(new Date());
+  const out = {};
+  out[today] = all[today] || {};
+  return json_({ ok: true, today: today, hhmm: kstHHMM_(new Date()), records: out, serverTime: new Date().toISOString() });
+}
+function actionArtistRecords_(b) {
+  const artistId = String(b.artistId || '').trim();
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  const all = readRecords_();
+  const records = {};
+  Object.keys(all).forEach(function (ds) {
+    if (all[ds][artistId]) { records[ds] = {}; records[ds][artistId] = all[ds][artistId]; }
+  });
+  return json_({ ok: true, artistId: artistId, records: records, serverTime: new Date().toISOString() });
+}
+
+/* ── 선생님·담당자 PIN 검증 ─────────────────── */
+function actionVerifyStaff_(b) {
+  const role = String(b.role || '');
+  if (STAFF_IDS.indexOf(role) < 0) return err_('bad_role', '알 수 없는 권한입니다.');
+  if (!b.pin) return err_('pin_empty', 'PIN을 입력해 주세요.');
+  const v = verifyPin_(role, String(b.pin));
+  if (!v.ok) return pinErrJson_(v);
+  return json_({ ok: true, role: role });
+}
+function actionListAll_(b) {
+  const role = String(b.role || '');
+  if (role !== 'admin' && role !== 'teacher') return err_('unauthorized', '인증이 필요합니다.');
+  if (!b.pin) return err_('pin_empty', 'PIN을 입력해 주세요.');
+  const v = verifyPin_(role, String(b.pin));
+  if (!v.ok) return pinErrJson_(v);
+  const pins = readPins_();
+  const pinsMeta = {};
+  ARTIST_IDS.concat(STAFF_IDS).forEach(function (id) {
+    const r = pins[id];
+    const st = r ? pinState_(r) : { set: false, locked: false, lockUntil: null };
+    pinsMeta[id] = { set: !!(r && r.hash), locked: st.locked, lockUntil: st.lockUntil };
+  });
+  const out = {
+    ok: true, role: role, records: readRecords_(), monthly: monthlyObj_(),
+    holidays: readHolidays_(), pins: pinsMeta, serverTime: new Date().toISOString()
+  };
+  if (role === 'admin') { out.audit = readAudit_(300); out.contact = ADMIN_CONTACT; }
+  return json_(out);
+}
+
+/* ── 작가 입실·퇴실·되돌리기 ─────────────────── */
+function actionCheckin_(b) {
+  const artistId = String(b.artistId || '');
+  const g = guardWindow_('checkin');
+  if (!g.ok) return err_(g.code, g.message);
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  const before = getRec_(g.today, artistId);
+  const activeBefore = (before && !before.deleted) ? before : null;
+  if (activeBefore && OFF_STATUSES.indexOf(activeBefore.status) >= 0) {
+    return err_('off_status', '오늘은 사유 인정·미이용 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요.');
+  }
+  const rec = activeBefore ? Object.assign({}, activeBefore) : { status: 'ok', sessions: [], reasons: [], note: '', by: 'self', photo: null };
+  const sessions = (rec.sessions || []).slice();
+  const last = sessions[sessions.length - 1];
+  if (last && last.in && !last.out) return err_('already_in', '이미 입실한 상태입니다.');
+  sessions.push({ in: g.hhmm, out: null });
+  rec.sessions = sessions;
+  rec.in = sessions[0].in || null;
+  rec.out = null;
+  if (rec.status !== 'early') rec.status = 'ok';
+  if (rec.by !== 'guardian') rec.by = 'self';
+  rec.deleted = false;
+  rec.updatedAt = isoNow_();
+  writeRecord_(g.today, artistId, rec);
+  auditLog_('작가', '본인', artistId, g.today, activeBefore, rec, '본인 입실');
+  return json_({ ok: true, record: rec, date: g.today, serverTime: new Date().toISOString() });
+}
+function actionCheckout_(b) {
+  const artistId = String(b.artistId || '');
+  const g = guardWindow_('checkout');
+  if (!g.ok) return err_(g.code, g.message);
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  const before = getRec_(g.today, artistId);
+  if (!before || before.deleted) return err_('not_in', '오늘 입실 기록이 없습니다.');
+  const sessions = (before.sessions || []).slice();
+  const last = sessions[sessions.length - 1];
+  if (!last || !last.in) return err_('not_in', '오늘 입실 기록이 없습니다.');
+  if (last.out) return err_('not_in', '이미 퇴실한 상태입니다.');
+  last.out = g.hhmm;
+  sessions[sessions.length - 1] = last;
+  const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in || null, out: g.hhmm, updatedAt: isoNow_() });
+  writeRecord_(g.today, artistId, rec);
+  auditLog_('작가', '본인', artistId, g.today, before, rec, '본인 퇴실');
+  return json_({ ok: true, record: rec, date: g.today, serverTime: new Date().toISOString() });
+}
+function actionUndo_(b) {
+  const artistId = String(b.artistId || '');
+  const kind = String(b.kind || '');
+  const g = guardWindow_('undo');
+  if (!g.ok) return err_(g.code, g.message);
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  const before = getRec_(g.today, artistId);
+  if (!before || before.deleted) return err_('not_in', '되돌릴 기록이 없습니다.');
+  const updatedMs = before.updatedAt ? Date.parse(before.updatedAt) : 0;
+  if (!updatedMs || (Date.now() - updatedMs) > UNDO_WINDOW_SEC * 1000) {
+    return err_('undo_expired', '5분이 지나 되돌릴 수 없습니다. 담당자에게 문의해 주세요.');
+  }
+  const sessions = (before.sessions || []).slice();
+  if (kind === 'in') {
+    const last = sessions[sessions.length - 1];
+    if (!last || last.out) return err_('not_in', '되돌릴 입실이 없습니다.');
+    sessions.pop();
+    if (!sessions.length) {
+      deleteRecordRow_(g.today, artistId);
+      auditLog_('작가', '본인', artistId, g.today, before, null, '입실 되돌리기(취소)');
+      return json_({ ok: true, record: null, date: g.today });
+    }
+    const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in || null, out: null, updatedAt: isoNow_() });
+    writeRecord_(g.today, artistId, rec);
+    auditLog_('작가', '본인', artistId, g.today, before, rec, '입실 되돌리기');
+    return json_({ ok: true, record: rec, date: g.today });
+  }
+  if (kind === 'out') {
+    const last = sessions[sessions.length - 1];
+    if (!last || !last.out) return err_('not_in', '되돌릴 퇴실이 없습니다.');
+    last.out = null;
+    sessions[sessions.length - 1] = last;
+    const rec = Object.assign({}, before, { sessions: sessions, out: null, updatedAt: isoNow_() });
+    writeRecord_(g.today, artistId, rec);
+    auditLog_('작가', '본인', artistId, g.today, before, rec, '퇴실 되돌리기');
+    return json_({ ok: true, record: rec, date: g.today });
+  }
+  return err_('bad_request', '알 수 없는 되돌리기 요청입니다.');
+}
+
+/* ── 선생님 월간 보고 ───────────────────────── */
+function actionUpsertMonthly_(b) {
+  const role = String(b.role || '');
+  if (role !== 'admin' && role !== 'teacher') return err_('unauthorized', '인증이 필요합니다.');
+  const v = verifyPin_(role, String(b.pin || ''));
+  if (!v.ok) return pinErrJson_(v);
+  const month = String(b.month || '');
+  if (!/^\d{4}-\d{2}$/.test(month)) return err_('bad_month', '월 형식이 올바르지 않습니다.');
+  const activity = String(b.activity || '').slice(0, 2000);
+  const incoming = Array.isArray(b.photos) ? b.photos : [];
+  const urls = [];
+  if (incoming.length) {
+    const folder = DriveApp.getFolderById(PHOTO_FOLDER_ID);
+    for (let k = 0; k < incoming.length && urls.length < MAX_MONTHLY_PHOTOS; k++) {
+      const ph = incoming[k];
+      if (typeof ph === 'string') { if (/^https:\/\//.test(ph)) urls.push(ph); continue; }
+      const s = ph && ph.dataUrl ? String(ph.dataUrl) : '';
+      const m = s.match(/^data:(image\/[^;]+);base64,(.+)$/);
+      if (!m) continue;
+      const mime = m[1];
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+      const bytes = Utilities.base64Decode(m[2]);
+      const name = month + '_' + (urls.length + 1) + '_' + Date.now() + '.' + ext;
+      const file = folder.createFile(Utilities.newBlob(bytes, mime, name));
+      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+      urls.push('https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=1400');
+    }
+  }
+  const updatedAt = isoNow_();
+  const msh = ss_().getSheetByName(MONTHLY_SHEET);
+  const mv = msh.getDataRange().getValues();
+  const map = headerMap_(msh);
+  let hit = 0;
+  for (let i = 1; i < mv.length; i++) { if (monthStr_(mv[i][map['month']]) === month) { hit = i + 1; break; } }
+  const before = hit ? monthlyObj_()[month] || null : null;
+  const target = hit || (msh.getLastRow() + 1);
+  const mrow = [month, activity, JSON.stringify(urls), updatedAt, role === 'admin' ? 'admin' : 'teacher'];
+  msh.getRange(target, 1, 1, MONTHLY_HEAD.length).setNumberFormat('@').setValues([mrow]);
+  auditLog_(role === 'admin' ? '담당자' : '선생님', role, '', month, before, { activity: activity.slice(0, 120), photos: urls.length }, '월간 보고 저장');
+  return json_({ ok: true, monthly: { month: month, activity: activity, photos: urls, updatedAt: updatedAt, by: role === 'admin' ? 'admin' : 'teacher' } });
+}
+
+/* ── 담당자 전용 ───────────────────────────── */
+function requireAdmin_(b) {
+  if (String(b.role || '') !== 'admin') return { ok: false, resp: err_('forbidden', '담당자 권한이 필요합니다.') };
+  if (!b.pin) return { ok: false, resp: err_('pin_empty', 'PIN을 입력해 주세요.') };
+  const v = verifyPin_('admin', String(b.pin));
+  if (!v.ok) return { ok: false, resp: pinErrJson_(v) };
+  return { ok: true };
+}
+function cleanSessions_(raw) {
+  const out = [];
+  const arr = Array.isArray(raw) ? raw : [];
+  for (let i = 0; i < arr.length; i++) {
+    const s = arr[i] || {};
+    const iv = s.in ? String(s.in).trim() : '';
+    const ov = s.out ? String(s.out).trim() : '';
+    if (!iv && !ov) continue;
+    if (iv && toMin_(iv) === null) return { error: '입실 시각 형식이 올바르지 않습니다.' };
+    if (ov && toMin_(ov) === null) return { error: '퇴실 시각 형식이 올바르지 않습니다.' };
+    if (iv && ov && toMin_(ov) < toMin_(iv)) return { error: '퇴실 시각이 입실 시각보다 빠릅니다.' };
+    out.push({ in: iv || null, out: ov || null });
+  }
+  return { sessions: out };
+}
+function actionAdminUpsert_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const ds = String(b.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return err_('bad_date', '날짜 형식이 올바르지 않습니다.');
+  const artistId = String(b.artistId || '');
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  const reason = String(b.reason || '').trim();
+  if (!reason) return err_('reason_required', '수정 사유를 입력해 주세요.');
+  const r = b.record || {};
+  const status = String(r.status || 'ok');
+  if (VALID_STATUSES.indexOf(status) < 0) return err_('bad_status', '상태 값이 올바르지 않습니다.');
+  let sessions = [];
+  if (OFF_STATUSES.indexOf(status) < 0) {
+    const cs = cleanSessions_(r.sessions);
+    if (cs.error) return err_('bad_time', cs.error);
+    sessions = cs.sessions;
+    if ((status === 'ok' || status === 'early') && (!sessions.length || !sessions[0].in)) {
+      return err_('bad_time', '입실 시각을 입력해 주세요. (미이용·사유 인정은 상태에서 선택)');
+    }
+    if (status === 'early' && !sessions[sessions.length - 1].out) {
+      return err_('bad_time', '일찍 퇴실한 기록은 퇴실 시각을 함께 입력해 주세요.');
+    }
+  }
+  const before = getRec_(ds, artistId);
+  const activeBefore = (before && !before.deleted) ? before : null;
+  const rec = {
+    status: status,
+    sessions: sessions,
+    in: sessions.length ? (sessions[0].in || null) : null,
+    out: sessions.length ? (sessions[sessions.length - 1].out || null) : null,
+    reasons: Array.isArray(r.reasons) ? r.reasons : (activeBefore ? activeBefore.reasons : []),
+    note: String(r.note || '').slice(0, 200),
+    by: String(r.by || 'admin'),
+    photo: (activeBefore && activeBefore.photo) ? activeBefore.photo : null,
+    updatedAt: isoNow_(),
+    deleted: false
+  };
+  writeRecord_(ds, artistId, rec);
+  auditLog_('담당자', 'admin', artistId, ds, activeBefore, rec, reason);
+  return json_({ ok: true, record: rec });
+}
+function actionAdminDelete_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const ds = String(b.date || '');
+  const artistId = String(b.artistId || '');
+  const reason = String(b.reason || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return err_('bad_date', '날짜 형식이 올바르지 않습니다.');
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  if (!reason) return err_('reason_required', '삭제 사유를 입력해 주세요.');
+  const before = getRec_(ds, artistId);
+  if (!before || before.deleted) return err_('not_found', '삭제할 기록이 없습니다.');
+  const rec = Object.assign({}, before, { deleted: true, updatedAt: isoNow_() });
+  writeRecord_(ds, artistId, rec);
+  auditLog_('담당자', 'admin', artistId, ds, before, rec, reason);
+  return json_({ ok: true, record: rec });
+}
+function actionAdminRestore_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const ds = String(b.date || '');
+  const artistId = String(b.artistId || '');
+  const reason = String(b.reason || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return err_('bad_date', '날짜 형식이 올바르지 않습니다.');
+  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
+  if (!reason) return err_('reason_required', '복구 사유를 입력해 주세요.');
+  const before = getRec_(ds, artistId);
+  if (!before || !before.deleted) return err_('not_found', '복구할 삭제 기록이 없습니다.');
+  const rec = Object.assign({}, before, { deleted: false, updatedAt: isoNow_() });
+  writeRecord_(ds, artistId, rec);
+  auditLog_('담당자', 'admin', artistId, ds, before, rec, reason);
+  return json_({ ok: true, record: rec });
+}
+function actionAdminAddHoliday_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const ds = String(b.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return err_('bad_date', '날짜 형식이 올바르지 않습니다.');
+  const name = String(b.name || '').trim().slice(0, 60);
+  if (!name) return err_('bad_name', '휴일 이름을 입력해 주세요.');
+  const type = String(b.type || 'org') === 'public' ? 'public' : 'org';
+  const hs = readHolidays_();
+  if (hs.some(function (h) { return h.date === ds; })) return err_('exists', '이미 등록된 날짜입니다.');
+  const sh = ss_().getSheetByName(HOLIDAY_SHEET);
+  sh.getRange(sh.getLastRow() + 1, 1, 1, HOLIDAY_HEAD.length).setNumberFormat('@').setValues([[ds, name, type, isoNow_()]]);
+  auditLog_('담당자', 'admin', '', ds, null, { date: ds, name: name, type: type }, String(b.reason || '휴일 추가'));
+  return json_({ ok: true, holidays: readHolidays_() });
+}
+function actionAdminDeleteHoliday_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const ds = String(b.date || '');
+  const sh = ss_().getSheetByName(HOLIDAY_SHEET);
+  const v = sh.getDataRange().getValues();
+  const map = headerMap_(sh);
+  let before = null, hit = 0;
+  for (let i = 1; i < v.length; i++) {
+    if (dateStr_(v[i][map['date']]) === ds) {
+      before = { date: ds, name: String(v[i][map['name']] || ''), type: String(v[i][map['type']] || 'public') };
+      hit = i + 1;
+      break;
+    }
+  }
+  if (!hit) return err_('not_found', '해당 날짜의 휴일이 없습니다.');
+  sh.deleteRow(hit);
+  auditLog_('담당자', 'admin', '', ds, before, null, String(b.reason || '휴일 삭제'));
+  return json_({ ok: true, holidays: readHolidays_() });
+}
+function actionReplace_(b) {
+  const a = requireAdmin_(b);
+  if (!a.ok) return a.resp;
+  const records = b.records;
+  if (!records || typeof records !== 'object' || Array.isArray(records)) return err_('bad_records', '복원할 기록 형식이 올바르지 않습니다.');
+  const ss = ss_();
+  const rsh = ss.getSheetByName(SHEET);
+  const vals = rsh.getDataRange().getValues();
+  const previousCount = Math.max(vals.length - 1, 0);
+  const stamp = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss');
+  const backupName = 'backup_' + stamp;
+  const bsh = ss.insertSheet(backupName);
+  if (vals.length) bsh.getRange(1, 1, vals.length, vals[0].length).setNumberFormat('@').setValues(vals);
+  try { bsh.setFrozenRows(1); } catch (e) {}
+  const rows = [];
+  Object.keys(records).sort().forEach(function (ds) {
+    const day = records[ds] || {};
+    Object.keys(day).forEach(function (id) {
+      const rec = day[id];
+      if (!rec) return;
+      const r = Object.assign({}, rec);
+      if (!r.updatedAt) r.updatedAt = isoNow_();
+      rows.push(recordRow_(ds, id, r));
+    });
+  });
+  rsh.clear();
+  rsh.getRange(1, 1, 1, HEAD.length).setNumberFormat('@').setValues([HEAD]);
+  if (rows.length) rsh.getRange(2, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
+  auditLog_('담당자', 'admin', '', '', { count: previousCount }, { count: rows.length, backupSheet: backupName }, 'JSON 복원');
+  return json_({ ok: true, count: rows.length, previousCount: previousCount, backupSheet: backupName });
+}
