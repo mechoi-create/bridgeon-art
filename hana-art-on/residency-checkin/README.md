@@ -173,11 +173,11 @@ const CONFIG = {
 
 > v8에서 작가 PIN 전용이던 `verifyPin` · `adminSetPin` · `adminResetPin`은 서버·화면에서 모두 제거했습니다. (`pins` 시트의 `admin`·`teacher` 해시 행은 그대로)`
 
-## 배포 현황 (2026-12-30)
+## 배포 현황 (2026-12-31, v8)
 
-- **GitHub Pages**: 커밋 `2738006`(v6 본체) → `177b7e1`(잠금 해제 1회 호출·`확인 중…`) → `ef5ba9c`(모바일 수정 창 세로 배치, 최종 HEAD). Pages runs: `52770474473`, `52772766432`, `52773532510` 모두 completed/success
-- **Apps Script 프로젝트**: `19sE9feLuLKkQVRJeqZH0IIZUrxzxKXUcEplKK8zg6p3DOI7Bq4TYQqxV` · 배포 ID `AKfycbyKPHIEKYHg0xbUX46tds95TE7bj876mRfJ07qDBpzZZbtrJc8SR8JrK9st4xIzdCgS` · **버전 3 (2026. 12. 30. 오후 11:26)** · 실행 계정 `mechoi@miral.org` · 액세스 모든 사용자
-- **검증 스크립트**: `scripts/verify_residency_checkin_v6.py` · 결과 JSON `downloads/hana-residency-checkin-261230-v6/verify_v6_results.json`
+- **GitHub Pages**: v7 커밋 `9cb6b57` 위에 v8 커밋 `1dbe3db`(index.html·README) → 임시 텍스트 파일 제거 `bd2d165`(최종 HEAD). v8 Pages runs: `52882598635`(2a5fc35, success) · `52882930447`(bd2d165, completed/success). 이전 v6: `2738006` → `177b7e1` → `ef5ba9c` → `c3e2700` 모두 success
+- **Apps Script 프로젝트**: `19sE9feLuLKkQVRJeqZH0IIZUrxzxKXUcEplKK8zg6p3DOI7Bq4TYQqxV` · 배포 ID `AKfycbyKPHIEKYHg0xbUX46tds95TE7bj876mRfJ07qDBpzZZbtrJc8SR8JrK9st4xIzdCgS` · **버전 4 (2026. 12. 31. 오전 10:59)** — Code.gs v7(작가 PIN 제거) · `/exec` URL 유지 · 실행 계정 `mechoi@miral.org` · 액세스 모든 사용자. 이전: 버전 3 (2026. 12. 30. 오후 11:26)
+- **검증 스크립트**: `scripts/verify_residency_checkin_v8.py` · 결과 JSON `downloads/hana-residency-checkin-261230-v6/verify_v8_results.json` (98/98 PASS)
 
 ## Code.gs (v7 — Apps Script 편집기와 동일 · 배포 버전 4)
 
@@ -1069,6 +1069,28 @@ function actionReplace_(b) {
 `QR_ROWS`는 `CONFIG.LIVE_URL`을 `qrcode`(Python) ERROR_CORRECT_M·border 4로 만든 45×45 매트릭스입니다. 주소가 바뀌면 매트릭스를 다시 만들어 `QR_ROWS`와 `qr-checkin.png`를 교체합니다.
 
 ## 검증 기록
+
+### 2026-12-31 v8 — 작가 개인 PIN 제거 — **98건 전부 통과 (실패 0)**
+
+대상: GitHub Pages 라이브 `https://mechoi-create.github.io/bridgeon-art/hana-art-on/residency-checkin/` (커밋 `bd2d165`, Pages run `52882930447` success) · Apps Script 배포 v4 · 402×900 & 1440×900 · 스크립트 `scripts/verify_residency_checkin_v8.py` · 결과 `downloads/hana-residency-checkin-261230-v6/verify_v8_results.json`
+
+| # | 테스트 | 결과 (증거 요약) |
+| --- | --- | --- |
+| T0 | 랜딩 카드(이름·상태 배지·오늘 입·퇴실 시각) · PIN 입력 칸 0 | PASS 8 — 카드 8장 `작가 1 | 오늘 입실 전 | 출석 전` · `#artistGrid input` 0 · 랜딩에 `PIN` 문구 0 · `비밀번호 없이 누르면 됩니다` · `#ciPinGate`/`#ciPinInput` DOM 0건 |
+| T1 | 작가 카드 클릭 → PIN 없이 바로 체크인 창 | PASS 9 — `#checkinModal input` 0 · `#ciAuthed`·`#ciProgress`(이번 주·이번 달 일수·이번 달 시간) 즉시 노출 · `입실하기` 활성·`퇴실하기` 비활성 · 스크린샷 `v8-live-no-pin-402.png` |
+| T2 | 입실·퇴실·5분 되돌리기(입실 취소·퇴실 취소)·재입실·2시간 미만 확인창 | PASS 25 — 입실 완료→3초 자동 닫힘→카드 `입실 10:05 · 퇴실 전 | 작업 중 10:05` · `5분 00초 남음` 되돌리기로 `출석 전` 복귀·기록 삭제 · 10:30 퇴실 확인창 문구 정확 일치→`퇴실 완료 10:30`+`2시간 미만` · 퇴실 취소→`작업 중` 복귀 · 12:30 퇴실은 확인창 없이 `퇴실 완료 12:30`·인정 145분(O) · `다시 입실하기`→세션 2개 |
+| T3 | 예시 데이터 95건 · 휴일·PIN 관리 탭에서 작가 PIN 섹션 제거 · 달성 현황 3칸 == 공통 집계 | PASS 6 — `#pinTable` 0·`작가 개인 PIN 관리` 없음·`#setPinModal` 0 · `담당자·선생님 PIN` 안내 카드 · 3칸 `4/3일·12/12일·71.7/30시간` = `weekStats`/`calcMonthStats` |
+| T4 | 담당자(`0715`)·선생님(`2027`) PIN 잠금 유지 | PASS 10 — 잘못된 PIN 거부·맞는 PIN 통과·잠금 동작 |
+| T5 | 비로그인 화면 `빠른 연결` 노출 0 · 금지 용어 0 | PASS 4 — `#adminQuickLinks` 숨김·`빠른 연결` 문구/링크 0 · `지각·조퇴·결석·병가·공결` 0 |
+| T6 | 금지 용어: 월별·CSV 3종·A4 인쇄 2종·QR 포스터 + 포스터 작가 PIN 문구 0 | PASS 9 — `조퇴·결석·병가·공결·지각` 0건 · 포스터 `PIN` 0·`내 이름을 눌러` 안내 |
+| T7 | 1440×900 카드 클릭 → PIN 없이 체크인 창 · 가로 넘침 0 | PASS 3 — sw=1440=cw |
+| T8 | 402×900 전 화면·체크인 창 가로 넘침 0 | PASS 9 — 랜딩·담당자 7패널·체크인 창 모두 sw=402=cw |
+| T9 | 콘솔·페이지 오류 0 · 테스트 모드에서 운영 Apps Script 요청 0 | PASS 2 — errors `[]` · `script.google.com` 요청 0건 |
+| P1–P3 | 운영 사이트(no `?test=1`) 읽기 전용 | PASS 11 — `GET meta`+`POST publicBoard`만(저장 요청 0건) · 카드 클릭 → PIN 입력 0으로 체크인 창 열림 · 기간 외 안내(`레지던시 운영 기간(2027-02-01~2027-12-31) 전입니다…`) 모달 표시·입실/퇴실 버튼 비활성 · 카드 배지 `출석 전` · 402px 넘침 0 · 콘솔 오류 0 · 스크린샷 `v8-live-prod-no-pin-402.png` |
+
+**서버(Apps Script v4) 라이브 확인**: `GET meta` ok(휴일 24·admin/teacher set true) · `POST publicBoard` → `{ok:true, today:'2026-12-31', records:{'2026-12-31':0}}` · `POST artistRecords {a1}` → ok·기록 0 · `POST checkin/checkout/undo {artistId:'a1'}`(PIN 없음) → `out_of_period`(PIN 오류 아님, 운영 기간 가드 동작) · `verifyPin`·`adminSetPin` → `unknown_action` · `listAll` admin(`0715`)·teacher(`2027`) ok(선생님 응답에 `audit` 없음).
+**운영 시트 최종 상태(검증 후, 변경 없음)**: `records` 헤더 1행 · `audit_logs` 헤더 1행 · `monthly_reports` 헤더 1행 · `pins` 3행(헤더 + `admin`·`teacher` 해시, 해시·타임스탬프 그대로) · `holidays` 헤더+24행 · 탭 5개 · `backup_*` 없음.
+**산출물**: `downloads/hana-residency-checkin-261230-v6/v8-live-no-pin-402.png`(라이브 `?test=1` 모달) · `v8-live-prod-no-pin-402.png`(라이브 운영 모드) · `v8-local-no-pin-402.png` · `verify_v8_results.json`.
 
 ### 2026-12-30 v6 — 보안·정산 고도화 — **114건 전부 통과 (실패 0)**
 
