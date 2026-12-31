@@ -1,10 +1,12 @@
-# 2027 하나 아트 ON · 레지던시 QR 출석부 (v6)
+# 2027 하나 아트 ON · 레지던시 QR 출석부 (v8)
 
 **주소**: https://mechoi-create.github.io/bridgeon-art/hana-art-on/residency-checkin/
 **파일**: `hana-art-on/residency-checkin/index.html` (단일 HTML — 빌드·설치 없음), `qr-checkin.png` (같은 주소의 QR 정적 PNG), `README.md`
 **대상**: 2027 「하나 아트 ON」 레지던시 창작공간 — 압구정 조형연구원 2층(람 조형연구소, 서울 강남구 압구정로28길 22-9 · 압구정역 4번 출구 도보 5분), 운영 기간 **2027-02-01 ~ 2027-12-31**, 평일 **10:00~16:00**, 참여작가 **8명**
-**연동**: Apps Script 웹 앱(배포 v3) + Google 시트 `15YnXESZ1fDIYdzYqdS21-eS1xsx_J37PyTHnBaapNHU` (mechoi@miral.org)
-**검증 스크립트**: `scripts/verify_residency_checkin_v6.py` — 2026-12-30 라이브 114건 전부 통과 (아래 「검증 기록」)
+**연동**: Apps Script 웹 앱(배포 v4) + Google 시트 `15YnXESZ1fDIYdzYqdS21-eS1xsx_J37PyTHnBaapNHU` (mechoi@miral.org)
+**검증 스크립트**: `scripts/verify_residency_checkin_v8.py` — 2026-12-31 라이브 검증 (아래 「검증 기록」)
+
+> **v8 (2026-12-31) 작가 개인 PIN 제거**: 작가·보호자 출석 체크에서 개인 4자리 PIN 입력 단계를 **완전히 제거**했습니다. 이름 카드를 누르면 PIN 없이 **바로** 체크인 창(`입실하기`/`퇴실하기`, 본인 달성 현황 3칸, 5분 되돌리기)이 열리고, 메인 카드에 오늘 상태 배지(`출석 전`/`작업 중`/`퇴실 완료`/`사유 인정`/`미이용`/`퇴실 누락`)와 오늘 입·퇴실 시각이 바로 보입니다. `휴일·PIN 관리` 탭의 작가 개인 PIN 설정 섹션은 없앴습니다. **담당자 모드(`0715`)·선생님 월간 보고(`2027`) PIN 잠금은 그대로 유지**합니다. Apps Script **버전 4** 배포 — `publicBoard`·`artistRecords` 추가, `checkin`·`checkout`·`undo`에서 작가 PIN 검증 제거(담당자·선생님 PIN 해시·시트 구조·기존 데이터 무변경). 검증 `scripts/verify_residency_checkin_v8.py`.
 
 > **v7 (2026-12-31) 용어 단순화**: 담당자 수정 창·범례·통계 라벨을 레지던시 공간에 맞는 말로 통일 — **`정상 이용`**(`ok`) · **`사유 인정(병원·전시 등)`**(`excused`, 기존 `sick` 기록 포함) · **`미이용`**(`absent`). 월별 셀 기호는 `사`. 기존 `sick`·`early` 저장값은 그대로 표시·집계(`early`는 `정상 이용`으로 표시). 검증 `scripts/verify_residency_checkin_v7.py`.
 
@@ -43,14 +45,14 @@
 
 | 역할 | PIN | 할 수 있는 것 |
 | --- | --- | --- |
-| 작가 본인 | **개인 PIN 4자리**(담당자가 설정·초기화) | 이름 카드 → PIN → 본인 입실·퇴실·다시 입실·5분 되돌리기, 본인 달성 현황(임시값·`퇴실 후 확정`). 다른 작가의 PIN으로는 입실·퇴실·되돌리기 모두 불가 |
+| 작가·보호자 | **개인 PIN 없음** | 이름 카드 → 바로 체크인 창: 본인 입실·퇴실·다시 입실·5분 되돌리기, 본인 달성 현황(임시값·`퇴실 후 확정`). 메인 카드에 오늘 상태 배지·입·퇴실 시각 표시 |
 | 현장 담당 선생님 | `2027` | 월간 보고(작업 사진 최대 3장 + 이달의 주요 활동) 작성, 월별 출석 통계 읽기 전용, 인쇄/PDF·CSV. 출석 수정·삭제 불가(화면·서버 모두) |
 | 담당자 (미은 간사) | `0715` | 오늘 현황 · 월별 출석부(지난 날짜 정정·사유 필수) · 휴일·PIN 관리 · 삭제 기록·복구 · 수정 이력 · 백업/복원 · QR 포스터 · 문의 안내(연락처) |
 
-- 담당자·선생님 PIN도 서버 `pins` 시트에 **해시**로만 저장(최초 시드 `STAFF_SEED`는 서버 코드에만 존재, 값은 기존과 동일하게 동작).
+- 담당자(`0715`)·선생님(`2027`) PIN은 서버 `pins` 시트에 **해시**로만 저장(최초 시드 `STAFF_SEED`는 서버 코드에만 존재, 값은 기존과 동일하게 동작). 작가 PIN 행은 없습니다.
 - PIN 5회 연속 오류 → **5분 잠금**. 잠금 중에는 맞는 PIN도 거부. 담당자·선생님도 5회 오류 잠금이 적용됩니다.
 - 담당자 모드·선생님 보고 모두 **10분(600초) 미사용 시 자동 잠금**(활동 감지 시 타이머 초기화).
-- PIN 입력 전 비공개 원칙: 첫 화면 카드 = 이름 + `PIN 입력 후 확인`. 서버의 비인증 응답(`?action=meta`/`list`)에는 `holidays`·`pinSet`(설정/잠김 여부)·`serverTime`만 있고 출결 데이터는 없습니다.
+- 메인 화면(비로그인)에는 작가 이름과 **오늘 상태 배지·오늘 입·퇴실 시각**만 보입니다(`publicBoard`). 본인 달성 현황 3칸은 체크인 창을 열 때 `artistRecords`로 그 작가의 기록만 불러 계산합니다. 담당자 실명·연락처는 담당자 모드에서만 표시합니다.
 
 ## 집계 기준 (단일 공통 함수)
 
@@ -74,14 +76,14 @@
 
 1. **출석 체크 (기본 탭)**
    - 운영 안내 배너(`#opNotice`) — 운영 기간 전/후, 주말, 공휴일·휴무일(이름), 운영 시간 외를 안내하고 입실 버튼 비활성
-   - 작가 카드 8개: 이름 + `PIN 입력 후 확인` (PIN 전에는 상태 없음)
-   - 카드 탭 → **개인 PIN 4자리 입력** → 통과 시에만 본인 화면: 오늘 상태, `이번 주 X/3일 · 이번 달 Y/12일 · 이번 달 Z/30시간`(작업 중이면 임시값+`퇴실 후 확정`), `입실하기`/`퇴실하기`/`다시 입실하기`, 5분 되돌리기(본인 PIN 인증 세션에서만)
+   - 작가 카드 8개: 이름 + **오늘 상태 배지**(`출석 전`/`작업 중 HH:MM`/`퇴실 완료 HH:MM`/`사유 인정`/`미이용`/`퇴실 누락`) + **오늘 입·퇴실 시각**(`입실 HH:MM · 퇴실 HH:MM`/`퇴실 전`/`오늘 입실 전`)
+   - 카드 탭 → **PIN 입력 없이 바로** 체크인 창: 오늘 상태, `이번 주 X/3일 · 이번 달 Y/12일 · 이번 달 Z/30시간`(작업 중이면 임시값+`퇴실 후 확정`), `입실하기`/`퇴실하기`/`다시 입실하기`, 5분 되돌리기
    - 2시간 미만에서 퇴실 시 확인창: `아직 2시간이 안 됐어요. 지금 퇴실하면 오늘은 출석으로 인정되지 않아요. 그래도 퇴실할까요?`
    - 완료 안내는 모달 상단 인라인(되돌리기 버튼·안내문을 가리지 않음)
 2. **담당자 모드 (`0715`)** — 탭 7개(모바일 402px에서 2줄 wrap)
    - **오늘 현황**: KPI + 오늘 표(입실·퇴실·인정 체류·상태·이번 주·이번 달·체크 주체·사유·메모·수정) + `오늘 현황 CSV` + 문의 안내(연락처)
    - **월별 출석부**: 작가 8명 × 평일 매트릭스(앞쪽 고정 열: 인정일·월시간·2시간 미만·공결/병가·주3일 달성, 날짜 셀은 가로 스크롤). 셀 기호 `O` 인정일 · `미` 2시간 미만 · `누` 퇴실 누락(담당자 정정 대상) · `공` 공결·병가 · `휴` 공휴일·휴무일 · `-` 미래 · `·` 오늘 · 빈칸 미이용. **지난 날짜 셀 클릭 → 수정**(입실·퇴실 세션 추가, 상태, 체크 주체, 메모, **수정 사유 필수**) / `기록 삭제(보관)`. `월별 출석부 CSV` · `🖨 A4 월별 출석부 + 사진 인쇄/PDF`(2쪽)
-   - **휴일·PIN 관리**: 공휴일·기관 휴무일 추가/삭제, 작가별 PIN 설정·초기화(`설정됨`/`미설정`)
+   - **휴일·PIN 관리**: 공휴일·기관 휴무일 추가/삭제, 담당자·선생님 PIN 안내(작가 개인 PIN 설정 섹션 없음 · PIN 값은 화면에 표시하지 않음)
    - **삭제 기록·복구**: `deleted:true` 기록 목록 → 사유 입력 후 복구
    - **수정 이력**: `audit_logs`(수정 일시·수정자 구분·작가·날짜·수정 전 값·수정 후 값·사유) 열람
    - **백업·복원**: `JSON 백업` / `JSON 복원`(현재 건수 vs 복원 파일 건수 확인창 → 복원 직전 자동 백업 JSON 다운로드 + 서버 `backup_YYYYMMDD_HHmmss` 시트 보관) / 상태 배지 `Google 시트 연동됨`·`연결 오류` (Apps Script URL 비노출)
@@ -98,7 +100,7 @@
 - 진입: 주소 뒤 `?test=1` (담당자 PIN 모달/안내의 테스트 모드 링크에서도)
 - 상단 고정 대형 배너 **`🧪 테스트 모드 (운영 시트 미기록)`** + 날짜·시각 선택(기본 2027-02-18 10:05, 2027년 날짜 시뮬레이션)·시각 적용·지금(기본값)·테스트 기록 초기화
 - 저장은 전부 브라우저 `localStorage` 키 `hanaResidencyCheckin.test.v6` 버퍼로만 — 페이지는 Apps Script 서버에 **요청 자체를 보내지 않음**(검증에서 0건 확인)
-- **테스트 기본 PIN**(테스트 버퍼에만 해시로 저장, 운영 시트와 무관): 작가 `1111` · 담당자 `0715` · 선생님 `2027`
+- **테스트 기본 PIN**(테스트 버퍼에만 해시로 저장, 운영 시트와 무관): 담당자 `0715` · 선생님 `2027` — 작가는 PIN 없이 이름 카드 클릭으로 바로 입실·퇴실
 - 담당자 모드 「예시 출석 기록 채우기」: 2027년 2월 한 달 + 오늘 예시 95건
 
 ## CONFIG — index.html `<script>` 맨 위
@@ -146,28 +148,30 @@ const CONFIG = {
 | `records` | `date, artistId, status, in, out, reasons, note, by, photo, updatedAt, sessions, deleted` | `sessions` = JSON `[{in,out},…]`(다중 입퇴실), `deleted`=`true` 소프트 삭제. `in`=첫 입실, `out`=마지막 퇴실(호환용) |
 | `monthly_reports` | `month, activity, photos, updatedAt, by` | 선생님 월간 보고(사진 URL 배열 JSON) |
 | `holidays` | `date, name, type(public\|org), updatedAt` | 2027 법정공휴일 24일 시드 + 기관 휴무일 |
-| `pins` | `artist_id, salt, pin_hash, fail_count, lock_until, updated_at` | **SHA-256(salt + ':' + PIN)** 해시만. 평문 없음. admin/teacher 행 시드 |
+| `pins` | `artist_id, salt, pin_hash, fail_count, lock_until, updated_at` | **SHA-256(salt + ':' + PIN)** 해시만. 평문 없음. `admin`·`teacher` 두 행만(작가 PIN 없음) |
 | `audit_logs` | `수정 일시, 수정자 구분, 작가, 날짜, 수정 전 값, 수정 후 값, 사유` | 작가 입퇴실·되돌리기, 담당자 수정·삭제·복구·휴일·PIN·복원 기록 |
 | `backup_YYYYMMDD_HHmmss` | records와 동일 | JSON 복원 직전 자동 생성(기존 기록 보관) |
 
 ## API (Apps Script 웹 앱 `/exec`, schema `hana-residency-checkin-v1`)
 
 **GET** `?schema=hana-residency-checkin-v1&action=meta` (또는 `action=list`)
-→ `{ ok:true, schema, serverTime, today, hhmm, holidays[], pinSet: {a1:{set,locked,lockUntil},…} }` — **출결 데이터 없음**. `action=listMonthly`는 비인증 거부.
+→ `{ ok:true, schema, serverTime, today, hhmm, holidays[], pinSet: {admin:{…}, teacher:{…}, …} }` — 메타만. `action=listMonthly`는 비인증 거부.
 
 **POST** `Content-Type: text/plain;charset=utf-8` body = `{schema, action, …}`
 
 | action | 인증 | 내용 |
 | --- | --- | --- |
-| `verifyPin` | 작가 PIN | 본인 `records`만 반환(오류: `pin_not_set`, `pin_wrong`+remaining, `locked`+remainingSec, `pin_empty`) |
+| `publicBoard` | 없음(공개) | 오늘 날짜의 전체 작가 기록만 반환 — 메인 카드 상태 배지·입·퇴실 시각 |
+| `artistRecords` | 없음(공개) | `{artistId}` 그 작가의 기록만 반환 — 체크인 창 달성 현황 3칸 계산 |
 | `verifyStaff` | 담당자/선생님 PIN | `{ok, role}` (화면은 잠금 해제 시 `listAll` 1회 호출로 대체) |
 | `listAll` | 담당자/선생님 PIN | records·monthly·holidays·pins메타(+admin은 audit·contact) |
-| `checkin` / `checkout` / `undo`(kind `in`\|`out`) | 작가 PIN | 서버가 KST 운영 기간·요일·휴일·허용 시간 재검증 후 기록. `undo`는 `updatedAt` 기준 5분 이내 |
+| `checkin` / `checkout` / `undo`(kind `in`\|`out`) | 없음(작가 PIN 없음) | `{artistId, …}` 서버가 KST 운영 기간·요일·휴일·허용 시간 재검증 후 기록. `undo`는 `updatedAt` 기준 5분 이내 |
 | `upsertMonthly` | 선생님/담당자 PIN | 월간 보고 저장(사진 dataURL → Drive 업로드) |
 | `adminUpsert` / `adminDelete` / `adminRestore` | 담당자 PIN + `reason` | 기록 수정 / 소프트 삭제 / 복구 (사유 없으면 `reason_required`) |
 | `adminAddHoliday` / `adminDeleteHoliday` | 담당자 PIN | 휴일 추가/삭제 |
-| `adminSetPin`(newPin) / `adminResetPin` | 담당자 PIN | 작가 PIN 설정 / 초기화 |
 | `replace` | 담당자 PIN | JSON 복원 — 직전 기록을 `backup_YYYYMMDD_HHmmss` 시트에 보관 후 교체 |
+
+> v8에서 작가 PIN 전용이던 `verifyPin` · `adminSetPin` · `adminResetPin`은 서버·화면에서 모두 제거했습니다. (`pins` 시트의 `admin`·`teacher` 해시 행은 그대로)`
 
 ## 배포 현황 (2026-12-30)
 
@@ -175,13 +179,14 @@ const CONFIG = {
 - **Apps Script 프로젝트**: `19sE9feLuLKkQVRJeqZH0IIZUrxzxKXUcEplKK8zg6p3DOI7Bq4TYQqxV` · 배포 ID `AKfycbyKPHIEKYHg0xbUX46tds95TE7bj876mRfJ07qDBpzZZbtrJc8SR8JrK9st4xIzdCgS` · **버전 3 (2026. 12. 30. 오후 11:26)** · 실행 계정 `mechoi@miral.org` · 액세스 모든 사용자
 - **검증 스크립트**: `scripts/verify_residency_checkin_v6.py` · 결과 JSON `downloads/hana-residency-checkin-261230-v6/verify_v6_results.json`
 
-## Code.gs (v6 — Apps Script 편집기와 동일)
+## Code.gs (v7 — Apps Script 편집기와 동일 · 배포 버전 4)
 
 ```javascript
-/** 2027 하나 아트 ON · 레지던시 출석부 — Apps Script (Code.gs) v6
+/** 2027 하나 아트 ON · 레지던시 출석부 — Apps Script (Code.gs) v7
  *  운영 기간 2027-02-01 ~ 2027-12-31, 평일 10:00~16:00 (KST)
  *   - 입실 허용 09:50~16:59 / 퇴실·되돌리기 허용 09:50~17:00 / 인정 구간 10:00~16:00
- *   - 개인 PIN: SHA-256 + salt 해시(pins 시트) · 5회 연속 오류 시 5분 잠금 · 서버 측 검증
+ *   - 작가·보호자 출석 체크: 개인 PIN 없음 — 이름 카드 → 바로 입실·퇴실·되돌리기 (publicBoard / artistRecords / checkin / checkout / undo)
+ *   - 담당자·선생님 PIN만 SHA-256 + salt 해시(pins 시트) · 5회 연속 오류 시 5분 잠금 · 서버 측 검증
  *   - records: sessions(JSON [{in,out}]) · deleted(소프트 삭제) · audit_logs · holidays
  *  기준: 하루 합산 인정 체류 2시간(120분) 이상 = 인정일(O) · 주 3일 / 월 12일 / 월 30시간(인정일의 인정 시간만 합산)
 
@@ -696,7 +701,8 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.schema !== SCHEMA) return err_('schema_mismatch', '스키마가 맞지 않습니다.');
     const action = String(body.action || '');
-    if (action === 'verifyPin') return actionVerifyPin_(body);
+    if (action === 'publicBoard') return actionPublicBoard_(body);
+    if (action === 'artistRecords') return actionArtistRecords_(body);
     if (action === 'verifyStaff') return actionVerifyStaff_(body);
     if (action === 'listAll') return actionListAll_(body);
     if (action === 'checkin') return actionCheckin_(body);
@@ -708,8 +714,6 @@ function doPost(e) {
     if (action === 'adminRestore') return actionAdminRestore_(body);
     if (action === 'adminAddHoliday') return actionAdminAddHoliday_(body);
     if (action === 'adminDeleteHoliday') return actionAdminDeleteHoliday_(body);
-    if (action === 'adminSetPin') return actionAdminSetPin_(body);
-    if (action === 'adminResetPin') return actionAdminResetPin_(body);
     if (action === 'replace') return actionReplace_(body);
     return err_('unknown_action', '알 수 없는 요청입니다.');
   } catch (err) {
@@ -719,13 +723,17 @@ function doPost(e) {
   }
 }
 
-/* ── 작가 PIN 검증 + 본인 기록만 반환 ────────── */
-function actionVerifyPin_(b) {
+/* ── 작가 공개 조회 (개인 PIN 없음) ─────────── */
+function actionPublicBoard_(b) {
+  const all = readRecords_();
+  const today = kstToday_(new Date());
+  const out = {};
+  out[today] = all[today] || {};
+  return json_({ ok: true, today: today, hhmm: kstHHMM_(new Date()), records: out, serverTime: new Date().toISOString() });
+}
+function actionArtistRecords_(b) {
   const artistId = String(b.artistId || '').trim();
   if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  if (!b.pin) return err_('pin_empty', 'PIN 4자리를 입력해 주세요.');
-  const v = verifyPin_(artistId, String(b.pin));
-  if (!v.ok) return pinErrJson_(v);
   const all = readRecords_();
   const records = {};
   Object.keys(all).forEach(function (ds) {
@@ -770,12 +778,10 @@ function actionCheckin_(b) {
   const g = guardWindow_('checkin');
   if (!g.ok) return err_(g.code, g.message);
   if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  const v = verifyPin_(artistId, String(b.pin || ''));
-  if (!v.ok) return pinErrJson_(v);
   const before = getRec_(g.today, artistId);
   const activeBefore = (before && !before.deleted) ? before : null;
   if (activeBefore && OFF_STATUSES.indexOf(activeBefore.status) >= 0) {
-    return err_('off_status', '오늘은 병가·공결로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요.');
+    return err_('off_status', '오늘은 사유 인정·미이용 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요.');
   }
   const rec = activeBefore ? Object.assign({}, activeBefore) : { status: 'ok', sessions: [], reasons: [], note: '', by: 'self', photo: null };
   const sessions = (rec.sessions || []).slice();
@@ -798,8 +804,6 @@ function actionCheckout_(b) {
   const g = guardWindow_('checkout');
   if (!g.ok) return err_(g.code, g.message);
   if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  const v = verifyPin_(artistId, String(b.pin || ''));
-  if (!v.ok) return pinErrJson_(v);
   const before = getRec_(g.today, artistId);
   if (!before || before.deleted) return err_('not_in', '오늘 입실 기록이 없습니다.');
   const sessions = (before.sessions || []).slice();
@@ -819,8 +823,6 @@ function actionUndo_(b) {
   const g = guardWindow_('undo');
   if (!g.ok) return err_(g.code, g.message);
   if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  const v = verifyPin_(artistId, String(b.pin || ''));
-  if (!v.ok) return pinErrJson_(v);
   const before = getRec_(g.today, artistId);
   if (!before || before.deleted) return err_('not_in', '되돌릴 기록이 없습니다.');
   const updatedMs = before.updatedAt ? Date.parse(before.updatedAt) : 0;
@@ -938,10 +940,10 @@ function actionAdminUpsert_(b) {
     if (cs.error) return err_('bad_time', cs.error);
     sessions = cs.sessions;
     if ((status === 'ok' || status === 'early') && (!sessions.length || !sessions[0].in)) {
-      return err_('bad_time', '입실 시각을 입력해 주세요. (결석·병가·공결은 상태에서 선택)');
+      return err_('bad_time', '입실 시각을 입력해 주세요. (미이용·사유 인정은 상태에서 선택)');
     }
     if (status === 'early' && !sessions[sessions.length - 1].out) {
-      return err_('bad_time', '조퇴는 퇴실 시각을 함께 입력해 주세요.');
+      return err_('bad_time', '일찍 퇴실한 기록은 퇴실 시각을 함께 입력해 주세요.');
     }
   }
   const before = getRec_(ds, artistId);
@@ -1028,30 +1030,6 @@ function actionAdminDeleteHoliday_(b) {
   sh.deleteRow(hit);
   auditLog_('담당자', 'admin', '', ds, before, null, String(b.reason || '휴일 삭제'));
   return json_({ ok: true, holidays: readHolidays_() });
-}
-function actionAdminSetPin_(b) {
-  const a = requireAdmin_(b);
-  if (!a.ok) return a.resp;
-  const artistId = String(b.artistId || '');
-  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  const pin = String(b.newPin || '');
-  if (!/^\d{4}$/.test(pin)) return err_('pin_format', 'PIN은 숫자 4자리로 입력해 주세요.');
-  const pins = readPins_();
-  const beforeState = (pins[artistId] && pins[artistId].hash) ? '설정됨' : '미설정';
-  setPinRow_(artistId, pin);
-  auditLog_('담당자', 'admin', artistId, '', { pin: beforeState }, { pin: '설정됨' }, '개인 PIN 설정');
-  return json_({ ok: true });
-}
-function actionAdminResetPin_(b) {
-  const a = requireAdmin_(b);
-  if (!a.ok) return a.resp;
-  const artistId = String(b.artistId || '');
-  if (ARTIST_IDS.indexOf(artistId) < 0) return err_('bad_artist', '알 수 없는 작가입니다.');
-  const pins = readPins_();
-  const beforeState = (pins[artistId] && pins[artistId].hash) ? '설정됨' : '미설정';
-  clearPinRow_(artistId);
-  auditLog_('담당자', 'admin', artistId, '', { pin: beforeState }, { pin: '초기화(미설정)' }, '개인 PIN 초기화');
-  return json_({ ok: true });
 }
 function actionReplace_(b) {
   const a = requireAdmin_(b);

@@ -109,20 +109,35 @@ body.test-mode .topbar{top:50px}
 .note-line{font-size:11.5px; color:var(--muted); background:#F8FAFC; border:1px dashed var(--border-2); border-radius:10px; padding:7px 11px; margin-bottom:14px}
 .note-line.amber{background:var(--amber-50); border-color:var(--amber-200); color:#92400E}
 
-/* ── Artist cards (비인증: 이름만) ───────── */
+/* ── Artist cards (이름 카드 → 바로 입실·퇴실, 개인 PIN 없음) ───────── */
 .artist-grid{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px}
 @media (max-width:860px){ .artist-grid{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px} }
-.artist-card{appearance:none; text-align:left; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-height:136px; padding:14px 14px 13px; background:#fff; border:2px solid var(--border); border-radius:18px; box-shadow:0 1px 2px rgba(15,23,42,.04); transition:transform .08s, border-color .15s, box-shadow .15s; font-family:inherit; color:var(--ink)}
+.artist-card{appearance:none; text-align:left; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:136px; padding:14px 14px 13px; background:#fff; border:2px solid var(--border); border-radius:18px; box-shadow:0 1px 2px rgba(15,23,42,.04); transition:transform .08s, border-color .15s, box-shadow .15s; font-family:inherit; color:var(--ink)}
 .artist-card:hover{border-color:var(--emerald-200); box-shadow:0 4px 14px rgba(4,120,87,.10)}
 .artist-card:active{transform:scale(.985)}
+.artist-card.st-working{border-color:var(--emerald-200); background:linear-gradient(180deg,#fff 0%, #F0FDF7 100%)}
+.artist-card.st-done{border-color:var(--blue-200); background:linear-gradient(180deg,#fff 0%, #F3F8FF 100%)}
+.artist-card.st-off{border-color:var(--amber-200); background:linear-gradient(180deg,#fff 0%, #FFFBEB 100%)}
+.artist-card.st-missing{border-color:#FECACA; background:linear-gradient(180deg,#fff 0%, #FEF2F2 100%)}
 .ac-top{display:flex; align-items:center; justify-content:space-between; width:100%}
 .ac-avatar{width:36px; height:36px; border-radius:11px; background:var(--emerald-50); color:var(--emerald); font-weight:900; font-size:17px; display:grid; place-items:center; border:1px solid var(--emerald-100)}
-.ac-name{font-size:17px; font-weight:900; letter-spacing:-.01em; line-height:1.25; margin-top:2px}
+.st-done .ac-avatar{background:var(--blue-50); color:var(--blue); border-color:var(--blue-100)}
+.st-off .ac-avatar{background:var(--amber-100); color:#92400E; border-color:var(--amber-200)}
+.ac-tags{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end}
+.tag{display:inline-flex; align-items:center; font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 7px; line-height:1.1; white-space:nowrap}
+.tag-short{background:#F1F5F9; color:#64748B; border:1px solid #E2E8F0}
+.ac-name{font-size:17px; font-weight:900; letter-spacing:-.01em; line-height:1.25; margin-top:0}
+.ac-times{font-size:11.5px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums; line-height:1.35}
 .ac-badge{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; border-radius:999px; padding:4px 9px; background:#F3F4F6; color:var(--muted); margin-top:auto; white-space:nowrap}
 .ac-badge .dot{width:7px; height:7px; border-radius:50%; background:currentColor; display:inline-block}
+.st-working .ac-badge{background:var(--emerald); color:#fff}
+.st-done .ac-badge{background:var(--blue); color:#fff}
+.st-off .ac-badge{background:var(--amber-100); color:#92400E}
+.st-missing .ac-badge{background:var(--danger-bg); color:var(--danger)}
 @media (max-width:420px){
   .artist-card{min-height:124px; padding:12px}
   .ac-name{font-size:15.5px}
+  .ac-times{font-size:11px}
   .ac-badge{font-size:11px; padding:4px 8px}
 }
 
@@ -317,11 +332,7 @@ body.test-mode .topbar{top:50px}
 .field-error{font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-bg); border-radius:8px; padding:7px 10px; margin-top:8px}
 .ci-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid #F1F5F9}
 
-/* PIN gate (작가 개인 PIN) */
-.pin-gate{padding:2px 0 4px}
-.pin-gate-label{font-size:13.5px; font-weight:800; color:var(--ink-2); margin-bottom:2px}
-.pin-gate-sub{font-size:11.5px; color:var(--muted); line-height:1.5}
-.pin-lock{font-size:12.5px; font-weight:800; color:var(--danger); background:var(--danger-bg); border-radius:10px; padding:9px 11px; margin-top:10px; line-height:1.5}
+/* 담당자·선생님 PIN 모달 */
 .pin-input{width:100%; height:56px; margin-top:10px; text-align:center; font-size:28px; font-weight:900; letter-spacing:.3em; border:2px solid var(--border-2); border-radius:14px; font-family:inherit}
 .pin-input:focus{outline:none; border-color:var(--emerald-600); box-shadow:0 0 0 3px rgba(5,150,105,.14)}
 .pin-input:disabled{background:#F9FAFB; color:var(--muted-2)}
@@ -549,7 +560,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
       <div class="hero-main">
         <div class="hero-eyebrow">📍 압구정 조형연구원 2층 (람 조형연구소) · 운영 2027.2.1~12.31 평일 10:00~16:00 (공휴일 제외)</div>
         <h2 class="hero-title">오늘 출석 체크</h2>
-        <p class="hero-sub">아래에서 <b>본인 이름</b>을 누르고, <b>개인 PIN 4자리</b>를 입력한 뒤 <b>입실</b>·<b>퇴실</b> 버튼을 눌러 주세요.</p>
+        <p class="hero-sub">아래에서 <b>본인 이름</b>을 누르면 바로 <b>입실</b>·<b>퇴실</b> 버튼이 열립니다. 비밀번호 없이 누르면 됩니다.</p>
         <div class="hero-badges">
           <span class="pill pill-demo" id="heroDemoPill">데모 모드 · 실제 명단이 아닌 예시 명단입니다</span>
           <span class="pill pill-blue" id="realModePill" hidden>✓ Google 시트 자동 저장</span>
@@ -567,7 +578,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
 
     <div class="sec-head">
       <h2 class="sec-title">오늘의 작가 <span class="muted small" id="gridSummary"></span></h2>
-      <span class="muted small grid-hint">이름 카드를 누르고 개인 PIN을 입력하면 입실·퇴실 화면이 열립니다</span>
+      <span class="muted small grid-hint">이름 카드를 누르면 바로 입실·퇴실 화면이 열립니다</span>
     </div>
     <div id="artistGrid" class="artist-grid"></div>
   </section>
@@ -708,9 +719,8 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
         <div class="table-wrap" style="margin-top:10px"><table class="mini-tbl" id="holidayTable"></table></div>
       </div>
       <div class="card">
-        <div class="sec-head"><h3 class="sec-title">🔑 작가 개인 PIN 관리</h3><span class="muted small">숫자 4자리 · SHA-256+salt 해시로만 저장(평문 저장 안 함)</span></div>
-        <div class="table-wrap"><table class="mini-tbl" id="pinTable"></table></div>
-        <p class="field-hint">첫 화면에는 작가 이름만 보이고, 개인 PIN 인증을 통과해야 입실·퇴실 시각과 달성 현황이 보입니다. 5회 연속 잘못 입력하면 5분 동안 잠깁니다.</p>
+        <div class="sec-head"><h3 class="sec-title">🔐 담당자·선생님 PIN</h3><span class="muted small">작가 개인 PIN 없음</span></div>
+        <p class="muted small">작가·보호자 출석 체크는 <b>이름만 누르면 바로</b> 입실·퇴실할 수 있습니다(개인 PIN 없음). <b>담당자 모드</b>와 <b>선생님 월간 보고</b>는 기존 PIN 잠금을 그대로 유지합니다. PIN 값은 이 화면에 표시하지 않습니다.</p>
       </div>
       <div class="card">
         <div class="sec-head"><h3 class="sec-title">🧪 테스트 모드</h3></div>
@@ -840,7 +850,7 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
 </main>
 </div><!-- /app-shell -->
 
-<!-- ══════════ 작가 체크인 모달 (개인 PIN 게이트 → 입실·퇴실) ══════════ -->
+<!-- ══════════ 작가 체크인 모달 (이름 카드 → 바로 입실·퇴실) ══════════ -->
 <div id="checkinModal" class="modal-backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ciTitle">
     <div id="ciForm">
@@ -853,20 +863,8 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
       </div>
       <div id="ciNotice" class="ci-notice" role="status" hidden></div>
 
-      <!-- 1단계: 개인 PIN 4자리 입력 (인증 전에는 어떤 출결 정보도 표시하지 않음) -->
-      <div id="ciPinGate" class="pin-gate">
-        <p class="pin-gate-label">개인 PIN 4자리를 입력해 주세요.</p>
-        <p class="pin-gate-sub" id="ciPinSub">본인 확인 후 입실·퇴실과 달성 현황이 보입니다.</p>
-        <input id="ciPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="개인 PIN 4자리">
-        <div class="field-error" id="ciPinError" hidden></div>
-        <div class="pin-actions">
-          <button type="button" class="btn-ghost" id="ciPinCancel">취소</button>
-          <button type="button" class="btn-primary" id="ciPinOk">확인</button>
-        </div>
-      </div>
-
-      <!-- 2단계: 인증 후에만 표시 -->
-      <div id="ciAuthed" hidden>
+      <!-- 이름 카드를 누르면 바로 표시 (개인 PIN 단계 없음) -->
+      <div id="ciAuthed">
         <div id="ciClosedNote" class="note-line amber ci-closed" hidden></div>
         <div class="ci-status" id="ciStatus"></div>
         <div class="ci-progress" id="ciProgress" role="group" aria-label="내 달성 현황">
@@ -1023,27 +1021,6 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
   </div>
 </div>
 
-<!-- ══════════ 작가 개인 PIN 설정 모달 (담당자) ══════════ -->
-<div id="setPinModal" class="modal-backdrop" hidden>
-  <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="spTitle">
-    <div class="sheet-head">
-      <div>
-        <div class="sheet-kicker">개인 PIN 설정</div>
-        <h2 class="sheet-title" id="spTitle">작가</h2>
-      </div>
-      <button type="button" class="icon-btn" id="spClose" aria-label="닫기">✕</button>
-    </div>
-    <p class="muted small">작가가 사용할 숫자 4자리 PIN을 두 번 입력하세요. SHA-256+salt 해시로만 저장되며 다시 표시되지 않습니다.</p>
-    <input id="spInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="새 PIN 4자리">
-    <input id="spInput2" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="새 PIN 확인" style="margin-top:8px">
-    <div class="field-error" id="spError" hidden></div>
-    <div class="pin-actions">
-      <button type="button" class="btn-ghost" id="spCancel">취소</button>
-      <button type="button" class="btn-primary" id="spOk">설정</button>
-    </div>
-  </div>
-</div>
-
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- ══════════ 인쇄 전용 루트 ══════════ -->
@@ -1051,9 +1028,9 @@ textarea.input{height:auto; min-height:96px; resize:vertical; line-height:1.55}
 <div id="printPoster" class="print-root" aria-hidden="true"></div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   2027 하나 아트 ON · 레지던시 QR 출석부 (v6)
+   2027 하나 아트 ON · 레지던시 QR 출석부 (v8)
    - 단일 HTML · 빌드 없음
-   - 운영 모드: Google Apps Script(/exec) + Google 시트 (PIN 서버 검증 · 해시 저장)
+   - 운영 모드: Google Apps Script(/exec) + Google 시트 (작가 개인 PIN 없음 · 담당자·선생님 PIN만 서버 해시 검증)
    - 테스트 모드(?test=1): 브라우저 테스트 버퍼 전용(운영 시트 미기록), 2027년 날짜·시각 시뮬레이션
    - 출석 기준: 운영 2027-02-01~2027-12-31 평일 10:00~16:00 · 하루 합산 인정 2시간+ = 인정일(O)
                 주 3일 / 월 12일 / 월 30시간(인정일의 인정 시간만 합산)
@@ -1164,16 +1141,8 @@ const CHIP_LABEL = { self:"본인 체크", guardian:"보호자 대신 체크", h
 const OFF_STATUSES = ["sick","excused","absent"];
 const OPEN_MIN = 600, CLOSE_MIN = 960;
 
-/* 테스트 모드 기본 PIN 해시(평문 없음) — 테스트 PIN 안내는 README 참고 */
+/* 테스트 모드 담당자·선생님 PIN 해시(평문 없음) — 작가 개인 PIN 없음 */
 const TEST_PIN_SEED = {
-  a1: ["v6-t-a1","ce3b0de1c78bf3c77d71b9fd52489e5294f2ba59cc8312c705a5a581e92014c1"],
-  a2: ["v6-t-a2","893dc9afa98efde5cd451787d43cc5f7e8e79fda2547a5babf836d6c423f8621"],
-  a3: ["v6-t-a3","fae63dbae1cefed875cc5f64432adb49bf21a7954dd6204c0316cb32e26df3bc"],
-  a4: ["v6-t-a4","8b0ae236322522912537b16db8f7dff071fa547ca08b4b92d644141dd7ed96ff"],
-  a5: ["v6-t-a5","70b3b0a89d00b7f95396c065699a7b399cf86c9a8e256e59cca87ea43a15618a"],
-  a6: ["v6-t-a6","8a6cbf9fafc627a2989242087afda55c4154a34875b47b9186fb53ddad0730f9"],
-  a7: ["v6-t-a7","9303fb89fbc5d03fc09a11387c632b9778b879031ac596813e243cac0a2d5e75"],
-  a8: ["v6-t-a8","7eb22078b7d135727691c82959c9522e2a07df527b2fe7ed418128d438211fc0"],
   admin: ["v6-t-admin","7c08b015916b94a546d778b55b69a988462e6d3b8d4c2700643fb470c805650f"],
   teacher: ["v6-t-teacher","10024fc5ad283fc4187f396b391ca9313f113b4336f5f4bacfb3752e290baaef"]
 };
@@ -1183,11 +1152,11 @@ const state = {
   adminUnlocked: false, teacherUnlocked: false, adminPin: null, teacherPin: null,
   view: "checkin", adminPanel: "today", month: CONFIG.MONTHS[0], teacherMonth: CONFIG.MONTHS[0],
   teacherPhotos: [], modalArtist: null, editDate: null, editArtist: null,
-  selfRecords: {}, auth: { artistId: null, pin: null },
+  selfRecords: {}, auth: { artistId: null },
   lastActivity: Date.now(), serverOk: null, succTimer: null, pinLocks: {},
   testNow: null
 };
-let confirmCb = null, reasonCb = null, setPinCb = null, toastTimer = null;
+let confirmCb = null, reasonCb = null, toastTimer = null;
 
 /* ── DOM helpers ─────────────────────────── */
 const $  = (s, r) => (r || document).querySelector(s);
@@ -1531,14 +1500,15 @@ function testApi(action, body){
     state.holidays = store.holidays;
     return Promise.resolve({ ok: true, today: todayStr(), hhmm: nowHHMM(), holidays: store.holidays, pinSet: testPinSetObj(store.pins) });
   }
-  if (action === "verifyPin"){
+  if (action === "artistRecords"){
     const artistId = String(b.artistId || "");
     if (!artistById(artistId)) return Promise.resolve({ ok: false, error: "bad_artist", message: "알 수 없는 작가입니다." });
-    if (!b.pin) return Promise.resolve({ ok: false, error: "pin_empty", message: "PIN 4자리를 입력해 주세요." });
-    return testVerify(store, artistId, String(b.pin)).then(function(v){
-      if (!v.ok) return v;
-      return { ok: true, artistId: artistId, records: testArtistRecords(store, artistId) };
-    });
+    return Promise.resolve({ ok: true, artistId: artistId, records: testArtistRecords(store, artistId) });
+  }
+  if (action === "publicBoard"){
+    const ds = todayStr();
+    const recs = {}; recs[ds] = JSON.parse(JSON.stringify((store.records || {})[ds] || {}));
+    return Promise.resolve({ ok: true, today: ds, hhmm: nowHHMM(), records: recs });
   }
   if (action === "verifyStaff"){
     if (!b.pin) return Promise.resolve({ ok: false, error: "pin_empty", message: "PIN을 입력해 주세요." });
@@ -1555,82 +1525,76 @@ function testApi(action, body){
   if (action === "checkin"){
     const g = testGuard("checkin"); if (!g.ok) return Promise.resolve(g);
     const artistId = String(b.artistId || "");
-    return testVerify(store, artistId, String(b.pin || "")).then(function(v){
-      if (!v.ok) return v;
-      const ds = g.today; store.records[ds] = store.records[ds] || {};
-      const before = store.records[ds][artistId]; const active = (before && !isDeletedRec(before)) ? before : null;
-      if (active && OFF_STATUSES.indexOf(active.status) >= 0) return { ok: false, error: "off_status", message: "오늘은 " + (STATUS_LABEL[active.status] || "사유 인정") + " 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요." };
-      const rec = active ? JSON.parse(JSON.stringify(active)) : { status: "ok", sessions: [], reasons: [], note: "", by: "self", photo: null };
-      const sessions = normSessions(rec).slice();
-      const last = sessions[sessions.length - 1];
-      if (last && last.in && !last.out) return { ok: false, error: "already_in", message: "이미 입실한 상태입니다." };
-      sessions.push({ in: g.hhmm, out: null });
-      rec.sessions = sessions; rec.in = sessions[0].in; rec.out = null; rec.deleted = false;
-      if (rec.status !== "early") rec.status = "ok";
-      if (rec.by !== "guardian") rec.by = "self";
-      rec.updatedAt = nowISO();
-      store.records[ds][artistId] = rec;
-      testAuditPush(store, "작가", artistId, ds, active, rec, "본인 입실");
-      testSave(store);
-      return { ok: true, record: rec, date: ds };
-    });
+    if (!artistById(artistId)) return Promise.resolve({ ok: false, error: "bad_artist", message: "알 수 없는 작가입니다." });
+    const ds = g.today; store.records[ds] = store.records[ds] || {};
+    const before = store.records[ds][artistId]; const active = (before && !isDeletedRec(before)) ? before : null;
+    if (active && OFF_STATUSES.indexOf(active.status) >= 0) return Promise.resolve({ ok: false, error: "off_status", message: "오늘은 " + (STATUS_LABEL[active.status] || "사유 인정") + " 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요." });
+    const rec = active ? JSON.parse(JSON.stringify(active)) : { status: "ok", sessions: [], reasons: [], note: "", by: "self", photo: null };
+    const sessions = normSessions(rec).slice();
+    const last = sessions[sessions.length - 1];
+    if (last && last.in && !last.out) return Promise.resolve({ ok: false, error: "already_in", message: "이미 입실한 상태입니다." });
+    sessions.push({ in: g.hhmm, out: null });
+    rec.sessions = sessions; rec.in = sessions[0].in; rec.out = null; rec.deleted = false;
+    if (rec.status !== "early") rec.status = "ok";
+    if (rec.by !== "guardian") rec.by = "self";
+    rec.updatedAt = nowISO();
+    store.records[ds][artistId] = rec;
+    testAuditPush(store, "작가", artistId, ds, active, rec, "본인 입실");
+    testSave(store);
+    return Promise.resolve({ ok: true, record: rec, date: ds });
   }
   if (action === "checkout"){
     const g = testGuard("checkout"); if (!g.ok) return Promise.resolve(g);
     const artistId = String(b.artistId || "");
-    return testVerify(store, artistId, String(b.pin || "")).then(function(v){
-      if (!v.ok) return v;
-      const ds = g.today; const before = (store.records[ds] || {})[artistId];
-      if (!before || isDeletedRec(before)) return { ok: false, error: "not_in", message: "오늘 입실 기록이 없습니다." };
-      const sessions = normSessions(before).slice(); const last = sessions[sessions.length - 1];
-      if (!last || !last.in) return { ok: false, error: "not_in", message: "오늘 입실 기록이 없습니다." };
-      if (last.out) return { ok: false, error: "not_in", message: "이미 퇴실한 상태입니다." };
-      last.out = g.hhmm; sessions[sessions.length - 1] = last;
-      const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in, out: last.out, updatedAt: nowISO() });
-      store.records[ds][artistId] = rec;
-      testAuditPush(store, "작가", artistId, ds, before, rec, "본인 퇴실");
-      testSave(store);
-      return { ok: true, record: rec, date: ds };
-    });
+    if (!artistById(artistId)) return Promise.resolve({ ok: false, error: "bad_artist", message: "알 수 없는 작가입니다." });
+    const ds = g.today; const before = (store.records[ds] || {})[artistId];
+    if (!before || isDeletedRec(before)) return Promise.resolve({ ok: false, error: "not_in", message: "오늘 입실 기록이 없습니다." });
+    const sessions = normSessions(before).slice(); const last = sessions[sessions.length - 1];
+    if (!last || !last.in) return Promise.resolve({ ok: false, error: "not_in", message: "오늘 입실 기록이 없습니다." });
+    if (last.out) return Promise.resolve({ ok: false, error: "not_in", message: "이미 퇴실한 상태입니다." });
+    last.out = g.hhmm; sessions[sessions.length - 1] = last;
+    const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in, out: last.out, updatedAt: nowISO() });
+    store.records[ds][artistId] = rec;
+    testAuditPush(store, "작가", artistId, ds, before, rec, "본인 퇴실");
+    testSave(store);
+    return Promise.resolve({ ok: true, record: rec, date: ds });
   }
   if (action === "undo"){
     const g = testGuard("undo"); if (!g.ok) return Promise.resolve(g);
     const artistId = String(b.artistId || ""); const kind = String(b.kind || "");
-    return testVerify(store, artistId, String(b.pin || "")).then(function(v){
-      if (!v.ok) return v;
-      const ds = g.today; const before = (store.records[ds] || {})[artistId];
-      if (!before || isDeletedRec(before)) return { ok: false, error: "not_in", message: "되돌릴 기록이 없습니다." };
-      const updatedMs = before.updatedAt ? Date.parse(before.updatedAt) : 0;
-      if (!updatedMs || (nowMs() - updatedMs) > CONFIG.UNDO_WINDOW_SEC * 1000) return { ok: false, error: "undo_expired", message: "5분이 지나 되돌릴 수 없습니다. 담당자에게 문의해 주세요." };
-      const sessions = normSessions(before).slice();
-      if (kind === "in"){
-        const last = sessions[sessions.length - 1];
-        if (!last || last.out) return { ok: false, error: "not_in", message: "되돌릴 입실이 없습니다." };
-        sessions.pop();
-        if (!sessions.length){
-          delete store.records[ds][artistId];
-          testAuditPush(store, "작가", artistId, ds, before, null, "입실 되돌리기(취소)");
-          testSave(store);
-          return { ok: true, record: null, date: ds };
-        }
-        const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in, out: null, updatedAt: nowISO() });
-        store.records[ds][artistId] = rec;
-        testAuditPush(store, "작가", artistId, ds, before, rec, "입실 되돌리기");
+    if (!artistById(artistId)) return Promise.resolve({ ok: false, error: "bad_artist", message: "알 수 없는 작가입니다." });
+    const ds = g.today; const before = (store.records[ds] || {})[artistId];
+    if (!before || isDeletedRec(before)) return Promise.resolve({ ok: false, error: "not_in", message: "되돌릴 기록이 없습니다." });
+    const updatedMs = before.updatedAt ? Date.parse(before.updatedAt) : 0;
+    if (!updatedMs || (nowMs() - updatedMs) > CONFIG.UNDO_WINDOW_SEC * 1000) return Promise.resolve({ ok: false, error: "undo_expired", message: "5분이 지나 되돌릴 수 없습니다. 담당자에게 문의해 주세요." });
+    const sessions = normSessions(before).slice();
+    if (kind === "in"){
+      const last = sessions[sessions.length - 1];
+      if (!last || last.out) return Promise.resolve({ ok: false, error: "not_in", message: "되돌릴 입실이 없습니다." });
+      sessions.pop();
+      if (!sessions.length){
+        delete store.records[ds][artistId];
+        testAuditPush(store, "작가", artistId, ds, before, null, "입실 되돌리기(취소)");
         testSave(store);
-        return { ok: true, record: rec, date: ds };
+        return Promise.resolve({ ok: true, record: null, date: ds });
       }
-      if (kind === "out"){
-        const last = sessions[sessions.length - 1];
-        if (!last || !last.out) return { ok: false, error: "not_in", message: "되돌릴 퇴실이 없습니다." };
-        last.out = null; sessions[sessions.length - 1] = last;
-        const rec = Object.assign({}, before, { sessions: sessions, out: null, updatedAt: nowISO() });
-        store.records[ds][artistId] = rec;
-        testAuditPush(store, "작가", artistId, ds, before, rec, "퇴실 되돌리기");
-        testSave(store);
-        return { ok: true, record: rec, date: ds };
-      }
-      return { ok: false, error: "bad_request", message: "알 수 없는 되돌리기 요청입니다." };
-    });
+      const rec = Object.assign({}, before, { sessions: sessions, in: sessions[0].in, out: null, updatedAt: nowISO() });
+      store.records[ds][artistId] = rec;
+      testAuditPush(store, "작가", artistId, ds, before, rec, "입실 되돌리기");
+      testSave(store);
+      return Promise.resolve({ ok: true, record: rec, date: ds });
+    }
+    if (kind === "out"){
+      const last = sessions[sessions.length - 1];
+      if (!last || !last.out) return Promise.resolve({ ok: false, error: "not_in", message: "되돌릴 퇴실이 없습니다." });
+      last.out = null; sessions[sessions.length - 1] = last;
+      const rec = Object.assign({}, before, { sessions: sessions, out: null, updatedAt: nowISO() });
+      store.records[ds][artistId] = rec;
+      testAuditPush(store, "작가", artistId, ds, before, rec, "퇴실 되돌리기");
+      testSave(store);
+      return Promise.resolve({ ok: true, record: rec, date: ds });
+    }
+    return Promise.resolve({ ok: false, error: "bad_request", message: "알 수 없는 되돌리기 요청입니다." });
   }
   if (action === "upsertMonthly"){
     return staffGate().then(function(v){
@@ -1732,35 +1696,6 @@ function testApi(action, body){
       return { ok: true, holidays: store.holidays };
     });
   }
-  if (action === "adminSetPin"){
-    const a = isAdmin(); if (a) return Promise.resolve(a);
-    return staffGate().then(function(v){
-      if (!v.ok) return v;
-      const artistId = String(b.artistId || ""); const pin = String(b.newPin || "");
-      if (!artistById(artistId)) return { ok: false, error: "bad_artist", message: "알 수 없는 작가입니다." };
-      if (!/^\d{4}$/.test(pin)) return { ok: false, error: "pin_format", message: "PIN은 숫자 4자리로 입력해 주세요." };
-      const beforeState = (store.pins[artistId] && store.pins[artistId].hash) ? "설정됨" : "미설정";
-      const salt = "t-" + artistId + "-" + Date.now() + "-" + Math.floor(Math.random() * 100000);
-      return sha256Hex(salt + ":" + pin).then(function(h){
-        store.pins[artistId] = { salt: salt, hash: h, fail: 0, lockUntil: "" };
-        testAuditPush(store, "담당자", artistId, "", { pin: beforeState }, { pin: "설정됨" }, "개인 PIN 설정");
-        testSave(store);
-        return { ok: true };
-      });
-    });
-  }
-  if (action === "adminResetPin"){
-    const a = isAdmin(); if (a) return Promise.resolve(a);
-    return staffGate().then(function(v){
-      if (!v.ok) return v;
-      const artistId = String(b.artistId || "");
-      const beforeState = (store.pins[artistId] && store.pins[artistId].hash) ? "설정됨" : "미설정";
-      store.pins[artistId] = { salt: TEST_PIN_SEED[artistId] ? TEST_PIN_SEED[artistId][0] : "", hash: "", fail: 0, lockUntil: "" };
-      testAuditPush(store, "담당자", artistId, "", { pin: beforeState }, { pin: "초기화(미설정)" }, "개인 PIN 초기화");
-      testSave(store);
-      return { ok: true };
-    });
-  }
   if (action === "replace"){
     const a = isAdmin(); if (a) return Promise.resolve(a);
     return staffGate().then(function(v){
@@ -1794,6 +1729,13 @@ function apiCall(action, payload){
   }
   return apiPost(action, payload);
 }
+function loadPublicBoard(){
+  if (TEST_MODE) return Promise.resolve(null);
+  return apiCall("publicBoard", {}).then(function(j){
+    if (j && j.ok){ state.records = j.records || {}; state.boardLoaded = true; renderCheckin(); }
+    return j;
+  }).catch(function(){ return null; });
+}
 function apiMeta(){
   if (TEST_MODE){
     const store = testLoad();
@@ -1809,6 +1751,7 @@ function apiMeta(){
       if (j && j.ok){ state.holidays = Array.isArray(j.holidays) ? j.holidays : defaultHolidays(); state.pinsMeta = j.pinSet || {}; state.serverOk = true; }
       else state.serverOk = false;
       renderAllAfterMutation();
+      loadPublicBoard();
     })
     .catch(function(){ state.serverOk = false; renderAllAfterMutation(); });
 }
@@ -1839,7 +1782,7 @@ function toast(msg, kind){
   toastTimer = setTimeout(function(){ t.className = "toast"; }, 2800);
 }
 function syncModalLock(){
-  const any = ["#checkinModal","#pinModal","#editModal","#confirmModal","#reasonModal","#setPinModal"].some(function(s){ return !$(s).hidden; });
+  const any = ["#checkinModal","#pinModal","#editModal","#confirmModal","#reasonModal"].some(function(s){ return !$(s).hidden; });
   document.documentElement.classList.toggle("modal-open", any);
 }
 function openOverlay(el){ el.hidden = false; syncModalLock(); }
@@ -1869,10 +1812,7 @@ function clockTick(){
   const ct = $("#clockTime"), cd = $("#clockDate");
   if (ct) ct.textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
   if (cd) cd.textContent = fmtDateKR(todayStr(now)) + (TEST_MODE ? " · 모의 시각" : "");
-  if (!$("#checkinModal").hidden && state.modalArtist){
-    if (!$("#ciPinGate").hidden) refreshPinGateLock();
-    else if (!$("#ciAuthed").hidden) refreshCheckinModal();
-  }
+  if (!$("#checkinModal").hidden && state.modalArtist && state.auth.artistId && !state.modalLoading) refreshCheckinModal();
   if (!$("#pinModal").hidden) refreshStaffPinLock();
   if (state.adminUnlocked && state.adminPanel === "manage") { /* pins lock countdown refresh (light) */ }
   checkIdle();
@@ -1884,114 +1824,80 @@ function clockTick(){
   }
 }
 
-/* ── 랜딩(비인증) — 작가 이름만 표시, 출결 정보 비공개 ── */
+/* ── 랜딩 — 이름 카드(오늘 상태 배지·입퇴실 시각), 개인 PIN 없음 ── */
+function cardTimesText(di){
+  if (!di.rec) return "오늘 입실 전";
+  if (di.off) return (STATUS_LABEL[di.rec.status] || "사유 인정");
+  const ss = di.sessions || [];
+  if (!ss.length) return "오늘 입실 전";
+  const first = ss[0].in || "?";
+  const last = ss[ss.length - 1];
+  return "입실 " + first + " · " + (last.out ? "퇴실 " + last.out : "퇴실 전");
+}
 function renderCheckin(){
   const grid = $("#artistGrid");
+  let working = 0, done = 0, before = 0;
   grid.innerHTML = CONFIG.ARTISTS.map(function(a, i){
-    return '<button type="button" class="artist-card" data-artist="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' · 개인 PIN 입력 후 출석 체크">'
-      + '<span class="ac-top"><span class="ac-avatar" aria-hidden="true">' + (i + 1) + '</span></span>'
-      + '<span class="ac-name">' + esc(a.name) + '</span>'
-      + '<span class="ac-badge"><span class="dot" aria-hidden="true"></span>PIN 입력 후 확인</span>'
-      + '</button>';
+    const st = todayStatus(a.id, state.records);
+    const di = st.di;
+    if (st.key === "working") working++;
+    else if (st.key === "done") done++;
+    else if (st.key === "none") before++;
+    const badge = st.key === "none" ? "출석 전" : st.badge;
+    const times = cardTimesText(di);
+    const tagHtml = (st.tags || []).map(function(t){ return '<span class="tag ' + t.cls + '">' + esc(t.text) + "</span>"; }).join("");
+    return '<button type="button" class="artist-card st-' + st.key + '" data-artist="' + esc(a.id) + '" aria-label="' + esc(a.name + " · " + badge + " · " + times) + '">'
+      + '<span class="ac-top"><span class="ac-avatar" aria-hidden="true">' + (i + 1) + '</span><span class="ac-tags">' + tagHtml + "</span></span>"
+      + '<span class="ac-name">' + esc(a.name) + "</span>"
+      + '<span class="ac-times">' + esc(times) + "</span>"
+      + '<span class="ac-badge"><span class="dot" aria-hidden="true"></span>' + esc(badge) + "</span>"
+      + "</button>";
   }).join("");
-  $("#gridSummary").textContent = "· 작가 " + CONFIG.ARTISTS.length + "명 · 이름을 누르고 개인 PIN 4자리를 입력하세요";
+  $("#gridSummary").textContent = "· 작가 " + CONFIG.ARTISTS.length + "명 · 출석 전 " + before + "명 · 작업 중 " + working + "명 · 퇴실 완료 " + done + "명";
   const op = operatingStatus(nowDate());
   const pn = $("#opNotice");
   if (!op.operatingDay || op.dayMsg){ pn.hidden = false; pn.textContent = op.dayMsg; } else pn.hidden = true;
 }
 
-/* ── 작가 PIN 게이트 ─────────────────────── */
-function clearAuth(){ state.auth = { artistId: null, pin: null }; state.selfRecords = {}; }
-function pinLockRemaining(id){
-  const meta = state.pinsMeta[id];
-  const until = meta && meta.lockUntil ? Date.parse(meta.lockUntil) : 0;
-  return Math.max(0, Math.ceil((until - nowMs()) / 1000));
-}
+/* ── 작가 체크인 모달 (개인 PIN 없음 — 이름 카드 → 바로 입실·퇴실) ── */
+function clearAuth(){ state.auth = { artistId: null }; state.selfRecords = {}; }
 function openCheckin(id){
   const a = artistById(id); if (!a) return;
   state.modalArtist = id;
   clearTimeout(state.succTimer);
-  clearAuth();
+  state.auth = { artistId: id };
+  state.selfRecords = {};
+  state.modalLoading = true;
   $("#ciTitle").textContent = a.name;
   $("#ciDateLabel").textContent = fmtDateKR(todayStr()) + " · 운영 " + CONFIG.OPEN_TIME + "~" + CONFIG.CLOSE_TIME;
   $("#ciForm").hidden = false; $("#ciSuccess").hidden = true;
-  $("#ciPinInput").value = ""; $("#ciPinError").hidden = true; $("#ciNotice").hidden = true;
-  $("#ciPinGate").hidden = false; $("#ciAuthed").hidden = true; $("#ciClosedNote").hidden = true;
-  const meta = state.pinsMeta[state.modalArtist];
-  $("#ciPinSub").textContent = (meta && meta.set === false)
-    ? "아직 개인 PIN이 설정되지 않았습니다. 담당자에게 PIN 설정을 요청해 주세요."
-    : "본인 확인 후 입실·퇴실과 달성 현황이 보입니다. (5회 연속 잘못 입력하면 5분 잠금)";
-  $("#ciPinInput").disabled = false; $("#ciPinOk").disabled = false;
+  $("#ciNotice").hidden = true;
+  $("#ciStatus").textContent = "오늘 기록을 불러오는 중…";
+  $("#ciProgress").style.opacity = "0.45";
+  $("#btnCheckIn").disabled = true; $("#btnCheckOut").disabled = true;
+  $("#undoBox").hidden = true; $("#undoExpiredNote").hidden = true;
   openOverlay($("#checkinModal"));
   $("#checkinModal .sheet").scrollTop = 0;
-  refreshPinGateLock();
-  setTimeout(function(){ try { if (!$("#ciPinGate").hidden && !$("#ciPinOk").disabled) $("#ciPinInput").focus(); } catch(e){} }, 80);
+  apiCall("artistRecords", { artistId: id }).then(function(j){
+    if (state.modalArtist !== id) return;
+    state.modalLoading = false;
+    $("#ciProgress").style.opacity = "";
+    if (j && j.ok){ state.selfRecords = j.records || {}; inlineNotice("", null); }
+    else { state.selfRecords = {}; inlineNotice((j && j.message) || "오늘 기록을 불러오지 못했습니다.", "err"); }
+    refreshCheckinModal();
+    setTimeout(function(){ try { $("#checkinModal .sheet").scrollTop = 0; } catch(e){} }, 30);
+  }).catch(function(){
+    if (state.modalArtist !== id) return;
+    state.modalLoading = false;
+    $("#ciProgress").style.opacity = "";
+    inlineNotice("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "err");
+    refreshCheckinModal();
+  });
 }
 function closeCheckinModal(){
   clearTimeout(state.succTimer);
-  state.modalArtist = null; clearAuth();
+  state.modalArtist = null; state.modalLoading = false; clearAuth();
   closeOverlay($("#checkinModal"));
-}
-function refreshPinGateLock(){
-  const id = state.modalArtist; if (!id) return;
-  const remain = pinLockRemaining(id);
-  const inp = $("#ciPinInput"), ok = $("#ciPinOk"), pe = $("#ciPinError");
-  if (remain > 0){
-    inp.disabled = true; ok.disabled = true;
-    pe.hidden = false;
-    pe.textContent = "PIN을 5회 잘못 입력해 잠겼습니다. " + Math.floor(remain / 60) + "분 " + pad2(remain % 60) + "초 후 다시 시도해 주세요.";
-  } else if (inp.disabled){
-    inp.disabled = false; ok.disabled = false;
-    if (pe.textContent.indexOf("잠겼") >= 0) pe.hidden = true;
-  }
-}
-function submitArtistPin(){
-  const id = state.modalArtist; if (!id) return;
-  if (pinLockRemaining(id) > 0){ refreshPinGateLock(); return; }
-  const pin = ($("#ciPinInput").value || "").trim();
-  const pe = $("#ciPinError");
-  if (!pin || !/^\d{4}$/.test(pin)){ pe.textContent = "PIN 4자리를 입력해 주세요."; pe.hidden = false; return; }
-  const btn = $("#ciPinOk"); btn.disabled = true;
-  const okLabel = btn.textContent || "확인"; btn.textContent = "확인 중…";
-  apiCall("verifyPin", { artistId: id, pin: pin }).then(function(j){
-    btn.disabled = false; btn.textContent = okLabel;
-    if (j && j.ok){
-      state.auth = { artistId: id, pin: pin };
-      state.selfRecords = j.records || {};
-      pe.hidden = true;
-      $("#ciPinInput").value = "";
-      $("#ciPinGate").hidden = true; $("#ciAuthed").hidden = false;
-      $("#ciNotice").hidden = true;
-      refreshCheckinModal();
-      setTimeout(function(){ try { $("#checkinModal .sheet").scrollTop = 0; } catch(e){} }, 30);
-    } else {
-      handleArtistPinError(id, j);
-    }
-  }).catch(function(){
-    btn.disabled = false; btn.textContent = okLabel;
-    pe.textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."; pe.hidden = false;
-  });
-}
-function handleArtistPinError(id, j){
-  const pe = $("#ciPinError");
-  const code = j && j.error;
-  if (code === "locked"){
-    const sec = (j && j.remainingSec) ? j.remainingSec : 300;
-    state.pinsMeta[id] = Object.assign({}, state.pinsMeta[id] || {}, { set: true, locked: true, lockUntil: new Date(nowMs() + sec * 1000).toISOString() });
-    if (!$("#ciPinGate").hidden) refreshPinGateLock();
-    else { pe.textContent = (j && j.message) || "PIN을 5회 잘못 입력해 5분 동안 잠겼습니다."; pe.hidden = false; }
-  } else if (code === "pin_not_set"){
-    pe.textContent = "아직 개인 PIN이 설정되지 않았습니다. 담당자에게 PIN 설정을 요청해 주세요.";
-    pe.hidden = false;
-  } else if (code === "pin_wrong"){
-    pe.textContent = (j && j.message) ? j.message : "PIN이 올바르지 않습니다. 다시 입력해 주세요.";
-    pe.hidden = false;
-    $("#ciPinInput").value = "";
-    try { $("#ciPinInput").focus(); } catch(e){}
-  } else {
-    pe.textContent = (j && j.message) ? j.message : "PIN 4자리를 입력해 주세요.";
-    pe.hidden = false;
-  }
 }
 
 /* ── 체크인 모달 (인증 후) ────────────────── */
@@ -2006,6 +1912,10 @@ function applySelfRecord(ds, id, rec){
   if (!state.selfRecords[ds]) state.selfRecords[ds] = {};
   if (rec) state.selfRecords[ds][id] = rec;
   else { delete state.selfRecords[ds][id]; if (!Object.keys(state.selfRecords[ds]).length) delete state.selfRecords[ds]; }
+  if (!TEST_MODE){
+    if (rec){ state.records[ds] = state.records[ds] || {}; state.records[ds][id] = rec; }
+    else if (state.records[ds]){ delete state.records[ds][id]; }
+  }
 }
 function progressCellSet(cellSel, valSel, text, met){
   const c = $(cellSel), v = $(valSel); if (!c || !v) return;
@@ -2142,11 +2052,11 @@ function showSuccess(kind, rec){
   state.succTimer = setTimeout(function(){ if (!$("#checkinModal").hidden && !$("#ciSuccess").hidden) closeCheckinModal(); }, 3200);
 }
 function doCheckIn(){
-  const id = state.auth.artistId; if (!id || !state.auth.pin) return;
+  const id = state.auth.artistId; if (!id) return;
   const op = operatingStatus(nowDate());
   if (!op.canIn){ inlineNotice(op.inMsg || "지금은 입실할 수 없습니다.", "warn"); return; }
   const btn = $("#btnCheckIn"); btn.disabled = true;
-  apiCall("checkin", { artistId: id, pin: state.auth.pin }).then(function(j){
+  apiCall("checkin", { artistId: id }).then(function(j){
     if (j && j.ok){
       applySelfRecord(j.date || todayStr(), id, j.record);
       inlineNotice("", null);
@@ -2160,7 +2070,6 @@ function doCheckIn(){
         msg = "오늘은 " + (offRec ? (STATUS_LABEL[offRec.status] || "사유 인정") : "사유 인정") + " 상태로 처리되어 있어 입실할 수 없습니다. 담당자에게 문의해 주세요.";
       }
       inlineNotice(msg, "err");
-      if (j && (j.error === "pin_wrong" || j.error === "locked")) handleArtistPinError(id, j);
       if (j && j.error === "already_in" && TEST_MODE) syncTestState();
       refreshCheckinModal();
     }
@@ -2168,7 +2077,7 @@ function doCheckIn(){
 }
 function sendCheckout(id){
   const btn = $("#btnCheckOut"); btn.disabled = true;
-  apiCall("checkout", { artistId: id, pin: state.auth.pin }).then(function(j){
+  apiCall("checkout", { artistId: id }).then(function(j){
     if (j && j.ok){
       applySelfRecord(j.date || todayStr(), id, j.record);
       inlineNotice("", null);
@@ -2177,13 +2086,12 @@ function sendCheckout(id){
       renderAllAfterMutation();
     } else {
       inlineNotice((j && j.message) || "퇴실을 저장하지 못했습니다.", "err");
-      if (j && (j.error === "pin_wrong" || j.error === "locked")) handleArtistPinError(id, j);
       refreshCheckinModal();
     }
   }).catch(function(){ inlineNotice("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "err"); refreshCheckinModal(); });
 }
 function doCheckOut(){
-  const id = state.auth.artistId; if (!id || !state.auth.pin) return;
+  const id = state.auth.artistId; if (!id) return;
   const op = operatingStatus(nowDate());
   if (!op.canOut){ inlineNotice(op.outMsg || "지금은 퇴실할 수 없습니다.", "warn"); return; }
   const di = dayInfo(todayStr(), id, state.selfRecords);
@@ -2195,7 +2103,7 @@ function doCheckOut(){
   } else sendCheckout(id);
 }
 function doUndoLast(){
-  const id = state.auth.artistId; if (!id || !state.auth.pin) return;
+  const id = state.auth.artistId; if (!id) return;
   const rec = recOf(todayStr(), id, state.selfRecords); if (!rec) return;
   const info = lastActionInfo(rec); if (!info) return;
   const kind = info.kind;
@@ -2203,7 +2111,7 @@ function doUndoLast(){
     kind === "in" ? "방금 누른 입실을 취소할까요?" : "방금 누른 퇴실을 취소할까요?",
     kind === "in" ? "입실 취소하기" : "퇴실 취소하기",
     function(){
-      apiCall("undo", { artistId: id, pin: state.auth.pin, kind: kind }).then(function(j){
+      apiCall("undo", { artistId: id, kind: kind }).then(function(j){
         if (j && j.ok){
           applySelfRecord(todayStr(), id, j.record || null);
           inlineNotice(kind === "in" ? "입실을 취소했습니다. 미입실로 돌아갔습니다." : "퇴실을 취소했습니다. 작업 중으로 돌아갔습니다.", "ok");
@@ -2361,18 +2269,6 @@ function renderManage(){
   }).join("");
   $("#holidayTable").innerHTML = "<thead><tr><th>날짜</th><th>이름</th><th>구분</th><th></th></tr></thead><tbody>" + (rows || '<tr><td colspan="4" class="muted">등록된 휴일이 없습니다.</td></tr>') + "</tbody>";
 
-  const pm = state.pinsMeta || {};
-  const pinRows = CONFIG.ARTISTS.map(function(a, i){
-    const m = pm[a.id] || { set: false, locked: false };
-    const remain = m.locked && m.lockUntil ? Math.max(0, Math.ceil((Date.parse(m.lockUntil) - nowMs()) / 1000)) : 0;
-    const pill = (m.locked && remain > 0)
-      ? '<span class="pin-pill lock">잠김 ' + Math.floor(remain / 60) + ":" + pad2(remain % 60) + "</span>"
-      : (m.set ? '<span class="pin-pill set">설정됨</span>' : '<span class="pin-pill unset">미설정</span>');
-    return "<tr><td class='nowrap'><b>" + (i + 1) + ". " + esc(a.name) + "</b></td><td>" + pill + "</td>"
-      + "<td class='nowrap'><button type='button' class='btn-sm' data-pin-set='" + esc(a.id) + "'>" + (m.set ? "PIN 재설정" : "PIN 설정") + "</button> "
-      + "<button type='button' class='btn-sm' data-pin-reset='" + esc(a.id) + "'" + (m.set ? "" : " disabled") + ">초기화</button></td></tr>";
-  }).join("");
-  $("#pinTable").innerHTML = "<thead><tr><th>작가</th><th>PIN 상태</th><th>관리</th></tr></thead><tbody>" + pinRows + "</tbody>";
 }
 function onHolAdd(){
   const ds = $("#holDate").value; const name = ($("#holName").value || "").trim(); const type = $("#holType").value;
@@ -2395,40 +2291,6 @@ function onHolDelete(ds){
     }).catch(function(){ toast("서버에 연결하지 못했습니다.", "warn"); });
   });
 }
-function openSetPin(id){
-  const a = artistById(id); if (!a) return;
-  state.setPinArtist = id;
-  $("#spTitle").textContent = a.name;
-  $("#spInput").value = ""; $("#spInput2").value = ""; $("#spError").hidden = true; $("#spOk").disabled = false;
-  openOverlay($("#setPinModal"));
-  setTimeout(function(){ try { $("#spInput").focus(); } catch(e){} }, 60);
-}
-function submitSetPin(){
-  const id = state.setPinArtist; if (!id) return;
-  const p1 = ($("#spInput").value || "").trim(), p2 = ($("#spInput2").value || "").trim();
-  const err = $("#spError"); err.hidden = true;
-  if (!/^\d{4}$/.test(p1)){ err.textContent = "PIN은 숫자 4자리로 입력해 주세요."; err.hidden = false; return; }
-  if (p1 !== p2){ err.textContent = "두 번 입력한 PIN이 서로 다릅니다."; err.hidden = false; return; }
-  const btn = $("#spOk"); btn.disabled = true;
-  apiCall("adminSetPin", { role: "admin", pin: state.adminPin, artistId: id, newPin: p1 }).then(function(j){
-    btn.disabled = false;
-    if (!j || !j.ok){ err.textContent = (j && j.message) || "설정하지 못했습니다."; err.hidden = false; return; }
-    closeOverlay($("#setPinModal"));
-    $("#spInput").value = ""; $("#spInput2").value = "";
-    if (TEST_MODE) syncTestState();
-    refreshStaffData().then(function(){ renderAllAfterMutation(); toast(artistName(id) + " 개인 PIN을 설정했습니다. (SHA-256+salt 해시 저장)", "ok"); });
-  }).catch(function(){ btn.disabled = false; err.textContent = "서버에 연결하지 못했습니다."; err.hidden = false; });
-}
-function onPinReset(id){
-  askReason("개인 PIN 초기화", artistName(id) + " 개인 PIN을 초기화합니다. 초기화 후에는 입실·퇴실 전에 담당자가 새 PIN을 설정해야 합니다.", "초기화", "개인 PIN 초기화", function(reason){
-    apiCall("adminResetPin", { role: "admin", pin: state.adminPin, artistId: id }).then(function(j){
-      if (!j || !j.ok){ toast((j && j.message) || "초기화하지 못했습니다.", "warn"); return; }
-      if (TEST_MODE) syncTestState();
-      refreshStaffData().then(function(){ renderAllAfterMutation(); toast(artistName(id) + " 개인 PIN을 초기화했습니다.", "ok"); });
-    }).catch(function(){ toast("서버에 연결하지 못했습니다.", "warn"); });
-  });
-}
-
 /* ══════════ 담당자: 삭제 기록·복구 / 수정 이력 ══════════ */
 function renderDeleted(){
   const items = [];
@@ -2745,21 +2607,20 @@ function posterHtml(mode){
   return '<div class="poster ' + mode + '"><div class="p-in">'
     + '<div class="p-top"><span class="p-pill">2027 하나 아트 ON · 레지던시</span><span class="p-org">밀알복지재단 문화예술센터</span></div>'
     + '<div class="p-title">레지던시 출석 체크</div>'
-    + '<div class="p-sub">QR을 찍고 개인 PIN으로 오늘 출석을 남겨 주세요</div>'
+    + '<div class="p-sub">QR을 찍고 내 이름을 눌러 오늘 출석을 남겨 주세요</div>'
     + '<div class="p-qr"><div class="p-qr-svg">' + qr + '</div><div class="p-qr-cap">카메라 앱으로 QR 스캔</div></div>'
     + '<div class="p-steps">'
     +   '<div class="p-step"><span class="p-num">1</span><div><b>카메라로 QR 스캔</b><small>휴대폰 카메라를 QR 코드에 비춥니다</small></div></div>'
     +   '<div class="p-step"><span class="p-num">2</span><div><b>본인 이름 누르기</b><small>작가 카드 8개 중 내 이름을 탭합니다</small></div></div>'
-    +   '<div class="p-step"><span class="p-num">3</span><div><b>개인 PIN 4자리 입력</b><small>담당자가 정한 내 PIN 4자리를 입력합니다 (처음 사용 전 담당자에게 설정 요청)</small></div></div>'
-    +   '<div class="p-step"><span class="p-num">4</span><div><b>초록색 [입실하기] 버튼 누르기</b><small>도착하면 초록색 입실하기 버튼을 누릅니다</small></div></div>'
-    +   '<div class="p-step"><span class="p-num">5</span><div><b>작업을 마친 뒤 파란색 [퇴실하기] 버튼</b><small>작업을 마치면 파란색 퇴실하기 버튼을 누릅니다 (다시 작업하면 다시 입실)</small></div></div>'
+    +   '<div class="p-step"><span class="p-num">3</span><div><b>초록색 [입실하기] 버튼 누르기</b><small>도착하면 초록색 입실하기 버튼을 누릅니다</small></div></div>'
+    +   '<div class="p-step"><span class="p-num">4</span><div><b>작업을 마친 뒤 파란색 [퇴실하기] 버튼</b><small>작업을 마치면 파란색 퇴실하기 버튼을 누릅니다 (다시 작업하면 다시 입실)</small></div></div>'
     + '</div>'
     + '<div class="p-info">'
     +   '<div class="p-info-row"><span class="p-info-k">운영 기간</span><span class="p-info-v">2027.2.1~12.31 · 평일 10:00~16:00 <small>(공휴일·휴무일 제외)</small></span></div>'
     +   '<div class="p-info-row"><span class="p-info-k">출석 기준</span><span class="p-info-v">하루 합산 2시간 이상 · 주 3일 / 월 12일 / 월 30시간</span></div>'
     +   '<div class="p-info-row"><span class="p-info-k">장소</span><span class="p-info-v">' + esc(CONFIG.SPACE_NAME) + '<br><small>' + esc(CONFIG.SPACE_ADDRESS) + '</small></span></div>'
     + '</div>'
-    + '<div class="p-note">퇴실은 17:00까지 · 이름이나 PIN이 헷갈리면 현장 선생님께 말씀해 주세요.</div>'
+    + '<div class="p-note">퇴실은 17:00까지 · 이름이 헷갈리면 현장 선생님께 말씀해 주세요.</div>'
     + '<div class="p-foot"><div class="p-url">' + esc(CONFIG.LIVE_URL.replace(/^https?:\/\//, "")) + '</div><div class="p-org2">' + esc(CONFIG.ORGANIZATION) + '</div></div>'
     + '</div></div>';
 }
@@ -3222,10 +3083,10 @@ function applyTestNow(){
   renderCheckin();
   if (state.view === "admin" && state.adminUnlocked) renderAllAfterMutation();
   if (state.view === "teacher" && state.teacherUnlocked) renderTeacherView();
-  if (!$("#checkinModal").hidden && state.modalArtist && !$("#ciAuthed").hidden) refreshCheckinModal();
+  if (!$("#checkinModal").hidden && state.modalArtist && state.auth.artistId && !state.modalLoading) refreshCheckinModal();
 }
 function resetTestBuffer(){
-  askConfirm("테스트 기록 초기화", "테스트 버퍼(기록·월간보고·휴일·PIN·이력)를 처음 상태로 되돌립니다. 운영 Google 시트에는 영향이 없습니다.", "초기화", function(){
+  askConfirm("테스트 기록 초기화", "테스트 버퍼(기록·월간보고·휴일·담당자·선생님 PIN·이력)를 처음 상태로 되돌립니다. 운영 Google 시트에는 영향이 없습니다.", "초기화", function(){
     try { localStorage.removeItem(TEST_KEY); } catch(e){}
     location.reload();
   });
@@ -3259,16 +3120,12 @@ function wireEvents(){
   $("#pinClose").addEventListener("click", closePin);
   $("#pinInput").addEventListener("keydown", function(e){ if (e.key === "Enter") submitStaffPin(); });
 
-  // 작가 카드 → PIN 게이트
+  // 작가 카드 → 바로 체크인 모달 (개인 PIN 없음)
   $("#artistGrid").addEventListener("click", function(e){
     const card = e.target.closest("[data-artist]");
     if (card) openCheckin(card.dataset.artist);
   });
   $("#ciClose").addEventListener("click", closeCheckinModal);
-  $("#ciPinCancel").addEventListener("click", closeCheckinModal);
-  $("#ciPinOk").addEventListener("click", submitArtistPin);
-  $("#ciPinInput").addEventListener("input", function(){ this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4); });
-  $("#ciPinInput").addEventListener("keydown", function(e){ if (e.key === "Enter") submitArtistPin(); });
   $("#btnCheckIn").addEventListener("click", doCheckIn);
   $("#btnCheckOut").addEventListener("click", doCheckOut);
   $("#btnUndoLast").addEventListener("click", doUndoLast);
@@ -3322,23 +3179,9 @@ function wireEvents(){
   $("#reasonModal").addEventListener("click", function(e){ if (e.target === this){ reasonCb = null; closeOverlay($("#reasonModal")); } });
   $("#reasonInput").addEventListener("keydown", function(e){ if (e.key === "Enter") $("#reasonOk").click(); });
 
-  // 개인 PIN 설정 모달
-  $("#spOk").addEventListener("click", submitSetPin);
-  $("#spCancel").addEventListener("click", function(){ closeOverlay($("#setPinModal")); });
-  $("#spClose").addEventListener("click", function(){ closeOverlay($("#setPinModal")); });
-  $("#setPinModal").addEventListener("click", function(e){ if (e.target === this) closeOverlay($("#setPinModal")); });
-  $$("#spInput, #spInput2").forEach(function(inp){
-    inp.addEventListener("input", function(){ this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4); });
-    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") submitSetPin(); });
-  });
-
-  // 관리(휴일·PIN)
+  // 관리(휴일·PIN 안내)
   $("#btnHolAdd").addEventListener("click", onHolAdd);
   $("#holidayTable").addEventListener("click", function(e){ const b = e.target.closest("[data-hol-del]"); if (b) onHolDelete(b.dataset.holDel); });
-  $("#pinTable").addEventListener("click", function(e){
-    const s = e.target.closest("[data-pin-set]"); if (s){ openSetPin(s.dataset.pinSet); return; }
-    const r = e.target.closest("[data-pin-reset]"); if (r) onPinReset(r.dataset.pinReset);
-  });
   $("#deletedList").addEventListener("click", function(e){ const b = e.target.closest("[data-restore]"); if (b) onRestore(b.dataset.restore); });
 
   // 월별
@@ -3373,7 +3216,6 @@ function wireEvents(){
     if (e.key !== "Escape") return;
     if (!$("#confirmModal").hidden){ confirmCb = null; closeOverlay($("#confirmModal")); }
     else if (!$("#reasonModal").hidden){ reasonCb = null; closeOverlay($("#reasonModal")); }
-    else if (!$("#setPinModal").hidden) closeOverlay($("#setPinModal"));
     else if (!$("#editModal").hidden) closeEdit();
     else if (!$("#pinModal").hidden) closePin();
     else if (!$("#checkinModal").hidden) closeCheckinModal();
