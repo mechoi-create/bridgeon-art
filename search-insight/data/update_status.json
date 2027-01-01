@@ -1,14 +1,14 @@
 {
  "ok": true,
  "status": "success",
- "at": "2027-01-01 07:29",
- "last_success_at": "2027-01-01 07:29",
- "added": 9,
- "added_dates": 1,
+ "at": "2027-01-02 07:28",
+ "last_success_at": "2027-01-02 07:28",
+ "added": 5,
+ "added_dates": 0,
  "added_news": 0,
  "added_videos": 0,
- "total": 3317,
- "mode": "자동 수집 + 월별 뉴스 보완",
+ "total": 3322,
+ "mode": "자동 수집",
  "auto": true,
  "warnings": []
 }
